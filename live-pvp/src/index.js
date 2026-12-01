@@ -1,3 +1,4 @@
+import {OnlineDuel,ONLINE_PROTOCOL} from './online_duel.js';
 import {buildHand,resolveDuelFromStarter,pickWinner,rollInitiative,starterForRound} from './rules.js';
 import {validSkillForCard,SKILL_BY_ID,SKILL_VERSION,OLYMPUS_HEROES} from '../../shared/skill_catalog.js';
 import {effectiveCardStats} from '../../shared/card_stat_limits.js';
@@ -38,9 +39,10 @@ export default {
    const effective=effectiveCardStats(stage,attack,crit);
    deck.push({id,hero,stage,...effective,skillId,skillRarity:SKILL_BY_ID[skillId].rarity,skillVersion:SKILL_VERSION});
   }
-  const id=env.LOBBY.idFromName('friendly-global-v1');
+  const realtime=env.PVP_COMBAT3D_ENABLED==='true'&&url.searchParams.get('protocol')===String(ONLINE_PROTOCOL);
+  const id=env.LOBBY.idFromName(realtime?'friendly-global-v2':'friendly-global-v1');
   const avatar=['player','guard','vassal','king'].includes(save.avatar)?save.avatar:'player';
-  return env.LOBBY.get(id).fetch('https://lobby/connect',{headers:{Upgrade:'websocket','X-Player':row.uid,'X-Name':deckRow.display_name,'X-Avatar':avatar,'X-Deck':JSON.stringify(deck)}});
+  return env.LOBBY.get(id).fetch('https://lobby/connect',{headers:{Upgrade:'websocket','X-Combat-Protocol':realtime?String(ONLINE_PROTOCOL):'1','X-Player':row.uid,'X-Name':deckRow.display_name,'X-Avatar':avatar,'X-Deck':JSON.stringify(deck)}});
  }
 };
 export class PvpLobby {
@@ -62,7 +64,7 @@ export class PvpLobby {
   }
   const pair=new WebSocketPair(),client=pair[0],server=pair[1];server.accept();
   for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
-  const player={uid,name,avatar,deck,ws:server,used:[],chosen:null,nextBlessing:null,match:null,lastSeen:Date.now()};
+  const player={protocol:request.headers.get('X-Combat-Protocol')==='2'?2:1,uid,name,avatar,deck,ws:server,used:[],chosen:null,nextBlessing:null,match:null,lastSeen:Date.now()};
   this.sockets.set(uid,player);
   server.addEventListener('message',event=>{
    if(this.sockets.get(uid)!==player)return;
@@ -71,6 +73,9 @@ export class PvpLobby {
     if(typeof event.data!=='string'||event.data.length>500)return;
     const data=JSON.parse(event.data);
     if(data?.type==='play'&&typeof data.id==='string')this.play(player,data.id);
+    else if(data?.type==='combat_ready')this.combatReady(player,data);
+    else if(data?.type==='combat_input')this.combatInput(player,data);
+    else if(data?.type==='combat_sync'&&player.match?.combat)send(player.ws,player.match.combat.snapshot(player.match.players.indexOf(player)));
     else if(data?.type==='ready')this.ready(player);
     else if(data?.type==='pong'){} // Heartbeat acknowledgement.
    }catch{send(server,{type:'error',message:'Invalid action'})}
@@ -93,7 +98,7 @@ export class PvpLobby {
    waiting.used=[];player.used=[];
    waiting.nextBlessing=null;player.nextBlessing=null;
    const initiative=rollInitiative(secureRandom);
-   const match={id:crypto.randomUUID(),players:[waiting,player],round:0,scores:[0,0],selectTimer:null,readyTimer:null,awaiting:null,initiative,initializing:true};
+   const match={protocol:waiting.protocol===2&&player.protocol===2?2:1,id:crypto.randomUUID(),players:[waiting,player],round:0,scores:[0,0],selectTimer:null,readyTimer:null,awaiting:null,initiative,initializing:true};
    waiting.match=match;player.match=match;this.matches.set(match.id,match);
    const launch=()=>{
    if(!this.matches.has(match.id))return;
@@ -135,7 +140,7 @@ export class PvpLobby {
     avatar:['player','guard','vassal','king'][Math.floor(secureRandom()*4)],
     deck:generateBotDeck(points,secureRandom),points,
     style:['aggressive','defensive','strategic'][Math.floor(secureRandom()*3)],
-    used:[],chosen:null,nextBlessing:null,match:null};
+    protocol:player.protocol,used:[],chosen:null,nextBlessing:null,match:null};
    player.startPoints=points;
    this.waiting=null;await this.startMatch(player,bot);
   }catch(error){console.error('Bot matchmaking unavailable',error);}
@@ -148,7 +153,7 @@ export class PvpLobby {
    }else send(player.ws,{type:'ping'});
   }
  }
- clearTimers(match){clearTimeout(match.selectTimer);clearTimeout(match.readyTimer);clearTimeout(match.botTimer);match.selectTimer=null;match.readyTimer=null;match.botTimer=null}
+ clearTimers(match){clearTimeout(match.combatLoadTimer);match.combatLoadTimer=null;clearInterval(match.combatTimer);match.combatTimer=null;clearTimeout(match.selectTimer);clearTimeout(match.readyTimer);clearTimeout(match.botTimer);match.selectTimer=null;match.readyTimer=null;match.botTimer=null}
  drop(player){
   if(this.sockets.get(player.uid)!==player)return;
   this.sockets.delete(player.uid);
@@ -204,7 +209,12 @@ export class PvpLobby {
   const roundStarter=starterForRound(match.initiative?.starter??0,match.round);
   const blessings=[a.nextBlessing??null,b.nextBlessing??null];
    a.nextBlessing=null;b.nextBlessing=null;
+   if(match.protocol===2){this.prepareCombat(match,blessings);return;}
    const result=resolveDuelFromStarter(a.chosen,b.chosen,roundStarter,undefined,blessings);
+   this.completeRound(match,result,roundStarter);
+ }
+ completeRound(match,result,roundStarter){
+   const [a,b]=match.players;
    for(const player of [a,b]){
     const divine=OLYMPUS_HEROES[player.chosen?.hero];
     if(divine&&player.chosen.skillId===divine.skillId)player.nextBlessing={skillId:divine.skillId,...divine.blessing};
@@ -224,6 +234,42 @@ export class PvpLobby {
   },180000);
   a.chosen=null;b.chosen=null;
   for(const p of match.players)if(p.isBot)this.ready(p);
+ }
+ combatInput(player,data){
+  const match=player.match;if(!match?.combat||match.awaiting)return;
+  const side=match.players.indexOf(player);
+  const accepted=match.combat.input(side,data,Date.now());
+  send(player.ws,{type:'combat_ack',matchId:match.id,round:match.round,seq:data.seq,accepted});
+ }
+ prepareCombat(match,blessings){
+  match.combat=null;match.combatLoading=new Set(match.players.filter(p=>!p.isBot).map(p=>p.uid));match.combatBlessings=blessings;
+  match.players.forEach((p,i)=>send(p.ws,{type:'combat_prepare',protocol:2,matchId:match.id,round:match.round,selfIndex:i,cards:match.players.map(q=>q.chosen)}));
+  // Failed asset loads must not charge a loss or award a farming reward.
+  match.combatLoadTimer=setTimeout(()=>{if(this.matches.has(match.id)&&match.combatLoading?.size)this.finish(match,'combat_loading_timeout');},90000);
+ }
+ combatReady(player,data){
+  const match=player.match;
+  if(!match||!this.matches.has(match.id)||match.protocol!==2||data.matchId!==match.id||data.round!==match.round||!match.combatLoading?.has(player.uid))return;
+  match.combatLoading.delete(player.uid);
+  if(match.combatLoading.size===0){clearTimeout(match.combatLoadTimer);match.combatLoadTimer=null;match.combatLoading=null;this.startCombat(match,match.combatBlessings);match.combatBlessings=null;}
+ }
+ startCombat(match,blessings){
+  for(const p of match.players)p.combatEventCursor=0;
+  const now=Date.now();match.combat=new OnlineDuel({matchId:match.id,round:match.round,cards:match.players.map(p=>p.chosen),now,blessings});
+  this.tickCombat(match,now);match.combatTimer=setInterval(()=>this.tickCombat(match,Date.now()),100);
+ }
+ tickCombat(match,now){
+   if(!this.matches.has(match.id)||match.awaiting)return;
+   match.combat.advance(now);
+   for(let i=0;i<2;i++){
+    const p=match.players[i];if(p.isBot)match.combat.botAction(i,p.points??0,now);
+    send(p.ws,match.combat.snapshot(i,p.combatEventCursor??0));p.combatEventCursor=match.combat.engine.serial;
+   }
+   if(match.combat.engine.state==='finished'){
+    clearInterval(match.combatTimer);match.combatTimer=null;
+    const d=match.combat.engine;
+    this.completeRound(match,{winner:d.winner,log:[],startHp:d.players.map(p=>p.maxHp),maxHp:d.players.map(p=>p.maxHp),hp:d.players.map(p=>p.hp)},starterForRound(match.initiative?.starter??0,match.round));
+   }
  }
  ready(player){
   const match=player.match;

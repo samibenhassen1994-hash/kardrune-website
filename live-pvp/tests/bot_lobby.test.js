@@ -140,3 +140,30 @@ test('three real rounds place all nine distinct drawn cards in both graveyards',
  assert.deepEqual(buildHand(a.deck,a.used),[]);
  lobby.ready(a);lobby.ready(b);await Promise.all(jobs);
 });
+
+for(const cpu of [false,true])test(`online protocol completes sequential duels with ${cpu?'CPU':'two humans'}`,async t=>{
+ const {lobby,a,human,jobs,writes}=setup(t);a.protocol=2;
+ let b;if(cpu){await lobby.matchBot(a);b=a.match.players[1];}else{b=human('b');b.protocol=2;lobby.sockets.set('b',b);await lobby.startMatch(a,b);}
+ const match=a.match;assert.equal(match.protocol,2);
+ for(let round=1;round<=3&&lobby.matches.has(match.id);round++){
+  lobby.play(a,buildHand(a.deck,a.used)[0].id);lobby.play(b,buildHand(b.deck,b.used)[0].id);
+  assert.equal(match.combat,null);
+  lobby.combatReady(a,{matchId:match.id,round:round+1});assert.equal(match.combat,null);
+  lobby.combatReady(a,{matchId:match.id,round});
+  if(!cpu){assert.equal(match.combat,null);lobby.combatReady(b,{matchId:match.id,round});}
+  assert.ok(match.combat);const start=match.combat.startedAt;
+  for(let ms=100;ms<=60000&&!match.awaiting;ms+=100)lobby.tickCombat(match,start+ms);
+  assert.ok(match.awaiting);assert.equal(a.used.length,round*3);assert.equal(b.used.length,round*3);
+  const state=a.ws.messages.filter(m=>m.type==='combat_state').at(-1);assert.equal(state.state,'finished');assert.equal(state.protocol,2);
+  lobby.ready(a);if(!cpu)lobby.ready(b);
+ }
+ await Promise.all(jobs);assert.equal(lobby.matches.size,0);
+ assert.equal(writes.filter(w=>w.sql.includes(cpu?'INSERT INTO pvp_bot_history':'INSERT INTO pvp_live_history')).length,1);
+});
+
+test('online asset loading timeout is void and cannot create a rewarded win',async t=>{
+ const {lobby,a,human,jobs}=setup(t),b=human('b');a.protocol=2;b.protocol=2;lobby.sockets.set('b',b);await lobby.startMatch(a,b);
+ const match=a.match;lobby.play(a,buildHand(a.deck,a.used)[0].id);lobby.play(b,buildHand(b.deck,b.used)[0].id);
+ a.lastSeen=b.lastSeen=Date.now()+100000;t.mock.timers.tick(90001);await Promise.all(jobs);
+ assert.equal(lobby.matches.size,0);for(const p of [a,b]){const e=p.ws.messages.find(m=>m.type==='finished');assert.equal(e.reason,'combat_loading_timeout');assert.equal(e.reward,0);assert.equal(e.winner,'draw');}
+});

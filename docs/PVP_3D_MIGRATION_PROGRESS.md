@@ -28,3 +28,24 @@
 ## Recovery validation
 19 recovered Node suites/tests passed, including 108 complete authoritative legacy duels and all 36 skills. Updated two obsolete test assumptions (Lira is now present; skill-duel path defaults to repository source). No online integration claimed yet.
 
+
+## Server and replica checkpoint (2026-12-01)
+- Added feature-gated protocol 2 lobby path (PVP_COMBAT3D_ENABLED must explicitly equal true; absent/false preserves legacy protocol).
+- OnlineDuel uses verified card stats, cryptographic server RNG, wall-clock progression, sequenced/rate-limited intents and inherited blessings scoped per round.
+- Existing three-round draw/graveyard/result persistence reused. Tests complete both human/human and human/CPU matches.
+- Added combat_prepare/combat_ready handshake: no combat clock before both renderers report ready; 90-second asset timeout yields void result without rewards.
+- Added presentation-only OnlineReplica with self/opponent mapping, stale-round rejection, event deduplication and intent-only commands.
+- Existing realtime renderer now accepts an optional authoritative replica context; demo settings cannot override it and local combat stepping is disabled in this mode.
+- Validation: 90 Node tests passed before loading handshake; 23 targeted tests passed after handshake. Full final count recorded in commit validation below.
+
+### Exact remaining work — NOT production ready
+1. Wire combat_prepare/state/ack into Flutter socket events, coordinator, iframe bridge and viewer online mode (optional renderer context is not yet invoked).
+2. Server-approved animation timings and D20 starter behavior: current online engine still uses simultaneous automatic cadence and default impact timings.
+3. Reconnect grace/snapshot restore and Durable Object lifecycle recovery.
+4. Populate round summary from realtime events (current experimental round log empty).
+5. Verify all demo skill adaptations against requested live semantics; renderer alias mapping and mobile asset optimization.
+6. Oversized GLBs still exceed Pages file limit. Do not deploy this checkpoint.
+7. Flutter analyze/build, live two-client/CPU and mobile tests remain outstanding.
+
+No production deployment, database mutation, main merge or push performed. Original source checkouts untouched.
+- Final checkpoint validation: 91 Node tests passed, zero failures; node syntax check of realtime-controller passed; git diff --check passed.

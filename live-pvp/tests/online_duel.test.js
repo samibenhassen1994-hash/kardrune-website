@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {OnlineDuel} from '../src/online_duel.js';
+const cards=[{id:'sam:1',hero:'sam',stage:1,attack:25,crit:0,skillId:'C1'},{id:'zeus:3',hero:'zeus',stage:3,attack:60,crit:8,skillId:'D1'}];
+const make=()=>new OnlineDuel({matchId:'m',round:1,cards,now:1000,random:()=>.99});
+test('online duel uses verified card stats and never leaks RNG',()=>{const d=make(),s=d.snapshot(0);assert.deepEqual(s.players.map(p=>p.maxHp),[240,430]);assert.equal(s.cards[0].attack,25);assert.equal(JSON.stringify(s).includes('seed'),false);assert.throws(()=>new OnlineDuel({matchId:'m',round:1,cards:[{...cards[0],attack:99},cards[1]],now:0}));});
+test('input binds match, round, sequence and action; rejects cooldown replay and client stats',()=>{const d=make();const msg={matchId:'m',round:1,seq:1,action:'guard'};assert.equal(d.input(0,msg,1000),true);assert.equal(d.input(0,msg,1000),false);assert.equal(d.input(0,{...msg,seq:2},1000),false);assert.equal(d.input(0,{...msg,seq:3,round:2},1000),false);assert.equal(d.input(0,{...msg,seq:4,action:'dodge',attack:999},1000),false);assert.equal(d.input(0,{...msg,seq:5,action:'dodge'},1000),true);});
+test('server wall clock continues without client messages and terminates at 60 seconds',()=>{const d=make();d.advance(61000);assert.equal(d.engine.state,'finished');assert.ok(d.snapshot(1).players.every(p=>p.hp>=0));assert.equal(d.input(0,{matchId:'m',round:1,seq:1,action:'attack'},62000),false);});
+test('inherited blessings apply to one duel without changing saved cards',()=>{const original=structuredClone(cards);const d=new OnlineDuel({matchId:'m',round:2,cards,now:1000,blessings:[{skillId:'D1',type:'attack_pct',value:15},null],random:()=>.99});assert.equal(d.engine.players[0].attack,28);assert.deepEqual(cards,original);assert.equal(make().engine.players[0].attack,25);});
