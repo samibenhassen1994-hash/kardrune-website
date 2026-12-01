@@ -9,17 +9,22 @@ import {createSkillDirector,SKILL_CINEMATICS} from './skill-cinematics.mjs';
 import {createCombatAudio,animationRate,COMBAT_RATE} from './combat-audio.mjs';
 
 import {Duel} from './duel-state.mjs';
+import {captureRestRig} from './motion-library.mjs';
 
 const $=id=>document.getElementById(id);
 
 export async function mount(){
 
  const canvas=document.querySelector('canvas'),stage=document.querySelector('.arena');
- const roster={neris:['Neris','Neris.glb',3.25],nyra:['Nyra','Nyra.glb',3.15],poseidon:['Poseidone','Poseidon.glb',3.8],apollo:['Apollo','Apollo.glb',3.7],ares:['Ares','Ares.glb?v=60fps',3.7],atena:['Atena','Athena.glb',3.4],ade:['Ade','Hades.glb',3.8],zeus:['Zeus','ZeusCombat.glb',4.15],sam:['Sam','SamCombat.glb?v=20261127-new',3.1]};
+ const roster={aria:['Aria','Aria.glb',3.3],dren:['Dren','Dren.glb',3.3],kael:['Kael','Kael.glb',3.4],lira:['Lira','Lira.glb',3.2],rhea:['Rhea','Rhea.glb',3.3],tor:['Tor','Tor.glb',3.5],neris:['Neris','Neris.glb',3.25],nyra:['Nyra','Nyra.glb',3.15],poseidon:['Poseidone','Poseidon.glb',3.8],apollo:['Apollo','Apollo.glb',3.7],ares:['Ares','Ares.glb?v=60fps',3.7],atena:['Atena','Athena.glb',3.4],ade:['Ade','Hades.glb',3.8],zeus:['Zeus','ZeusCombat.glb',4.15],sam:['Sam','SamCombat.glb?v=20261127-new',3.1]};
  const params=new URLSearchParams(location.search);
+ const realtimeMode=params.get('mode')==='realtime';let realtime=null,disposeTeamEnvironment=null;
  if(params.get('embedded')==='1'){document.querySelector('header').hidden=true;$('back-game').hidden=true;}
  const pick=(key,fallback)=>Object.hasOwn(roster,params.get(key))?params.get(key):fallback;
- const ids={hero:pick('hero','atena'),zeus:pick('opponent','zeus')};
+ const teamMode=realtimeMode&&params.get('format')!=='duel';
+ const teamSelection=teamMode?await (await import('./team-selection.mjs')).chooseTeam(roster):null;
+ const ids=teamSelection?.ids||{hero:pick('hero','atena'),zeus:pick('opponent','zeus')};
+ if(teamMode)document.body.classList.add('team-mode');
  const game=new Duel(ids);
  const label=id=>roster[ids[id]][0];
  for(const [select,slot,key] of [['left','hero','hero'],['right','zeus','opponent']]){
@@ -33,7 +38,7 @@ export async function mount(){
   ['Cast6','Fiamma sacra',0xff9237],['Cast7','Impulso celeste',0xad9cff],
   ['Cast8','Lampo dorato',0xffeb98]
  ];
- const choices={neris:[['Attack','Dardo spirituale'],['SpiritBond','Richiamo dello spirito']],nyra:[['Attack','Calcio circolare'],['FlowerDance','Danza floreale']],poseidon:[['Attack','Attacco del tridente'],['SovereignTide','Marea Sovrana']],apollo:[['Attack','Dardo di luce'],['HealingLight','Luce Guaritrice']],ares:[['Attack','Attacco normale'],['WarFury','Furia di Guerra'],['Crouch_and_Step_Back','Passo evasivo'],['Jump_with_Arms_and_Legs_Open','Assalto in salto']],atena:spells,ade:[['Attack','Attacco normale'],['ShadowPact','Patto delle Ombre']],zeus:[['Attack','Colpo fisico'],['DivineJudgment','Giudizio Divino']],sam:[['Attack','Colpo fisico'],['C1','Colpo preciso'],['C2','Pelle dura'],['C3','Resistenza'],['C4','Tenacia'],['C5','Mira stabile']]};
+ const choices={aria:[['Attack','Attacco']],dren:[['Attack','Attacco']],kael:[['Attack','Attacco']],lira:[['Attack','Attacco']],rhea:[['Attack','Attacco']],tor:[['Attack','Attacco']],neris:[['Attack','Dardo spirituale'],['SpiritBond','Richiamo dello spirito']],nyra:[['Attack','Calcio circolare'],['FlowerDance','Danza floreale']],poseidon:[['Attack','Attacco del tridente'],['SovereignTide','Marea Sovrana']],apollo:[['Attack','Dardo di luce'],['HealingLight','Luce Guaritrice']],ares:[['Attack','Attacco normale'],['WarFury','Furia di Guerra'],['Crouch_and_Step_Back','Passo evasivo'],['Jump_with_Arms_and_Legs_Open','Assalto in salto']],atena:spells,ade:[['Attack','Attacco normale'],['ShadowPact','Patto delle Ombre']],zeus:[['Attack','Colpo fisico'],['DivineJudgment','Giudizio Divino']],sam:[['Attack','Colpo fisico'],['C1','Colpo preciso'],['C2','Pelle dura'],['C3','Resistenza'],['C4','Tenacia'],['C5','Mira stabile']]};
  const selected=Object.fromEntries(Object.keys(ids).map(slot=>[slot,choices[ids[slot]][0][0]]));
  let displayedTurn;
  const hintFor=id=>ids[id]==='poseidon'?'Marea Sovrana: +16 al primo attacco, −30% al primo colpo subito.':ids[id]==='apollo'?'Luce Guaritrice: cura fino a 45 PS dopo il primo colpo subito, se sopravvive.':ids[id]==='ares'?'Furia di Guerra: +12% ATK e +15 danni al primo attacco.':ids[id]==='ade'?'Patto delle Ombre recupera il 12% del danno diretto inflitto.':'Scegli un’abilità sotto Attacco, oppure para.';
@@ -53,7 +58,7 @@ export async function mount(){
 
  const flash=new T.PointLight(0x74ceff,0,14);flash.position.set(1,3,1);scene.add(flash);
 
- const cinematic=Object.values(ids).includes('zeus')?createSkillDirector({scene,camera,renderer,stage}):null;
+ const cinematic=!realtimeMode&&Object.values(ids).includes('zeus')?createSkillDirector({scene,camera,renderer,stage}):null;
  const sfx=createCombatAudio(document.querySelector('.utilities'),stage);
  const fighters={},companions={};let companionTime=0;let intro=null,walkData=null;let preview=0;let active=null,disposed=false,raf=0,last=0,fxTime=0,bolts=new T.Group();scene.add(bolts);
 
@@ -65,7 +70,7 @@ export async function mount(){
 
  function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,Math.sqrt(1400000/(w*h))));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();frameCamera();cinematic?.rebase();}
 
- function frameCamera(){if(fighters.hero)fighters.hero.model.visible=!focused;if(focused){camera.position.set(3.7,3.7,6.0);camera.lookAt(1.35,2.95,0);}else{const mobile=camera.aspect<1;camera.position.set(0,mobile?7.4:6.5,mobile?16.4:12.5);camera.lookAt(0,1.85,0);}camera.updateProjectionMatrix();}
+ function frameCamera(){if(teamMode){camera.position.set(camera.aspect<1?-24:-18,camera.aspect<1?21:16,camera.aspect<1?25:19);camera.lookAt(.6,1.7,0);camera.updateProjectionMatrix();return;}if(fighters.hero)fighters.hero.model.visible=!focused;if(focused){camera.position.set(3.7,3.7,6.0);camera.lookAt(1.35,2.95,0);}else{const mobile=camera.aspect<1;camera.position.set(0,mobile?12:10.8,mobile?21:16.8);camera.lookAt(0,1.85,0);}camera.updateProjectionMatrix();}
 
  const observer=new ResizeObserver(resize);observer.observe(stage);
 
@@ -76,11 +81,11 @@ export async function mount(){
  function clipDuration(id,name){
   return fighters[id].actions[name].getClip().duration/clipSpeed(id,name);
  }
- function play(id,name,fade=0){const f=fighters[id];if(!f)return;if(name==='Idle'&&(id!==game.turn||!f.actions.Idle))name='Waiting';
+ function play(id,name,fade=0){const f=fighters[id];if(!f)return;if(name==='Idle'&&(!realtimeMode&&id!==game.turn||!f.actions.Idle))name='Waiting';
 
   const next=f.actions[name],loop=['Idle','Waiting','Walking'].includes(name);if(fade){for(const action of Object.values(f.actions))if(action.isRunning())action.fadeOut(fade);}else f.mixer.stopAllAction();next.reset().setEffectiveTimeScale(clipSpeed(id,name)).setLoop(loop?T.LoopRepeat:T.LoopOnce,loop?Infinity:1);next.clampWhenFinished=!loop;if(fade)next.fadeIn(fade);next.play();f.current=name;document.body.dataset[id+'Clip']=name;document.body.dataset[id+'Rate']=String(clipSpeed(id,name));}
 
- function ui(){const busy=!!intro||preview>0||!!active||!fighters.zeus||!fighters.hero;const end=!!game.winner;
+ function ui(){if(realtimeMode)return;const busy=!!intro||preview>0||!!active||!fighters.zeus||!fighters.hero;const end=!!game.winner;
 
   for(const id of ['hero','zeus']){$(id+'-hp').textContent=`${game.hp[id]} / ${game.maximum(id)}`;$(id+'-bar').style.width=(100*game.hp[id]/(game.maximum(id)))+'%';$(id+'-card').classList.toggle('active',game.turn===id&&!end);}
 
@@ -163,15 +168,15 @@ export async function mount(){
  function beginIntro(){
   if(!fighters.hero||!fighters.zeus)return;
   focused=false;frameCamera();
-  intro={time:0,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?.6:3.2/COMBAT_RATE,near:camera.position.clone(),far:new T.Vector3(0,12,27)};
-  for(const [id,f] of Object.entries(fighters)){f.model.visible=true;f.model.position.x=f.baseX+(id==='hero'?-4.6:4.6);if(f.actions.Walking)play(id,'Walking');else f.mixer.stopAllAction();}
+  intro={time:0,duration:matchMedia('(prefers-reduced-motion: reduce)').matches?.6:3.2/COMBAT_RATE,near:camera.position.clone(),far:teamMode?camera.position.clone().multiplyScalar(1.25):new T.Vector3(0,12,27)};
+  for(const [id,f] of Object.entries(fighters)){f.model.visible=true;f.model.position.x=f.baseX+(f.baseX<0?-4.6:4.6);if(f.actions.Walking)play(id,'Walking');else f.mixer.stopAllAction();}
   $('announcement').textContent=label('hero')+'  VS  '+label('zeus');ui();
  }
  function updateIntro(dt){
   intro.time+=dt;const t=Math.min(1,intro.time/intro.duration),smooth=t*t*(3-2*t);
   camera.position.copy(intro.far).lerp(intro.near,smooth);camera.lookAt(0,1.85,0);
   for(const [id,f] of Object.entries(fighters)){
-   f.model.position.x=f.baseX+(id==='hero'?-4.6:4.6)*(1-t);
+   f.model.position.x=f.baseX+(f.baseX<0?-4.6:4.6)*(1-t);
    if(!f.actions.Walking){
     const frame=walkData.frames[Math.floor(intro.time*walkData.fps*COMBAT_RATE)%walkData.frames.length];
     for(const b of f.walkBones){if(!frame[b.key])continue;const q=basisQ.clone().multiply(new T.Quaternion().fromArray(frame[b.key])).multiply(basisQ.clone().invert());
@@ -192,8 +197,8 @@ export async function mount(){
  function updateCompanions(dt){
   companionTime+=dt;
   for(const [slot,spirit] of Object.entries(companions)){
-    const f=fighters[slot];spirit.visible=f.model.visible&&(!game.winner||game.winner===slot);
-    spirit.position.set(f.model.position.x+(slot==='hero'?-.82:.82),.85+Math.sin(companionTime*2)*.065,f.model.position.z+.7);
+    const f=fighters[slot];spirit.visible=f.model.visible&&(realtimeMode?f.companionVisible!==false:!game.winner||game.winner===slot);
+    spirit.position.set(f.model.position.x+(f.baseX<0?-.82:.82),.85+Math.sin(companionTime*2)*.065,f.model.position.z+.7);
     spirit.rotation.y=f.baseYaw;
   }
  }
@@ -203,6 +208,7 @@ export async function mount(){
 
   for(const f of Object.values(fighters))f.mixer.update(dt);
   if(intro)updateIntro(dt);
+  if(realtime){realtime.draw(dt);updateCompanions(dt);art?.update(fighters);renderer.render(scene,camera);raf=requestAnimationFrame(tick);return;}
 
   flare.visible=false;tide.visible=false;
   if(preview>0){const f=fighters[game.turn];const len=clipDuration(game.turn,f.current);spellEffect(f.current,len-preview,len*.45,game.turn);}
@@ -248,7 +254,7 @@ export async function mount(){
 
  function visibility(){sfx.visibility();cancelAnimationFrame(raf);last=0;if(!document.hidden&&!disposed)raf=requestAnimationFrame(tick);}
 
- function dispose(){if(disposed)return;sfx.dispose();cinematic?.dispose();art?.dispose();disposed=true;abort.abort();cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',pageHide);window.removeEventListener('pageshow',pageShow);for(const f of Object.values(fighters)){f.mixer.stopAllAction();f.mixer.uncacheRoot(f.model);}free(scene);renderer.dispose();renderer.forceContextLoss();}
+ function dispose(){if(disposed)return;realtime?.dispose();disposeTeamEnvironment?.();sfx.dispose();cinematic?.dispose();art?.dispose();disposed=true;abort.abort();cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',pageHide);window.removeEventListener('pageshow',pageShow);for(const f of Object.values(fighters)){f.mixer.stopAllAction();f.mixer.uncacheRoot(f.model);}free(scene);renderer.dispose();renderer.forceContextLoss();}
 
  function pageHide(e){sfx.reset();if(e.persisted){cancelAnimationFrame(raf);last=0;}else dispose();}
 
@@ -271,17 +277,19 @@ export async function mount(){
 
   walkData=await fetch('entrance-walk.json',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Camminata non disponibile');return r.json();});
   const arena=await new GLTFLoader().loadAsync('RoyalArena.glb');scene.add(arena.scene);art?.arena(arena.scene);
+  if(teamMode)disposeTeamEnvironment=(await import('./team-environment.mjs')).addTeamEnvironment(scene,arena.scene);
   $('focus').textContent='OSSERVA '+label('zeus');
-  for(const [id,x,rotation] of [['hero',-1.55,Math.PI/2],['zeus',1.4,-Math.PI/2]]){
+  const placements=teamMode?Object.keys(ids).map((id,i)=>[id,i<3?-2.2:2.2,i<3?Math.PI/2:-Math.PI/2,(i%3-1)*3.6]):[['hero',realtimeMode?-2.2:-1.55,Math.PI/2,0],['zeus',realtimeMode?2.2:1.4,-Math.PI/2,0]];
+  for(const [id,x,rotation,z] of placements){
    const [,url,height]=roster[ids[id]];
    const response=await fetch(url,{signal:abort.signal});if(!response.ok)throw Error(`Asset ${id}: HTTP ${response.status}`);
 
    const gltf=await new GLTFLoader().parseAsync(await response.arrayBuffer(),location.href);if(disposed){free(gltf.scene);return;}
 
-   const model=gltf.scene;art?.characters(model);
+   const model=gltf.scene;const rig=realtimeMode?captureRestRig(model):null;art?.characters(model);
    // Scale the body independently of the removable sword.
    const body=model.getObjectByName('Mesh_0') || model;
-   const box=new T.Box3().setFromObject(body);model.scale.setScalar(height/(box.max.y-box.min.y));model.position.set(x,-box.min.y*model.scale.x,0);model.rotation.y=rotation;scene.add(model);
+   const box=new T.Box3().setFromObject(body);model.scale.setScalar(height/(box.max.y-box.min.y));model.position.set(x,-box.min.y*model.scale.x,z);model.rotation.y=rotation;scene.add(model);
 
    const mixer=new T.AnimationMixer(model),actions={};for(const c of gltf.animations)actions[c.name]=mixer.clipAction(c);
 
@@ -291,7 +299,7 @@ export async function mount(){
    const rootQ=model.getWorldQuaternion(new T.Quaternion()).invert();
    model.traverse(b=>{if(!b.isBone)return;const key=b.name.toLowerCase().replace('mixamorig','').replace(/^[:_]+/,'');const aliases={body:'spine2',arml:'leftarm',armr:'rightarm',wristl:'leftforearm',wristr:'rightforearm',legl:'leftupleg',legr:'rightupleg'};
     walkBones.push({bone:b,key:aliases[key]||key,local:b.quaternion.clone(),rest:rootQ.clone().multiply(b.getWorldQuaternion(new T.Quaternion()))});});
-   fighters[id]={model,mixer,actions,hands,walkBones,baseX:x,baseYaw:rotation};play(id,'Idle');
+   fighters[id]={model,mixer,actions,hands,walkBones,rig,baseX:x,baseZ:z,baseYaw:rotation};play(id,'Idle');
    if(ids[id]==='neris'){
     const spiritAsset=await new GLTFLoader().loadAsync('NerisSpirit.glb');
     if(disposed){free(spiritAsset.scene);return;}
@@ -305,6 +313,7 @@ export async function mount(){
   }
 
   await Promise.all([cinematic?.preload('DivineJudgment'),sfx.preload()]);
+  if(realtimeMode){const {mountRealtime}=await import(teamMode?'./team-controller.mjs':'./realtime-controller.mjs');realtime=await mountRealtime({teamSelection,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
   if(disposed)return;
   updateCompanions(0);$('loading').hidden=true;document.body.dataset.ready='true';resize();
   if(params.get('review')==='1'){
@@ -314,9 +323,11 @@ export async function mount(){
     document.body.dataset.review='ready';raf=requestAnimationFrame(tick);
     const meshes=[];scene.traverse(o=>{if(o.isMesh)meshes.push(o);});
     window.arenaReview={groundHits:new T.Raycaster(new T.Vector3(-1.55,5,0),new T.Vector3(0,-1,0)).intersectObject(arena.scene,true).map(h=>h.point.y).slice(0,5),triangles:meshes.reduce((sum,o)=>sum+(o.geometry.index?.count??o.geometry.attributes.position.count)/3,0),calls:renderer.info.render.calls,renderTriangles:renderer.info.render.triangles,programs:renderer.info.programs.length,characterMaterials:Object.fromEntries(Object.entries(fighters).map(([id,f])=>{const types=new Set();f.model.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))types.add(m.type);});return[id,[...types]];}))};
-  }else{beginIntro();ui();raf=requestAnimationFrame(tick);}
+  }else{if(!realtimeMode)beginIntro();ui();raf=requestAnimationFrame(tick);}
 
  }catch(e){if(disposed)return;$('loading').hidden=false;$('loading').textContent='Impossibile caricare i personaggi. Ricarica la pagina.';console.error(e);dispose();}
 
 }
+
+
 

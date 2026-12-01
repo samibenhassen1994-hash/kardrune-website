@@ -1,0 +1,240 @@
+{
+  "version": 2,
+  "skills": {
+    "C1": {
+      "motionId": "motion_89b3b856e2c712fa3581",
+      "target": "self",
+      "effect": "light_charge_01",
+      "effectSize": 5,
+      "impactSound": "light_cast"
+    },
+    "C2": {
+      "effect": "light_shield_01",
+      "effectSize": 6,
+      "impactSound": "light_impact",
+      "castSound": "light_cast",
+      "impactGain": 0.6,
+      "castGain": 0.4,
+      "motionId": "motion_ce4fa7a9ae63ec0a5181"
+    },
+    "C3": {
+      "effect": "poison_aura_01",
+      "castSound": "charge",
+      "effectSize": 6,
+      "impactSound": "poison_cast",
+      "motionId": "motion_c02c6697c74b2e68574d"
+    },
+    "C4": {
+      "impactSound": "fire_cast",
+      "castSound": "aura_loop",
+      "effectSize": 5.5,
+      "motionId": "motion_aa8d2331f52776c4ff8a"
+    },
+    "C5": {
+      "effect": "wind_aura_01",
+      "effectSize": 7,
+      "castSound": "dark_cast",
+      "motionId": "motion_ce4fa7a9ae63ec0a5181"
+    },
+    "N1": {
+      "motionId": "motion_c16f218a60d134a57e08",
+      "effect": "light_aura_01",
+      "effectSize": 7,
+      "castSound": "ice_cast",
+      "impactSound": "ice_impact"
+    },
+    "N2": {
+      "effectSize": 7,
+      "motionId": "motion_89b3b856e2c712fa3581",
+      "impactGain": 0.6,
+      "castGain": 0.4
+    },
+    "N3": {
+      "motionId": "motion_6035b7622dae88937faf",
+      "target": "self",
+      "effect": "wind_aura_01",
+      "effectSize": 7,
+      "impactSound": "lightning_01"
+    },
+    "N4": {
+      "motionId": "motion_46ce26d48f498caedad9",
+      "effect": "wind_vortex_03",
+      "effectSize": 7,
+      "target": "self",
+      "castGain": 0.6
+    },
+    "N5": {
+      "effect": "poison_charge_01",
+      "effectSize": 5.5,
+      "motionId": "motion_fd178bfc5f93bade3b4e"
+    },
+    "R1": {
+      "effect": "dark_charge_01",
+      "effectSize": 6.5,
+      "impactSound": "light_cast",
+      "motionId": "motion_bd2e5353245477d86b7a"
+    },
+    "R2": {
+      "effect": "light_column_01",
+      "effectSize": 7,
+      "castSound": "light_travel_loop",
+      "impactSound": "heal_01",
+      "motionId": "motion_bb91d53e831444a186ed"
+    },
+    "R3": {
+      "effect": "ice_shield_01",
+      "effectSize": 6,
+      "motionId": "motion_6e36e61a20835a9f00de"
+    },
+    "R4": {
+      "effectSize": 4.5,
+      "motionId": "motion_bd3e2bd78d8a19e38fe9"
+    },
+    "R5": {
+      "effect": "dark_projectile_01",
+      "target": "target",
+      "effectSize": 4,
+      "castSound": "dark_cast",
+      "motionId": "motion_b2fdb7906fd6549ba888"
+    },
+    "E1": {
+      "effect": "wind_impact_02",
+      "effectSize": 4.5,
+      "motionId": "motion_7a1f86b8d94da22444a6"
+    },
+    "E2": {
+      "effect": "fire_shield_01",
+      "effectSize": 6.5,
+      "castSound": "fire_cast"
+    },
+    "E3": {
+      "effect": "rock_charge_01",
+      "target": "self",
+      "effectSize": 5.5,
+      "castSound": "dark_travel_loop",
+      "impactSound": "fire_cast",
+      "motionId": "motion_7a1f86b8d94da22444a6"
+    },
+    "E4": {
+      "effect": "dark_projectile_02",
+      "effectSize": 4.5,
+      "impactSound": "dark_impact",
+      "motionId": "motion_bd2e5353245477d86b7a"
+    },
+    "E5": {
+      "effect": "fire_projectile_01",
+      "target": "target",
+      "impactSound": "fire_impact",
+      "motionId": "motion_bd2e5353245477d86b7a"
+    },
+    "L1": {
+      "effect": "dark_impact_02",
+      "effectSize": 5,
+      "motionId": "motion_dc1e18cd6b1024e91cd9"
+    },
+    "L2": {
+      "effect": "light_impact_01",
+      "effectSize": 5,
+      "impactSound": "thunder_impact",
+      "motionId": "motion_bd2e5353245477d86b7a"
+    },
+    "L3": {
+      "effect": "dark_slash_01",
+      "motionId": "motion_7a1f86b8d94da22444a6"
+    },
+    "L4": {
+      "motionId": "motion_aa775a01b5df2f1ad7f2",
+      "effect": "thunder_impact_02",
+      "impactSound": "lightning_03",
+      "impactGain": 0.6
+    },
+    "L5": {
+      "effect": "ice_projectile_01",
+      "effectSize": 6,
+      "volume": 1,
+      "motionId": "motion_dc1e18cd6b1024e91cd9"
+    },
+    "U1": {
+      "effect": "thunder_strike_02",
+      "effectSize": 6,
+      "impactGain": 0.6,
+      "motionId": "motion_31dade7a557d1477b869"
+    },
+    "U2": {
+      "effect": "fire_charge_01",
+      "effectSize": 5,
+      "motionId": "motion_615bd60b99a3a197a2c4",
+      "impactSound": "slash",
+      "castGain": 0.6
+    },
+    "U3": {
+      "effect": "dark_projectile_03",
+      "motionId": "motion_615bd60b99a3a197a2c4",
+      "effectSize": 4.5
+    },
+    "U4": {
+      "motionId": "motion_615bd60b99a3a197a2c4",
+      "effect": "ice_shield_01",
+      "effectSize": 6,
+      "castGain": 0.44,
+      "impactGain": 0.5,
+      "impactSound": "ice_spell_03"
+    },
+    "D1": {
+      "motionId": "motion_31dade7a557d1477b869",
+      "volume": 1,
+      "effectSize": 7,
+      "castGain": 0.3,
+      "impactGain": 0.6
+    },
+    "D2": {
+      "effect": "water_impact_01",
+      "target": "target",
+      "motionId": "motion_c76f1332dd99f314a131"
+    },
+    "D3": {
+      "target": "target",
+      "effect": "dark_impact_01",
+      "motionId": "motion_615bd60b99a3a197a2c4",
+      "effectSize": 5
+    },
+    "D4": {
+      "effect": "light_column_02",
+      "target": "target",
+      "effectSize": 5
+    },
+    "D5": {
+      "motionId": "motion_615bd60b99a3a197a2c4",
+      "target": "target",
+      "effect": "fire_impact_02",
+      "effectSize": 5
+    },
+    "D6": {
+      "effect": "poison_projectile_01",
+      "impactSound": "poison_cast"
+    }
+  },
+  "characters": {
+    "zeus": {
+      "C1": {
+        "energy": "charge"
+      },
+      "C2": {
+        "energy": "slash"
+      },
+      "C3": {
+        "energy": "poison_impact"
+      },
+      "R3": {
+        "rate": 1.8
+      },
+      "E3": {
+        "energy": "rock_cast"
+      },
+      "D1": {
+        "cutinGain": 1,
+        "rate": 1.75
+      }
+    }
+  }
+}

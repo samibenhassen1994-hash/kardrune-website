@@ -1,0 +1,324 @@
+{
+  "imported": [
+    {
+      "id": "C1",
+      "name": "colpo preciso",
+      "file": "C:\\Users\\samib\\Downloads\\colpo preciso.json"
+    },
+    {
+      "id": "C2",
+      "name": "pelle dura",
+      "file": "C:\\Users\\samib\\Downloads\\pelle dura.json"
+    },
+    {
+      "id": "C3",
+      "name": "resistenza",
+      "file": "C:\\Users\\samib\\Downloads\\resistenza.json"
+    },
+    {
+      "id": "C4",
+      "name": "tenacia",
+      "file": "C:\\Users\\samib\\Downloads\\tenacia.json"
+    },
+    {
+      "id": "C5",
+      "name": "mira stabile",
+      "file": "C:\\Users\\samib\\Downloads\\mira stabile.json"
+    },
+    {
+      "id": "N1",
+      "name": "furia",
+      "file": "C:\\Users\\samib\\Downloads\\furia.json"
+    },
+    {
+      "id": "N2",
+      "name": "veleno",
+      "file": "C:\\Users\\samib\\Downloads\\veleno.json"
+    },
+    {
+      "id": "N3",
+      "name": "Ripicca",
+      "file": "C:\\Users\\samib\\Downloads\\Ripicca.json"
+    },
+    {
+      "id": "N4",
+      "name": "meditazione",
+      "file": "C:\\Users\\samib\\Downloads\\meditazione.json"
+    },
+    {
+      "id": "N5",
+      "name": "colpo indebolente",
+      "file": "C:\\Users\\samib\\Downloads\\colpo indebolente.json"
+    },
+    {
+      "id": "R1",
+      "name": "vampirismo",
+      "file": "C:\\Users\\samib\\Downloads\\vampirismo.json"
+    },
+    {
+      "id": "R2",
+      "name": "schivata",
+      "file": "C:\\Users\\samib\\Downloads\\schivata.json"
+    },
+    {
+      "id": "R3",
+      "name": "scudo arcano",
+      "file": "C:\\Users\\samib\\Downloads\\scudo arcano.json"
+    },
+    {
+      "id": "R4",
+      "name": "sanguinamento",
+      "file": "C:\\Users\\samib\\Downloads\\sanguinamento.json"
+    },
+    {
+      "id": "R5",
+      "name": "punizione",
+      "file": "C:\\Users\\samib\\Downloads\\punizione.json"
+    },
+    {
+      "id": "E1",
+      "name": "doppio colpo",
+      "file": "C:\\Users\\samib\\Downloads\\doppio colpo.json"
+    },
+    {
+      "id": "E2",
+      "name": "barriera runica",
+      "file": "C:\\Users\\samib\\Downloads\\barriera runica.json"
+    },
+    {
+      "id": "E3",
+      "name": "ritorsione",
+      "file": "C:\\Users\\samib\\Downloads\\ritorsione.json"
+    },
+    {
+      "id": "E4",
+      "name": "spacca scudi",
+      "file": "C:\\Users\\samib\\Downloads\\spacca scudi.json"
+    },
+    {
+      "id": "E5",
+      "name": "carica arcana",
+      "file": "C:\\Users\\samib\\Downloads\\carica arcana.json"
+    },
+    {
+      "id": "L1",
+      "name": "maledizione eterna",
+      "file": "C:\\Users\\samib\\Downloads\\maledizione eterna.json"
+    },
+    {
+      "id": "L2",
+      "name": "esecuzione",
+      "file": "C:\\Users\\samib\\Downloads\\esecuzione.json"
+    },
+    {
+      "id": "L3",
+      "name": "sigillo del silenzio",
+      "file": "C:\\Users\\samib\\Downloads\\sigillo del silenzio.json"
+    },
+    {
+      "id": "L4",
+      "name": "sabotaggio",
+      "file": "C:\\Users\\samib\\Downloads\\sabotaggio.json"
+    },
+    {
+      "id": "L5",
+      "name": "congelamento",
+      "file": "C:\\Users\\samib\\Downloads\\congelamento.json"
+    },
+    {
+      "id": "U1",
+      "name": "tempesta runica",
+      "file": "C:\\Users\\samib\\Downloads\\tempesta runica.json"
+    },
+    {
+      "id": "U2",
+      "name": "destino",
+      "file": "C:\\Users\\samib\\Downloads\\destino.json"
+    },
+    {
+      "id": "U3",
+      "name": "fiamma cosmica",
+      "file": "C:\\Users\\samib\\Downloads\\fiamma cosmica.json"
+    },
+    {
+      "id": "U4",
+      "name": "scudo divino",
+      "file": "C:\\Users\\samib\\Downloads\\scudo divino.json"
+    },
+    {
+      "id": "D1",
+      "name": "giudizio divino",
+      "file": "C:\\Users\\samib\\Downloads\\giudizio divino.json"
+    },
+    {
+      "id": "D2",
+      "name": "marea sovrana",
+      "file": "C:\\Users\\samib\\Downloads\\marea sovrana.json"
+    },
+    {
+      "id": "D3",
+      "name": "patto delle ombre",
+      "file": "C:\\Users\\samib\\Downloads\\patto delle ombre.json"
+    },
+    {
+      "id": "D4",
+      "name": "egida della saggezza",
+      "file": "C:\\Users\\samib\\Downloads\\egida della saggezza.json"
+    },
+    {
+      "id": "D5",
+      "name": "furia di guerra",
+      "file": "C:\\Users\\samib\\Downloads\\furia di guerra.json"
+    },
+    {
+      "id": "D6",
+      "name": "luce guaritrice",
+      "file": "C:\\Users\\samib\\Downloads\\luce guaritrice.json"
+    }
+  ],
+  "missing": [
+    "U5"
+  ],
+  "sources": [
+    {
+      "file": "C:\\Users\\samib\\Downloads\\colpo preciso.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\pelle dura.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\resistenza.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\tenacia.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\mira stabile.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\furia.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\veleno.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\Ripicca.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\meditazione.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\colpo indebolente.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\vampirismo.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\schivata.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\scudo arcano.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\sanguinamento.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\punizione.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\doppio colpo.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\barriera runica.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\ritorsione.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\spacca scudi.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\carica arcana.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\maledizione eterna.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\esecuzione.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\sigillo del silenzio.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\sabotaggio.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\congelamento.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\tempesta runica.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\destino.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\fiamma cosmica.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\scudo divino.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\giudizio divino.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\marea sovrana.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\patto delle ombre.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\egida della saggezza.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\furia di guerra.json",
+      "containsAscension": false
+    },
+    {
+      "file": "C:\\Users\\samib\\Downloads\\luce guaritrice.json",
+      "containsAscension": false
+    }
+  ]
+}

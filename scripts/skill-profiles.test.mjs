@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {defaults} from '../idle_flutter/web/combat3d/presentation-config.mjs';
+import {emptyProfiles,resolveProfile,updateProfile,parseProfiles} from '../idle_flutter/web/combat3d/skill-profiles.mjs';
+const r=JSON.parse(readFileSync(new URL('../idle_flutter/web/combat3d/skill-registry.json',import.meta.url)));
+let p=emptyProfiles();p=updateProfile(r,p,'sam','N2','effect','dark_aura_01');
+assert.equal(resolveProfile(r,p,'nyra','N2').effect,'dark_aura_01');
+p=updateProfile(r,p,'sam','N2','animation','Sword_Judgment');assert.equal(resolveProfile(r,p,'sam','N2').animation,'Sword_Judgment');assert.equal(resolveProfile(r,p,'nyra','N2').animation,'');
+p=updateProfile(r,p,'sam','N2','impact',1.35);assert.equal(resolveProfile(r,p,'nyra','N2').impact,1.1);
+assert.equal(parseProfiles(r,JSON.stringify(p)).profiles.characters.sam.N2.animation,'Sword_Judgment');
+assert.throws(()=>updateProfile(r,p,'nyra','N2','animation','Sword_Judgment'));
+const a={...defaults(r,'sam','N2'),animation:'Attack'},b={...a,effect:'dark_aura_01',animation:'Sword_Judgment'};
+const migrated=parseProfiles(r,JSON.stringify({version:1,configs:{'sam:1/N2':a,'sam:2/N2':b}}));assert.equal(migrated.profiles.version,2);assert(migrated.warnings.length);assert.deepEqual(migrated.profiles.migration.legacyConfigs['sam:2/N2'].animation,'Sword_Judgment');assert.equal(resolveProfile(r,migrated.profiles,'sam','N2').animation,'Attack');
+assert.equal(Object.keys(migrated.profiles.characters.sam).length,1);assert(!JSON.stringify(p.characters).includes('sam:'));
+assert.throws(()=>parseProfiles(r,JSON.stringify({version:2,skills:{X1:{}},characters:{}})));
+assert.throws(()=>parseProfiles(r,JSON.stringify({version:2,skills:{},characters:{sam:{N2:{animation:'Cast7'}}}})));
+console.log('PASS shared skill VFX, independent hero movement/timing, no evolution keys, legacy conflicts preserved, strict imports');
