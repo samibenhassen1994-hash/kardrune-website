@@ -1,3 +1,13 @@
+import registry from '../../idle_flutter/web/combat3d/skill-registry.json' with {type:'json'};
+import profiles from '../../idle_flutter/web/combat3d/approved-skill-profiles.json' with {type:'json'};
+import motions from '../../idle_flutter/web/combat3d/motion-catalog.json' with {type:'json'};
+const basicDuration=2/1.75;
+function cardTiming(card){
+ const skill=registry.skills.find(row=>row.id===card.skillId);
+ const config={...skill.presentation,...profiles.skills[card.skillId],...profiles.characters[card.hero]?.[card.skillId]};
+ const motion=motions.clips.find(row=>row.id===config.motionId);
+ return {attack:{duration:basicDuration,impact:basicDuration*.45},skill:{duration:Math.max(config.duration,(motion?.duration??0)/config.rate),impact:config.impact}};
+}
 import {RealtimeDuel} from '../../idle_flutter/web/combat3d/realtime-engine.mjs';
 import {CARD_STAT_LIMITS} from '../../shared/card_stat_limits.js';
 import {OLYMPUS_HEROES,validSkillForCard} from '../../shared/skill_catalog.js';
@@ -6,16 +16,30 @@ export const ONLINE_PROTOCOL=2;
 const secureRandom=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
 // Instantiate only from the lobby's verified grants, never a client payload.
 export class OnlineDuel {
- constructor({matchId,round,cards,now,blessings=[],random=secureRandom,timings=[]}){
+ constructor({matchId,round,cards,now,starter=0,blessings=[],random=secureRandom,timings=null}){
   if(!matchId||!Number.isInteger(round)||round<1||round>3||!Number.isFinite(now)||cards?.length!==2)throw Error('Invalid round');
   for(const c of cards){const cap=CARD_STAT_LIMITS[c.stage];if(!cap||!HEROES.has(c.hero)||c.id!==`${c.hero}:${c.stage}`||!validSkillForCard(c.id,c.skillId,c.stage)||!Number.isInteger(c.attack)||c.attack<1||c.attack>cap.attack[1]||!Number.isInteger(c.crit)||c.crit<0||c.crit>cap.crit[1])throw Error('Invalid verified card');}
   this.matchId=matchId;this.round=round;this.cards=structuredClone(cards);this.startedAt=now;this.lastNow=now;
   this.sequences=[0,0];this.buckets=[{at:now,n:0},{at:now,n:0}];this.events=[];
-  this.engine=new RealtimeDuel(cards.map(c=>({hero:c.hero,skill:c.skillId,hp:[0,240,340,430][c.stage],attack:c.attack,crit:c.crit})),{cpu:false,duration:60},timings);
+  this.engine=new RealtimeDuel(cards.map(c=>({hero:c.hero,skill:c.skillId,hp:[0,240,340,430][c.stage],attack:c.attack,crit:c.crit})),{cpu:false,duration:60},timings??cards.map(cardTiming));
   this.engine.random=random;
+  this.roundLog=[];
+  // The D20 winner opens. Both sides retain defensive control from the first tick.
+  const begin=this.engine.begin.bind(this.engine);
+  this.starter=starter;this.openerImpact=null;
+  this.engine.begin=(side,kind)=>{
+   if(side!==starter && (this.openerImpact===null || this.engine.time<this.openerImpact))return;
+   begin(side,kind);
+   if(side===starter && this.openerImpact===null && this.engine.players[side].action)
+    this.openerImpact=this.engine.players[side].action.impactAt;
+  };
+  const available=this.engine.available.bind(this.engine);
+  this.engine.available=(side,kind)=>available(side,kind)&&
+   (side===starter || !['attack','skill'].includes(kind) || (this.openerImpact!==null && this.engine.time>=this.openerImpact));
   this.blessings=blessings.map(b=>b&&Object.values(OLYMPUS_HEROES).some(d=>d.skillId===b.skillId&&d.blessing.type===b.type&&d.blessing.value===b.value)?{...b}:null);
   for(let i=0;i<2;i++){const p=this.engine.players[i],b=this.blessings[i];if(b?.type==='attack_pct')p.attack+=Math.floor(p.attack*b.value/100);if(b?.type==='crit_pct')p.crit=Math.min(25,p.crit+b.value);}
-  const damage=this.engine.damage.bind(this.engine),spent=new Set();
+  this.spent=new Set();
+  const damage=this.engine.damage.bind(this.engine),spent=this.spent;
   this.engine.damage=(i,j,raw,detail={})=>{
    const direct=!detail.dot&&!detail.counter&&!detail.extra,b=this.blessings[j];
    if(direct&&b?.type==='shield_first'&&!spent.has(j)){spent.add(j);raw-=Math.floor(raw*b.value/100);this.engine.emit('blessing',j,j,{skillId:b.skillId,type:b.type});}
@@ -26,7 +50,27 @@ export class OnlineDuel {
   };
   this.engine.start();this.collect();
  }
- collect(){this.events.push(...this.engine.drain());if(this.events.length>512)this.events.splice(0,this.events.length-512);}
+ checkpoint(){
+  const {tick,time,serial,state,winner,players,nextAutoBeat}=this.engine;
+  return {matchId:this.matchId,round:this.round,cards:this.cards,starter:this.starter,blessings:this.blessings,
+   now:this.startedAt,lastNow:this.lastNow,sequences:this.sequences,buckets:this.buckets,
+   openerImpact:this.openerImpact,spent:[...this.spent],roundLog:this.roundLog,
+   engine:{tick,time,serial,state,winner,players,nextAutoBeat}};
+ }
+ static restore(saved){
+  const duel=new OnlineDuel(saved);
+  Object.assign(duel.engine,saved.engine);
+  duel.engine.events=[];duel.events=[];
+  duel.lastNow=saved.lastNow;duel.sequences=saved.sequences;duel.buckets=saved.buckets;
+  duel.openerImpact=saved.openerImpact;duel.roundLog=saved.roundLog;
+  for(const side of saved.spent)duel.spent.add(side);
+  return duel;
+ }
+ collect(){const batch=this.engine.drain();this.events.push(...batch);
+  for(const e of batch){
+   if(e.type==='damage')this.roundLog.push({kind:e.dot?'dot':e.counter?'counter':e.extra?'extra_hit':'hit',actor:e.actor,target:e.target,damage:e.amount,critical:e.critical===true});
+   if(e.type==='heal'||e.type==='skill')this.roundLog.push({kind:e.type,actor:e.actor,target:e.target,heal:e.amount,skillId:e.skillId});
+  }if(this.events.length>512)this.events.splice(0,this.events.length-512);}
  advance(now){if(!Number.isFinite(now)||now<this.lastNow)return;this.lastNow=now;const target=Math.min(60,(now-this.startedAt)/1000);this.engine.advance(Math.max(0,target-this.engine.time));this.collect();}
  input(side,message,now){
   if(side!==0&&side!==1)return false;

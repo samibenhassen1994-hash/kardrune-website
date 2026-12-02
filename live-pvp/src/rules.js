@@ -11,12 +11,11 @@ export function resolveDuel(a,b,random=Math.random){
 }
 export function rollInitiative(random=Math.random){
  const attempts=[];
- for(let count=0;count<100;count++){
+ while(true){
   const rolls=[1+Math.floor(random()*20),1+Math.floor(random()*20)];
   attempts.push(rolls);
   if(rolls[0]!==rolls[1])return {rolls,attempts,starter:rolls[0]>rolls[1]?0:1};
  }
- return {rolls:[20,19],attempts,starter:0};
 }
 export function starterForRound(initialStarter,round){
  return (initialStarter+Math.max(0,round-1))%2;

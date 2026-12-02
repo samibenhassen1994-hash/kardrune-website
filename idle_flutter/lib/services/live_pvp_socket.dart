@@ -39,6 +39,7 @@ sealed class PvpEvent {
         return const WaitingEvent();
       case 'dice':
         return DiceEvent(
+          online:j['protocol']==2,
           rolls: List<int>.from(j['rolls'] as List),
           attempts: (j['attempts'] as List)
               .map((value) => List<int>.from(value as List))
@@ -68,6 +69,10 @@ sealed class PvpEvent {
         return LockedEvent(j['card'] as String, j['automatic'] == true);
       case 'opponent_locked':
         return const OpponentLockedEvent();
+      case 'combat_prepare':
+      case 'combat_state':
+      case 'combat_ack':
+        return CombatEvent(j);
       case 'round_result':
         return RoundResultEvent(Map<String, dynamic>.from(j));
       case 'finished':
@@ -88,6 +93,11 @@ sealed class PvpEvent {
   }
 }
 
+class CombatEvent extends PvpEvent {
+  const CombatEvent(this.json);
+  final Map<String,dynamic> json;
+}
+
 class PingEvent extends PvpEvent {
   const PingEvent();
 }
@@ -97,7 +107,8 @@ class WaitingEvent extends PvpEvent {
 }
 
 class DiceEvent extends PvpEvent {
-  const DiceEvent({
+  final bool online;
+  const DiceEvent({this.online=false,
     required this.rolls,
     required this.attempts,
     required this.starter,

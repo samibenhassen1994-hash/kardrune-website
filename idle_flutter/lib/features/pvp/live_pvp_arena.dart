@@ -15,10 +15,15 @@ import '../cards/skill_preview.dart';
 import 'flame_battle_audio.dart';
 import 'dice_frame_assets.dart';
 import 'live_flame_battle.dart';
+import '../combat3d/live_frame_stub.dart' if (dart.library.js_interop) '../combat3d/live_frame_web.dart';
 
 class ArenaViewController extends ChangeNotifier {
   ArenaViewController({this.hitDuration = const Duration(milliseconds: 650)});
   final Duration hitDuration;
+  Map<String,dynamic>? prepare3d;
+  final combatStates=StreamController<Map<String,dynamic>>.broadcast(sync:true);
+  void Function(Map<String,dynamic>)? sendCombat;
+  void prepareCombat(Map<String,dynamic> value){prepare3d=value;_clock?.cancel();notifyListeners();}
   HandEvent? hand;
   List<int> score = [0, 0];
   final Set<String> used = {};
@@ -109,6 +114,7 @@ class ArenaViewController extends ChangeNotifier {
   }
 
   void startHand(HandEvent value) {
+    prepare3d=null;
     hand = value;
     score = [...value.score];
     lockedCard = popup = effect = null;
@@ -369,6 +375,7 @@ class ArenaViewController extends ChangeNotifier {
   }
 
   void finish(String winner, List<int> value, {int reward = 0}) {
+    prepare3d=null;
     matchFinished = true;
     rewardStatus=reward==100 ? 'pending' : 'none';
     matchWinner = winner;
@@ -389,6 +396,7 @@ class ArenaViewController extends ChangeNotifier {
   void resetMatch() {
     generation++;
     _clock?.cancel();
+    prepare3d=null;
     hand = null;
     score = [0, 0];
     used.clear();
@@ -432,6 +440,7 @@ class ArenaViewController extends ChangeNotifier {
 
   @override
   void dispose() {
+    combatStates.close();
     _clock?.cancel();
     _diceSettle?.cancel();
     _diceReveal?.cancel();
@@ -633,6 +642,18 @@ class _LivePvpArenaState extends State<LivePvpArena> {
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
+    if(c.prepare3d!=null && c.sendCombat!=null){
+      final current=c.hand;
+      return Material(color:const Color(0xff091225),child:SafeArea(child:Column(children:[
+        Padding(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),child:Row(children:[
+          Expanded(child:Text(current?.playerName??widget.playerName,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.lightBlueAccent))),
+          Text('${context.tr('ROUND')} ${current?.round??1}/3   ${c.score.join(' – ')}',style:const TextStyle(color:Colors.white)),
+          Expanded(child:Text(current?.opponent??'',textAlign:TextAlign.end,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.redAccent))),
+        ])),
+        Expanded(child:onlineArena(c.prepare3d!,c.combatStates.stream,c.sendCombat!)),
+        if(widget.onSurrender!=null)TextButton(onPressed:widget.onSurrender,child:Text(context.tr('SURRENDER'))),
+      ])));
+    }
     final reduced = MediaQuery.disableAnimationsOf(context);
     final cards = c.hand?.hand ?? const <PvpCard>[];
     final battle =

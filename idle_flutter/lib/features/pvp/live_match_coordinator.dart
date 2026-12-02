@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
@@ -7,6 +8,7 @@ import '../../services/api_client.dart';
 import '../../services/live_pvp_socket.dart';
 import 'live_pvp_arena.dart';
 import 'pvp_controller.dart';
+import '../combat3d/live_frame_stub.dart' if (dart.library.js_interop) '../combat3d/live_frame_web.dart' show preloadCombatArena;
 
 typedef PvpSocketConnector = PvpEventSocket Function(String url, String ticket);
 
@@ -19,6 +21,7 @@ class LiveMatchCoordinator extends ChangeNotifier {
     Duration hitDuration = const Duration(milliseconds: 940),
   }) : arena = ArenaViewController(hitDuration: hitDuration) {
     arena.onReady = ready;
+    arena.sendCombat=(data)=>_socket?.send(jsonEncode(data));
   }
 
   final PvpRepository repository;
@@ -45,23 +48,8 @@ class LiveMatchCoordinator extends ChangeNotifier {
     notifyListeners();
     try {
       final ticket = await repository.liveTicket();
-      final socket = connect(ticket.url, ticket.ticket);
-      _socket = socket;
-      _protocol = PvpController(socket);
-      _closing = false;
-      _subscription = socket.events.listen(
-        _handle,
-        onError: (Object error) {
-          if (!_closing && !_duplicateRejected) {
-            _disconnected('Connection error.');
-          }
-        },
-        onDone: () {
-          if (!_closing && !_duplicateRejected) {
-            _disconnected('Connection lost. Match forfeited.');
-          }
-        },
-      );
+      final socket = connect(kIsWeb ? Uri.parse(ticket.url).replace(queryParameters:{...Uri.parse(ticket.url).queryParameters,'protocol':'2'}).toString() : ticket.url, ticket.ticket);
+      _listen(socket);
       state = LiveMatchState.waiting;
       message = 'Connected. Finding another player…';
       notifyListeners();
@@ -70,6 +58,53 @@ class LiveMatchCoordinator extends ChangeNotifier {
       message = describeLivePvpError(error);
       notifyListeners();
     }
+  }
+
+  int _epoch=0;
+  bool _online=false;
+  bool _recovering=false;
+  Completer<bool>? _resumeAttempt;
+  void _resolveAttempt(bool value){
+    final attempt=_resumeAttempt;
+    if(attempt!=null&&!attempt.isCompleted)attempt.complete(value);
+  }
+  void _listen(PvpEventSocket socket) {
+    _socket=socket;
+    _protocol=PvpController(socket);
+    _closing=false;
+    void lost(){
+      if(_closing||arena.matchFinished||_duplicateRejected||socket!=_socket)return;
+      if(_recovering){_resolveAttempt(false);return;}
+      if(_online){unawaited(_resume());}else{_disconnected('Connection lost. Match forfeited.');}
+    }
+    _subscription=socket.events.listen(_handle,onError:(Object error)=>lost(),onDone:lost);
+  }
+  Future<void> _resume() async {
+    final id=arena.hand?.matchId;
+    if(_recovering||id==null)return;
+    _recovering=true;
+    final epoch=_epoch;
+    final deadline=DateTime.now().add(const Duration(seconds:27));
+    while(!_closing && epoch==_epoch && _recovering && DateTime.now().isBefore(deadline)){
+      await Future<void>.delayed(const Duration(seconds:1));
+      if(epoch!=_epoch||_closing||!_recovering)return;
+      try{
+        final ticket=await repository.liveTicket();
+        if(epoch!=_epoch||_closing||!_recovering)return;
+        final base=Uri.parse(ticket.url);
+        await _subscription?.cancel();
+        if(epoch!=_epoch||_closing||!_recovering)return;
+        await _socket?.close();
+        if(epoch!=_epoch||_closing||!_recovering)return;
+        final attempt=_resumeAttempt=Completer<bool>();
+        _listen(connect(base.replace(queryParameters:{...base.queryParameters,'resume':id,'protocol':'2'}).toString(),ticket.ticket));
+        final left=deadline.difference(DateTime.now());
+        if(left.isNegative)break;
+        final wait=left<const Duration(seconds:9)?left:const Duration(seconds:9);
+        if(await attempt.future.timeout(wait,onTimeout:()=>false))return;
+      }catch(_){/* Network may be transient during mobile foregrounding. */}
+    }
+    if(epoch==_epoch && _recovering){_recovering=false;_disconnected('Connection lost.');}
   }
 
   void _handle(PvpEvent event) {
@@ -81,12 +116,15 @@ class LiveMatchCoordinator extends ChangeNotifier {
         state = LiveMatchState.waiting;
         message = 'Waiting for an opponent…';
       case DiceEvent():
-        arena.showDice(event);
+        _online=event.online;
+        if(event.online)preloadCombatArena();
+        if(!event.online)arena.showDice(event);
         state = LiveMatchState.arena;
         message = event.starter == 0
             ? 'You won initiative.'
             : 'Rival won initiative.';
       case HandEvent():
+        _resolveAttempt(true);_recovering=false;
         arena.startHand(event);
         state = LiveMatchState.arena;
         message = 'Round ${event.round}';
@@ -94,13 +132,24 @@ class LiveMatchCoordinator extends ChangeNotifier {
         arena.lock(event.card, automatic: event.automatic);
       case OpponentLockedEvent():
         message = 'Opponent locked a card.';
+      case CombatEvent():
+        if(event.json['type']=='combat_prepare')arena.prepareCombat(event.json);
+        if(event.json['type']=='combat_state'){arena.combatStates.add(event.json);return;}
+        if(event.json['type']=='combat_ack')return;
       case RoundResultEvent():
-        arena.replay(event.json);
+        if(event.json['protocol']==2){
+          arena.recordStatistics(event.json);
+          arena.score=List<int>.from(event.json['score'] as List);
+          final generation=arena.generation;
+          Future<void>.delayed(const Duration(seconds:2),(){if(!_closing&&generation==arena.generation)ready();});
+        }else{arena.replay(event.json);}
       case FinishedEvent():
+        _resolveAttempt(true);_recovering=false;_online=false;
         arena.finish(event.winner, event.score, reward: event.reward);
-        final id = _protocol?.matchId;
+        final id = _protocol?.matchId ?? arena.hand?.matchId;
         if (id != null) onMatchFinished?.call(id, event.reason, event.reward);
       case ErrorEvent():
+        if(_recovering && event.code=='resume_unavailable'){_resolveAttempt(false);return;}
         _duplicateRejected = event.code == 'account_session_active';
         message = _duplicateRejected
             ? 'Account already in a match or matchmaking on another device.'
@@ -121,7 +170,10 @@ class LiveMatchCoordinator extends ChangeNotifier {
   }
 
   Future<void> close() async {
+    _resolveAttempt(false);_epoch++;_recovering=false;
     _closing = true;
+    if(_online&&!arena.matchFinished && _socket!=null){try{_socket!.send(jsonEncode({'type':'surrender'}));}catch(_){}}
+    _online=false;
     arena.resetMatch();
     state = LiveMatchState.idle;
     message = 'Ready for a live match.';
@@ -137,6 +189,7 @@ class LiveMatchCoordinator extends ChangeNotifier {
 
   @override
   void dispose() {
+    _resolveAttempt(false);_epoch++;_recovering=false;
     _closing = true;
     _subscription?.cancel();
     _socket?.close();

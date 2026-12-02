@@ -18,12 +18,17 @@ export async function mount(){
  const canvas=document.querySelector('canvas'),stage=document.querySelector('.arena');
  const roster={aria:['Aria','Aria.glb',3.3],dren:['Dren','Dren.glb',3.3],kael:['Kael','Kael.glb',3.4],lira:['Lira','Lira.glb',3.2],rhea:['Rhea','Rhea.glb',3.3],tor:['Tor','Tor.glb',3.5],neris:['Neris','Neris.glb',3.25],nyra:['Nyra','Nyra.glb',3.15],poseidon:['Poseidone','Poseidon.glb',3.8],apollo:['Apollo','Apollo.glb',3.7],ares:['Ares','Ares.glb?v=60fps',3.7],atena:['Atena','Athena.glb',3.4],ade:['Ade','Hades.glb',3.8],zeus:['Zeus','ZeusCombat.glb',4.15],sam:['Sam','SamCombat.glb?v=20261127-new',3.1]};
  const params=new URLSearchParams(location.search);
- const realtimeMode=params.get('mode')==='realtime';let realtime=null,disposeTeamEnvironment=null;
+ const onlineMode=params.get('mode')==='online';
+ const prepare=onlineMode?JSON.parse(decodeURIComponent(location.hash.slice(1))):null;
+ if(onlineMode){for(const selector of ['.mode-links','.roster','.arena-foot'])document.querySelector(selector)?.setAttribute('style','display:none');}
+ const online=prepare?{snapshot:prepare,send:message=>parent.postMessage(message,location.origin)}:null;
+ const realtimeMode=onlineMode||params.get('mode')==='realtime';let realtime=null,disposeTeamEnvironment=null;
  if(params.get('embedded')==='1'){document.querySelector('header').hidden=true;$('back-game').hidden=true;}
  const pick=(key,fallback)=>Object.hasOwn(roster,params.get(key))?params.get(key):fallback;
- const teamMode=realtimeMode&&params.get('format')!=='duel';
+ const teamMode=!onlineMode&&realtimeMode&&params.get('format')!=='duel';
  const teamSelection=teamMode?await (await import('./team-selection.mjs')).chooseTeam(roster):null;
- const ids=teamSelection?.ids||{hero:pick('hero','atena'),zeus:pick('opponent','zeus')};
+ const alias=id=>({athena:'atena',hades:'ade'}[id]||id);
+ const ids=online?{hero:alias(prepare.cards[prepare.selfIndex].hero),zeus:alias(prepare.cards[1-prepare.selfIndex].hero)}:teamSelection?.ids||{hero:pick('hero','atena'),zeus:pick('opponent','zeus')};
  if(teamMode)document.body.classList.add('team-mode');
  const game=new Duel(ids);
  const label=id=>roster[ids[id]][0];
@@ -275,16 +280,39 @@ export async function mount(){
 
  try{
 
-  walkData=await fetch('entrance-walk.json',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Camminata non disponibile');return r.json();});
-  const arena=await new GLTFLoader().loadAsync('RoyalArena.glb');scene.add(arena.scene);art?.arena(arena.scene);
+  // Start only the two confirmed fighters. Identical heroes share transfer bytes,
+  // but get separate rigs and mixers. Parse sequentially to bound mobile heap.
+  const downloads=new Map();
+  if(online){
+   for(const hero of Object.values(ids)){
+    const url=roster[hero][1];
+    if(downloads.has(url))continue;
+    const pending=fetch(url,{signal:abort.signal}).then(response=>{
+     if(!response.ok)throw Error('Asset '+url+': HTTP '+response.status);
+     return response.arrayBuffer();
+    });
+    pending.catch(()=>{}); // The owning load below handles its failure.
+    downloads.set(url,pending);
+   }
+  }
+  const [arena,walk]=await Promise.all([
+   new GLTFLoader().loadAsync('RoyalArena.glb'),
+   online?null:fetch('entrance-walk.json',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Camminata non disponibile');return r.json();})
+  ]);
+  walkData=walk;
+  scene.add(arena.scene);art?.arena(arena.scene);
   if(teamMode)disposeTeamEnvironment=(await import('./team-environment.mjs')).addTeamEnvironment(scene,arena.scene);
   $('focus').textContent='OSSERVA '+label('zeus');
   const placements=teamMode?Object.keys(ids).map((id,i)=>[id,i<3?-2.2:2.2,i<3?Math.PI/2:-Math.PI/2,(i%3-1)*3.6]):[['hero',realtimeMode?-2.2:-1.55,Math.PI/2,0],['zeus',realtimeMode?2.2:1.4,-Math.PI/2,0]];
   for(const [id,x,rotation,z] of placements){
    const [,url,height]=roster[ids[id]];
-   const response=await fetch(url,{signal:abort.signal});if(!response.ok)throw Error(`Asset ${id}: HTTP ${response.status}`);
-
-   const gltf=await new GLTFLoader().parseAsync(await response.arrayBuffer(),location.href);if(disposed){free(gltf.scene);return;}
+   const bytes=await (downloads.get(url)??fetch(url,{signal:abort.signal}).then(response=>{
+    if(!response.ok)throw Error('Asset '+id+': HTTP '+response.status);
+    return response.arrayBuffer();
+   }));
+   const gltf=await new GLTFLoader().parseAsync(bytes,location.href);
+   if(id==='zeus'||ids.hero!==ids.zeus)downloads.delete(url);
+   if(disposed){free(gltf.scene);return;}
 
    const model=gltf.scene;const rig=realtimeMode?captureRestRig(model):null;art?.characters(model);
    // Scale the body independently of the removable sword.
@@ -312,10 +340,17 @@ export async function mount(){
 
   }
 
-  await Promise.all([cinematic?.preload('DivineJudgment'),sfx.preload()]);
-  if(realtimeMode){const {mountRealtime}=await import(teamMode?'./team-controller.mjs':'./realtime-controller.mjs');realtime=await mountRealtime({teamSelection,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
+  if(!online)await Promise.all([cinematic?.preload('DivineJudgment'),sfx.preload()]);
+  if(realtimeMode){const {mountRealtime}=await import(teamMode?'./team-controller.mjs':'./realtime-controller.mjs');realtime=await mountRealtime({online,teamSelection,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
   if(disposed)return;
   updateCompanions(0);$('loading').hidden=true;document.body.dataset.ready='true';resize();
+  if(online){
+   const receive=e=>{if(e.source===parent&&e.origin===location.origin)realtime.acceptSnapshot(e.data);};
+   window.addEventListener('message',receive,{signal:abort.signal});
+   const {playInitiative}=await import('./d20/initiative.mjs');
+   await playInitiative({...prepare,scene,camera,renderer});frameCamera();
+   online.send({type:'combat_ready',matchId:prepare.matchId,round:prepare.round});
+  }
   if(params.get('review')==='1'){
     // Deterministic still: same camera, pose and assets for both art directions.
     for(const f of Object.values(fighters))f.mixer.setTime(0);

@@ -9,7 +9,7 @@ export class OnlineReplica {
  localSide(side){return side===0||side===1?(side===this.selfIndex?0:1):side;}
  accept(snapshot){
   if(snapshot?.type!=='combat_state'||snapshot.protocol!==2||snapshot.matchId!==this.matchId||snapshot.round!==this.round||snapshot.selfIndex!==this.selfIndex||!Number.isFinite(snapshot.serverTime)||snapshot.serverTime<this.serverTime||!Number.isFinite(snapshot.time)||snapshot.time<this.time||snapshot.players?.length!==2)return false;
-  this.serverTime=snapshot.serverTime;this.time=snapshot.time;this.state=snapshot.state;
+  this.receivedAt=performance.now();this.serverTime=snapshot.serverTime;this.time=snapshot.time;this.state=snapshot.state;
   this.winner=this.localSide(snapshot.winner);this.sequence=Math.max(this.sequence,snapshot.ack||0);
   const order=[this.selfIndex,1-this.selfIndex];
   this.players=order.map(i=>{const p=structuredClone(snapshot.players[i]);if(this.selfIndex===1)p.x=-p.x;if(p.action){p.action.actor=this.localSide(p.action.actor);p.action.target=this.localSide(p.action.target);}return p;});
@@ -24,6 +24,10 @@ export class OnlineReplica {
  request(side,action){
   if(side!==0||this.state!=='running'||!['attack','skill','guard','dodge'].includes(action))return false;
   this.onInput({type:'combat_input',matchId:this.matchId,round:this.round,seq:++this.sequence,action});return true;
+ }
+ // Smooth motion between 10 Hz snapshots. HP, cooldowns and hit outcomes stay authoritative.
+ get presentationTime(){
+  return this.state==='running'?this.time+Math.min(.1,(performance.now()-this.receivedAt)/1000):this.time;
  }
  available(side,kind){return this.state==='running'&&!!this.players[side]?.available?.[kind];}
  canQueue(side,kind){return this.state==='running'&&!!this.players[side]?.queueable?.[kind];}

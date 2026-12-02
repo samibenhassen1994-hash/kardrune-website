@@ -21,11 +21,11 @@ test('same UID is rejected while first search or match remains active',async()=>
   const db={prepare:sql=>({first:async()=>null,bind:(...args)=>({run:async()=>{writes.push({sql,args})}})})};
   const lobby=new PvpLobby({waitUntil:()=>{}},{DB:db});
   const deck=Array.from({length:9},(_,i)=>({id:`hero:${i}`,stage:1,attack:1,crit:0}));
-  const join=uid=>lobby.fetch(new Request('https://lobby/connect',{headers:{Upgrade:'websocket','X-Player':uid,'X-Name':uid,'X-Deck':JSON.stringify(deck)}}));
+  const join=(uid,protocol='1')=>lobby.fetch(new Request('https://lobby/connect',{headers:{Upgrade:'websocket','X-Player':uid,'X-Combat-Protocol':protocol,'X-Name':uid,'X-Deck':JSON.stringify(deck)}}));
   try{
     const first=await join('a');
     assert.equal(first.status,101);
-    const duplicate=await join('a');
+    const duplicate=await join('a','2');
     assert.equal(duplicate.status,101);
     assert.equal(duplicate.webSocket.messages[0].code,'account_session_active');
     assert.equal(lobby.waiting.uid,'a');

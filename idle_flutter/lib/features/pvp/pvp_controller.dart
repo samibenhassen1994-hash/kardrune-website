@@ -20,7 +20,8 @@ class PvpController {
         locked = false;
       case LockedEvent():
         locked = true;
-      case WaitingEvent() ||
+      case CombatEvent() ||
+          WaitingEvent() ||
           DiceEvent() ||
           OpponentLockedEvent() ||
           RoundResultEvent() ||

@@ -51,3 +51,15 @@ No production deployment, database mutation, main merge or push performed. Origi
 - Final checkpoint validation: 91 Node tests passed, zero failures; node syntax check of realtime-controller passed; git diff --check passed.
 ## 2026-12-02 — asset e dado ufficiale
 Il kit Zaffiro mantiene modello originale, mappa e codice delle facce. La variante mobile usa texture da 1024 px e pesa 546432 byte. I quaternioni e le traiettorie visualizzano ogni coppia trasmessa dal Worker, inclusi i pareggi. Due client Chrome distinti e una CPU hanno completato partite locali attraverso il renderer reale; i test usano dati sintetici. Il flag di produzione resta disattivato.
+
+## 2026-12-02 — integrazione Flutter, ripresa e caricamento
+
+Il coordinatore Flutter negozia il protocollo 2. La lobby condivisa mantiene la priorità umana e sceglie il protocollo 1 se uno dei client è precedente. Il risultato del D20 e tutti i rilanci arrivano dal Worker. Il vincitore dell’iniziativa apre il duello e il primo attaccante alterna nei round successivi. La presentazione invia solo intenzioni e applica eventi autorevoli.
+
+La perdita di rete apre una finestra di 30 secondi. Un ticket fresco dello stesso utente e il match ID ripristinano selezione, stato, comandi accettati e risultato. Il journal nello storage esistente del Durable Object conserva le fasi e gli eventi del duello. Un riavvio concede una finestra di rientro e annulla l’incontro senza vincitore se entrambi rimangono assenti. I record temporanei vengono rimossi dopo la persistenza del risultato. Nessuna migrazione D1 richiesta.
+
+Il client anticipa il download dell’arena durante la selezione. I modelli confermati vengono scaricati in parallelo e decodificati uno per volta. Lo stesso GLB viene trasferito una sola volta quando entrambi scelgono lo stesso eroe. Cataloghi, effetti, audio e ritratti vengono caricati in parallelo dove indipendenti. Il percorso online evita il precaricamento dell’audio del vecchio duello. I 15 GLB sono passati da 318879856 a 190896068 byte. Verificati byte dei buffer di geometria/animazione, rig, accessori e materiali. Il GLB più grande pesa 25825540 byte.
+
+Verifiche locali: 172 test Node superati, comprese 216 simulazioni di match su sei leghe. Sul client Flutter 194 test deterministici superati; cinque golden differiscono dai riferimenti, con immagini prodotte identiche byte per byte a 575f16a. Partite su due contesti Chrome separati e contro CPU, con input reali dal renderer, interruzione WebSocket forzata e ripresa. I fixture usano solo identità sintetiche e traffico loopback. Asset di collaudo, dipendenze browser e database di test restano locali.
+
+Rilascio ancora disattivato. Per la verifica fisica sono necessari iPhone PWA e Android WebView; la macchina di collaudo espone Windows, Chrome ed Edge. Nessuna modifica remota. Il rollback seleziona il percorso esistente impostando PVP_COMBAT3D_ENABLED=false sul Worker. Acquisire il backup previsto prima di qualsiasi rilascio.

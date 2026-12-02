@@ -167,3 +167,12 @@ test('online asset loading timeout is void and cannot create a rewarded win',asy
  a.lastSeen=b.lastSeen=Date.now()+100000;t.mock.timers.tick(90001);await Promise.all(jobs);
  assert.equal(lobby.matches.size,0);for(const p of [a,b]){const e=p.ws.messages.find(m=>m.type==='finished');assert.equal(e.reason,'combat_loading_timeout');assert.equal(e.reward,0);assert.equal(e.winner,'draw');}
 });
+
+test('mixed client versions share human matchmaking with legacy round negotiation',async t=>{
+ const {lobby,a,human}=setup(t),b=human('b');
+ a.protocol=2;b.protocol=1;lobby.sockets.set(b.uid,b);
+ await lobby.startMatch(a,b);
+ assert.equal(a.match,b.match);assert.equal(a.match.protocol,1);
+ lobby.play(a,buildHand(a.deck,a.used)[0].id);lobby.play(b,buildHand(b.deck,b.used)[0].id);
+ assert.ok(a.ws.messages.some(e=>e.type==='round_result'));assert.equal(a.match.combat,null);
+});
