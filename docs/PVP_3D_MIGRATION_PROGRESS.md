@@ -49,3 +49,5 @@
 
 No production deployment, database mutation, main merge or push performed. Original source checkouts untouched.
 - Final checkpoint validation: 91 Node tests passed, zero failures; node syntax check of realtime-controller passed; git diff --check passed.
+## 2026-12-02 — asset e dado ufficiale
+Il kit Zaffiro mantiene modello originale, mappa e codice delle facce. La variante mobile usa texture da 1024 px e pesa 546432 byte. I quaternioni e le traiettorie visualizzano ogni coppia trasmessa dal Worker, inclusi i pareggi. Due client Chrome distinti e una CPU hanno completato partite locali attraverso il renderer reale; i test usano dati sintetici. Il flag di produzione resta disattivato.
