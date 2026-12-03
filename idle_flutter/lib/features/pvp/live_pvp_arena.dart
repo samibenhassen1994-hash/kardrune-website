@@ -654,6 +654,25 @@ class _LivePvpArenaState extends State<LivePvpArena> {
         if(widget.onSurrender!=null)TextButton(onPressed:widget.onSurrender,child:Text(context.tr('SURRENDER'))),
       ])));
     }
+    if(c.hand?.draft!=null && c.diceVisible)return Material(color:const Color(0xff091225),child:_diceIntro(c));
+    if(c.hand?.draft!=null && !c.matchFinished){
+      final h=c.hand!,d=h.draft!,teams=d['teams'] as List;
+      final own=d['selfIndex'] as int;
+      return Material(color:const Color(0xff091225),child:SafeArea(child:Column(children:[
+        const Padding(padding:EdgeInsets.all(12),child:Text('3 vs 3',style:TextStyle(color:Colors.amber,fontSize:24))),
+        for(final side in [own,1-own]) Padding(padding:const EdgeInsets.all(8),child:Text(
+          '${side==own?h.playerName:h.opponent}: ${(teams[side] as List).map((v)=>v['hero']).join(' � ')}',
+          style:TextStyle(color:side==own?Colors.lightBlueAccent:Colors.redAccent))),
+        Text('${d['activeSide']==own?h.playerName:h.opponent} � ${c.seconds}s',style:const TextStyle(color:Colors.white,fontSize:22)),
+        Expanded(child:Row(children:[for(final card in h.hand)Expanded(child:Padding(padding:const EdgeInsets.all(4),child:InkWell(
+          onTap:()=>widget.onPlay(card.id),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
+            _BattleCard(card:card,selected:false,width:88,height:132),
+            Text(card.hero.toUpperCase(),style:const TextStyle(color:Colors.amber)),
+            Text('ATK ${card.attack} � CRIT ${card.crit}%',style:const TextStyle(color:Colors.white)),
+          ]))))])),
+        if(widget.onSurrender!=null)TextButton(onPressed:widget.onSurrender,child:Text(context.tr('SURRENDER'))),
+      ])));
+    }
     final reduced = MediaQuery.disableAnimationsOf(context);
     final cards = c.hand?.hand ?? const <PvpCard>[];
     final battle =

@@ -39,7 +39,7 @@ for(const uid of ['human0','human1','cpu0']){
 const names=new Map(),journal=new Map();
 const storage={transaction:f=>f({get:k=>names.get(k),put:(k,v)=>names.set(k,v)}),
  async put(k,v){journal.set(k,structuredClone(v));},async delete(k){journal.delete(k);}};
-const lobby=new PvpLobby({waitUntil:p=>p.catch(console.error),storage},{DB:db,PVP_BOTS_ENABLED:'true'});
+const lobby=new PvpLobby({waitUntil:p=>p.catch(console.error),storage},{DB:db,PVP_BOTS_ENABLED:'true',PVP_TEAM3_ENABLED:process.env.KR_TEAM==='1'?'true':'false'});
 const server=createServer((req,res)=>{
  if(req.url.split('?')[0]==='/'){res.setHeader('content-type','text/html');return res.end('<html><head><base href="/"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><script src="flutter_bootstrap.js"></script></body></html>');}
  if(req.url==='/favicon.ico'){res.writeHead(204);return res.end();}
@@ -111,7 +111,7 @@ try{
     assert.ok(events.some(e=>e.type==='combat_ack'&&e.accepted),'server acknowledged Flutter frame input');
     assert.equal(events.at(-1).reason,'completed');
     const rounds=events.filter(e=>e.type==='round_result');
-    assert.ok(rounds.length>=2&&rounds.length<=3);
+    if(process.env.KR_TEAM==='1'){const prepare=events.find(e=>e.type==='combat_prepare');assert.equal(prepare.cards.length,6);assert.equal(prepare.team,true);}else assert.ok(rounds.length>=2&&rounds.length<=3);
     assert.ok(rounds.every(r=>r.log.some(e=>e.damage>0)));
     console.log(mode,rounds.length,'rounds, score',events.at(-1).score);
    }

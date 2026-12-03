@@ -39,7 +39,7 @@ sealed class PvpEvent {
         return const WaitingEvent();
       case 'dice':
         return DiceEvent(
-          online:j['protocol']==2,
+          online:j['protocol']==2,team:j['team']==true,
           rolls: List<int>.from(j['rolls'] as List),
           attempts: (j['attempts'] as List)
               .map((value) => List<int>.from(value as List))
@@ -49,6 +49,7 @@ sealed class PvpEvent {
         );
       case 'hand':
         return HandEvent(
+          draft: j['team']==true?Map<String,dynamic>.from(j):null,
           round: j['round'] as int,
           opponent: j['opponent'] as String,
           nextBlessing: (j['nextBlessing'] as Map?)?.cast<String, dynamic>(),
@@ -107,8 +108,8 @@ class WaitingEvent extends PvpEvent {
 }
 
 class DiceEvent extends PvpEvent {
-  final bool online;
-  const DiceEvent({this.online=false,
+  final bool online,team;
+  const DiceEvent({this.online=false,this.team=false,
     required this.rolls,
     required this.attempts,
     required this.starter,
@@ -126,6 +127,7 @@ class OpponentLockedEvent extends PvpEvent {
 
 class HandEvent extends PvpEvent {
   const HandEvent({
+    this.draft,
     required this.round,
     required this.opponent,
     this.nextBlessing,
@@ -140,6 +142,7 @@ class HandEvent extends PvpEvent {
     required this.deadline,
     required this.matchId,
   });
+  final Map<String,dynamic>? draft;
   final int round, deckSize, usedCount, durationMs, deadline;
   final Map<String,dynamic>? nextBlessing;
   final String opponent, matchId;

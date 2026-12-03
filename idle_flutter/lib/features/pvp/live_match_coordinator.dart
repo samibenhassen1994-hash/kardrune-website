@@ -51,7 +51,7 @@ class LiveMatchCoordinator extends ChangeNotifier {
     notifyListeners();
     try {
       final ticket = await repository.liveTicket();
-      final socket = connect(kIsWeb ? Uri.parse(ticket.url).replace(queryParameters:{...Uri.parse(ticket.url).queryParameters,'protocol':'2'}).toString() : ticket.url, ticket.ticket);
+      final socket = connect(kIsWeb ? Uri.parse(ticket.url).replace(queryParameters:{...Uri.parse(ticket.url).queryParameters,'protocol':'2','format':'team3'}).toString() : ticket.url, ticket.ticket);
       _listen(socket);
       state = LiveMatchState.waiting;
       message = 'Connected. Finding another player…';
@@ -101,7 +101,7 @@ class LiveMatchCoordinator extends ChangeNotifier {
         await _socket?.close();
         if(epoch!=_epoch||_closing||!_recovering)return;
         final attempt=_resumeAttempt=Completer<bool>();
-        _listen(connect(base.replace(queryParameters:{...base.queryParameters,'resume':id,'protocol':'2'}).toString(),ticket.ticket));
+        _listen(connect(base.replace(queryParameters:{...base.queryParameters,'resume':id,'protocol':'2','format':'team3'}).toString(),ticket.ticket));
         final left=deadline.difference(DateTime.now());
         if(left.isNegative)break;
         final wait=left<const Duration(seconds:9)?left:const Duration(seconds:9);
@@ -122,7 +122,7 @@ class LiveMatchCoordinator extends ChangeNotifier {
       case DiceEvent():
         _online=event.online;
         if(event.online)preloadCombatArena();
-        if(!event.online)arena.showDice(event);
+        if(!event.online||event.team)arena.showDice(event);
         state = LiveMatchState.arena;
         message = event.starter == 0
             ? 'You won initiative.'

@@ -1,3 +1,4 @@
+import {TeamDraft} from './team_draft.js';
 import {saveMatch,recoverMatches,removeMatch} from './match_journal.js';
 import {OnlineDuel,ONLINE_PROTOCOL} from './online_duel.js';
 import {buildHand,resolveDuelFromStarter,pickWinner,rollInitiative,starterForRound} from './rules.js';
@@ -19,6 +20,7 @@ export default {
   const origin=request.headers.get('Origin')||'';
   if(!['https://kardrune.com','https://www.kardrune.com'].includes(origin))return new Response('Forbidden origin',{status:403});
   if(env.PVP_COMBAT3D_ENABLED==='true'&&url.searchParams.get('protocol')!==String(ONLINE_PROTOCOL))return new Response('Update Idle KardRune to play PvP 3D',{status:409});
+  if(env.PVP_TEAM3_ENABLED==='true'&&url.searchParams.get('format')!=='team3')return new Response('Update Idle KardRune for 3vs3',{status:409});
   const ticket=url.searchParams.get('ticket');
   if(!ticket||!/^[0-9a-f-]{36}$/i.test(ticket))return new Response('Invalid ticket',{status:401});
   const row=await env.DB.prepare('SELECT uid FROM pvp_live_tickets WHERE ticket=? AND expires_at>?').bind(ticket,Date.now()).first();
@@ -125,12 +127,12 @@ export class PvpLobby {
    const launch=()=>{
    if(!this.matches.has(match.id))return;
    match.initializing=false;
-   send(waiting.ws,{type:'dice',protocol:match.protocol,rolls:initiative.rolls,attempts:initiative.attempts,
+   send(waiting.ws,{type:'dice',team:match.protocol===2&&this.env.PVP_TEAM3_ENABLED==='true',protocol:match.protocol,rolls:initiative.rolls,attempts:initiative.attempts,
     starter:initiative.starter,matchId:match.id});
-   send(player.ws,{type:'dice',protocol:match.protocol,rolls:[...initiative.rolls].reverse(),
+   send(player.ws,{type:'dice',team:match.protocol===2&&this.env.PVP_TEAM3_ENABLED==='true',protocol:match.protocol,rolls:[...initiative.rolls].reverse(),
     attempts:initiative.attempts.map(rolls=>[...rolls].reverse()),
     starter:1-initiative.starter,matchId:match.id});
-   this.next(match);
+   if(match.protocol===2&&this.env.PVP_TEAM3_ENABLED==='true'){match.team=true;match.round=1;match.draft=new TeamDraft(match.players.map(p=>p.deck),initiative.starter,Date.now()+4600);this.publishDraft(match);}else this.next(match);
    };
    // Reserve both sessions synchronously, then snapshot starting leagues.
    // Old databases keep the original path; migration enables only snapshots,
@@ -220,6 +222,35 @@ export class PvpLobby {
   }
   saveMatch(this,match);this.armSelection(match);
  }
+ publishDraft(match){
+  this.clearTimers(match);
+  for(let i=0;i<2;i++){
+   const p=match.players[i],q=match.players[1-i],view=match.draft.snapshot(i);
+   const event={type:'hand',team:true,...view,selfIndex:i,round:1,matchId:match.id,
+    playerName:p.name,playerAvatar:p.avatar,opponent:q.name,opponentAvatar:q.avatar,
+    score:i===0?match.scores:[...match.scores].reverse(),deckSize:9,durationMs:5000};
+   send(p.ws,p.lastHand=event);
+  }
+  saveMatch(this,match);this.armDraft(match);
+ }
+ armDraft(match){
+  const side=match.draft.activeSide,p=match.players[side];
+  match.selectTimer=setTimeout(()=>{
+   if(!this.matches.has(match.id)||match.draft.done)return;
+   if(match.draft.expire(Date.now(),secureRandom))this.advanceDraft(match);
+  },Math.max(1,match.draft.deadline-Date.now()));
+  if(p.isBot)match.botTimer=setTimeout(()=>{
+   const hand=match.draft.hand();
+   const id=chooseBotCard({hand,remaining:p.deck.filter(c=>!match.draft.used[side].includes(c.id)),points:p.points,style:p.style,score:[0,0]},secureRandom);
+   this.play(p,id);
+  },Math.max(0,match.draft.deadline-5000-Date.now())+500+Math.floor(secureRandom()*3000));
+ }
+ advanceDraft(match){
+  match.players.forEach((p,i)=>{p.used=[...match.draft.used[i]];});
+  if(!match.draft.done){this.publishDraft(match);return;}
+  this.clearTimers(match);match.players.forEach((p,i)=>{p.teamCards=match.draft.teams[i];p.chosen=p.teamCards[0];});
+  this.prepareCombat(match,[]);
+ }
  armSelection(match){
   match.selectTimer=setTimeout(()=>{
    if(!this.matches.has(match.id)||match.awaiting)return;
@@ -236,6 +267,10 @@ export class PvpLobby {
  }
  play(player,id,automatic=false){
   const match=player.match;
+  if(match?.team&&match.draft&&!match.draft.done){
+   if(match.draft.pick(match.players.indexOf(player),id,Date.now()))this.advanceDraft(match);
+   return;
+  }
   if(!match||match.initializing||!this.matches.has(match.id)||match.awaiting||player.chosen)return;
   const card=buildHand(player.deck,player.used).find(c=>c.id===id);
   if(!card){send(player.ws,{type:'error',message:'Card not in your hand'});return}
@@ -301,7 +336,7 @@ export class PvpLobby {
  }
  prepareCombat(match,blessings){
   match.combat=null;match.combatLoading=new Set(match.players.filter(p=>!p.isBot).map(p=>p.uid));match.combatBlessings=blessings;
-  match.players.forEach((p,i)=>send(p.ws,p.lastPrepare={type:'combat_prepare',protocol:2,matchId:match.id,round:match.round,selfIndex:i,attempts:match.round===1?match.initiative.attempts:[],starter:starterForRound(match.initiative.starter,match.round),cards:match.players.map(q=>q.chosen)}));
+  match.players.forEach((p,i)=>send(p.ws,p.lastPrepare={type:'combat_prepare',protocol:2,team:!!match.team,matchId:match.id,round:match.round,selfIndex:i,attempts:match.team?[]:match.round===1?match.initiative.attempts:[],starter:starterForRound(match.initiative.starter,match.round),cards:match.team?match.players.flatMap(q=>q.teamCards):match.players.map(q=>q.chosen)}));
   // Failed asset loads must not charge a loss or award a farming reward.
   match.loadDeadline=Date.now()+90000;saveMatch(this,match);this.armLoading(match);
  }
@@ -316,7 +351,7 @@ export class PvpLobby {
  }
  startCombat(match,blessings){
   for(const p of match.players)p.combatEventCursor=0;
-  const now=Date.now();match.combat=new OnlineDuel({matchId:match.id,round:match.round,cards:match.players.map(p=>p.chosen),starter:starterForRound(match.initiative.starter,match.round),now,blessings});
+  const now=Date.now();match.combat=new OnlineDuel({team:!!match.team,matchId:match.id,round:match.round,cards:match.team?match.players.flatMap(p=>p.teamCards):match.players.map(p=>p.chosen),starter:starterForRound(match.initiative.starter,match.round),now,blessings});
   saveMatch(this,match);this.runCombatClock(match);
  }
  runCombatClock(match){
@@ -335,6 +370,10 @@ export class PvpLobby {
    if(match.combat.engine.state==='finished'){
     clearInterval(match.combatTimer);match.combatTimer=null;
     const d=match.combat.engine;
+    if(match.team){
+     match.scores=d.winner==='draw'?[0,0]:d.winner===0?[2,0]:[0,2];
+     this.finish(match,'completed');return;
+    }
     this.completeRound(match,{winner:d.winner,log:match.combat.roundLog,startHp:d.players.map(p=>p.maxHp),maxHp:d.players.map(p=>p.maxHp),hp:d.players.map(p=>p.hp)},starterForRound(match.initiative?.starter??0,match.round));
    }
  }

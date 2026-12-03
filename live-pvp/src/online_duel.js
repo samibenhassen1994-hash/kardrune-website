@@ -8,6 +8,7 @@ function cardTiming(card){
  const motion=motions.clips.find(row=>row.id===config.motionId);
  return {attack:{duration:basicDuration,impact:basicDuration*.45},skill:{duration:Math.max(config.duration,(motion?.duration??0)/config.rate),impact:config.impact}};
 }
+import {TeamBattle} from '../../idle_flutter/web/combat3d/team-engine.mjs';
 import {RealtimeDuel} from '../../idle_flutter/web/combat3d/realtime-engine.mjs';
 import {CARD_STAT_LIMITS} from '../../shared/card_stat_limits.js';
 import {OLYMPUS_HEROES,validSkillForCard} from '../../shared/skill_catalog.js';
@@ -16,26 +17,27 @@ export const ONLINE_PROTOCOL=2;
 const secureRandom=()=>crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
 // Instantiate only from the lobby's verified grants, never a client payload.
 export class OnlineDuel {
- constructor({matchId,round,cards,now,starter=0,blessings=[],random=secureRandom,timings=null}){
-  if(!matchId||!Number.isInteger(round)||round<1||round>3||!Number.isFinite(now)||cards?.length!==2)throw Error('Invalid round');
+ constructor({matchId,round,cards,now,starter=0,blessings=[],random=secureRandom,timings=null,team=false}){
+  if(!matchId||!Number.isInteger(round)||round<1||round>3||!Number.isFinite(now)||cards?.length!==(team?6:2))throw Error('Invalid round');
   for(const c of cards){const cap=CARD_STAT_LIMITS[c.stage];if(!cap||!HEROES.has(c.hero)||c.id!==`${c.hero}:${c.stage}`||!validSkillForCard(c.id,c.skillId,c.stage)||!Number.isInteger(c.attack)||c.attack<1||c.attack>cap.attack[1]||!Number.isInteger(c.crit)||c.crit<0||c.crit>cap.crit[1])throw Error('Invalid verified card');}
-  this.matchId=matchId;this.round=round;this.cards=structuredClone(cards);this.startedAt=now;this.lastNow=now;
+  this.team=team;this.matchId=matchId;this.round=round;this.cards=structuredClone(cards);this.startedAt=now;this.lastNow=now;
   this.sequences=[0,0];this.buckets=[{at:now,n:0},{at:now,n:0}];this.events=[];
-  this.engine=new RealtimeDuel(cards.map(c=>({hero:c.hero,skill:c.skillId,hp:[0,240,340,430][c.stage],attack:c.attack,crit:c.crit})),{cpu:false,duration:60},timings??cards.map(cardTiming));
+  this.engine=new (team?TeamBattle:RealtimeDuel)(cards.map(c=>({hero:c.hero,skill:c.skillId,hp:[0,240,340,430][c.stage],attack:c.attack,crit:c.crit})),{cpu:false,duration:team?120:60},timings??cards.map(cardTiming));
   this.engine.random=random;
+  if(team)this.engine.request=RealtimeDuel.prototype.request.bind(this.engine);
   this.roundLog=[];
   // The D20 winner opens. Both sides retain defensive control from the first tick.
   const begin=this.engine.begin.bind(this.engine);
   this.starter=starter;this.openerImpact=null;
   this.engine.begin=(side,kind)=>{
-   if(side!==starter && (this.openerImpact===null || this.engine.time<this.openerImpact))return;
+   if(!team && side!==starter && (this.openerImpact===null || this.engine.time<this.openerImpact))return;
    begin(side,kind);
    if(side===starter && this.openerImpact===null && this.engine.players[side].action)
     this.openerImpact=this.engine.players[side].action.impactAt;
   };
   const available=this.engine.available.bind(this.engine);
   this.engine.available=(side,kind)=>available(side,kind)&&
-   (side===starter || !['attack','skill'].includes(kind) || (this.openerImpact!==null && this.engine.time>=this.openerImpact));
+   (team || side===starter || !['attack','skill'].includes(kind) || (this.openerImpact!==null && this.engine.time>=this.openerImpact));
   this.blessings=blessings.map(b=>b&&Object.values(OLYMPUS_HEROES).some(d=>d.skillId===b.skillId&&d.blessing.type===b.type&&d.blessing.value===b.value)?{...b}:null);
   for(let i=0;i<2;i++){const p=this.engine.players[i],b=this.blessings[i];if(b?.type==='attack_pct')p.attack+=Math.floor(p.attack*b.value/100);if(b?.type==='crit_pct')p.crit=Math.min(25,p.crit+b.value);}
   this.spent=new Set();
@@ -52,7 +54,7 @@ export class OnlineDuel {
  }
  checkpoint(){
   const {tick,time,serial,state,winner,players,nextAutoBeat}=this.engine;
-  return {matchId:this.matchId,round:this.round,cards:this.cards,starter:this.starter,blessings:this.blessings,
+  return {team:this.team,matchId:this.matchId,round:this.round,cards:this.cards,starter:this.starter,blessings:this.blessings,
    now:this.startedAt,lastNow:this.lastNow,sequences:this.sequences,buckets:this.buckets,
    openerImpact:this.openerImpact,spent:[...this.spent],roundLog:this.roundLog,
    engine:{tick,time,serial,state,winner,players,nextAutoBeat}};
@@ -71,28 +73,31 @@ export class OnlineDuel {
    if(e.type==='damage')this.roundLog.push({kind:e.dot?'dot':e.counter?'counter':e.extra?'extra_hit':'hit',actor:e.actor,target:e.target,damage:e.amount,critical:e.critical===true});
    if(e.type==='heal'||e.type==='skill')this.roundLog.push({kind:e.type,actor:e.actor,target:e.target,heal:e.amount,skillId:e.skillId});
   }if(this.events.length>512)this.events.splice(0,this.events.length-512);}
- advance(now){if(!Number.isFinite(now)||now<this.lastNow)return;this.lastNow=now;const target=Math.min(60,(now-this.startedAt)/1000);this.engine.advance(Math.max(0,target-this.engine.time));this.collect();}
+ advance(now){if(!Number.isFinite(now)||now<this.lastNow)return;this.lastNow=now;const target=Math.min(this.engine.config.duration,(now-this.startedAt)/1000);this.engine.advance(Math.max(0,target-this.engine.time));this.collect();}
  input(side,message,now){
   if(side!==0&&side!==1)return false;
   const bucket=this.buckets[side];if(now-bucket.at>=1000){bucket.at=now;bucket.n=0;}if(++bucket.n>12)return false;
-  if(!message||Object.keys(message).some(k=>!['type','matchId','round','seq','action'].includes(k))||message.matchId!==this.matchId||message.round!==this.round||!Number.isSafeInteger(message.seq)||message.seq<=this.sequences[side]||!['attack','skill','guard','dodge'].includes(message.action))return false;
+  if(!message||Object.keys(message).some(k=>!['type','matchId','round','seq','action','actor'].includes(k))||message.matchId!==this.matchId||message.round!==this.round||!Number.isSafeInteger(message.seq)||message.seq<=this.sequences[side]||!['attack','skill','guard','dodge'].includes(message.action))return false;
+  const actor=this.team?message.actor:side;
+  if(this.team&&(!Number.isInteger(actor)||actor<side*3||actor>=side*3+3))return false;
   this.sequences[side]=message.seq;this.advance(now);
-  const accepted=this.engine.request(side,message.action);this.collect();return accepted;
+  const accepted=this.engine.request(actor,message.action);this.collect();return accepted;
  }
  botAction(side,points,now){
   this.advance(now);if(this.engine.state!=='running')return;
   const level=points>=1500?5:points>=900?4:points>=500?3:points>=250?2:points>=100?1:0;
-  const p=this.engine.players[side],q=this.engine.players[1-side],time=this.engine.time;
+  const actor=this.team?side*3+Math.floor(this.engine.random()*3):side;
+  const p=this.engine.players[actor],q=this.engine.players[this.team?this.engine.target(actor):1-side],time=this.engine.time;
   if(time<(p.botReactAt??0))return;
   p.botReactAt=time+[1.5,1.3,1.1,.9,.75,.6][level]*(.8+this.engine.random()*.4);
   if(this.engine.random()<[.55,.45,.35,.25,.18,.12][level])return;
   // Only react to already broadcast attack windup, never its pre-rolled crit/result.
   const threat=q.action&&!q.action.done&&q.action.impactAt-time<=.25;
   const actions=threat?['dodge','guard','skill','attack']:['skill','attack'];
-  for(const action of actions)if(this.input(side,{matchId:this.matchId,round:this.round,seq:this.sequences[side]+1,action},now))break;
+  for(const action of actions)if(this.input(side,{matchId:this.matchId,round:this.round,seq:this.sequences[side]+1,action,...(this.team?{actor}:{})},now))break;
  }
- snapshot(side,after=0){return {type:'combat_state',protocol:ONLINE_PROTOCOL,matchId:this.matchId,round:this.round,selfIndex:side,
-  serverTime:this.lastNow,startedAt:this.startedAt,time:this.engine.time,duration:60,state:this.engine.state,winner:this.engine.winner,ack:this.sequences[side],cards:this.cards,
-  players:this.engine.players.map((p,i)=>({hero:p.hero,skill:p.skill,hp:p.hp,maxHp:p.maxHp,x:p.x,action:p.action?{...p.action}:null,cooldowns:{...p.cooldowns},guardUntil:p.guardUntil,dodgeUntil:p.dodgeUntil,ward:p.ward??0,used:{...p.used},dots:structuredClone(p.dots),silence:p.silence,weaken:p.weaken,cursed:p.cursed,sabotaged:p.sabotaged,freeze:p.freeze,ascension:p.ascension,riposteUntil:p.riposteUntil??0,queued:p.queued??null,skillCooldown:p.skillCooldown??this.engine.config.skillCooldown,range:this.engine.range(i),available:Object.fromEntries(['attack','skill','guard','dodge'].map(k=>[k,this.engine.available(i,k)])),queueable:Object.fromEntries(['attack','skill'].map(k=>[k,this.engine.canQueue(i,k)]))})),
+ snapshot(side,after=0){return {type:'combat_state',team:this.team,protocol:ONLINE_PROTOCOL,matchId:this.matchId,round:this.round,selfIndex:side,
+  serverTime:this.lastNow,startedAt:this.startedAt,time:this.engine.time,duration:this.engine.config.duration,state:this.engine.state,winner:this.engine.winner,ack:this.sequences[side],cards:this.cards,
+  players:this.engine.players.map((p,i)=>({hero:p.hero,skill:p.skill,hp:p.hp,maxHp:p.maxHp,x:p.x,z:p.z,team:p.team,action:p.action?{...p.action}:null,cooldowns:{...p.cooldowns},guardUntil:p.guardUntil,dodgeUntil:p.dodgeUntil,ward:p.ward??0,used:{...p.used},dots:structuredClone(p.dots),silence:p.silence,weaken:p.weaken,cursed:p.cursed,sabotaged:p.sabotaged,freeze:p.freeze,ascension:p.ascension,riposteUntil:p.riposteUntil??0,queued:p.queued??null,skillCooldown:p.skillCooldown??this.engine.config.skillCooldown,range:this.engine.range(i),available:Object.fromEntries(['attack','skill','guard','dodge'].map(k=>[k,this.engine.available(i,k)])),queueable:Object.fromEntries(['attack','skill'].map(k=>[k,this.engine.canQueue(i,k)]))})),
   events:this.events.filter(e=>e.id>after).map(e=>({...e})),lastEventId:this.engine.serial};}
 }

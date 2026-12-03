@@ -23,7 +23,7 @@ void main(){
   final selected=<int>{};
   coordinator.addListener((){
     final arena=coordinator.arena,hand=coordinator.arena.hand;
-    if(hand!=null && selected.add(hand.round))scheduleMicrotask(()=>coordinator.play(hand.hand.first.id));
+    if(hand!=null && hand.hand.isNotEmpty && selected.add(hand.draft?['turn'] as int? ?? hand.round))scheduleMicrotask(()=>coordinator.play(hand.hand.first.id));
     if(arena.matchFinished)web.document.body?.dataset['result']=arena.matchWinner;
   });
   runApp(MaterialApp(home:Scaffold(body:LivePvpArena(controller:coordinator.arena,onReady:coordinator.ready,onPlay:coordinator.play))));

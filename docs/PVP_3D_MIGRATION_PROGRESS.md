@@ -74,3 +74,6 @@ Rilascio ancora disattivato. Per la verifica fisica sono necessari iPhone PWA e 
 
 ## 2026-12-03 — riuso del renderer alla riconnessione
 Flutter conserva lo stesso iframe quando il server ripropone il medesimo match e round. Se la scena è pronta, invia subito combat_ready per ottenere lo snapshot corrente. Un nuovo round crea invece la scena corretta. Test mirato aggiunto e sei test del coordinatore superati. Misura loopback Chrome: primo caricamento 2590 ms, conferma al rientro 1 ms. Questi tempi escludono una rete mobile reale.
+
+## True simultaneous 3vs3 integration
+Alternating six-pick draft, server 5-second deadlines, public chosen teams and private three-card hands. All drawn cards consumed. Six verified characters use TeamBattle on server, participant-scoped commands and existing result writer. Draft and six-player snapshots preserved by journal. Two Chrome clients and CPU completed matches with reconnect and database integrity checks. 86 targeted Node tests and 6 Flutter coordinator tests pass; analyzer clean. The opening draft currently uses the existing Flutter dice animation, not the sapphire 3D presentation; selection UI shows chosen hero names and selectable card artwork. Physical device checks pending.

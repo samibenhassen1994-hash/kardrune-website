@@ -1,8 +1,9 @@
+import {TeamDraft} from './team_draft.js';
 import {OnlineDuel} from './online_duel.js';
 
 const prefix='live3d:';
-const playerFields=['uid','name','avatar','deck','used','chosen','nextBlessing','isBot','points','style','startPoints','lastHand','lastLock','lastPrepare','lastRound','graceUntil'];
-const matchFields=['id','round','scores','initiative','combatBlessings','loadDeadline','readyDeadline','botChoice','selectDeadline','terminal'];
+const playerFields=['teamCards','uid','name','avatar','deck','used','chosen','nextBlessing','isBot','points','style','startPoints','lastHand','lastLock','lastPrepare','lastRound','graceUntil'];
+const matchFields=['team','draft','id','round','scores','initiative','combatBlessings','loadDeadline','readyDeadline','botChoice','selectDeadline','terminal'];
 function pick(object,keys){
  return Object.fromEntries(keys.filter(k=>object[k]!==undefined).map(k=>[k,object[k]]));
 }
@@ -26,6 +27,7 @@ export async function recoverMatches(lobby){
   if(s.version!==1)throw Error('Unsupported live match checkpoint');
   const match={...pick(s,matchFields),protocol:2,players:s.players,initializing:false,
    awaiting:s.awaiting?new Set(s.awaiting):null,combatLoading:s.loading?new Set(s.loading):null};
+  if(match.draft)match.draft=Object.assign(Object.create(TeamDraft.prototype),match.draft);
   lobby.matches.set(match.id,match);
   const humans=match.players.filter(p=>!p.isBot);
   for(const p of match.players){
@@ -49,6 +51,6 @@ export async function recoverMatches(lobby){
    match.combat=OnlineDuel.restore(s.duel);
    lobby.runCombatClock(match);continue;
   }
-  lobby.armSelection(match);
+  if(match.team&&!match.draft.done)lobby.armDraft(match);else lobby.armSelection(match);
  }
 }
