@@ -21,7 +21,10 @@ class LiveMatchCoordinator extends ChangeNotifier {
     Duration hitDuration = const Duration(milliseconds: 940),
   }) : arena = ArenaViewController(hitDuration: hitDuration) {
     arena.onReady = ready;
-    arena.sendCombat=(data)=>_socket?.send(jsonEncode(data));
+    arena.sendCombat=(data){
+      if(data['type']=='combat_ready')_frameReady=true;
+      _socket?.send(jsonEncode(data));
+    };
   }
 
   final PvpRepository repository;
@@ -62,6 +65,7 @@ class LiveMatchCoordinator extends ChangeNotifier {
 
   int _epoch=0;
   bool _online=false;
+  bool _frameReady=false;
   bool _recovering=false;
   Completer<bool>? _resumeAttempt;
   void _resolveAttempt(bool value){
@@ -124,8 +128,10 @@ class LiveMatchCoordinator extends ChangeNotifier {
             ? 'You won initiative.'
             : 'Rival won initiative.';
       case HandEvent():
+        final sameScene=_recovering && arena.prepare3d?['matchId']==event.matchId
+            && arena.prepare3d?['round']==event.round;
         _resolveAttempt(true);_recovering=false;
-        arena.startHand(event);
+        if(!sameScene){_frameReady=false;arena.startHand(event);}
         state = LiveMatchState.arena;
         message = 'Round ${event.round}';
       case LockedEvent():
@@ -133,7 +139,15 @@ class LiveMatchCoordinator extends ChangeNotifier {
       case OpponentLockedEvent():
         message = 'Opponent locked a card.';
       case CombatEvent():
-        if(event.json['type']=='combat_prepare')arena.prepareCombat(event.json);
+        if(event.json['type']=='combat_prepare'){
+          final existing=arena.prepare3d;
+          if(existing!=null && existing['matchId']==event.json['matchId'] && existing['round']==event.json['round']){
+            if(_frameReady)_socket?.send(jsonEncode({'type':'combat_ready','matchId':existing['matchId'],'round':existing['round']}));
+          }else{
+            _frameReady=false;
+            arena.prepareCombat(event.json);
+          }
+        }
         if(event.json['type']=='combat_state'){arena.combatStates.add(event.json);return;}
         if(event.json['type']=='combat_ack')return;
       case RoundResultEvent():

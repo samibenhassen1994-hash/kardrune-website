@@ -168,4 +168,23 @@ void main() {
     expect(c.arena.popup, isNot('CONNECTION LOST'));
     c.dispose();
   });
+  test('duplicate combat preparation preserves the mounted arena and resends readiness', () async {
+    final socket=_Socket();
+    final c=LiveMatchCoordinator(repository:PvpRepository(ApiClient(_Auth(),_Transport())),connect:(_,_)=>socket);
+    await c.findMatch();
+    final prepare={'type':'combat_prepare','matchId':'same','round':1};
+    socket.controller.add(CombatEvent(prepare));
+    await Future<void>.delayed(Duration.zero);
+    final original=c.arena.prepare3d;
+    c.arena.sendCombat!({'type':'combat_ready','matchId':'same','round':1});
+    socket.controller.add(CombatEvent({...prepare}));
+    await Future<void>.delayed(Duration.zero);
+    expect(identical(c.arena.prepare3d,original),isTrue);
+    expect(socket.sent.where((s)=>jsonDecode(s)['type']=='combat_ready').length,2);
+    socket.controller.add(CombatEvent({...prepare,'round':2}));
+    await Future<void>.delayed(Duration.zero);
+    expect(identical(c.arena.prepare3d,original),isFalse);
+    c.dispose();
+  });
+
 }

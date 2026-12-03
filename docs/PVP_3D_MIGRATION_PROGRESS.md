@@ -63,3 +63,6 @@ Il client anticipa il download dell’arena durante la selezione. I modelli conf
 Verifiche locali: 172 test Node superati, comprese 216 simulazioni di match su sei leghe. Sul client Flutter 194 test deterministici superati; cinque golden differiscono dai riferimenti, con immagini prodotte identiche byte per byte a 575f16a. Partite su due contesti Chrome separati e contro CPU, con input reali dal renderer, interruzione WebSocket forzata e ripresa. I fixture usano solo identità sintetiche e traffico loopback. Asset di collaudo, dipendenze browser e database di test restano locali.
 
 Rilascio ancora disattivato. Per la verifica fisica sono necessari iPhone PWA e Android WebView; la macchina di collaudo espone Windows, Chrome ed Edge. Nessuna modifica remota. Il rollback seleziona il percorso esistente impostando PVP_COMBAT3D_ENABLED=false sul Worker. Acquisire il backup previsto prima di qualsiasi rilascio.
+
+## 2026-12-03 — riuso del renderer alla riconnessione
+Flutter conserva lo stesso iframe quando il server ripropone il medesimo match e round. Se la scena è pronta, invia subito combat_ready per ottenere lo snapshot corrente. Un nuovo round crea invece la scena corretta. Test mirato aggiunto e sei test del coordinatore superati. Misura loopback Chrome: primo caricamento 2590 ms, conferma al rientro 1 ms. Questi tempi escludono una rete mobile reale.
