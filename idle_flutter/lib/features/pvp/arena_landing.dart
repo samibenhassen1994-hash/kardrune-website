@@ -3,7 +3,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../combat3d/open_arena.dart';
 
 import '../../localization/kr_localizations.dart';
 
@@ -290,28 +289,6 @@ final quotaHeight = renderedArtHeight * .034;
                     )),
                   ),
 
-                if (arenaAvailable)
-                  Positioned(
-                    top: imageTop + imageHeight * .415 + 112,
-                    right: artWidth * .018,
-                    child: Tooltip(
-                      message: 'Arena 3D',
-                      child: Material(
-                        color: const Color(0xe8171830),
-                        elevation: 8,
-                        shape: const CircleBorder(side: BorderSide(color: Color(0xffedc27e), width: 2)),
-                        child: InkWell(
-                          key: const Key('arena-3d'),
-                          customBorder: const CircleBorder(),
-                          onTap: () => openTrialArena(context),
-                          child: const SizedBox(
-                            width: 48, height: 48,
-                            child: Icon(Icons.view_in_ar, color: Color(0xffffd38a), size: 28),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
 
               ],
             ),

@@ -18,6 +18,7 @@ export default {
    return new Response('WebSocket required',{status:426});
   const origin=request.headers.get('Origin')||'';
   if(!['https://kardrune.com','https://www.kardrune.com'].includes(origin))return new Response('Forbidden origin',{status:403});
+  if(env.PVP_COMBAT3D_ENABLED==='true'&&url.searchParams.get('protocol')!==String(ONLINE_PROTOCOL))return new Response('Update Idle KardRune to play PvP 3D',{status:409});
   const ticket=url.searchParams.get('ticket');
   if(!ticket||!/^[0-9a-f-]{36}$/i.test(ticket))return new Response('Invalid ticket',{status:401});
   const row=await env.DB.prepare('SELECT uid FROM pvp_live_tickets WHERE ticket=? AND expires_at>?').bind(ticket,Date.now()).first();
