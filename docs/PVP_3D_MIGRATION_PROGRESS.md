@@ -1,5 +1,13 @@
 # PvP 3D online — checkpoint
 
+## Stato attuale — 2026-12-03
+
+Le sezioni successive sono il diario storico: gli elenchi di lavoro aperto del 1 dicembre non rappresentano più lo stato corrente. Collegamento Flutter, D20 autorevole, riconnessione, journal, round e ottimizzazione dei 15 personaggi sono implementati; ultimo fix applicativo `867549c`.
+
+Verifiche ripetute dopo la ripresa: 172 test Node superati, analyzer Flutter senza problemi e 6 test mirati del coordinatore superati. Il collaudo Chrome con Flutter compilato contro CPU ha concluso due round dopo una disconnessione forzata: un risultato persistito, nessuna violazione foreign key, journal temporaneo vuoto. Caricamento iniziale loopback 2499 ms, riconnessione meno di 1 ms e round successivo 550 ms. Il successivo collaudo fra due contesti Chrome distinti ha concluso tre round (1–2 / 2–1), con riconnessione, input accettati, un solo risultato persistito, foreign key valide e journal vuoto. In questo collaudo i caricamenti dei round successivi sono stati 2311–2350 ms e 1647–1669 ms. Questi tempi non misurano il caricamento su Internet.
+
+Restano obbligatori prima del rilascio: verifica su iPhone PWA e Android WebView reali (inclusi audio, D20 e memoria), verifica del percorso Firebase/ticket con account autorizzati nell'ambiente di rilascio e backup previsto. Il test Chrome usa autoplay consentito: non dimostra lo sblocco audio di Safari. Nessun deploy, modifica D1 o attivazione del flag `PVP_COMBAT3D_ENABLED` eseguiti. La configurazione assente/false mantiene il PvP esistente.
+
 ## Source recovery (2026-12-01)
 - Branch: codex/pvp3d-online-integration, base origin/main 269243e.
 - Isolated checkout: C:/Users/samib/.codex/worktrees/pvp3d-online/kardrune-website.
