@@ -8,7 +8,7 @@ export class TeamBattle extends RealtimeDuel {
  start(){if(this.state!=='ready')return;this.state='running';this.emit('start',null,null);for(let i=0;i<6;i++)if(['C3','C5','D3','R1'].includes(this.players[i].skill))this.activate(i,i);}
  cpu(){for(let i=3;i<6;i++){const p=this.players[i];if(p.hp<=0||this.time<p.reactAt)continue;p.reactAt=this.time+1.5+this.random();if(this.random()>.4)this.request(i,'skill');}}
  step(){if(this.state!=='running')return;this.time=++this.tick/60;if(this.time>=this.config.duration){this.finish('timeout');return;}
-  for(let i=0;i<6;i++){const p=this.players[i];if(p.hp<=0)continue;if(p.action&&this.time>=p.action.endAt){this.emit('action_end',i,p.action.target,{actionId:p.action.id});p.action=null;}if(p.queued&&this.available(i,p.queued)){p.queued=null;this.input(i,'skill');}}
+  for(let i=0;i<6;i++){const p=this.players[i];if(p.hp<=0)continue;if(p.action&&this.time>=p.action.endAt){this.emit('action_end',i,p.action.target,{actionId:p.action.id});p.action=null;}if(p.queued&&this.available(i,p.queued)){const kind=p.queued;p.queued=null;this.input(i,kind);}}
   // Independent phases, identical attack interval for both teams. Skills delay only their owner.
   for(let i=0;i<6;i++){const p=this.players[i];if(p.hp>0&&!p.action&&this.time+1e-8>=p.nextAuto)this.begin(i,'auto');}
   const due=this.players.map((p,i)=>({p,i,a:p.action})).filter(({p,a})=>p.hp>0&&a&&!a.done&&this.time>=a.impactAt);

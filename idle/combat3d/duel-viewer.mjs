@@ -25,10 +25,12 @@ export async function mount(){
  const realtimeMode=onlineMode||params.get('mode')==='realtime';let realtime=null,disposeTeamEnvironment=null;
  if(params.get('embedded')==='1'){document.querySelector('header').hidden=true;$('back-game').hidden=true;}
  const pick=(key,fallback)=>Object.hasOwn(roster,params.get(key))?params.get(key):fallback;
- const teamMode=!onlineMode&&realtimeMode&&params.get('format')!=='duel';
- const teamSelection=teamMode?await (await import('./team-selection.mjs')).chooseTeam(roster):null;
+ const teamMode=onlineMode?prepare.team===true:realtimeMode&&params.get('format')!=='duel';
+ const teamSelection=teamMode&&!onlineMode?await (await import('./team-selection.mjs')).chooseTeam(roster):null;
  const alias=id=>({athena:'atena',hades:'ade'}[id]||id);
- const ids=online?{hero:alias(prepare.cards[prepare.selfIndex].hero),zeus:alias(prepare.cards[1-prepare.selfIndex].hero)}:teamSelection?.ids||{hero:pick('hero','atena'),zeus:pick('opponent','zeus')};
+ const ordered=prepare?.team?(prepare.selfIndex===0?prepare.cards:[...prepare.cards.slice(3),...prepare.cards.slice(0,3)]):null;
+ const onlineTeam=ordered?{ids:Object.fromEntries(['hero','ally1','ally2','zeus','enemy1','enemy2'].map((key,i)=>[key,alias(ordered[i].hero)])),skills:ordered.map(c=>c.skillId)}:null;
+ const ids=onlineTeam?.ids||(online?{hero:alias(prepare.cards[prepare.selfIndex].hero),zeus:alias(prepare.cards[1-prepare.selfIndex].hero)}:teamSelection?.ids||{hero:pick('hero','atena'),zeus:pick('opponent','zeus')});
  if(teamMode)document.body.classList.add('team-mode');
  const game=new Duel(ids);
  const label=id=>roster[ids[id]][0];
@@ -341,7 +343,7 @@ export async function mount(){
   }
 
   if(!online)await Promise.all([cinematic?.preload('DivineJudgment'),sfx.preload()]);
-  if(realtimeMode){const {mountRealtime}=await import(teamMode?'./team-controller.mjs':'./realtime-controller.mjs');realtime=await mountRealtime({online,teamSelection,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
+  if(realtimeMode){const {mountRealtime}=await import(teamMode?'./team-controller.mjs':'./realtime-controller.mjs');realtime=await mountRealtime({online,teamSelection:onlineTeam||teamSelection,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
   if(disposed)return;
   updateCompanions(0);$('loading').hidden=true;document.body.dataset.ready='true';resize();
   if(online){
