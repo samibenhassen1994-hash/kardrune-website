@@ -1,0 +1,3624 @@
+{
+  "version": 1,
+  "clips": [
+    {
+      "id": "motion_30b5374edac166f5a73d",
+      "name": "BaseLayer",
+      "source": "Nyra · Meshy",
+      "character": "nyra",
+      "duration": 3.0333333,
+      "fps": 60,
+      "url": "motions/motion_30b5374edac166f5a73d.json",
+      "bones": 23,
+      "bytes": 136904,
+      "origins": [
+        {
+          "character": "nyra",
+          "label": "Nyra · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Foxflower_Priestess_Rigged_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_5d5777d4c7bfc4dc8372",
+      "name": "BaseLayer",
+      "source": "Nyra · Meshy",
+      "character": "nyra",
+      "duration": 2.9666667,
+      "fps": 60,
+      "url": "motions/motion_5d5777d4c7bfc4dc8372.json",
+      "bones": 23,
+      "bytes": 134089,
+      "origins": [
+        {
+          "character": "nyra",
+          "label": "Nyra · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Foxflower_Priestess_Rigged_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_2d01dbaf167944be0969",
+      "name": "BaseLayer",
+      "source": "Nyra · Meshy",
+      "character": "nyra",
+      "duration": 2.8333333,
+      "fps": 60,
+      "url": "motions/motion_2d01dbaf167944be0969.json",
+      "bones": 23,
+      "bytes": 127951,
+      "origins": [
+        {
+          "character": "nyra",
+          "label": "Nyra · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Foxflower_Priestess_Rigged_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_639ed064acb4f89717cf",
+      "name": "BaseLayer",
+      "source": "Nyra · Meshy",
+      "character": "nyra",
+      "duration": 7,
+      "fps": 60,
+      "url": "motions/motion_639ed064acb4f89717cf.json",
+      "bones": 23,
+      "bytes": 313015,
+      "origins": [
+        {
+          "character": "nyra",
+          "label": "Nyra · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Foxflower_Priestess_Rigged_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_fbd85b90a289866bd292",
+      "name": "BaseLayer",
+      "source": "Nyra · Meshy",
+      "character": "nyra",
+      "duration": 2.6666667,
+      "fps": 60,
+      "url": "motions/motion_fbd85b90a289866bd292.json",
+      "bones": 23,
+      "bytes": 120951,
+      "origins": [
+        {
+          "character": "nyra",
+          "label": "Nyra · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Foxflower_Priestess_Rigged_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_27db6d84b1885e2f77d2",
+      "name": "BaseLayer",
+      "source": "Nyra · Meshy",
+      "character": "nyra",
+      "duration": 0.6333333,
+      "fps": 60,
+      "url": "motions/motion_27db6d84b1885e2f77d2.json",
+      "bones": 23,
+      "bytes": 34395,
+      "origins": [
+        {
+          "character": "nyra",
+          "label": "Nyra · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Foxflower_Priestess_Rigged_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_279436a108a6b5cfd742",
+      "name": "BaseLayer",
+      "source": "Nyra · Meshy",
+      "character": "nyra",
+      "duration": 1.0333333,
+      "fps": 60,
+      "url": "motions/motion_279436a108a6b5cfd742.json",
+      "bones": 23,
+      "bytes": 55397,
+      "origins": [
+        {
+          "character": "nyra",
+          "label": "Nyra · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Foxflower_Priestess_Rigged_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_f48e1ca65f751864587e",
+      "name": "BaseLayer",
+      "source": "Sam · Meshy",
+      "character": "sam",
+      "duration": 3.4666667,
+      "fps": 60,
+      "url": "motions/motion_f48e1ca65f751864587e.json",
+      "bones": 63,
+      "bytes": 429259,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_sam_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_7425f5f2cb39feae546e",
+      "name": "BaseLayer",
+      "source": "Sam · Meshy",
+      "character": "sam",
+      "duration": 2.8333333,
+      "fps": 60,
+      "url": "motions/motion_7425f5f2cb39feae546e.json",
+      "bones": 63,
+      "bytes": 250288,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_sam_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_555f08115faf85c4ca1d",
+      "name": "BaseLayer",
+      "source": "Sam · Meshy",
+      "character": "sam",
+      "duration": 3.3333333,
+      "fps": 60,
+      "url": "motions/motion_555f08115faf85c4ca1d.json",
+      "bones": 63,
+      "bytes": 413613,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_sam_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_4f78cd9f3beacde10297",
+      "name": "BaseLayer",
+      "source": "Sam · Meshy",
+      "character": "sam",
+      "duration": 9.9666667,
+      "fps": 60,
+      "url": "motions/motion_4f78cd9f3beacde10297.json",
+      "bones": 63,
+      "bytes": 1225780,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_sam_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_38a1455f33f9b33ffc82",
+      "name": "BaseLayer",
+      "source": "Sam · Meshy",
+      "character": "sam",
+      "duration": 2.6666667,
+      "fps": 60,
+      "url": "motions/motion_38a1455f33f9b33ffc82.json",
+      "bones": 63,
+      "bytes": 228492,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_sam_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_a7a1387b70fc11ad23df",
+      "name": "BaseLayer",
+      "source": "Sam · Meshy",
+      "character": "sam",
+      "duration": 0.6333333,
+      "fps": 60,
+      "url": "motions/motion_a7a1387b70fc11ad23df.json",
+      "bones": 63,
+      "bytes": 84072,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_sam_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_761366c61ee477ef99ad",
+      "name": "BaseLayer",
+      "source": "Sam · Meshy",
+      "character": "sam",
+      "duration": 4.3333333,
+      "fps": 60,
+      "url": "motions/motion_761366c61ee477ef99ad.json",
+      "bones": 63,
+      "bytes": 536017,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_sam_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_ad90b8e121504ff9043a",
+      "name": "BaseLayer",
+      "source": "Sam · Meshy",
+      "character": "sam",
+      "duration": 1.0333333,
+      "fps": 60,
+      "url": "motions/motion_ad90b8e121504ff9043a.json",
+      "bones": 63,
+      "bytes": 135012,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_sam_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_ce4fa7a9ae63ec0a5181",
+      "name": "BaseLayer",
+      "source": "Neris · Meshy",
+      "character": "neris",
+      "duration": 2.6666667,
+      "fps": 60,
+      "url": "motions/motion_ce4fa7a9ae63ec0a5181.json",
+      "bones": 63,
+      "bytes": 319607,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Neris_Updo_T_Pose_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_d85d6727017a6a16d6b5",
+      "name": "BaseLayer",
+      "source": "Neris · Meshy",
+      "character": "neris",
+      "duration": 6.3333333,
+      "fps": 60,
+      "url": "motions/motion_d85d6727017a6a16d6b5.json",
+      "bones": 63,
+      "bytes": 737287,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Neris_Updo_T_Pose_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_06acc8c8914d41ed5ff9",
+      "name": "BaseLayer",
+      "source": "Neris · Meshy",
+      "character": "neris",
+      "duration": 5.6,
+      "fps": 60,
+      "url": "motions/motion_06acc8c8914d41ed5ff9.json",
+      "bones": 63,
+      "bytes": 488785,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Neris_Updo_T_Pose_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_1274aa72dc6676908616",
+      "name": "BaseLayer",
+      "source": "Neris · Meshy",
+      "character": "neris",
+      "duration": 1.3,
+      "fps": 60,
+      "url": "motions/motion_1274aa72dc6676908616.json",
+      "bones": 63,
+      "bytes": 119900,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Neris_Updo_T_Pose_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_bb91d53e831444a186ed",
+      "name": "BaseLayer",
+      "source": "Neris · Meshy",
+      "character": "neris",
+      "duration": 2.3,
+      "fps": 60,
+      "url": "motions/motion_bb91d53e831444a186ed.json",
+      "bones": 63,
+      "bytes": 275951,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Neris_Updo_T_Pose_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_86ed27046efb440a2050",
+      "name": "BaseLayer",
+      "source": "Neris · Meshy",
+      "character": "neris",
+      "duration": 7.3333333,
+      "fps": 60,
+      "url": "motions/motion_86ed27046efb440a2050.json",
+      "bones": 63,
+      "bytes": 869915,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Neris_Updo_T_Pose_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_c6f8d33f3e889b1cb566",
+      "name": "BaseLayer",
+      "source": "Neris · Meshy",
+      "character": "neris",
+      "duration": 0.6333333,
+      "fps": 60,
+      "url": "motions/motion_c6f8d33f3e889b1cb566.json",
+      "bones": 63,
+      "bytes": 82981,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Neris_Updo_T_Pose_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_7125d5266dfe77dfb708",
+      "name": "BaseLayer",
+      "source": "Neris · Meshy",
+      "character": "neris",
+      "duration": 2.3333333,
+      "fps": 60,
+      "url": "motions/motion_7125d5266dfe77dfb708.json",
+      "bones": 63,
+      "bytes": 259541,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Neris_Updo_T_Pose_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_81435a7301bae24a2954",
+      "name": "BaseLayer",
+      "source": "Neris · Meshy",
+      "character": "neris",
+      "duration": 8.5,
+      "fps": 60,
+      "url": "motions/motion_81435a7301bae24a2954.json",
+      "bones": 63,
+      "bytes": 1006965,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Neris_Updo_T_Pose_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_99bab6ee78b26f658139",
+      "name": "BaseLayer",
+      "source": "Neris · Meshy",
+      "character": "neris",
+      "duration": 1.3333333,
+      "fps": 60,
+      "url": "motions/motion_99bab6ee78b26f658139.json",
+      "bones": 63,
+      "bytes": 159602,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Neris_Updo_T_Pose_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_23b09e3d40ee389136ff",
+      "name": "BaseLayer",
+      "source": "Neris · Meshy",
+      "character": "neris",
+      "duration": 1.0333333,
+      "fps": 60,
+      "url": "motions/motion_23b09e3d40ee389136ff.json",
+      "bones": 63,
+      "bytes": 129007,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Neris_Updo_T_Pose_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_aa8d2331f52776c4ff8a",
+      "name": "BaseLayer",
+      "source": "Atena · Meshy",
+      "character": "athena",
+      "duration": 1.8666667,
+      "fps": 60,
+      "url": "motions/motion_aa8d2331f52776c4ff8a.json",
+      "bones": 63,
+      "bytes": 163311,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Aurelia_Valkyrie_20261125_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_c02c6697c74b2e68574d",
+      "name": "BaseLayer",
+      "source": "Atena · Meshy",
+      "character": "athena",
+      "duration": 4.2666667,
+      "fps": 60,
+      "url": "motions/motion_c02c6697c74b2e68574d.json",
+      "bones": 63,
+      "bytes": 499933,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Aurelia_Valkyrie_20261125_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_c7aa718cd0e617f82067",
+      "name": "BaseLayer",
+      "source": "Atena · Meshy",
+      "character": "athena",
+      "duration": 4,
+      "fps": 60,
+      "url": "motions/motion_c7aa718cd0e617f82067.json",
+      "bones": 63,
+      "bytes": 413596,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Aurelia_Valkyrie_20261125_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_e4b3f7ce59c6425e39ff",
+      "name": "BaseLayer",
+      "source": "Atena · Meshy",
+      "character": "athena",
+      "duration": 3,
+      "fps": 60,
+      "url": "motions/motion_e4b3f7ce59c6425e39ff.json",
+      "bones": 63,
+      "bytes": 365991,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Aurelia_Valkyrie_20261125_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_92c550c8c0c45a28bf20",
+      "name": "BaseLayer",
+      "source": "Atena · Meshy",
+      "character": "athena",
+      "duration": 3.3333333,
+      "fps": 60,
+      "url": "motions/motion_92c550c8c0c45a28bf20.json",
+      "bones": 63,
+      "bytes": 405888,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Aurelia_Valkyrie_20261125_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_eb6f94105b3504ecc8e5",
+      "name": "BaseLayer",
+      "source": "Atena · Meshy",
+      "character": "athena",
+      "duration": 2.2,
+      "fps": 60,
+      "url": "motions/motion_eb6f94105b3504ecc8e5.json",
+      "bones": 63,
+      "bytes": 269757,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Aurelia_Valkyrie_20261125_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_5b331ee04e195e3ca610",
+      "name": "BaseLayer",
+      "source": "Atena · Meshy",
+      "character": "athena",
+      "duration": 11.3666667,
+      "fps": 60,
+      "url": "motions/motion_5b331ee04e195e3ca610.json",
+      "bones": 63,
+      "bytes": 1345106,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Aurelia_Valkyrie_20261125_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_f3c864a9fe9aadcc18dc",
+      "name": "BaseLayer",
+      "source": "Atena · Meshy",
+      "character": "athena",
+      "duration": 2.3,
+      "fps": 60,
+      "url": "motions/motion_f3c864a9fe9aadcc18dc.json",
+      "bones": 63,
+      "bytes": 281554,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Aurelia_Valkyrie_20261125_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_bf1a90c59c34fc552001",
+      "name": "BaseLayer",
+      "source": "Atena · Meshy",
+      "character": "athena",
+      "duration": 2.6666667,
+      "fps": 60,
+      "url": "motions/motion_bf1a90c59c34fc552001.json",
+      "bones": 63,
+      "bytes": 325534,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Aurelia_Valkyrie_20261125_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_48e98c6a845cfbdeae60",
+      "name": "BaseLayer",
+      "source": "Atena · Meshy",
+      "character": "athena",
+      "duration": 1.3333333,
+      "fps": 60,
+      "url": "motions/motion_48e98c6a845cfbdeae60.json",
+      "bones": 63,
+      "bytes": 165178,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Aurelia_Valkyrie_20261125_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_4eef6dff685b19063edd",
+      "name": "BaseLayer",
+      "source": "Atena · Meshy",
+      "character": "athena",
+      "duration": 0.6333333,
+      "fps": 60,
+      "url": "motions/motion_4eef6dff685b19063edd.json",
+      "bones": 63,
+      "bytes": 83698,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Aurelia_Valkyrie_20261125_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_13e88e52c2e199390b5d",
+      "name": "BaseLayer",
+      "source": "Atena · Meshy",
+      "character": "athena",
+      "duration": 1.0333333,
+      "fps": 60,
+      "url": "motions/motion_13e88e52c2e199390b5d.json",
+      "bones": 63,
+      "bytes": 130664,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Aurelia_Valkyrie_20261125_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_e2e3326e386f79e777d1",
+      "name": "BaseLayer",
+      "source": "Ade · Meshy",
+      "character": "hades",
+      "duration": 8,
+      "fps": 60,
+      "url": "motions/motion_e2e3326e386f79e777d1.json",
+      "bones": 83,
+      "bytes": 1056437,
+      "origins": [
+        {
+          "character": "hades",
+          "label": "Ade · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Amethyst_Skull_Sovereign_20261126_animated_mixamo_60fps_Angry_Stomp.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_c16f218a60d134a57e08",
+      "name": "BaseLayer",
+      "source": "Apollo · Meshy",
+      "character": "apollo",
+      "duration": 4.3,
+      "fps": 60,
+      "url": "motions/motion_c16f218a60d134a57e08.json",
+      "bones": 63,
+      "bytes": 470143,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_apollo_20261126_animated_mixamo_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_e50b1a0fad0aa9b972df",
+      "name": "BaseLayer",
+      "source": "Apollo · Meshy",
+      "character": "apollo",
+      "duration": 11.5,
+      "fps": 60,
+      "url": "motions/motion_e50b1a0fad0aa9b972df.json",
+      "bones": 63,
+      "bytes": 1403907,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_apollo_20261126_animated_mixamo_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_6d4a6074847aa376c3d6",
+      "name": "BaseLayer",
+      "source": "Apollo · Meshy",
+      "character": "apollo",
+      "duration": 3.5,
+      "fps": 60,
+      "url": "motions/motion_6d4a6074847aa376c3d6.json",
+      "bones": 63,
+      "bytes": 404698,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_apollo_20261126_animated_mixamo_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_ae066f18f095d4c75fe2",
+      "name": "BaseLayer",
+      "source": "Apollo · Meshy",
+      "character": "apollo",
+      "duration": 2.2666667,
+      "fps": 60,
+      "url": "motions/motion_ae066f18f095d4c75fe2.json",
+      "bones": 63,
+      "bytes": 282410,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_apollo_20261126_animated_mixamo_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_b63e6c45b3ef97b032e9",
+      "name": "BaseLayer",
+      "source": "Apollo · Meshy",
+      "character": "apollo",
+      "duration": 7.7333333,
+      "fps": 60,
+      "url": "motions/motion_b63e6c45b3ef97b032e9.json",
+      "bones": 63,
+      "bytes": 945574,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_apollo_20261126_animated_mixamo_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_f2bc8c45c645e0848004",
+      "name": "BaseLayer",
+      "source": "Apollo · Meshy",
+      "character": "apollo",
+      "duration": 1.1,
+      "fps": 60,
+      "url": "motions/motion_f2bc8c45c645e0848004.json",
+      "bones": 63,
+      "bytes": 139800,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_apollo_20261126_animated_mixamo_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_650b03b54eb9158de773",
+      "name": "BaseLayer",
+      "source": "Apollo · Meshy",
+      "character": "apollo",
+      "duration": 0.6333333,
+      "fps": 60,
+      "url": "motions/motion_650b03b54eb9158de773.json",
+      "bones": 63,
+      "bytes": 78151,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_apollo_20261126_animated_mixamo_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_691daccc939f9fddc5ed",
+      "name": "BaseLayer",
+      "source": "Apollo · Meshy",
+      "character": "apollo",
+      "duration": 2.3333333,
+      "fps": 60,
+      "url": "motions/motion_691daccc939f9fddc5ed.json",
+      "bones": 63,
+      "bytes": 268681,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_apollo_20261126_animated_mixamo_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_d4d5512f8019dcce069a",
+      "name": "BaseLayer",
+      "source": "Apollo · Meshy",
+      "character": "apollo",
+      "duration": 1.0333333,
+      "fps": 60,
+      "url": "motions/motion_d4d5512f8019dcce069a.json",
+      "bones": 63,
+      "bytes": 121302,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_apollo_20261126_animated_mixamo_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_b2f6959659cead0fa157",
+      "name": "BaseLayer",
+      "source": "Ares · Meshy 60fps",
+      "character": "ares",
+      "duration": 2.8,
+      "fps": 60,
+      "url": "motions/motion_b2f6959659cead0fa157.json",
+      "bones": 63,
+      "bytes": 342014,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · Meshy 60fps",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_ares_20261126_animated_mixamo_60fps_All_animation.fbx"
+        },
+        {
+          "character": "ares",
+          "label": "Ares · Meshy precedente",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Crimson_Lionheart_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_de0ec500a990d9730423",
+      "name": "BaseLayer",
+      "source": "Ares · Meshy 60fps",
+      "character": "ares",
+      "duration": 2.6666667,
+      "fps": 60,
+      "url": "motions/motion_de0ec500a990d9730423.json",
+      "bones": 63,
+      "bytes": 332405,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · Meshy 60fps",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_ares_20261126_animated_mixamo_60fps_All_animation.fbx"
+        },
+        {
+          "character": "ares",
+          "label": "Ares · Meshy precedente",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Crimson_Lionheart_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_2a76de99e0ca9028409f",
+      "name": "BaseLayer",
+      "source": "Ares · Meshy 60fps",
+      "character": "ares",
+      "duration": 2.5,
+      "fps": 60,
+      "url": "motions/motion_2a76de99e0ca9028409f.json",
+      "bones": 63,
+      "bytes": 177325,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · Meshy 60fps",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_ares_20261126_animated_mixamo_60fps_All_animation.fbx"
+        },
+        {
+          "character": "ares",
+          "label": "Ares · Meshy precedente",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Crimson_Lionheart_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_bbf594ac50bcdf472f1c",
+      "name": "BaseLayer",
+      "source": "Ares · Meshy 60fps",
+      "character": "ares",
+      "duration": 3,
+      "fps": 60,
+      "url": "motions/motion_bbf594ac50bcdf472f1c.json",
+      "bones": 63,
+      "bytes": 372461,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · Meshy 60fps",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_ares_20261126_animated_mixamo_60fps_All_animation.fbx"
+        },
+        {
+          "character": "ares",
+          "label": "Ares · Meshy precedente",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Crimson_Lionheart_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_bd9f96fd0ce4a85bc954",
+      "name": "BaseLayer",
+      "source": "Ares · Meshy 60fps",
+      "character": "ares",
+      "duration": 0.6333333,
+      "fps": 60,
+      "url": "motions/motion_bd9f96fd0ce4a85bc954.json",
+      "bones": 63,
+      "bytes": 81706,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · Meshy 60fps",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_ares_20261126_animated_mixamo_60fps_All_animation.fbx"
+        },
+        {
+          "character": "ares",
+          "label": "Ares · Meshy precedente",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Crimson_Lionheart_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_01f7cf11ad820c62398d",
+      "name": "BaseLayer",
+      "source": "Ares · Meshy 60fps",
+      "character": "ares",
+      "duration": 0.7333333,
+      "fps": 60,
+      "url": "motions/motion_01f7cf11ad820c62398d.json",
+      "bones": 63,
+      "bytes": 90572,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · Meshy 60fps",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_ares_20261126_animated_mixamo_60fps_All_animation.fbx"
+        },
+        {
+          "character": "ares",
+          "label": "Ares · Meshy precedente",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Crimson_Lionheart_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_46b588e653dcd19f8238",
+      "name": "BaseLayer",
+      "source": "Ares · Meshy 60fps",
+      "character": "ares",
+      "duration": 1.0333333,
+      "fps": 60,
+      "url": "motions/motion_46b588e653dcd19f8238.json",
+      "bones": 63,
+      "bytes": 126971,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · Meshy 60fps",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_ares_20261126_animated_mixamo_60fps_All_animation.fbx"
+        },
+        {
+          "character": "ares",
+          "label": "Ares · Meshy precedente",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Crimson_Lionheart_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_c76f1332dd99f314a131",
+      "name": "BaseLayer",
+      "source": "Poseidone · Meshy",
+      "character": "poseidon",
+      "duration": 2.5,
+      "fps": 60,
+      "url": "motions/motion_c76f1332dd99f314a131.json",
+      "bones": 63,
+      "bytes": 325859,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidone · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Azure_Crown_Sovereign_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_7fa5203b15897b8568a0",
+      "name": "BaseLayer",
+      "source": "Poseidone · Meshy",
+      "character": "poseidon",
+      "duration": 7.6666667,
+      "fps": 60,
+      "url": "motions/motion_7fa5203b15897b8568a0.json",
+      "bones": 63,
+      "bytes": 916272,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidone · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Azure_Crown_Sovereign_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_951e9ff4db5efcc294c3",
+      "name": "BaseLayer",
+      "source": "Poseidone · Meshy",
+      "character": "poseidon",
+      "duration": 2.9666667,
+      "fps": 60,
+      "url": "motions/motion_951e9ff4db5efcc294c3.json",
+      "bones": 63,
+      "bytes": 387616,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidone · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Azure_Crown_Sovereign_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_f5f15bd21b3d44afeef8",
+      "name": "BaseLayer",
+      "source": "Poseidone · Meshy",
+      "character": "poseidon",
+      "duration": 4.5,
+      "fps": 60,
+      "url": "motions/motion_f5f15bd21b3d44afeef8.json",
+      "bones": 63,
+      "bytes": 521440,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidone · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Azure_Crown_Sovereign_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_329d035968e3755d973d",
+      "name": "BaseLayer",
+      "source": "Poseidone · Meshy",
+      "character": "poseidon",
+      "duration": 1.8333333,
+      "fps": 60,
+      "url": "motions/motion_329d035968e3755d973d.json",
+      "bones": 63,
+      "bytes": 155001,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidone · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Azure_Crown_Sovereign_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_dfa2670fbe769c6673b1",
+      "name": "BaseLayer",
+      "source": "Poseidone · Meshy",
+      "character": "poseidon",
+      "duration": 4,
+      "fps": 60,
+      "url": "motions/motion_dfa2670fbe769c6673b1.json",
+      "bones": 63,
+      "bytes": 421662,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidone · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Azure_Crown_Sovereign_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_f59a74bc8c7a80a8bbf7",
+      "name": "BaseLayer",
+      "source": "Poseidone · Meshy",
+      "character": "poseidon",
+      "duration": 0.6333333,
+      "fps": 60,
+      "url": "motions/motion_f59a74bc8c7a80a8bbf7.json",
+      "bones": 63,
+      "bytes": 81446,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidone · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Azure_Crown_Sovereign_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_388ed875337a61f18e48",
+      "name": "BaseLayer",
+      "source": "Poseidone · Meshy",
+      "character": "poseidon",
+      "duration": 1.0333333,
+      "fps": 60,
+      "url": "motions/motion_388ed875337a61f18e48.json",
+      "bones": 63,
+      "bytes": 126964,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidone · Meshy",
+          "name": "BaseLayer",
+          "file": "Meshy_AI_Azure_Crown_Sovereign_20261126_animated_mixamo_60fps_All_animation.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_ef6822a3cce96719fb24",
+      "name": "Base Layer",
+      "source": "Ade · attacco 1H",
+      "character": "hades",
+      "duration": 8,
+      "fps": 60,
+      "url": "motions/motion_ef6822a3cce96719fb24.json",
+      "bones": 83,
+      "bytes": 1056473,
+      "origins": [
+        {
+          "character": "hades",
+          "label": "Ade · attacco 1H",
+          "name": "Base Layer",
+          "file": "Standing 1H Magic Attack 01.fbx"
+        },
+        {
+          "character": "hades",
+          "label": "Ade · lancio 2H",
+          "name": "Base Layer",
+          "file": "Standing 2H Cast Spell 01.fbx"
+        },
+        {
+          "character": "shared",
+          "label": "Azioni base · allegati",
+          "name": "Base Layer",
+          "file": "normal attack fisico.fbx"
+        },
+        {
+          "character": "shared",
+          "label": "Azioni base · allegati",
+          "name": "Base Layer",
+          "file": "schivata.fbx"
+        },
+        {
+          "character": "shared",
+          "label": "Azioni base · allegati",
+          "name": "Base Layer",
+          "file": "attacco normale crit maghi.fbx"
+        },
+        {
+          "character": "shared",
+          "label": "Azioni base · allegati",
+          "name": "Base Layer",
+          "file": "attacco normale maghi.fbx"
+        },
+        {
+          "character": "shared",
+          "label": "Azioni base · allegati",
+          "name": "Base Layer",
+          "file": "colpito.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_46ce26d48f498caedad9",
+      "name": "Standing 1H Magic Attack 01",
+      "source": "Ade · attacco 1H",
+      "character": "hades",
+      "duration": 2.3,
+      "fps": 60,
+      "url": "motions/motion_46ce26d48f498caedad9.json",
+      "bones": 83,
+      "bytes": 271447,
+      "origins": [
+        {
+          "character": "hades",
+          "label": "Ade · attacco 1H",
+          "name": "Layer0",
+          "file": "Standing 1H Magic Attack 01.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_89b3b856e2c712fa3581",
+      "name": "Standing 2H Cast Spell 01",
+      "source": "Ade · lancio 2H",
+      "character": "hades",
+      "duration": 2.1666667,
+      "fps": 60,
+      "url": "motions/motion_89b3b856e2c712fa3581.json",
+      "bones": 83,
+      "bytes": 261270,
+      "origins": [
+        {
+          "character": "hades",
+          "label": "Ade · lancio 2H",
+          "name": "Layer0",
+          "file": "Standing 2H Cast Spell 01.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_615bd60b99a3a197a2c4",
+      "name": "Standing 2H Magic Attack 01",
+      "source": "Zeus · magia 2H",
+      "character": "zeus",
+      "duration": 2.7,
+      "fps": 60,
+      "url": "motions/motion_615bd60b99a3a197a2c4.json",
+      "bones": 30,
+      "bytes": 176806,
+      "origins": [
+        {
+          "character": "zeus",
+          "label": "Zeus · magia 2H",
+          "name": "Layer0",
+          "file": "Standing 2H Magic Attack 01.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_f06668d84f3b001d507e",
+      "name": "zeus normal attack",
+      "source": "Zeus · attacco originale",
+      "character": "zeus",
+      "duration": 4.2,
+      "fps": 60,
+      "url": "motions/motion_f06668d84f3b001d507e.json",
+      "bones": 22,
+      "bytes": 169867,
+      "origins": [
+        {
+          "character": "zeus",
+          "label": "Zeus · attacco originale",
+          "name": "Layer0",
+          "file": "zeus_normal_attack.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_86df988729a0487334d5",
+      "name": "colpo preso",
+      "source": "Mixamo · generale",
+      "character": "shared",
+      "duration": 1.6333333,
+      "fps": 60,
+      "url": "motions/motion_86df988729a0487334d5.json",
+      "bones": 22,
+      "bytes": 65396,
+      "origins": [
+        {
+          "character": "shared",
+          "label": "Mixamo · generale",
+          "name": "Layer0",
+          "file": "posizione_di_colpo_preso.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_c3483f9c645445e76d66",
+      "name": "parata",
+      "source": "Mixamo · generale",
+      "character": "shared",
+      "duration": 2.9666667,
+      "fps": 60,
+      "url": "motions/motion_c3483f9c645445e76d66.json",
+      "bones": 22,
+      "bytes": 116626,
+      "origins": [
+        {
+          "character": "shared",
+          "label": "Mixamo · generale",
+          "name": "Layer0",
+          "file": "posizione_di_parata.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_0161e19b7ea9c140d749",
+      "name": "sconfitta battaglia",
+      "source": "Mixamo · generale",
+      "character": "shared",
+      "duration": 2.5,
+      "fps": 60,
+      "url": "motions/motion_0161e19b7ea9c140d749.json",
+      "bones": 22,
+      "bytes": 99082,
+      "origins": [
+        {
+          "character": "shared",
+          "label": "Mixamo · generale",
+          "name": "Layer0",
+          "file": "posizione_di_sconfitta_battaglia.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_ee26e1dbd83f6179fc4e",
+      "name": "turno avversario",
+      "source": "Mixamo · generale",
+      "character": "shared",
+      "duration": 6.7333333,
+      "fps": 60,
+      "url": "motions/motion_ee26e1dbd83f6179fc4e.json",
+      "bones": 22,
+      "bytes": 263466,
+      "origins": [
+        {
+          "character": "shared",
+          "label": "Mixamo · generale",
+          "name": "Layer0",
+          "file": "posizione_di_turno_avversario.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_fff7bbef13c860290ab2",
+      "name": "vittoria battaglia",
+      "source": "Mixamo · generale",
+      "character": "shared",
+      "duration": 4.5,
+      "fps": 60,
+      "url": "motions/motion_fff7bbef13c860290ab2.json",
+      "bones": 22,
+      "bytes": 176231,
+      "origins": [
+        {
+          "character": "shared",
+          "label": "Mixamo · generale",
+          "name": "Layer0",
+          "file": "posizione_di_vittoria_battaglia.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_79ff71d728086adeca5d",
+      "name": "Attack",
+      "source": "Sam · arena",
+      "character": "sam",
+      "duration": 2.683333396911621,
+      "fps": 60,
+      "url": "motions/motion_79ff71d728086adeca5d.json",
+      "bones": 63,
+      "bytes": 125836,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · arena",
+          "name": "Attack",
+          "file": "SamCombat.glb"
+        },
+        {
+          "character": "sam",
+          "label": "Sam · arena",
+          "name": "C5",
+          "file": "SamCombat.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_911ed1c172fde56eb8b0",
+      "name": "C1",
+      "source": "Sam · arena",
+      "character": "sam",
+      "duration": 4.349999904632568,
+      "fps": 60,
+      "url": "motions/motion_911ed1c172fde56eb8b0.json",
+      "bones": 63,
+      "bytes": 510922,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · arena",
+          "name": "C1",
+          "file": "SamCombat.glb"
+        },
+        {
+          "character": "sam",
+          "label": "Sam · arena",
+          "name": "C4",
+          "file": "SamCombat.glb"
+        },
+        {
+          "character": "sam",
+          "label": "Sam · arena",
+          "name": "Sword_Judgment",
+          "file": "SamCombat.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_de3b1bc86555f72bbaa3",
+      "name": "C2",
+      "source": "Sam · arena",
+      "character": "sam",
+      "duration": 3.4833333492279053,
+      "fps": 60,
+      "url": "motions/motion_de3b1bc86555f72bbaa3.json",
+      "bones": 63,
+      "bytes": 411975,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · arena",
+          "name": "C2",
+          "file": "SamCombat.glb"
+        },
+        {
+          "character": "sam",
+          "label": "Sam · arena",
+          "name": "C3",
+          "file": "SamCombat.glb"
+        },
+        {
+          "character": "sam",
+          "label": "Sam · arena",
+          "name": "Parry",
+          "file": "SamCombat.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_346a789d2caeb54e89d3",
+      "name": "Defeat",
+      "source": "Sam · arena",
+      "character": "sam",
+      "duration": 2.5,
+      "fps": 60,
+      "url": "motions/motion_346a789d2caeb54e89d3.json",
+      "bones": 63,
+      "bytes": 96518,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · arena",
+          "name": "Defeat",
+          "file": "SamCombat.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_de4c9bd8879b06c5718a",
+      "name": "Hit",
+      "source": "Sam · arena",
+      "character": "sam",
+      "duration": 2.8499999046325684,
+      "fps": 60,
+      "url": "motions/motion_de4c9bd8879b06c5718a.json",
+      "bones": 63,
+      "bytes": 132530,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · arena",
+          "name": "Hit",
+          "file": "SamCombat.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_a02e2cd3f020b305e44f",
+      "name": "Idle",
+      "source": "Sam · arena",
+      "character": "sam",
+      "duration": 9.983333587646484,
+      "fps": 60,
+      "url": "motions/motion_a02e2cd3f020b305e44f.json",
+      "bones": 63,
+      "bytes": 1146661,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · arena",
+          "name": "Idle",
+          "file": "SamCombat.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_79ff04ba971e2027ae71",
+      "name": "Running",
+      "source": "Sam · arena",
+      "character": "sam",
+      "duration": 0.6499999761581421,
+      "fps": 60,
+      "url": "motions/motion_79ff04ba971e2027ae71.json",
+      "bones": 63,
+      "bytes": 81696,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · arena",
+          "name": "Running",
+          "file": "SamCombat.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_c3a52f5a5d1a0a2ccfa3",
+      "name": "Victory",
+      "source": "Sam · arena",
+      "character": "sam",
+      "duration": 3.3499999046325684,
+      "fps": 60,
+      "url": "motions/motion_c3a52f5a5d1a0a2ccfa3.json",
+      "bones": 63,
+      "bytes": 395299,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · arena",
+          "name": "Victory",
+          "file": "SamCombat.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_0eb8d46332a6ec218a4e",
+      "name": "Waiting",
+      "source": "Sam · arena",
+      "character": "sam",
+      "duration": 6.733333110809326,
+      "fps": 60,
+      "url": "motions/motion_0eb8d46332a6ec218a4e.json",
+      "bones": 63,
+      "bytes": 253262,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · arena",
+          "name": "Waiting",
+          "file": "SamCombat.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_ae411410b81d2d0fb97d",
+      "name": "Walking",
+      "source": "Sam · arena",
+      "character": "sam",
+      "duration": 1.0499999523162842,
+      "fps": 60,
+      "url": "motions/motion_ae411410b81d2d0fb97d.json",
+      "bones": 63,
+      "bytes": 123340,
+      "origins": [
+        {
+          "character": "sam",
+          "label": "Sam · arena",
+          "name": "Walking",
+          "file": "SamCombat.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_b2fdb7906fd6549ba888",
+      "name": "Attack",
+      "source": "Neris · arena",
+      "character": "neris",
+      "duration": 2.316666603088379,
+      "fps": 60,
+      "url": "motions/motion_b2fdb7906fd6549ba888.json",
+      "bones": 63,
+      "bytes": 263808,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · arena",
+          "name": "Attack",
+          "file": "Neris.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_9d2d053a3971a17b7a91",
+      "name": "Defeat",
+      "source": "Neris · arena",
+      "character": "neris",
+      "duration": 1.3166667222976685,
+      "fps": 60,
+      "url": "motions/motion_9d2d053a3971a17b7a91.json",
+      "bones": 63,
+      "bytes": 96810,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · arena",
+          "name": "Defeat",
+          "file": "Neris.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_ff80d5eca2f47cefcc22",
+      "name": "Electrocuted_Fall",
+      "source": "Neris · arena",
+      "character": "neris",
+      "duration": 6.349999904632568,
+      "fps": 60,
+      "url": "motions/motion_ff80d5eca2f47cefcc22.json",
+      "bones": 63,
+      "bytes": 729776,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · arena",
+          "name": "Electrocuted_Fall",
+          "file": "Neris.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_b9961fe0da6c45890fbb",
+      "name": "Hit",
+      "source": "Neris · arena",
+      "character": "neris",
+      "duration": 5.616666793823242,
+      "fps": 60,
+      "url": "motions/motion_b9961fe0da6c45890fbb.json",
+      "bones": 63,
+      "bytes": 268558,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · arena",
+          "name": "Hit",
+          "file": "Neris.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_566f11c0135201f403a5",
+      "name": "Idle",
+      "source": "Neris · arena",
+      "character": "neris",
+      "duration": 7.349999904632568,
+      "fps": 60,
+      "url": "motions/motion_566f11c0135201f403a5.json",
+      "bones": 63,
+      "bytes": 860123,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · arena",
+          "name": "Idle",
+          "file": "Neris.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_92c0fb049fee2d44490f",
+      "name": "Parry",
+      "source": "Neris · arena",
+      "character": "neris",
+      "duration": 1.350000023841858,
+      "fps": 60,
+      "url": "motions/motion_92c0fb049fee2d44490f.json",
+      "bones": 63,
+      "bytes": 161244,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · arena",
+          "name": "Parry",
+          "file": "Neris.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_e228db9e7e0bc38cd659",
+      "name": "Running",
+      "source": "Neris · arena",
+      "character": "neris",
+      "duration": 0.6499999761581421,
+      "fps": 60,
+      "url": "motions/motion_e228db9e7e0bc38cd659.json",
+      "bones": 63,
+      "bytes": 81259,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · arena",
+          "name": "Running",
+          "file": "Neris.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_6035b7622dae88937faf",
+      "name": "SpiritBond",
+      "source": "Neris · arena",
+      "character": "neris",
+      "duration": 2.683333396911621,
+      "fps": 60,
+      "url": "motions/motion_6035b7622dae88937faf.json",
+      "bones": 63,
+      "bytes": 319061,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · arena",
+          "name": "SpiritBond",
+          "file": "Neris.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_085ba7425e986467082b",
+      "name": "Stand_Up8",
+      "source": "Neris · arena",
+      "character": "neris",
+      "duration": 2.3499999046325684,
+      "fps": 60,
+      "url": "motions/motion_085ba7425e986467082b.json",
+      "bones": 63,
+      "bytes": 225971,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · arena",
+          "name": "Stand_Up8",
+          "file": "Neris.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_2103f51644bdaae83d63",
+      "name": "Victory",
+      "source": "Neris · arena",
+      "character": "neris",
+      "duration": 8.516666412353516,
+      "fps": 60,
+      "url": "motions/motion_2103f51644bdaae83d63.json",
+      "bones": 63,
+      "bytes": 995485,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · arena",
+          "name": "Victory",
+          "file": "Neris.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_b458fb645f6295ffd3ce",
+      "name": "Waiting",
+      "source": "Neris · arena",
+      "character": "neris",
+      "duration": 6.733333110809326,
+      "fps": 60,
+      "url": "motions/motion_b458fb645f6295ffd3ce.json",
+      "bones": 63,
+      "bytes": 254663,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · arena",
+          "name": "Waiting",
+          "file": "Neris.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_c7a8d575e17ad79bd6cc",
+      "name": "Walking",
+      "source": "Neris · arena",
+      "character": "neris",
+      "duration": 1.0499999523162842,
+      "fps": 60,
+      "url": "motions/motion_c7a8d575e17ad79bd6cc.json",
+      "bones": 63,
+      "bytes": 123466,
+      "origins": [
+        {
+          "character": "neris",
+          "label": "Neris · arena",
+          "name": "Walking",
+          "file": "Neris.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_8f0324d6b6a163e15ac9",
+      "name": "Attack",
+      "source": "Nyra · arena",
+      "character": "nyra",
+      "duration": 2.683333396911621,
+      "fps": 60,
+      "url": "motions/motion_8f0324d6b6a163e15ac9.json",
+      "bones": 23,
+      "bytes": 110018,
+      "origins": [
+        {
+          "character": "nyra",
+          "label": "Nyra · arena",
+          "name": "Attack",
+          "file": "Nyra.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_315db7f544d41c1a9463",
+      "name": "Defeat",
+      "source": "Nyra · arena",
+      "character": "nyra",
+      "duration": 2.9833333492279053,
+      "fps": 60,
+      "url": "motions/motion_315db7f544d41c1a9463.json",
+      "bones": 23,
+      "bytes": 135419,
+      "origins": [
+        {
+          "character": "nyra",
+          "label": "Nyra · arena",
+          "name": "Defeat",
+          "file": "Nyra.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_76e68813c51d7dbe8d7c",
+      "name": "FlowerDance",
+      "source": "Nyra · arena",
+      "character": "nyra",
+      "duration": 3.049999952316284,
+      "fps": 60,
+      "url": "motions/motion_76e68813c51d7dbe8d7c.json",
+      "bones": 23,
+      "bytes": 137679,
+      "origins": [
+        {
+          "character": "nyra",
+          "label": "Nyra · arena",
+          "name": "FlowerDance",
+          "file": "Nyra.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_c3fca8be1d45d41c46e0",
+      "name": "Hit",
+      "source": "Nyra · arena",
+      "character": "nyra",
+      "duration": 2.8499999046325684,
+      "fps": 60,
+      "url": "motions/motion_c3fca8be1d45d41c46e0.json",
+      "bones": 23,
+      "bytes": 116169,
+      "origins": [
+        {
+          "character": "nyra",
+          "label": "Nyra · arena",
+          "name": "Hit",
+          "file": "Nyra.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_25bbdc489e13a985c570",
+      "name": "Idle",
+      "source": "Nyra · arena",
+      "character": "nyra",
+      "duration": 7.016666889190674,
+      "fps": 60,
+      "url": "motions/motion_25bbdc489e13a985c570.json",
+      "bones": 23,
+      "bytes": 315245,
+      "origins": [
+        {
+          "character": "nyra",
+          "label": "Nyra · arena",
+          "name": "Idle",
+          "file": "Nyra.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_2ef80ea7f6076ee66933",
+      "name": "Parry",
+      "source": "Nyra · arena",
+      "character": "nyra",
+      "duration": 2.9666666984558105,
+      "fps": 60,
+      "url": "motions/motion_2ef80ea7f6076ee66933.json",
+      "bones": 23,
+      "bytes": 111661,
+      "origins": [
+        {
+          "character": "nyra",
+          "label": "Nyra · arena",
+          "name": "Parry",
+          "file": "Nyra.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_625382fb82dfe0f4057f",
+      "name": "Running",
+      "source": "Nyra · arena",
+      "character": "nyra",
+      "duration": 0.6499999761581421,
+      "fps": 60,
+      "url": "motions/motion_625382fb82dfe0f4057f.json",
+      "bones": 23,
+      "bytes": 35236,
+      "origins": [
+        {
+          "character": "nyra",
+          "label": "Nyra · arena",
+          "name": "Running",
+          "file": "Nyra.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_e1ccba4c0ad58b09f438",
+      "name": "Victory",
+      "source": "Nyra · arena",
+      "character": "nyra",
+      "duration": 4.5,
+      "fps": 60,
+      "url": "motions/motion_e1ccba4c0ad58b09f438.json",
+      "bones": 23,
+      "bytes": 167742,
+      "origins": [
+        {
+          "character": "nyra",
+          "label": "Nyra · arena",
+          "name": "Victory",
+          "file": "Nyra.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_7262c723981cd02310f4",
+      "name": "Waiting",
+      "source": "Nyra · arena",
+      "character": "nyra",
+      "duration": 6.733333110809326,
+      "fps": 60,
+      "url": "motions/motion_7262c723981cd02310f4.json",
+      "bones": 23,
+      "bytes": 250283,
+      "origins": [
+        {
+          "character": "nyra",
+          "label": "Nyra · arena",
+          "name": "Waiting",
+          "file": "Nyra.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_a7b23a7fe39fc15879ee",
+      "name": "Walking",
+      "source": "Nyra · arena",
+      "character": "nyra",
+      "duration": 1.0499999523162842,
+      "fps": 60,
+      "url": "motions/motion_a7b23a7fe39fc15879ee.json",
+      "bones": 23,
+      "bytes": 55411,
+      "origins": [
+        {
+          "character": "nyra",
+          "label": "Nyra · arena",
+          "name": "Walking",
+          "file": "Nyra.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_d4bd18a3791083106b94",
+      "name": "Attack",
+      "source": "Zeus · arena",
+      "character": "zeus",
+      "duration": 4.199999809265137,
+      "fps": 60,
+      "url": "motions/motion_d4bd18a3791083106b94.json",
+      "bones": 30,
+      "bytes": 170678,
+      "origins": [
+        {
+          "character": "zeus",
+          "label": "Zeus · arena",
+          "name": "Attack",
+          "file": "ZeusCombat.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_699b748cfff1e59cc2c3",
+      "name": "Defeat",
+      "source": "Zeus · arena",
+      "character": "zeus",
+      "duration": 2.5,
+      "fps": 60,
+      "url": "motions/motion_699b748cfff1e59cc2c3.json",
+      "bones": 30,
+      "bytes": 98295,
+      "origins": [
+        {
+          "character": "zeus",
+          "label": "Zeus · arena",
+          "name": "Defeat",
+          "file": "ZeusCombat.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_31dade7a557d1477b869",
+      "name": "DivineJudgment",
+      "source": "Zeus · arena",
+      "character": "zeus",
+      "duration": 2.700000047683716,
+      "fps": 60,
+      "url": "motions/motion_31dade7a557d1477b869.json",
+      "bones": 30,
+      "bytes": 177939,
+      "origins": [
+        {
+          "character": "zeus",
+          "label": "Zeus · arena",
+          "name": "DivineJudgment",
+          "file": "ZeusCombat.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_5e53bafdaecc39b46303",
+      "name": "Hit",
+      "source": "Zeus · arena",
+      "character": "zeus",
+      "duration": 1.6333333253860474,
+      "fps": 60,
+      "url": "motions/motion_5e53bafdaecc39b46303.json",
+      "bones": 30,
+      "bytes": 65007,
+      "origins": [
+        {
+          "character": "zeus",
+          "label": "Zeus · arena",
+          "name": "Hit",
+          "file": "ZeusCombat.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_4774c02128eceb0f79fe",
+      "name": "Parry",
+      "source": "Zeus · arena",
+      "character": "zeus",
+      "duration": 2.9666666984558105,
+      "fps": 60,
+      "url": "motions/motion_4774c02128eceb0f79fe.json",
+      "bones": 30,
+      "bytes": 116187,
+      "origins": [
+        {
+          "character": "zeus",
+          "label": "Zeus · arena",
+          "name": "Parry",
+          "file": "ZeusCombat.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_53c431878629aa50a3e3",
+      "name": "Victory",
+      "source": "Zeus · arena",
+      "character": "zeus",
+      "duration": 4.5,
+      "fps": 60,
+      "url": "motions/motion_53c431878629aa50a3e3.json",
+      "bones": 30,
+      "bytes": 174801,
+      "origins": [
+        {
+          "character": "zeus",
+          "label": "Zeus · arena",
+          "name": "Victory",
+          "file": "ZeusCombat.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_e348439e496d51ceaa1e",
+      "name": "Waiting",
+      "source": "Zeus · arena",
+      "character": "zeus",
+      "duration": 6.733333110809326,
+      "fps": 60,
+      "url": "motions/motion_e348439e496d51ceaa1e.json",
+      "bones": 30,
+      "bytes": 261017,
+      "origins": [
+        {
+          "character": "zeus",
+          "label": "Zeus · arena",
+          "name": "Waiting",
+          "file": "ZeusCombat.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_1d18f4a2784aa93627d9",
+      "name": "Attack",
+      "source": "Poseidon · arena",
+      "character": "poseidon",
+      "duration": 1.850000023841858,
+      "fps": 60,
+      "url": "motions/motion_1d18f4a2784aa93627d9.json",
+      "bones": 63,
+      "bytes": 92823,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidon · arena",
+          "name": "Attack",
+          "file": "Poseidon.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_b08a2b2dc6aa8acde85d",
+      "name": "Charged_Axe_Chop",
+      "source": "Poseidon · arena",
+      "character": "poseidon",
+      "duration": 7.683333396911621,
+      "fps": 60,
+      "url": "motions/motion_b08a2b2dc6aa8acde85d.json",
+      "bones": 63,
+      "bytes": 637812,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidon · arena",
+          "name": "Charged_Axe_Chop",
+          "file": "Poseidon.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_2448099b21644632f90c",
+      "name": "Defeat",
+      "source": "Poseidon · arena",
+      "character": "poseidon",
+      "duration": 2.9833333492279053,
+      "fps": 60,
+      "url": "motions/motion_2448099b21644632f90c.json",
+      "bones": 63,
+      "bytes": 354476,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidon · arena",
+          "name": "Defeat",
+          "file": "Poseidon.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_546924d2d9dcf186dfef",
+      "name": "Hit",
+      "source": "Poseidon · arena",
+      "character": "poseidon",
+      "duration": 4.516666889190674,
+      "fps": 60,
+      "url": "motions/motion_546924d2d9dcf186dfef.json",
+      "bones": 63,
+      "bytes": 408764,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidon · arena",
+          "name": "Hit",
+          "file": "Poseidon.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_53dd21a724270f602ef0",
+      "name": "Idle",
+      "source": "Poseidon · arena",
+      "character": "poseidon",
+      "duration": 4.016666889190674,
+      "fps": 60,
+      "url": "motions/motion_53dd21a724270f602ef0.json",
+      "bones": 63,
+      "bytes": 391442,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidon · arena",
+          "name": "Idle",
+          "file": "Poseidon.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_a520b4ed36434757a7e8",
+      "name": "Parry",
+      "source": "Poseidon · arena",
+      "character": "poseidon",
+      "duration": 2.9666666984558105,
+      "fps": 60,
+      "url": "motions/motion_a520b4ed36434757a7e8.json",
+      "bones": 63,
+      "bytes": 114054,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidon · arena",
+          "name": "Parry",
+          "file": "Poseidon.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_6c5f608c8db6e5d972ed",
+      "name": "Running",
+      "source": "Poseidon · arena",
+      "character": "poseidon",
+      "duration": 0.6499999761581421,
+      "fps": 60,
+      "url": "motions/motion_6c5f608c8db6e5d972ed.json",
+      "bones": 63,
+      "bytes": 80079,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidon · arena",
+          "name": "Running",
+          "file": "Poseidon.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_fdd59de3e22fd48e000e",
+      "name": "SovereignTide",
+      "source": "Poseidon · arena",
+      "character": "poseidon",
+      "duration": 2.5166666507720947,
+      "fps": 60,
+      "url": "motions/motion_fdd59de3e22fd48e000e.json",
+      "bones": 63,
+      "bytes": 296525,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidon · arena",
+          "name": "SovereignTide",
+          "file": "Poseidon.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_35a42fb2415f06706713",
+      "name": "Victory",
+      "source": "Poseidon · arena",
+      "character": "poseidon",
+      "duration": 4.5,
+      "fps": 60,
+      "url": "motions/motion_35a42fb2415f06706713.json",
+      "bones": 63,
+      "bytes": 170368,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidon · arena",
+          "name": "Victory",
+          "file": "Poseidon.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_42514af154a7bfa11ac3",
+      "name": "Waiting",
+      "source": "Poseidon · arena",
+      "character": "poseidon",
+      "duration": 6.733333110809326,
+      "fps": 60,
+      "url": "motions/motion_42514af154a7bfa11ac3.json",
+      "bones": 63,
+      "bytes": 252855,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidon · arena",
+          "name": "Waiting",
+          "file": "Poseidon.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_da57858caca172b77cd6",
+      "name": "Walking",
+      "source": "Poseidon · arena",
+      "character": "poseidon",
+      "duration": 1.0499999523162842,
+      "fps": 60,
+      "url": "motions/motion_da57858caca172b77cd6.json",
+      "bones": 63,
+      "bytes": 122268,
+      "origins": [
+        {
+          "character": "poseidon",
+          "label": "Poseidon · arena",
+          "name": "Walking",
+          "file": "Poseidon.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_6a693e2b0b97762e717a",
+      "name": "Attack",
+      "source": "Ade · arena",
+      "character": "hades",
+      "duration": 2.299999952316284,
+      "fps": 60,
+      "url": "motions/motion_6a693e2b0b97762e717a.json",
+      "bones": 83,
+      "bytes": 268415,
+      "origins": [
+        {
+          "character": "hades",
+          "label": "Ade · arena",
+          "name": "Attack",
+          "file": "Hades.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_dadbf4746d730ebff5fb",
+      "name": "Defeat",
+      "source": "Ade · arena",
+      "character": "hades",
+      "duration": 2.5,
+      "fps": 60,
+      "url": "motions/motion_dadbf4746d730ebff5fb.json",
+      "bones": 83,
+      "bytes": 97516,
+      "origins": [
+        {
+          "character": "hades",
+          "label": "Ade · arena",
+          "name": "Defeat",
+          "file": "Hades.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_3821dab0f6b29f1235e2",
+      "name": "Hit",
+      "source": "Ade · arena",
+      "character": "hades",
+      "duration": 1.6333333253860474,
+      "fps": 60,
+      "url": "motions/motion_3821dab0f6b29f1235e2.json",
+      "bones": 83,
+      "bytes": 66191,
+      "origins": [
+        {
+          "character": "hades",
+          "label": "Ade · arena",
+          "name": "Hit",
+          "file": "Hades.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_994cb4f82cab7b53f9f1",
+      "name": "Parry",
+      "source": "Ade · arena",
+      "character": "hades",
+      "duration": 2.9666666984558105,
+      "fps": 60,
+      "url": "motions/motion_994cb4f82cab7b53f9f1.json",
+      "bones": 83,
+      "bytes": 115860,
+      "origins": [
+        {
+          "character": "hades",
+          "label": "Ade · arena",
+          "name": "Parry",
+          "file": "Hades.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_6e36e61a20835a9f00de",
+      "name": "ShadowPact",
+      "source": "Ade · arena",
+      "character": "hades",
+      "duration": 2.1666667461395264,
+      "fps": 60,
+      "url": "motions/motion_6e36e61a20835a9f00de.json",
+      "bones": 83,
+      "bytes": 260463,
+      "origins": [
+        {
+          "character": "hades",
+          "label": "Ade · arena",
+          "name": "ShadowPact",
+          "file": "Hades.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_fe385421fbb54d26f707",
+      "name": "Stomp",
+      "source": "Ade · arena",
+      "character": "hades",
+      "duration": 8.016666412353516,
+      "fps": 60,
+      "url": "motions/motion_fe385421fbb54d26f707.json",
+      "bones": 83,
+      "bytes": 940037,
+      "origins": [
+        {
+          "character": "hades",
+          "label": "Ade · arena",
+          "name": "Stomp",
+          "file": "Hades.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_eb12465438b45162107d",
+      "name": "Victory",
+      "source": "Ade · arena",
+      "character": "hades",
+      "duration": 4.5,
+      "fps": 60,
+      "url": "motions/motion_eb12465438b45162107d.json",
+      "bones": 83,
+      "bytes": 171631,
+      "origins": [
+        {
+          "character": "hades",
+          "label": "Ade · arena",
+          "name": "Victory",
+          "file": "Hades.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_928702d5bc82e63c36cc",
+      "name": "Waiting",
+      "source": "Ade · arena",
+      "character": "hades",
+      "duration": 6.733333110809326,
+      "fps": 60,
+      "url": "motions/motion_928702d5bc82e63c36cc.json",
+      "bones": 83,
+      "bytes": 254191,
+      "origins": [
+        {
+          "character": "hades",
+          "label": "Ade · arena",
+          "name": "Waiting",
+          "file": "Hades.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_bd2e5353245477d86b7a",
+      "name": "Cast2",
+      "source": "Atena · arena",
+      "character": "athena",
+      "duration": 3.0166666507720947,
+      "fps": 60,
+      "url": "motions/motion_bd2e5353245477d86b7a.json",
+      "bones": 63,
+      "bytes": 355197,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · arena",
+          "name": "Cast2",
+          "file": "Athena.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_fd178bfc5f93bade3b4e",
+      "name": "Cast3",
+      "source": "Atena · arena",
+      "character": "athena",
+      "duration": 3.3499999046325684,
+      "fps": 60,
+      "url": "motions/motion_fd178bfc5f93bade3b4e.json",
+      "bones": 63,
+      "bytes": 393820,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · arena",
+          "name": "Cast3",
+          "file": "Athena.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_7a1f86b8d94da22444a6",
+      "name": "Cast4",
+      "source": "Atena · arena",
+      "character": "athena",
+      "duration": 2.2166666984558105,
+      "fps": 60,
+      "url": "motions/motion_7a1f86b8d94da22444a6.json",
+      "bones": 63,
+      "bytes": 264144,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · arena",
+          "name": "Cast4",
+          "file": "Athena.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_b059168dd89f1efeae3f",
+      "name": "Cast5",
+      "source": "Atena · arena",
+      "character": "athena",
+      "duration": 11.383333206176758,
+      "fps": 60,
+      "url": "motions/motion_b059168dd89f1efeae3f.json",
+      "bones": 63,
+      "bytes": 1275792,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · arena",
+          "name": "Cast5",
+          "file": "Athena.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_aa775a01b5df2f1ad7f2",
+      "name": "Cast6",
+      "source": "Atena · arena",
+      "character": "athena",
+      "duration": 2.316666603088379,
+      "fps": 60,
+      "url": "motions/motion_aa775a01b5df2f1ad7f2.json",
+      "bones": 63,
+      "bytes": 263690,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · arena",
+          "name": "Cast6",
+          "file": "Athena.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_bd3e2bd78d8a19e38fe9",
+      "name": "Cast7",
+      "source": "Atena · arena",
+      "character": "athena",
+      "duration": 2.683333396911621,
+      "fps": 60,
+      "url": "motions/motion_bd3e2bd78d8a19e38fe9.json",
+      "bones": 63,
+      "bytes": 318061,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · arena",
+          "name": "Cast7",
+          "file": "Athena.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_dc1e18cd6b1024e91cd9",
+      "name": "Cast8",
+      "source": "Atena · arena",
+      "character": "athena",
+      "duration": 1.350000023841858,
+      "fps": 60,
+      "url": "motions/motion_dc1e18cd6b1024e91cd9.json",
+      "bones": 63,
+      "bytes": 163486,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · arena",
+          "name": "Cast8",
+          "file": "Athena.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_fa3a316c752cea42f799",
+      "name": "Defeat",
+      "source": "Atena · arena",
+      "character": "athena",
+      "duration": 2.5,
+      "fps": 60,
+      "url": "motions/motion_fa3a316c752cea42f799.json",
+      "bones": 63,
+      "bytes": 96556,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · arena",
+          "name": "Defeat",
+          "file": "Athena.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_627884ca8a8887e35bbc",
+      "name": "Hit",
+      "source": "Atena · arena",
+      "character": "athena",
+      "duration": 1.6333333253860474,
+      "fps": 60,
+      "url": "motions/motion_627884ca8a8887e35bbc.json",
+      "bones": 63,
+      "bytes": 64794,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · arena",
+          "name": "Hit",
+          "file": "Athena.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_fe7de4de0f41db0e0a50",
+      "name": "Idle",
+      "source": "Atena · arena",
+      "character": "athena",
+      "duration": 4.016666889190674,
+      "fps": 60,
+      "url": "motions/motion_fe7de4de0f41db0e0a50.json",
+      "bones": 63,
+      "bytes": 391911,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · arena",
+          "name": "Idle",
+          "file": "Athena.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_5b1c32ef0c010e109bf6",
+      "name": "Parry",
+      "source": "Atena · arena",
+      "character": "athena",
+      "duration": 2.9666666984558105,
+      "fps": 60,
+      "url": "motions/motion_5b1c32ef0c010e109bf6.json",
+      "bones": 63,
+      "bytes": 114420,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · arena",
+          "name": "Parry",
+          "file": "Athena.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_e3320fe44dbf16b9f5f9",
+      "name": "Victory",
+      "source": "Atena · arena",
+      "character": "athena",
+      "duration": 4.5,
+      "fps": 60,
+      "url": "motions/motion_e3320fe44dbf16b9f5f9.json",
+      "bones": 63,
+      "bytes": 170684,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · arena",
+          "name": "Victory",
+          "file": "Athena.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_41dafb038664d23ebfe2",
+      "name": "Waiting",
+      "source": "Atena · arena",
+      "character": "athena",
+      "duration": 1.8833333253860474,
+      "fps": 60,
+      "url": "motions/motion_41dafb038664d23ebfe2.json",
+      "bones": 63,
+      "bytes": 156017,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · arena",
+          "name": "Waiting",
+          "file": "Athena.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_adc47199f4752deafa06",
+      "name": "Attack",
+      "source": "Ares · arena",
+      "character": "ares",
+      "duration": 2.816666603088379,
+      "fps": 60,
+      "url": "motions/motion_adc47199f4752deafa06.json",
+      "bones": 63,
+      "bytes": 320290,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · arena",
+          "name": "Attack",
+          "file": "Ares.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_6b078fe096f5c7729639",
+      "name": "Crouch_and_Step_Back",
+      "source": "Ares · arena",
+      "character": "ares",
+      "duration": 2.683333396911621,
+      "fps": 60,
+      "url": "motions/motion_6b078fe096f5c7729639.json",
+      "bones": 63,
+      "bytes": 319748,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · arena",
+          "name": "Crouch_and_Step_Back",
+          "file": "Ares.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_0dc55b5467f2f23b3681",
+      "name": "Defeat",
+      "source": "Ares · arena",
+      "character": "ares",
+      "duration": 2.5,
+      "fps": 60,
+      "url": "motions/motion_0dc55b5467f2f23b3681.json",
+      "bones": 63,
+      "bytes": 96678,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · arena",
+          "name": "Defeat",
+          "file": "Ares.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_5de3121fa2ee11445bea",
+      "name": "Hit",
+      "source": "Ares · arena",
+      "character": "ares",
+      "duration": 1.6333333253860474,
+      "fps": 60,
+      "url": "motions/motion_5de3121fa2ee11445bea.json",
+      "bones": 63,
+      "bytes": 64948,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · arena",
+          "name": "Hit",
+          "file": "Ares.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_dcf72572adafdb1a2fb5",
+      "name": "Jump_with_Arms_and_Legs_Open",
+      "source": "Ares · arena",
+      "character": "ares",
+      "duration": 2.5166666507720947,
+      "fps": 60,
+      "url": "motions/motion_dcf72572adafdb1a2fb5.json",
+      "bones": 63,
+      "bytes": 157474,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · arena",
+          "name": "Jump_with_Arms_and_Legs_Open",
+          "file": "Ares.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_e560ce1aabf101de0370",
+      "name": "Parry",
+      "source": "Ares · arena",
+      "character": "ares",
+      "duration": 0.75,
+      "fps": 60,
+      "url": "motions/motion_e560ce1aabf101de0370.json",
+      "bones": 63,
+      "bytes": 87739,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · arena",
+          "name": "Parry",
+          "file": "Ares.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_65f26e9f805e6ea8a9dc",
+      "name": "Running",
+      "source": "Ares · arena",
+      "character": "ares",
+      "duration": 0.6499999761581421,
+      "fps": 60,
+      "url": "motions/motion_65f26e9f805e6ea8a9dc.json",
+      "bones": 63,
+      "bytes": 80972,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · arena",
+          "name": "Running",
+          "file": "Ares.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_817c221ec9da96360463",
+      "name": "Victory",
+      "source": "Ares · arena",
+      "character": "ares",
+      "duration": 4.5,
+      "fps": 60,
+      "url": "motions/motion_817c221ec9da96360463.json",
+      "bones": 63,
+      "bytes": 170813,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · arena",
+          "name": "Victory",
+          "file": "Ares.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_1a093fc1af895cedc7a9",
+      "name": "Waiting",
+      "source": "Ares · arena",
+      "character": "ares",
+      "duration": 6.733333110809326,
+      "fps": 60,
+      "url": "motions/motion_1a093fc1af895cedc7a9.json",
+      "bones": 63,
+      "bytes": 254409,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · arena",
+          "name": "Waiting",
+          "file": "Ares.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_937b32c3a8a4e976a608",
+      "name": "Walking",
+      "source": "Ares · arena",
+      "character": "ares",
+      "duration": 1.0499999523162842,
+      "fps": 60,
+      "url": "motions/motion_937b32c3a8a4e976a608.json",
+      "bones": 63,
+      "bytes": 122909,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · arena",
+          "name": "Walking",
+          "file": "Ares.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_0a41cc8e9dde66293206",
+      "name": "WarFury",
+      "source": "Ares · arena",
+      "character": "ares",
+      "duration": 3.0166666507720947,
+      "fps": 60,
+      "url": "motions/motion_0a41cc8e9dde66293206.json",
+      "bones": 63,
+      "bytes": 355788,
+      "origins": [
+        {
+          "character": "ares",
+          "label": "Ares · arena",
+          "name": "WarFury",
+          "file": "Ares.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_e959f400655e4884229f",
+      "name": "Attack",
+      "source": "Apollo · arena",
+      "character": "apollo",
+      "duration": 4.333333492279053,
+      "fps": 60,
+      "url": "motions/motion_e959f400655e4884229f.json",
+      "bones": 63,
+      "bytes": 374126,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · arena",
+          "name": "Attack",
+          "file": "Apollo.glb"
+        },
+        {
+          "character": "apollo",
+          "label": "Apollo · arena",
+          "name": "HealingLight",
+          "file": "Apollo.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_5d78fac5558b4fb83d4e",
+      "name": "Confused_Scratch",
+      "source": "Apollo · arena",
+      "character": "apollo",
+      "duration": 11.533333778381348,
+      "fps": 60,
+      "url": "motions/motion_5d78fac5558b4fb83d4e.json",
+      "bones": 63,
+      "bytes": 1345287,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · arena",
+          "name": "Confused_Scratch",
+          "file": "Apollo.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_d0239142a838becf3ef3",
+      "name": "Defeat",
+      "source": "Apollo · arena",
+      "character": "apollo",
+      "duration": 3.5333333015441895,
+      "fps": 60,
+      "url": "motions/motion_d0239142a838becf3ef3.json",
+      "bones": 63,
+      "bytes": 374844,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · arena",
+          "name": "Defeat",
+          "file": "Apollo.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_6f43986445bb9b98b7a1",
+      "name": "Hit",
+      "source": "Apollo · arena",
+      "character": "apollo",
+      "duration": 2.299999952316284,
+      "fps": 60,
+      "url": "motions/motion_6f43986445bb9b98b7a1.json",
+      "bones": 63,
+      "bytes": 273475,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · arena",
+          "name": "Hit",
+          "file": "Apollo.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_54ddb48c3bdc5a394086",
+      "name": "jumping_jacks",
+      "source": "Apollo · arena",
+      "character": "apollo",
+      "duration": 1.1333333253860474,
+      "fps": 60,
+      "url": "motions/motion_54ddb48c3bdc5a394086.json",
+      "bones": 63,
+      "bytes": 137558,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · arena",
+          "name": "jumping_jacks",
+          "file": "Apollo.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_1686d6f97b32903ceb4d",
+      "name": "Parry",
+      "source": "Apollo · arena",
+      "character": "apollo",
+      "duration": 2.9666666984558105,
+      "fps": 60,
+      "url": "motions/motion_1686d6f97b32903ceb4d.json",
+      "bones": 63,
+      "bytes": 115115,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · arena",
+          "name": "Parry",
+          "file": "Apollo.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_2df96ed3d946705d52e5",
+      "name": "Running",
+      "source": "Apollo · arena",
+      "character": "apollo",
+      "duration": 0.6666666865348816,
+      "fps": 60,
+      "url": "motions/motion_2df96ed3d946705d52e5.json",
+      "bones": 63,
+      "bytes": 83860,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · arena",
+          "name": "Running",
+          "file": "Apollo.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_913d105930cd1203b608",
+      "name": "Stand_Up8",
+      "source": "Apollo · arena",
+      "character": "apollo",
+      "duration": 2.366666555404663,
+      "fps": 60,
+      "url": "motions/motion_913d105930cd1203b608.json",
+      "bones": 63,
+      "bytes": 227877,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · arena",
+          "name": "Stand_Up8",
+          "file": "Apollo.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_4c119c108fc41173c85d",
+      "name": "Victory",
+      "source": "Apollo · arena",
+      "character": "apollo",
+      "duration": 7.766666889190674,
+      "fps": 60,
+      "url": "motions/motion_4c119c108fc41173c85d.json",
+      "bones": 63,
+      "bytes": 908885,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · arena",
+          "name": "Victory",
+          "file": "Apollo.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_52fe3bd02b66c8a862b4",
+      "name": "Waiting",
+      "source": "Apollo · arena",
+      "character": "apollo",
+      "duration": 6.733333110809326,
+      "fps": 60,
+      "url": "motions/motion_52fe3bd02b66c8a862b4.json",
+      "bones": 63,
+      "bytes": 254644,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · arena",
+          "name": "Waiting",
+          "file": "Apollo.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_7503b0d3974f8e92b3bb",
+      "name": "Walking",
+      "source": "Apollo · arena",
+      "character": "apollo",
+      "duration": 1.0666667222976685,
+      "fps": 60,
+      "url": "motions/motion_7503b0d3974f8e92b3bb.json",
+      "bones": 63,
+      "bytes": 126574,
+      "origins": [
+        {
+          "character": "apollo",
+          "label": "Apollo · arena",
+          "name": "Walking",
+          "file": "Apollo.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_c9c552ae5f8f7287aed1",
+      "name": "Chop_Tree",
+      "source": "Atena · allegata 1 · arena",
+      "character": "athena",
+      "duration": 0.9166666865348816,
+      "fps": 60,
+      "url": "motions/motion_c9c552ae5f8f7287aed1.json",
+      "bones": 66,
+      "bytes": 76418,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · allegata 1 · arena",
+          "name": "Chop_Tree",
+          "file": "exported-model.glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_e429d1e80d5945bb62ce",
+      "name": "Sword_Attack_RM",
+      "source": "Atena · allegata 2 · arena",
+      "character": "athena",
+      "duration": 1.9166666269302368,
+      "fps": 60,
+      "url": "motions/motion_e429d1e80d5945bb62ce.json",
+      "bones": 66,
+      "bytes": 94716,
+      "origins": [
+        {
+          "character": "athena",
+          "label": "Atena · allegata 2 · arena",
+          "name": "Sword_Attack_RM",
+          "file": "exported-model (1).glb"
+        }
+      ]
+    },
+    {
+      "id": "motion_96a78c5140272b6f7248",
+      "name": "normal attack fisico",
+      "source": "Azioni base · allegati",
+      "character": "shared",
+      "duration": 2.0,
+      "fps": 60,
+      "url": "motions/motion_96a78c5140272b6f7248.json",
+      "bones": 83,
+      "bytes": 111249,
+      "origins": [
+        {
+          "character": "shared",
+          "label": "Azioni base · allegati",
+          "name": "normal attack fisico",
+          "file": "normal attack fisico.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_3920e85ca363831f02de",
+      "name": "schivata",
+      "source": "Azioni base · allegati",
+      "character": "shared",
+      "duration": 1.4333333,
+      "fps": 60,
+      "url": "motions/motion_3920e85ca363831f02de.json",
+      "bones": 83,
+      "bytes": 95436,
+      "origins": [
+        {
+          "character": "shared",
+          "label": "Azioni base · allegati",
+          "name": "schivata",
+          "file": "schivata.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_52743d34fe617a3d3694",
+      "name": "attacco normale crit maghi",
+      "source": "Azioni base · allegati",
+      "character": "shared",
+      "duration": 2.95,
+      "fps": 60,
+      "url": "motions/motion_52743d34fe617a3d3694.json",
+      "bones": 83,
+      "bytes": 353102,
+      "origins": [
+        {
+          "character": "shared",
+          "label": "Azioni base · allegati",
+          "name": "attacco normale crit maghi",
+          "file": "attacco normale crit maghi.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_d5782f718c4163410255",
+      "name": "attacco normale maghi",
+      "source": "Azioni base · allegati",
+      "character": "shared",
+      "duration": 2.2833333,
+      "fps": 60,
+      "url": "motions/motion_d5782f718c4163410255.json",
+      "bones": 83,
+      "bytes": 269580,
+      "origins": [
+        {
+          "character": "shared",
+          "label": "Azioni base · allegati",
+          "name": "attacco normale maghi",
+          "file": "attacco normale maghi.fbx"
+        }
+      ]
+    },
+    {
+      "id": "motion_7192242e7163e5a6ef84",
+      "name": "colpito",
+      "source": "Azioni base · allegati",
+      "character": "shared",
+      "duration": 1.05,
+      "fps": 60,
+      "url": "motions/motion_7192242e7163e5a6ef84.json",
+      "bones": 83,
+      "bytes": 61720,
+      "origins": [
+        {
+          "character": "shared",
+          "label": "Azioni base · allegati",
+          "name": "colpito",
+          "file": "colpito.fbx"
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "file": "SamCombat.glb",
+      "character": "sam",
+      "label": "Sam · arena",
+      "actions": 15
+    },
+    {
+      "file": "Neris.glb",
+      "character": "neris",
+      "label": "Neris · arena",
+      "actions": 12
+    },
+    {
+      "file": "Nyra.glb",
+      "character": "nyra",
+      "label": "Nyra · arena",
+      "actions": 10
+    },
+    {
+      "file": "ZeusCombat.glb",
+      "character": "zeus",
+      "label": "Zeus · arena",
+      "actions": 7
+    },
+    {
+      "file": "Poseidon.glb",
+      "character": "poseidon",
+      "label": "Poseidon · arena",
+      "actions": 11
+    },
+    {
+      "file": "Hades.glb",
+      "character": "hades",
+      "label": "Ade · arena",
+      "actions": 8
+    },
+    {
+      "file": "Athena.glb",
+      "character": "athena",
+      "label": "Atena · arena",
+      "actions": 13
+    },
+    {
+      "file": "Ares.glb",
+      "character": "ares",
+      "label": "Ares · arena",
+      "actions": 11
+    },
+    {
+      "file": "Apollo.glb",
+      "character": "apollo",
+      "label": "Apollo · arena",
+      "actions": 12
+    },
+    {
+      "file": "Meshy_AI_Foxflower_Priestess_Rigged_20261126_animated_mixamo_60fps_All_animation.fbx",
+      "character": "nyra",
+      "label": "Nyra · Meshy",
+      "actions": 7
+    },
+    {
+      "file": "Meshy_AI_sam_20261126_animated_mixamo_60fps_All_animation.fbx",
+      "character": "sam",
+      "label": "Sam · Meshy",
+      "actions": 8
+    },
+    {
+      "file": "Meshy_AI_Neris_Updo_T_Pose_20261126_animated_mixamo_60fps_All_animation.fbx",
+      "character": "neris",
+      "label": "Neris · Meshy",
+      "actions": 11
+    },
+    {
+      "file": "Meshy_AI_Aurelia_Valkyrie_20261125_animated_mixamo_60fps_All_animation.fbx",
+      "character": "athena",
+      "label": "Atena · Meshy",
+      "actions": 12
+    },
+    {
+      "file": "Meshy_AI_Amethyst_Skull_Sovereign_20261126_animated_mixamo_60fps_Angry_Stomp.fbx",
+      "character": "hades",
+      "label": "Ade · Meshy",
+      "actions": 1
+    },
+    {
+      "file": "Meshy_AI_apollo_20261126_animated_mixamo_All_animation.fbx",
+      "character": "apollo",
+      "label": "Apollo · Meshy",
+      "actions": 9
+    },
+    {
+      "file": "Meshy_AI_ares_20261126_animated_mixamo_60fps_All_animation.fbx",
+      "character": "ares",
+      "label": "Ares · Meshy 60fps",
+      "actions": 7
+    },
+    {
+      "file": "Meshy_AI_Crimson_Lionheart_20261126_animated_mixamo_60fps_All_animation.fbx",
+      "character": "ares",
+      "label": "Ares · Meshy precedente",
+      "actions": 7
+    },
+    {
+      "file": "Meshy_AI_Azure_Crown_Sovereign_20261126_animated_mixamo_60fps_All_animation.fbx",
+      "character": "poseidon",
+      "label": "Poseidone · Meshy",
+      "actions": 8
+    },
+    {
+      "file": "Meshy_AI_Aurelia_Spear_of_Dawn_20261123_texture.fbx",
+      "character": "athena",
+      "label": "Atena · precedente",
+      "actions": 0
+    },
+    {
+      "file": "Standing 1H Magic Attack 01.fbx",
+      "character": "hades",
+      "label": "Ade · attacco 1H",
+      "actions": 2
+    },
+    {
+      "file": "Standing 2H Cast Spell 01.fbx",
+      "character": "hades",
+      "label": "Ade · lancio 2H",
+      "actions": 2
+    },
+    {
+      "file": "Standing 2H Magic Attack 01.fbx",
+      "character": "zeus",
+      "label": "Zeus · magia 2H",
+      "actions": 1
+    },
+    {
+      "file": "zeus_normal_attack.fbx",
+      "character": "zeus",
+      "label": "Zeus · attacco originale",
+      "actions": 1
+    },
+    {
+      "file": "posizione_di_colpo_preso.fbx",
+      "character": "shared",
+      "label": "Mixamo · generale",
+      "actions": 1
+    },
+    {
+      "file": "posizione_di_parata.fbx",
+      "character": "shared",
+      "label": "Mixamo · generale",
+      "actions": 1
+    },
+    {
+      "file": "posizione_di_sconfitta_battaglia.fbx",
+      "character": "shared",
+      "label": "Mixamo · generale",
+      "actions": 1
+    },
+    {
+      "file": "posizione_di_turno_avversario.fbx",
+      "character": "shared",
+      "label": "Mixamo · generale",
+      "actions": 1
+    },
+    {
+      "file": "posizione_di_vittoria_battaglia.fbx",
+      "character": "shared",
+      "label": "Mixamo · generale",
+      "actions": 1
+    },
+    {
+      "file": "exported-model.glb",
+      "character": "athena",
+      "label": "Atena · animazione allegata 1",
+      "actions": 1
+    },
+    {
+      "file": "exported-model (1).glb",
+      "character": "athena",
+      "label": "Atena · animazione allegata 2",
+      "actions": 1
+    },
+    {
+      "file": "normal attack fisico.fbx",
+      "character": "shared",
+      "label": "Azioni base · allegati",
+      "actions": 2
+    },
+    {
+      "file": "schivata.fbx",
+      "character": "shared",
+      "label": "Azioni base · allegati",
+      "actions": 2
+    },
+    {
+      "file": "attacco normale crit maghi.fbx",
+      "character": "shared",
+      "label": "Azioni base · allegati",
+      "actions": 2
+    },
+    {
+      "file": "attacco normale maghi.fbx",
+      "character": "shared",
+      "label": "Azioni base · allegati",
+      "actions": 2
+    },
+    {
+      "file": "colpito.fbx",
+      "character": "shared",
+      "label": "Azioni base · allegati",
+      "actions": 2
+    }
+  ],
+  "errors": [],
+  "notes": [
+    "Identical sampled motions share one file; all original names/provenance retained.",
+    "Sampled at 60fps. No character mesh or texture is included.",
+    "Retarget uses rest-basis rotations and scaled vertical hips displacement; horizontal root motion is centered for arena preview."
+  ]
+}

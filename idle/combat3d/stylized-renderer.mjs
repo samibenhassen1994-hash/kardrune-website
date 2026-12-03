@@ -24,7 +24,7 @@ export function createStylizedRenderer(renderer, scene) {
   ramp.minFilter = ramp.magFilter = T.LinearFilter;
   ramp.generateMipmaps = false; ramp.needsUpdate = true;
   const anisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
-  const actors = {value:[new T.Vector2(-100,-100),new T.Vector2(-100,-100)]};
+  const actors = {value:Array.from({length:6},()=>new T.Vector2(-100,-100))};
   const originals = new Set();
   function tuneTexture(map) {
     if (!map) return;
@@ -82,10 +82,10 @@ export function createStylizedRenderer(renderer, scene) {
             contactWorld=(modelMatrix*vec4(transformed,1.)).xyz;
             contactUp=normalize(mat3(modelMatrix)*objectNormal).y;
           `);
-          shader.fragmentShader='uniform vec2 contactActors[2]; varying vec3 contactWorld; varying float contactUp;\n'+shader.fragmentShader;
+          shader.fragmentShader='uniform vec2 contactActors[6]; varying vec3 contactWorld; varying float contactUp;\n'+shader.fragmentShader;
           shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
             float contact=0.;
-            for(int i=0;i<2;i++){
+            for(int i=0;i<6;i++){
               vec2 d=(contactWorld.xz-contactActors[i])/vec2(.72,.5);
               contact=max(contact,exp(-dot(d,d)*1.65)*.32);
             }
@@ -94,12 +94,12 @@ export function createStylizedRenderer(renderer, scene) {
             #include <opaque_fragment>
           `);
         };
-        m.customProgramCacheKey=()=> 'kardrune-ground-contact-v1';m.needsUpdate=true;
+        m.customProgramCacheKey=()=> 'kardrune-ground-contact-v2';m.needsUpdate=true;
       }
     });
   }
   function update(fighters) {
-    for(const [i,id] of ['hero','zeus'].entries()){
+    for(const [i,id] of ['hero','zeus','ally1','ally2','enemy1','enemy2'].entries()){
       const f=fighters[id];if(f?.model.visible)actors.value[i].set(f.model.position.x,f.model.position.z);
       else actors.value[i].set(-100,-100);
     }

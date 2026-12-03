@@ -1,0 +1,114 @@
+{
+  "athena": {
+    "image": "cutins/athena.webp",
+    "source": "athenacutin.png",
+    "sourceSha256": "24e6dd6b8b6e4f0fb75b05ac20d117d5af90152cf8bccd0d9f14b6f8ebe46e93",
+    "width": 2172,
+    "height": 724,
+    "bytes": 664936
+  },
+  "aria": {
+    "image": "cutins/aria.webp",
+    "source": "ariacutin.png",
+    "sourceSha256": "fff9eb39f11f94e8d61440afeca0abc5fdb2aca667d0a8373ffd54412e3ae432",
+    "width": 2172,
+    "height": 724,
+    "bytes": 486494
+  },
+  "dren": {
+    "image": "cutins/dren.webp",
+    "source": "drencutin.png",
+    "sourceSha256": "843385ec098308148770c5672b69caad89ea2f2f76cc9c0612b297a5f85799d3",
+    "width": 2172,
+    "height": 724,
+    "bytes": 398582
+  },
+  "kael": {
+    "image": "cutins/kael.webp",
+    "source": "kaelcutin.png",
+    "sourceSha256": "eb7e8ed23d4a90af957216578e5dbd7b331c0dac6db0609fd957147ddf72d2e6",
+    "width": 2172,
+    "height": 724,
+    "bytes": 490196
+  },
+  "lira": {
+    "image": "cutins/lira.webp",
+    "source": "liracutin.png",
+    "sourceSha256": "41508aaf668266ba88cff6293330cade2371ab75592a8556bdb7f5e10873d305",
+    "width": 2172,
+    "height": 724,
+    "bytes": 474520
+  },
+  "neris": {
+    "image": "cutins/neris.webp",
+    "source": "neriscutin.png",
+    "sourceSha256": "9da38d5f4b78fd9a4d6861d66ed6bc65e21e60d4b1e55bdba2f22b46e3537856",
+    "width": 2172,
+    "height": 724,
+    "bytes": 412460
+  },
+  "nyra": {
+    "image": "cutins/nyra.webp",
+    "source": "nyracutin.png",
+    "sourceSha256": "f5a2429f6152213b3c21475ce8510a1a1a1a08dee397af9f1af1f23236e477ba",
+    "width": 2172,
+    "height": 724,
+    "bytes": 460058
+  },
+  "rhea": {
+    "image": "cutins/rhea.webp",
+    "source": "rheacutin.png",
+    "sourceSha256": "d6b0e2b76a1b91611fdc98bf0ba39def57ed8a2f7884e60afe8e051d635bdee2",
+    "width": 2172,
+    "height": 724,
+    "bytes": 442634
+  },
+  "tor": {
+    "image": "cutins/tor.webp",
+    "source": "torcutin.png",
+    "sourceSha256": "bf93fe129fc120a76662f845c34fc39c3201c87a95eddde942c25947a0903f77",
+    "width": 2172,
+    "height": 724,
+    "bytes": 481316
+  },
+  "sam": {
+    "image": "cutins/sam.webp",
+    "source": "samcutin.png",
+    "sourceSha256": "7ba56bff3fe551ea2017590422422d17ee8df194b6574292a97bca1fc4315c42",
+    "width": 2172,
+    "height": 724,
+    "bytes": 368422
+  },
+  "ares": {
+    "image": "cutins/ares.webp",
+    "source": "arescutin.png",
+    "sourceSha256": "f62b7715f7bff56487d7cd395945ae849e840bccb9d386bc4858980ba9e0188d",
+    "width": 2172,
+    "height": 724,
+    "bytes": 476928
+  },
+  "apollo": {
+    "image": "cutins/apollo.webp",
+    "source": "apollocutin.png",
+    "sourceSha256": "6d5aeb1b5d8914ff497b2762c4c7b5ab148b5e581680a648cea61c6e2aedde69",
+    "width": 2172,
+    "height": 724,
+    "bytes": 477588
+  },
+  "hades": {
+    "image": "cutins/hades.webp",
+    "source": "adecutin.png",
+    "sourceSha256": "0f848f367f3c846ba7adbe0761d015f1c9f5a9ee4f98c81185055dcc69dbe242",
+    "width": 2172,
+    "height": 724,
+    "bytes": 450964
+  },
+  "poseidon": {
+    "image": "cutins/poseidon.webp",
+    "source": "poseidonecutin.png",
+    "sourceSha256": "a7d75470886bee1326633571fcb96450020e10f40b87c55715033fb38a5a9ae4",
+    "width": 2172,
+    "height": 724,
+    "bytes": 561530
+  }
+}

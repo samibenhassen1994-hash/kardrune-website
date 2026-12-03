@@ -1,0 +1,1646 @@
+{
+  "frames": {
+    "water_column_03_000": {
+      "frame": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_001": {
+      "frame": {
+        "x": 112,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_002": {
+      "frame": {
+        "x": 224,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_003": {
+      "frame": {
+        "x": 336,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_004": {
+      "frame": {
+        "x": 448,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_005": {
+      "frame": {
+        "x": 560,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_006": {
+      "frame": {
+        "x": 672,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_007": {
+      "frame": {
+        "x": 784,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_008": {
+      "frame": {
+        "x": 0,
+        "y": 200,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_009": {
+      "frame": {
+        "x": 112,
+        "y": 200,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_010": {
+      "frame": {
+        "x": 224,
+        "y": 200,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_011": {
+      "frame": {
+        "x": 336,
+        "y": 200,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_012": {
+      "frame": {
+        "x": 448,
+        "y": 200,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_013": {
+      "frame": {
+        "x": 560,
+        "y": 200,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_014": {
+      "frame": {
+        "x": 672,
+        "y": 200,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_015": {
+      "frame": {
+        "x": 784,
+        "y": 200,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_016": {
+      "frame": {
+        "x": 0,
+        "y": 400,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_017": {
+      "frame": {
+        "x": 112,
+        "y": 400,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_018": {
+      "frame": {
+        "x": 224,
+        "y": 400,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_019": {
+      "frame": {
+        "x": 336,
+        "y": 400,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_020": {
+      "frame": {
+        "x": 448,
+        "y": 400,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_021": {
+      "frame": {
+        "x": 560,
+        "y": 400,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_022": {
+      "frame": {
+        "x": 672,
+        "y": 400,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_023": {
+      "frame": {
+        "x": 784,
+        "y": 400,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_024": {
+      "frame": {
+        "x": 0,
+        "y": 600,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_025": {
+      "frame": {
+        "x": 112,
+        "y": 600,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_026": {
+      "frame": {
+        "x": 224,
+        "y": 600,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_027": {
+      "frame": {
+        "x": 336,
+        "y": 600,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_028": {
+      "frame": {
+        "x": 448,
+        "y": 600,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_029": {
+      "frame": {
+        "x": 560,
+        "y": 600,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_030": {
+      "frame": {
+        "x": 672,
+        "y": 600,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_031": {
+      "frame": {
+        "x": 784,
+        "y": 600,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_032": {
+      "frame": {
+        "x": 0,
+        "y": 800,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_033": {
+      "frame": {
+        "x": 112,
+        "y": 800,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_034": {
+      "frame": {
+        "x": 224,
+        "y": 800,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_035": {
+      "frame": {
+        "x": 336,
+        "y": 800,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_036": {
+      "frame": {
+        "x": 448,
+        "y": 800,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_037": {
+      "frame": {
+        "x": 560,
+        "y": 800,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_038": {
+      "frame": {
+        "x": 672,
+        "y": 800,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_039": {
+      "frame": {
+        "x": 784,
+        "y": 800,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_040": {
+      "frame": {
+        "x": 0,
+        "y": 1000,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_041": {
+      "frame": {
+        "x": 112,
+        "y": 1000,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_042": {
+      "frame": {
+        "x": 224,
+        "y": 1000,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_043": {
+      "frame": {
+        "x": 336,
+        "y": 1000,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_044": {
+      "frame": {
+        "x": 448,
+        "y": 1000,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_045": {
+      "frame": {
+        "x": 560,
+        "y": 1000,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_046": {
+      "frame": {
+        "x": 672,
+        "y": 1000,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_047": {
+      "frame": {
+        "x": 784,
+        "y": 1000,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_048": {
+      "frame": {
+        "x": 0,
+        "y": 1200,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_049": {
+      "frame": {
+        "x": 112,
+        "y": 1200,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_050": {
+      "frame": {
+        "x": 224,
+        "y": 1200,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_051": {
+      "frame": {
+        "x": 336,
+        "y": 1200,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_052": {
+      "frame": {
+        "x": 448,
+        "y": 1200,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_053": {
+      "frame": {
+        "x": 560,
+        "y": 1200,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_054": {
+      "frame": {
+        "x": 672,
+        "y": 1200,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    },
+    "water_column_03_055": {
+      "frame": {
+        "x": 784,
+        "y": 1200,
+        "w": 112,
+        "h": 200
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 112,
+        "h": 200
+      },
+      "sourceSize": {
+        "w": 112,
+        "h": 200
+      },
+      "pivot": {
+        "x": 0.5,
+        "y": 0.9525
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.9525
+      }
+    }
+  },
+  "animations": {
+    "water_column_03": [
+      "water_column_03_000",
+      "water_column_03_001",
+      "water_column_03_002",
+      "water_column_03_003",
+      "water_column_03_004",
+      "water_column_03_005",
+      "water_column_03_006",
+      "water_column_03_007",
+      "water_column_03_008",
+      "water_column_03_009",
+      "water_column_03_010",
+      "water_column_03_011",
+      "water_column_03_012",
+      "water_column_03_013",
+      "water_column_03_014",
+      "water_column_03_015",
+      "water_column_03_016",
+      "water_column_03_017",
+      "water_column_03_018",
+      "water_column_03_019",
+      "water_column_03_020",
+      "water_column_03_021",
+      "water_column_03_022",
+      "water_column_03_023",
+      "water_column_03_024",
+      "water_column_03_025",
+      "water_column_03_026",
+      "water_column_03_027",
+      "water_column_03_028",
+      "water_column_03_029",
+      "water_column_03_030",
+      "water_column_03_031",
+      "water_column_03_032",
+      "water_column_03_033",
+      "water_column_03_034",
+      "water_column_03_035",
+      "water_column_03_036",
+      "water_column_03_037",
+      "water_column_03_038",
+      "water_column_03_039",
+      "water_column_03_040",
+      "water_column_03_041",
+      "water_column_03_042",
+      "water_column_03_043",
+      "water_column_03_044",
+      "water_column_03_045",
+      "water_column_03_046",
+      "water_column_03_047",
+      "water_column_03_048",
+      "water_column_03_049",
+      "water_column_03_050",
+      "water_column_03_051",
+      "water_column_03_052",
+      "water_column_03_053",
+      "water_column_03_054",
+      "water_column_03_055"
+    ]
+  },
+  "meta": {
+    "app": "https://github.com/kanaworksai-hue/kanaworks-sakuga-vfx",
+    "version": "1.0.0",
+    "image": "water_column_03_add_1024.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 896,
+      "h": 1400
+    },
+    "scale": "1",
+    "fps": 30,
+    "loop": true,
+    "credit": "VFX: KanaWorks_AI (@KanaWorks_AI)"
+  }
+}
