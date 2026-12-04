@@ -16,14 +16,14 @@ export async function playInitiative({attempts,selfIndex,scene,camera,renderer})
  const dice=[asset.scene,asset.scene.clone(true)];
  const materials=[];
  for(const die of dice){
-  die.traverse(node=>{if(node.isMesh){node.material=node.material.clone();materials.push(node.material);}});
+  die.traverse(node=>{if(node.isMesh){node.castShadow=true;node.material=node.material.clone();materials.push(node.material);}});
   die.scale.setScalar(.52);scene.add(die);
  }
  function bounce(level){
-  if(sound?.state!=='running'||localStorage.getItem('kardrune-arena-muted')==='true')return;
+  if(sound?.state!=='running'||localStorage.getItem('kardrune-arena-muted')==='true'||localStorage.getItem('idle-audio-v1-sfx')==='false')return;
   const tone=sound.createOscillator(),gain=sound.createGain(),now=sound.currentTime;
   tone.type='triangle';tone.frequency.setValueAtTime(330,now);tone.frequency.exponentialRampToValueAtTime(75,now+.07);
-  gain.gain.setValueAtTime(level,now);gain.gain.exponentialRampToValueAtTime(.001,now+.09);
+  gain.gain.setValueAtTime(level*Math.min(1,Math.max(0,Number(localStorage.getItem('idle-audio-v1-sfxVolume')??.7))),now);gain.gain.exponentialRampToValueAtTime(.001,now+.09);
   tone.connect(gain).connect(sound.destination);tone.start();tone.stop(now+.1);
  }
  const label=document.getElementById('announcement');

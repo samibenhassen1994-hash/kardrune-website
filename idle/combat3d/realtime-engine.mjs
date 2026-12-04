@@ -60,7 +60,7 @@ export class RealtimeDuel{
  if(critical&&q.skill==='U2'&&!q.used.U2&&!q.silence){critical=false;q.used.U2=true;this.activate(j,i);this.damage(j,i,q.attack*multiplier,{counter:true});}
  raw*=critical?c.criticalMultiplier:1;
  if(!ignoreShield&&q.shield&&!q.silence){const prior=raw;if(q.skill==='C2')raw=Math.max(0,raw-8);else raw*=1-({R3:.4,E2:.3,U4:.6}[q.skill]||0);q.shield--;this.activate(j,i);this.emit('block',j,i,{amount:Math.floor((prior-raw)*multiplier)});}
- if(q.guardUntil>this.time){q.guardUntil=0;const perfect=this.time-(q.guardAt??-100)<=BALANCE.perfectGuardWindow;raw*=1-(perfect?Math.max(c.guardReduction,BALANCE.perfectGuardReduction):c.guardReduction);if(perfect)q.riposteUntil=this.time+BALANCE.riposteDuration;this.emit('block',j,i,{perfect});}
+ if(q.guardUntil>this.time){const prior=raw;q.guardUntil=0;const perfect=this.time-(q.guardAt??-100)<=BALANCE.perfectGuardWindow;raw*=1-(perfect?Math.max(c.guardReduction,BALANCE.perfectGuardReduction):c.guardReduction);if(perfect)q.riposteUntil=this.time+BALANCE.riposteDuration;this.emit('block',j,i,{perfect,amount:Math.max(0,Math.floor(prior*multiplier)-Math.floor(raw*multiplier))});}
  if(a.kind==='attack'&&p.riposteUntil>this.time){raw*=1+BALANCE.riposteBonus;p.riposteUntil=0;this.emit('riposte',i,j);}
  let amount=raw*multiplier;if(q.ward>0){const blocked=Math.min(q.ward,amount);q.ward-=blocked;amount-=blocked;this.emit('block',j,i,{amount:blocked});}
  const actual=this.damage(i,j,amount,{critical,actionId:a.id});p.hits+=actual>0?1:0;
