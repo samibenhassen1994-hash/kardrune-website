@@ -8,14 +8,28 @@ test('six real card stats, two teams, authoritative match completes',()=>{
  assert.ok(d.engine.players.every(p=>p.maxHp===240&&p.attack===25));
  d.advance(120000);assert.equal(d.engine.state,'finished');assert.ok([0,1,'draw'].includes(d.engine.winner));
 });
-test('commands cannot control enemy characters and support defense',()=>{
- const d=make(),m={matchId:'team',round:1,seq:1,action:'guard',actor:3};
- assert.equal(d.input(0,m,0),false);assert.equal(d.input(1,m,0),true);
- assert.equal(d.input(0,{...m,actor:0},0),true);
- assert.equal(d.input(0,{...m,seq:2,actor:-1},0),false);
+test('team rejects every manual action except own-character skill',()=>{
+ const d=make();
+ for(const action of ['attack','guard','dodge'])for(const side of [0,1]){
+  assert.equal(d.input(side,{matchId:'team',round:1,seq:1,action,actor:side*3},0),false);
+ }
+ assert.equal(d.input(0,{matchId:'team',round:1,seq:2,action:'skill',actor:3},0),false);
 });
 test('six-player checkpoint restores HP, teams and command sequence',()=>{
  const d=make();d.advance(2000);const s=d.checkpoint(),restored=OnlineDuel.restore(s);
  assert.deepEqual(restored.engine.players,d.engine.players);assert.equal(restored.team,true);
  restored.advance(120000);assert.equal(restored.engine.state,'finished');
+});
+
+test('official automatic attacks use card ATK and exact CRIT threshold',()=>{
+ for(const [random,expected] of [[.149,140],[.15,70],[.99,70]]){
+  const roster=cards.map(c=>({...c,id:c.hero+':2',stage:2,attack:70,crit:15,skillId:'N4'}));
+  const d=new OnlineDuel({team:true,matchId:'damage',round:1,cards:roster,now:0,random:()=>random});
+  d.advance(700);
+  const hit=d.events.find(e=>e.type==='damage'&&e.actor===0);
+  assert.ok(hit);assert.equal(hit.amount,expected);
+  const target=d.engine.players[hit.target];
+  const received=d.events.filter(e=>e.type==='damage'&&e.target===hit.target).reduce((sum,e)=>sum+e.amount,0);
+  assert.equal(target.maxHp-target.hp,received);
+ }
 });

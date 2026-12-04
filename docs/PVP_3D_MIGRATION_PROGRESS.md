@@ -77,3 +77,10 @@ Flutter conserva lo stesso iframe quando il server ripropone il medesimo match e
 
 ## True simultaneous 3vs3 integration
 Alternating six-pick draft, server 5-second deadlines, public chosen teams and private three-card hands. All drawn cards consumed. Six verified characters use TeamBattle on server, participant-scoped commands and existing result writer. Draft and six-player snapshots preserved by journal. Two Chrome clients and CPU completed matches with reconnect and database integrity checks. 86 targeted Node tests and 6 Flutter coordinator tests pass; analyzer clean. The opening draft currently uses the existing Flutter dice animation, not the sapphire 3D presentation; selection UI shows chosen hero names and selectable card artwork. Physical device checks pending.
+
+## 2026-12-04 — correction specification, first verified checkpoint
+Request: attachments/ad8c2027-90ac-4602-b40c-d6043a53dd9d/Testo incollato.txt. Main synchronized to a648753.
+Phase 1: removed the nine extra attack/guard/dodge buttons; removed TeamBattle.request override; team server and replica reject non-skill commands; CPU only requests skills. Original three skill circles retained.
+Phase 2, base damage: official team autoDamage=1, legacy duel unchanged. Deterministic regression proved 70 ATK => 70 normal / 140 critical, 15% threshold (0.149 succeeds, 0.15 fails), and damage events equal HP removed. Red/green observed.
+Validation: 87 targeted Node tests pass. No deployment: cadence needs recalibration before enabling full ATK in production.
+Remaining: full 36-skill audit and realtime adaptation report; balance simulations; measured rendering optimization; sapphire initiative before draft; complete fantasy draft UI; fix and test PWA UPDATE packaging/activation; browser two-client/CPU checks with skill-only controls, Flutter/build, publish Pages and Worker. Existing browser fixture still targets removed guard/attack buttons and must be adapted before browser validation.

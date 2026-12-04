@@ -22,9 +22,8 @@ export class OnlineDuel {
   for(const c of cards){const cap=CARD_STAT_LIMITS[c.stage];if(!cap||!HEROES.has(c.hero)||c.id!==`${c.hero}:${c.stage}`||!validSkillForCard(c.id,c.skillId,c.stage)||!Number.isInteger(c.attack)||c.attack<1||c.attack>cap.attack[1]||!Number.isInteger(c.crit)||c.crit<0||c.crit>cap.crit[1])throw Error('Invalid verified card');}
   this.team=team;this.matchId=matchId;this.round=round;this.cards=structuredClone(cards);this.startedAt=now;this.lastNow=now;
   this.sequences=[0,0];this.buckets=[{at:now,n:0},{at:now,n:0}];this.events=[];
-  this.engine=new (team?TeamBattle:RealtimeDuel)(cards.map(c=>({hero:c.hero,skill:c.skillId,hp:[0,240,340,430][c.stage],attack:c.attack,crit:c.crit})),{cpu:false,duration:team?120:60},timings??cards.map(cardTiming));
+  this.engine=new (team?TeamBattle:RealtimeDuel)(cards.map(c=>({hero:c.hero,skill:c.skillId,hp:[0,240,340,430][c.stage],attack:c.attack,crit:c.crit})),{cpu:false,duration:team?120:60,...(team?{autoDamage:1}:{})},timings??cards.map(cardTiming));
   this.engine.random=random;
-  if(team)this.engine.request=RealtimeDuel.prototype.request.bind(this.engine);
   this.roundLog=[];
   // The D20 winner opens. Both sides retain defensive control from the first tick.
   const begin=this.engine.begin.bind(this.engine);
@@ -78,6 +77,7 @@ export class OnlineDuel {
   if(side!==0&&side!==1)return false;
   const bucket=this.buckets[side];if(now-bucket.at>=1000){bucket.at=now;bucket.n=0;}if(++bucket.n>12)return false;
   if(!message||Object.keys(message).some(k=>!['type','matchId','round','seq','action','actor'].includes(k))||message.matchId!==this.matchId||message.round!==this.round||!Number.isSafeInteger(message.seq)||message.seq<=this.sequences[side]||!['attack','skill','guard','dodge'].includes(message.action))return false;
+  if(this.team&&message.action!=='skill')return false;
   const actor=this.team?message.actor:side;
   if(this.team&&(!Number.isInteger(actor)||actor<side*3||actor>=side*3+3))return false;
   this.sequences[side]=message.seq;this.advance(now);
@@ -93,7 +93,7 @@ export class OnlineDuel {
   if(this.engine.random()<[.55,.45,.35,.25,.18,.12][level])return;
   // Only react to already broadcast attack windup, never its pre-rolled crit/result.
   const threat=q.action&&!q.action.done&&q.action.impactAt-time<=.25;
-  const actions=threat?['dodge','guard','skill','attack']:['skill','attack'];
+  const actions=this.team?['skill']:threat?['dodge','guard','skill','attack']:['skill','attack'];
   for(const action of actions)if(this.input(side,{matchId:this.matchId,round:this.round,seq:this.sequences[side]+1,action,...(this.team?{actor}:{})},now))break;
  }
  snapshot(side,after=0){return {type:'combat_state',team:this.team,protocol:ONLINE_PROTOCOL,matchId:this.matchId,round:this.round,selfIndex:side,
