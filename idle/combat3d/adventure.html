@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KardRune · Adventure</title>
-<link rel="stylesheet" href="adventure.css">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
-<body><main>
-<header><a href="../" target="_top" aria-label="Back to Idle KardRune">‹</a><div><small>KARDRUNE · ADVENTURE</small><h1>1–1 · Goblin Lootrunner</h1></div><span class="tag">PREVIEW</span></header>
-<section class="stage"><canvas aria-label="3D combat arena"></canvas><div class="hud">
-<article><strong id="hero-name">Hero</strong><meter id="hero-hp" min="0" max="240" value="240"></meter><span id="hero-stats"></span></article>
-<article><strong id="enemy-name">Goblin Lootrunner</strong><meter id="enemy-hp" min="0" max="180" value="180"></meter><span id="enemy-stats"></span></article>
-</div><div id="status" role="status">Loading arena…</div><div id="damage" aria-hidden="true"></div></section>
-<section class="panel"><div class="reward"><span>◆ 25 Shards · preview reward</span><strong id="clock">90 s</strong></div>
-<div class="commands"><button id="start" disabled>Start adventure</button><button id="skill" class="skill" disabled><b>✦</b><span>Skill</span><small id="cooldown">—</small></button><button id="retry" disabled>↻ Retry</button></div>
-<div id="asset" hidden><label>Import the original goblin (.fbx + .png, or a .glb)<input id="files" type="file" accept=".fbx,.png,.glb" multiple></label><p>Unzip the Meshy export and select both files. They are loaded locally, not uploaded.</p></div>
-<p id="result" aria-live="polite"></p><small>Test mode: no real Shards are credited. Automatic attacks use the selected card’s ATK; only the skill is manual.</small></section>
-</main><script type="module" src="adventure.mjs"></script></body></html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" href="data:,"><title>KardRune · Adventure 3 vs 3</title>
+<link rel="stylesheet" href="skill-cinematics.css"><link rel="stylesheet" href="duel.css?v=20261126-compact2"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body><main><nav class="mode-links"><a href="duel.html">Arena demo</a><a href="duel.html?mode=realtime">PvP Test — Player vs CPU</a><a href="lab.html">Laboratorio</a></nav><link rel="stylesheet" href="realtime.css"><link rel="stylesheet" href="team.css">
+<header hidden style="display:none"><a href="../" aria-label="Torna al gioco">‹</a><div><small>KARDRUNE · ARENA 3D</small><h1>Il duello degli dei</h1></div><button id="focus">OSSERVA</button></header>
+<section class="roster" aria-label="Selezione combattenti"><label>Sfidante<select id="left" aria-label="Sfidante"></select></label><span>VS</span><label>Avversario<select id="right" aria-label="Avversario"></select></label><a hidden id="back-game" href="../">Gioco</a></section>
+<section class="arena" aria-label="Battaglia 3D"><canvas aria-label="Combattenti nell’arena"></canvas>
+<div class="scoreboard"><article id="hero-card"><h2>Sam</h2><div class="bar"><i id="hero-bar"></i></div><p id="hero-hp">240 / 240</p></article><div class="round"><small id="round">TURNO 1</small><span id="turn">Caricamento…</span></div><article id="zeus-card"><h2>Zeus</h2><div class="bar"><i id="zeus-bar"></i></div><p id="zeus-hp">260 / 260</p></article></div>
+<div id="loading" role="status">Evocazione dei combattenti…</div><div id="announcement" aria-live="polite"></div><div id="damage"></div>
+<div class="arena-foot"><span>OLIMPO · ARENA REALE</span><span id="quality">DEMO 3D</span></div>
+</section>
+<section class="controls" aria-label="Comandi di combattimento"><div class="command-head"><div><small id="actor-label">ATTACCO</small><h3 id="action-title">Preparazione del duello</h3></div><div class="utilities"><button id="guard" disabled title="Dimezza il prossimo danno ricevuto">◇ Parata</button><button id="reset" title="Ricomincia il duello e l’ingresso">↻ Reset</button></div></div>
+<div class="actions" id="ability-buttons"><button id="attack" disabled><b>⚔</b><span>ATTACCO<small>Colpo fisico</small></span></button></div>
+<p hidden style="display:none" id="hint"></p><select hidden id="skill" aria-label="Abilità"></select><button hidden id="previewSkill" disabled>Anteprima</button><button hidden id="judgment" disabled>Giudizio Divino</button><aside hidden id="info"></aside></section>
+<section hidden style="display:none" class="details" aria-label="Ultima azione"><ol id="log" aria-live="polite"><li>Scegli i combattenti e prova le loro abilità.</li></ol></section>
+</main><script type="module">import('./duel-viewer.mjs?v=adventure-team-1').then(m=>m.mount()).catch(e=>{document.querySelector('#loading').textContent='Caricamento non riuscito. Ricarica la pagina.';console.error(e);});</script></body></html>
