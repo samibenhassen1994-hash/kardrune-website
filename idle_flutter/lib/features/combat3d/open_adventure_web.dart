@@ -24,7 +24,7 @@ class _AdventureState extends State<_Adventure> {
       final frame = _frame = element as web.HTMLIFrameElement;
       frame.title = 'KardRune Adventure 3 vs 3';
       final cards = widget.team.map((c) => {'id':c.id,'hero':c.hero,'stage':c.stage,'attack':c.attack,'crit':c.crit,'skillId':c.skillId}).toList();
-      final base = Uri.parse(web.document.baseURI).resolve('combat3d/adventure.html');
+      final base = Uri.parse(web.document.baseURI).resolve('combat3d/adventure.html?mode=adventure&embedded=1&v=2');
       frame.src = '$base#${Uri.encodeComponent(jsonEncode(cards))}';
       frame.style..border='0'..width='100%'..height='100%';
     },

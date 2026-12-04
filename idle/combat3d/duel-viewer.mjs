@@ -13,21 +13,21 @@ import {captureRestRig} from './motion-library.mjs';
 
 const $=id=>document.getElementById(id);
 
-export async function mount(){
+export async function mount({mode}={}){
 
  const canvas=document.querySelector('canvas'),stage=document.querySelector('.arena');
  const roster={aria:['Aria','Aria.glb',3.3],dren:['Dren','Dren.glb',3.3],kael:['Kael','Kael.glb',3.4],lira:['Lira','Lira.glb',3.2],rhea:['Rhea','Rhea.glb',3.3],tor:['Tor','Tor.glb',3.5],neris:['Neris','Neris.glb',3.25],nyra:['Nyra','Nyra.glb',3.15],poseidon:['Poseidone','Poseidon.glb',3.8],apollo:['Apollo','Apollo.glb',3.7],ares:['Ares','Ares.glb?v=60fps',3.7],atena:['Atena','Athena.glb',3.4],ade:['Ade','Hades.glb',3.8],zeus:['Zeus','ZeusCombat.glb',4.15],sam:['Sam','SamCombat.glb?v=20261127-new',3.1]};
  const params=new URLSearchParams(location.search);
- const adventure=params.get('mode')==='adventure'||location.pathname.endsWith('/adventure.html');
+ const adventure=mode==='adventure'||document.body.dataset.arenaMode==='adventure'||params.get('mode')==='adventure'||/\/adventure(?:\.html)?\/?$/.test(location.pathname);
  if(adventure)roster.goblin=['Goblin','GoblinLootrunner.fbx',2.2];
- const onlineMode=params.get('mode')==='online';
+ const onlineMode=!adventure&&params.get('mode')==='online';
  const prepare=onlineMode?JSON.parse(decodeURIComponent(location.hash.slice(1))):null;
  if(onlineMode||adventure){for(const selector of ['.mode-links','.roster','.arena-foot'])document.querySelector(selector)?.setAttribute('style','display:none');}
  const online=prepare?{snapshot:prepare,send:message=>parent.postMessage(message,location.origin)}:null;
  const realtimeMode=adventure||onlineMode||params.get('mode')==='realtime';let realtime=null,disposeTeamEnvironment=null;
  if(params.get('embedded')==='1'){document.querySelector('header').hidden=true;$('back-game').hidden=true;}
  const pick=(key,fallback)=>Object.hasOwn(roster,params.get(key))?params.get(key):fallback;
- const teamMode=onlineMode?prepare.team===true:realtimeMode&&params.get('format')!=='duel';
+ const teamMode=adventure||(onlineMode?prepare.team===true:realtimeMode&&params.get('format')!=='duel');
  const teamSelection=adventure?(await import('./adventure-team.mjs')).adventureSelection(location.hash):teamMode&&!onlineMode?await (await import('./team-selection.mjs')).chooseTeam(roster):null;
  const alias=id=>({athena:'atena',hades:'ade'}[id]||id);
  const ordered=prepare?.team?(prepare.selfIndex===0?prepare.cards:[...prepare.cards.slice(3),...prepare.cards.slice(0,3)]):null;
