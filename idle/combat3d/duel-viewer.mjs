@@ -13,20 +13,22 @@ import {captureRestRig} from './motion-library.mjs';
 
 const $=id=>document.getElementById(id);
 
-export async function mount(){
+export async function mount({mode}={}){
 
  const canvas=document.querySelector('canvas'),stage=document.querySelector('.arena');
  const roster={aria:['Aria','Aria.glb',3.3],dren:['Dren','Dren.glb',3.3],kael:['Kael','Kael.glb',3.4],lira:['Lira','Lira.glb',3.2],rhea:['Rhea','Rhea.glb',3.3],tor:['Tor','Tor.glb',3.5],neris:['Neris','Neris.glb',3.25],nyra:['Nyra','Nyra.glb',3.15],poseidon:['Poseidone','Poseidon.glb',3.8],apollo:['Apollo','Apollo.glb',3.7],ares:['Ares','Ares.glb?v=60fps',3.7],atena:['Atena','Athena.glb',3.4],ade:['Ade','Hades.glb',3.8],zeus:['Zeus','ZeusCombat.glb',4.15],sam:['Sam','SamCombat.glb?v=20261127-new',3.1]};
  const params=new URLSearchParams(location.search);
- const onlineMode=params.get('mode')==='online';
+ const adventure=mode==='adventure'||document.body.dataset.arenaMode==='adventure'||params.get('mode')==='adventure'||/\/adventure(?:\.html)?\/?$/.test(location.pathname);
+ if(adventure)roster.goblin=['Goblin','GoblinLootrunner.fbx',2.2];
+ const onlineMode=!adventure&&params.get('mode')==='online';
  const prepare=onlineMode?JSON.parse(decodeURIComponent(location.hash.slice(1))):null;
- if(onlineMode){for(const selector of ['.mode-links','.roster','.arena-foot'])document.querySelector(selector)?.setAttribute('style','display:none');}
+ if(onlineMode||adventure){for(const selector of ['.mode-links','.roster','.arena-foot'])document.querySelector(selector)?.setAttribute('style','display:none');}
  const online=prepare?{snapshot:prepare,send:message=>parent.postMessage(message,location.origin)}:null;
- const realtimeMode=onlineMode||params.get('mode')==='realtime';let realtime=null,disposeTeamEnvironment=null;
+ const realtimeMode=adventure||onlineMode||params.get('mode')==='realtime';let realtime=null,disposeTeamEnvironment=null;
  if(params.get('embedded')==='1'){document.querySelector('header').hidden=true;$('back-game').hidden=true;}
  const pick=(key,fallback)=>Object.hasOwn(roster,params.get(key))?params.get(key):fallback;
- const teamMode=onlineMode?prepare.team===true:realtimeMode&&params.get('format')!=='duel';
- const teamSelection=teamMode&&!onlineMode?await (await import('./team-selection.mjs')).chooseTeam(roster):null;
+ const teamMode=adventure||(onlineMode?prepare.team===true:realtimeMode&&params.get('format')!=='duel');
+ const teamSelection=adventure?(await import('./adventure-team.mjs')).adventureSelection(location.hash):teamMode&&!onlineMode?await (await import('./team-selection.mjs')).chooseTeam(roster):null;
  const alias=id=>({athena:'atena',hades:'ade'}[id]||id);
  const ordered=prepare?.team?(prepare.selfIndex===0?prepare.cards:[...prepare.cards.slice(3),...prepare.cards.slice(0,3)]):null;
  const onlineTeam=ordered?{ids:Object.fromEntries(['hero','ally1','ally2','zeus','enemy1','enemy2'].map((key,i)=>[key,alias(ordered[i].hero)])),skills:ordered.map(c=>c.skillId)}:null;
@@ -45,7 +47,7 @@ export async function mount(){
   ['Cast6','Fiamma sacra',0xff9237],['Cast7','Impulso celeste',0xad9cff],
   ['Cast8','Lampo dorato',0xffeb98]
  ];
- const choices={aria:[['Attack','Attacco']],dren:[['Attack','Attacco']],kael:[['Attack','Attacco']],lira:[['Attack','Attacco']],rhea:[['Attack','Attacco']],tor:[['Attack','Attacco']],neris:[['Attack','Dardo spirituale'],['SpiritBond','Richiamo dello spirito']],nyra:[['Attack','Calcio circolare'],['FlowerDance','Danza floreale']],poseidon:[['Attack','Attacco del tridente'],['SovereignTide','Marea Sovrana']],apollo:[['Attack','Dardo di luce'],['HealingLight','Luce Guaritrice']],ares:[['Attack','Attacco normale'],['WarFury','Furia di Guerra'],['Crouch_and_Step_Back','Passo evasivo'],['Jump_with_Arms_and_Legs_Open','Assalto in salto']],atena:spells,ade:[['Attack','Attacco normale'],['ShadowPact','Patto delle Ombre']],zeus:[['Attack','Colpo fisico'],['DivineJudgment','Giudizio Divino']],sam:[['Attack','Colpo fisico'],['C1','Colpo preciso'],['C2','Pelle dura'],['C3','Resistenza'],['C4','Tenacia'],['C5','Mira stabile']]};
+ const choices={goblin:[['Attack','Attacco']],aria:[['Attack','Attacco']],dren:[['Attack','Attacco']],kael:[['Attack','Attacco']],lira:[['Attack','Attacco']],rhea:[['Attack','Attacco']],tor:[['Attack','Attacco']],neris:[['Attack','Dardo spirituale'],['SpiritBond','Richiamo dello spirito']],nyra:[['Attack','Calcio circolare'],['FlowerDance','Danza floreale']],poseidon:[['Attack','Attacco del tridente'],['SovereignTide','Marea Sovrana']],apollo:[['Attack','Dardo di luce'],['HealingLight','Luce Guaritrice']],ares:[['Attack','Attacco normale'],['WarFury','Furia di Guerra'],['Crouch_and_Step_Back','Passo evasivo'],['Jump_with_Arms_and_Legs_Open','Assalto in salto']],atena:spells,ade:[['Attack','Attacco normale'],['ShadowPact','Patto delle Ombre']],zeus:[['Attack','Colpo fisico'],['DivineJudgment','Giudizio Divino']],sam:[['Attack','Colpo fisico'],['C1','Colpo preciso'],['C2','Pelle dura'],['C3','Resistenza'],['C4','Tenacia'],['C5','Mira stabile']]};
  const selected=Object.fromEntries(Object.keys(ids).map(slot=>[slot,choices[ids[slot]][0][0]]));
  let displayedTurn;
  const hintFor=id=>ids[id]==='poseidon'?'Marea Sovrana: +16 al primo attacco, −30% al primo colpo subito.':ids[id]==='apollo'?'Luce Guaritrice: cura fino a 45 PS dopo il primo colpo subito, se sopravvive.':ids[id]==='ares'?'Furia di Guerra: +12% ATK e +15 danni al primo attacco.':ids[id]==='ade'?'Patto delle Ombre recupera il 12% del danno diretto inflitto.':'Scegli un’abilità sotto Attacco, oppure para.';
@@ -308,8 +310,15 @@ export async function mount(){
   if(teamMode)disposeTeamEnvironment=(await import('./team-environment.mjs')).addTeamEnvironment(scene,arena.scene);
   $('focus').textContent='OSSERVA '+label('zeus');
   const placements=teamMode?Object.keys(ids).map((id,i)=>[id,i<3?-2.2:2.2,i<3?Math.PI/2:-Math.PI/2,(i%3-1)*3.6]):[['hero',realtimeMode?-2.2:-1.55,Math.PI/2,0],['zeus',realtimeMode?2.2:1.4,-Math.PI/2,0]];
+  let goblinAsset;
   for(const [id,x,rotation,z] of placements){
    const [,url,height]=roster[ids[id]];
+   if(adventure&&ids[id]==='goblin'){
+    const {loadGoblin,makeGoblin}=await import('./adventure-goblin.mjs');
+    goblinAsset??=await loadGoblin();
+    fighters[id]=makeGoblin(goblinAsset,{scene,art,x,z,rotation,height});
+    play(id,'Idle');continue;
+   }
    const bytes=await (downloads.get(url)??fetch(url,{signal:abort.signal}).then(response=>{
     if(!response.ok)throw Error('Asset '+id+': HTTP '+response.status);
     return response.arrayBuffer();
@@ -345,7 +354,7 @@ export async function mount(){
   }
 
   if(!online)await Promise.all([cinematic?.preload('DivineJudgment'),sfx.preload()]);
-  if(realtimeMode){const {mountRealtime}=await import(teamMode?'./team-controller.mjs':'./realtime-controller.mjs');realtime=await mountRealtime({online,teamSelection:onlineTeam||teamSelection,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
+  if(realtimeMode){const {mountRealtime}=await import(teamMode?'./team-controller.mjs':'./realtime-controller.mjs');realtime=await mountRealtime({online,adventure,teamSelection:onlineTeam||teamSelection,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
   if(disposed)return;
   updateCompanions(0);$('loading').hidden=true;document.body.dataset.ready='true';resize();
   if(online){

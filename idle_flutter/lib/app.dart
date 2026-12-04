@@ -24,6 +24,7 @@ import 'features/pvp/live_match_coordinator.dart';
 import 'features/pvp/live_pvp_arena.dart';
 import 'features/pvp/flame_battle_audio.dart';
 import 'features/pvp/arena_landing.dart';
+import 'features/combat3d/open_adventure.dart';
 import 'features/pvp/league_leaderboard.dart';
 import 'features/clans/clans_screen.dart';
 import 'features/clans/clan_invite_persistence.dart';
@@ -797,6 +798,19 @@ class _IdleShellState extends State<IdleShell> {
                               children: [
                                 ArenaLanding(
                                   onClans: _openClans,
+                                  onAdventure: adventureAvailable && deck.length == 9 && deck.toSet().length == 9 && deck.every((id) => owned.contains(id) && SkillCatalog.validForCard(id, skills[id], int.tryParse(id.split(':').last) ?? 0)) && _pvp?.state != LiveMatchState.connecting && _pvp?.state != LiveMatchState.waiting
+                                      ? () {
+                                          final cards = deck.map((id) {
+                                            final parts = id.split(':');
+                                            final stage = int.parse(parts.last);
+                                            return PvpCard(id: id, hero: parts.first, stage: stage,
+                                              attack: attacks[id] ?? CombatRules.legacyAttack(id),
+                                              crit: crits[id] ?? CombatRules.legacyCrit(id),
+                                              skillId: skills[id]);
+                                          }).toList();
+                                          openAdventure(context, cards);
+                                        }
+                                      : null,
                                   onLeaderboard: _cloud?.identity == null ? null : () => showModalBottomSheet<void>(
                                     context: context,
                                     isScrollControlled: true,

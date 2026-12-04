@@ -107,3 +107,4 @@ Focused final review found no release blockers; initiative attempts now retained
 - Validation: 183 Node tests, 32 relevant Flutter tests, clean analyzer and release build. Complete Chrome CPU/two-client matches including automatic dice, reconnect, six final panels and SQLite integrity/idempotence. No live player accounts used.
 - Visual check at 390x844 corrected an overly close MVP camera. SwiftShader is not a physical mobile FPS benchmark. Mobile sound autoplay remains browser-controlled; dice animation never requires audio unlock.
 - No database migrations or economy/ranking rule changes. Publish frontend and Worker; rollback via previous deployments without data changes.
+- Release integration: preserved concurrent Adventure PRs #93-95 from main; rebuilt combined frontend. Final Node suite: 188 passing; analyzer clean.

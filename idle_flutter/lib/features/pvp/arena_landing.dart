@@ -18,12 +18,14 @@ class ArenaLanding extends StatefulWidget {
     this.onCancel,
     this.onLeaderboard,
     this.onClans,
+    this.onAdventure,
     this.rewardRemaining,
     this.rewardLimit = 10,
     this.now,
   });
 
   final VoidCallback? onClans;
+  final VoidCallback? onAdventure;
   final VoidCallback? onStart;
   final Widget header;
   final VoidCallback? onCancel;
@@ -279,6 +281,28 @@ final quotaHeight = renderedArtHeight * .034;
                     ),
                   ),
 
+                if (widget.onAdventure != null)
+                  Positioned(
+                    top: imageTop + imageHeight * .415,
+                    left: artWidth * .018,
+                    child: Tooltip(
+                      message: 'Adventure',
+                      child: Material(
+                        color: const Color(0xe8171830),
+                        elevation: 8,
+                        shape: const CircleBorder(side: BorderSide(color: Color(0xffedc27e), width: 2)),
+                        child: InkWell(
+                          key: const Key('arena-adventure'),
+                          customBorder: const CircleBorder(),
+                          onTap: widget.onAdventure,
+                          child: const SizedBox(
+                            width: 48, height: 48,
+                            child: Icon(Icons.explore_outlined, color: Color(0xffffd38a), size: 28),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 if (widget.onClans != null)
                   Positioned(top: imageTop + imageHeight * .415 + 56, right: artWidth * .018,
                     child: Tooltip(message: context.tr('CLANS'), child: Material(
