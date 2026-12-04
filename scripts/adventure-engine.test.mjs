@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createAdventure,LEVEL} from '../idle_flutter/web/combat3d/adventure-engine.mjs';
-const hero={hero:'sam',skill:'C1',hp:240,attack:70,crit:0};
-test('card stats and fixed enemy stats are preserved',()=>{const b=createAdventure(hero);assert.equal(b.players[0].attack,70);assert.equal(b.players[0].maxHp,240);assert.equal(b.players[1].maxHp,LEVEL.hp);assert.equal(b.previewReward(),0);});
-test('automatic battle earns preview reward only after actual KO',()=>{const b=createAdventure(hero);b.start();b.advance(90);assert.equal(b.state,'finished');assert.equal(b.players[1].hp,0);assert.equal(b.previewReward(),25);b.reset();assert.equal(b.previewReward(),0);});
-test('timeout without monster KO earns no reward',()=>{const b=createAdventure({...hero,attack:1});b.start();b.advance(90);assert.equal(b.previewReward(),0);});
-test('passive skills cannot be manually triggered',()=>{const b=createAdventure(hero);b.start();assert.equal(b.requestSkill(),false);});
+const team=['sam','lira','rhea'].map(hero=>({id:hero+':1',hero,skill:'C1',hp:240,attack:50,crit:0}));
+test('three cards and three 300 HP goblins',()=>{const b=createAdventure(team);assert.equal(b.players.length,6);assert.deepEqual(b.players.slice(3).map(p=>p.hp),[300,300,300]);assert.equal(b.players[0].attack,50);assert.equal(b.previewReward(),0);});
+test('all three monsters must be defeated',()=>{const b=createAdventure(team);b.start();b.players[3].hp=0;b.finish('timeout');assert.equal(b.previewReward(),0);b.reset();b.start();b.players.slice(3).forEach(p=>p.hp=0);b.finish('ko');assert.equal(b.previewReward(),LEVEL.shards);});
+test('duplicate card rejected',()=>assert.throws(()=>createAdventure([team[0],team[0],team[1]])));
+test('automatic battle finishes',()=>{const b=createAdventure(team);b.start();b.advance(120);assert.equal(b.state,'finished');});

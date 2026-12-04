@@ -796,17 +796,17 @@ class _IdleShellState extends State<IdleShell> {
                               children: [
                                 ArenaLanding(
                                   onClans: _openClans,
-                                  onAdventure: adventureAvailable && owned.contains(active) && _pvp?.state != LiveMatchState.connecting && _pvp?.state != LiveMatchState.waiting
+                                  onAdventure: adventureAvailable && deck.length == 9 && deck.toSet().length == 9 && deck.every((id) => owned.contains(id) && SkillCatalog.validForCard(id, skills[id], int.tryParse(id.split(':').last) ?? 0)) && _pvp?.state != LiveMatchState.connecting && _pvp?.state != LiveMatchState.waiting
                                       ? () {
-                                          final parts = active.split(':');
-                                          final stage = int.tryParse(parts.last) ?? 1;
-                                          openAdventure(context, {
-                                            'hero': parts.first,
-                                            'hp': CombatRules.hpForStage(stage).toString(),
-                                            'attack': (attacks[active] ?? CombatRules.legacyAttack(active)).toString(),
-                                            'crit': (crits[active] ?? CombatRules.legacyCrit(active)).toString(),
-                                            'skill': skills[active] ?? '',
-                                          });
+                                          final cards = deck.map((id) {
+                                            final parts = id.split(':');
+                                            final stage = int.parse(parts.last);
+                                            return PvpCard(id: id, hero: parts.first, stage: stage,
+                                              attack: attacks[id] ?? CombatRules.legacyAttack(id),
+                                              crit: crits[id] ?? CombatRules.legacyCrit(id),
+                                              skillId: skills[id]);
+                                          }).toList();
+                                          openAdventure(context, cards);
                                         }
                                       : null,
                                   onLeaderboard: _cloud?.identity == null ? null : () => showModalBottomSheet<void>(
