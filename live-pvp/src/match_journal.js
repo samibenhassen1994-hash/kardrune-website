@@ -3,7 +3,7 @@ import {OnlineDuel} from './online_duel.js';
 
 const prefix='live3d:';
 const playerFields=['teamCards','uid','name','avatar','deck','used','chosen','nextBlessing','isBot','points','style','startPoints','lastHand','lastLock','lastPrepare','lastRound','graceUntil'];
-const matchFields=['team','draft','id','round','scores','initiative','combatBlessings','loadDeadline','readyDeadline','botChoice','selectDeadline','terminal'];
+const matchFields=['phase','team','draft','id','round','scores','initiative','combatBlessings','loadDeadline','readyDeadline','botChoice','selectDeadline','terminal'];
 function pick(object,keys){
  return Object.fromEntries(keys.filter(k=>object[k]!==undefined).map(k=>[k,object[k]]));
 }

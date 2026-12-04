@@ -647,31 +647,44 @@ class _LivePvpArenaState extends State<LivePvpArena> {
       return Material(color:const Color(0xff091225),child:SafeArea(child:Column(children:[
         Padding(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),child:Row(children:[
           Expanded(child:Text(current?.playerName??widget.playerName,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.lightBlueAccent))),
-          Text('${context.tr('ROUND')} ${current?.round??1}/3   ${c.score.join(' – ')}',style:const TextStyle(color:Colors.white)),
+          Text(c.prepare3d?['phase']=='initiative'?'D20':c.prepare3d?['team']==true?'3 vs 3':'${context.tr('ROUND')} ${current?.round??1}/3',style:const TextStyle(color:Colors.white)),
           Expanded(child:Text(current?.opponent??'',textAlign:TextAlign.end,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.redAccent))),
         ])),
         Expanded(child:onlineArena(c.prepare3d!,c.combatStates.stream,c.sendCombat!)),
         if(widget.onSurrender!=null)TextButton(onPressed:widget.onSurrender,child:Text(context.tr('SURRENDER'))),
       ])));
     }
-    if(c.hand?.draft!=null && c.diceVisible)return Material(color:const Color(0xff091225),child:_diceIntro(c));
     if(c.hand?.draft!=null && !c.matchFinished){
-      final h=c.hand!,d=h.draft!,teams=d['teams'] as List;
-      final own=d['selfIndex'] as int;
-      return Material(color:const Color(0xff091225),child:SafeArea(child:Column(children:[
-        const Padding(padding:EdgeInsets.all(12),child:Text('3 vs 3',style:TextStyle(color:Colors.amber,fontSize:24))),
-        for(final side in [own,1-own]) Padding(padding:const EdgeInsets.all(8),child:Text(
-          '${side==own?h.playerName:h.opponent}: ${(teams[side] as List).map((v)=>v['hero']).join(' � ')}',
-          style:TextStyle(color:side==own?Colors.lightBlueAccent:Colors.redAccent))),
-        Text('${d['activeSide']==own?h.playerName:h.opponent} � ${c.seconds}s',style:const TextStyle(color:Colors.white,fontSize:22)),
-        Expanded(child:Row(children:[for(final card in h.hand)Expanded(child:Padding(padding:const EdgeInsets.all(4),child:InkWell(
-          onTap:()=>widget.onPlay(card.id),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[
-            _BattleCard(card:card,selected:false,width:88,height:132),
-            Text(card.hero.toUpperCase(),style:const TextStyle(color:Colors.amber)),
-            Text('ATK ${card.attack} � CRIT ${card.crit}%',style:const TextStyle(color:Colors.white)),
-          ]))))])),
-        if(widget.onSurrender!=null)TextButton(onPressed:widget.onSurrender,child:Text(context.tr('SURRENDER'))),
-      ])));
+      final h=c.hand!,d=h.draft!,teams=d['teams'] as List,own=d['selfIndex'] as int;
+      Widget squad(int side,double height)=>Column(children:[
+        Text(side==own?h.playerName??widget.playerName:h.opponent,maxLines:1,overflow:TextOverflow.ellipsis,
+          style:TextStyle(color:side==own?Colors.lightBlueAccent:Colors.redAccent,fontWeight:FontWeight.bold)),
+        Expanded(child:Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:List.generate(3,(i){
+          final picked=teams[side] as List;
+          return Expanded(child:Padding(padding:const EdgeInsets.all(4),child:AnimatedSwitcher(duration:const Duration(milliseconds:260),
+            transitionBuilder:(child,animation)=>SlideTransition(position:Tween<Offset>(begin:const Offset(0,.35),end:Offset.zero).animate(animation),child:FadeTransition(opacity:animation,child:child)),
+            child:i<picked.length?FittedBox(key:ValueKey(picked[i]['id']),child:_BattleCard(card:PvpCard.fromJson(Map<String,dynamic>.from(picked[i] as Map)),selected:false,width:88,height:132)):
+              Container(key:ValueKey('empty-$side-$i'),width:88,height:height,decoration:BoxDecoration(color:const Color(0x88102135),borderRadius:BorderRadius.circular(9),border:Border.all(color:side==own?Colors.lightBlueAccent:Colors.redAccent)),child:Center(child:Text('${i+1}',style:const TextStyle(color:Colors.white54,fontSize:24)))))));
+        }))),
+      ]);
+      return Material(color:const Color(0xff091225),child:SafeArea(child:Container(
+        decoration:const BoxDecoration(image:DecorationImage(image:AssetImage('assets/idle/arena/background_fight_idlearena.webp'),fit:BoxFit.cover)),
+        padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),child:LayoutBuilder(builder:(context,bounds)=>Column(children:[
+          Expanded(flex:3,child:squad(1-own,bounds.maxHeight*.22)),
+          Padding(padding:const EdgeInsets.symmetric(vertical:6),child:Container(padding:const EdgeInsets.all(8),
+            decoration:BoxDecoration(color:const Color(0xdd101e35),border:Border.all(color:Colors.amber),borderRadius:BorderRadius.circular(10)),
+            child:Row(children:[Expanded(child:Text(d['activeSide']==own?h.playerName??widget.playerName:h.opponent,maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(color:d['activeSide']==own?Colors.lightBlueAccent:Colors.redAccent))),
+              const Text('3 vs 3',style:TextStyle(color:Colors.amber)),const SizedBox(width:16),Text('${c.seconds.clamp(0,5)}s',style:const TextStyle(color:Colors.white,fontSize:24))]))),
+          Expanded(flex:3,child:squad(own,bounds.maxHeight*.22)),
+          Expanded(flex:4,child:Row(children:[for(final card in h.hand)Expanded(child:Padding(padding:const EdgeInsets.all(4),child:Column(children:[
+            Expanded(child:GestureDetector(onTap:()=>widget.onPlay(card.id),child:FittedBox(child:_BattleCard(card:card,selected:false,width:100,height:148)))),
+            Text(card.hero.toUpperCase(),maxLines:1,style:const TextStyle(color:Colors.amber,fontSize:12)),
+            TextButton(onPressed:(){final skill=SkillCatalog.byId(card.skillId)?.localized(context);if(skill!=null)showDialog<void>(context:context,builder:(ctx)=>AlertDialog(title:Text(skill.name),content:Text(skill.description),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:Text(context.tr('CLOSE')))]));},
+              child:Text(SkillCatalog.byId(card.skillId)?.localized(context).name??'INFO',maxLines:2,textAlign:TextAlign.center,style:const TextStyle(fontSize:11))),
+          ])))])),
+          if(widget.onSurrender!=null)TextButton(onPressed:widget.onSurrender,child:Text(context.tr('SURRENDER'))),
+        ])),
+      )));
     }
     final reduced = MediaQuery.disableAnimationsOf(context);
     final cards = c.hand?.hand ?? const <PvpCard>[];

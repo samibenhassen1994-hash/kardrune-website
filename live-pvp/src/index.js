@@ -21,6 +21,7 @@ export default {
   if(!['https://kardrune.com','https://www.kardrune.com'].includes(origin))return new Response('Forbidden origin',{status:403});
   if(env.PVP_COMBAT3D_ENABLED==='true'&&url.searchParams.get('protocol')!==String(ONLINE_PROTOCOL))return new Response('Update Idle KardRune to play PvP 3D',{status:409});
   if(env.PVP_TEAM3_ENABLED==='true'&&url.searchParams.get('format')!=='team3')return new Response('Update Idle KardRune for 3vs3',{status:409});
+  if(env.PVP_TEAM3_ENABLED==='true'&&env.PVP_TEAM_REVISION==='2'&&url.searchParams.get('rules')!=='2')return new Response('Update Idle KardRune for the sapphire initiative',{status:409});
   const ticket=url.searchParams.get('ticket');
   if(!ticket||!/^[0-9a-f-]{36}$/i.test(ticket))return new Response('Invalid ticket',{status:401});
   const row=await env.DB.prepare('SELECT uid FROM pvp_live_tickets WHERE ticket=? AND expires_at>?').bind(ticket,Date.now()).first();
@@ -102,7 +103,7 @@ export class PvpLobby {
   server.addEventListener('error',()=>{if(player.ws===server)this.drop(player);});
   if(returning){
    saveMatch(this,player.match);
-   const prepare=player.lastPrepare?{...player.lastPrepare,attempts:[]}:null;
+   const prepare=player.lastPrepare?{...player.lastPrepare,attempts:player.lastPrepare.phase==='initiative'?player.lastPrepare.attempts:[]}:null;
    for(const event of [player.lastHand,player.lastLock,prepare,player.lastRound])if(event)send(server,event);
    return new Response(null,{status:101,webSocket:client});
   }
@@ -132,7 +133,7 @@ export class PvpLobby {
    send(player.ws,{type:'dice',team:match.protocol===2&&this.env.PVP_TEAM3_ENABLED==='true',protocol:match.protocol,rolls:[...initiative.rolls].reverse(),
     attempts:initiative.attempts.map(rolls=>[...rolls].reverse()),
     starter:1-initiative.starter,matchId:match.id});
-   if(match.protocol===2&&this.env.PVP_TEAM3_ENABLED==='true'){match.team=true;match.round=1;match.draft=new TeamDraft(match.players.map(p=>p.deck),initiative.starter,Date.now()+4600);this.publishDraft(match);}else this.next(match);
+   if(match.protocol===2&&this.env.PVP_TEAM3_ENABLED==='true'){match.team=true;match.round=0;match.phase='initiative';match.draft=new TeamDraft(match.players.map(p=>p.deck),initiative.starter,Date.now());this.publishDraft(match);this.prepareCombat(match,[]);}else this.next(match);
    };
    // Reserve both sessions synchronously, then snapshot starting leagues.
    // Old databases keep the original path; migration enables only snapshots,
@@ -226,12 +227,12 @@ export class PvpLobby {
   this.clearTimers(match);
   for(let i=0;i<2;i++){
    const p=match.players[i],q=match.players[1-i],view=match.draft.snapshot(i);
-   const event={type:'hand',team:true,...view,selfIndex:i,round:1,matchId:match.id,
+   const event={type:'hand',team:true,...view,...(match.phase==='initiative'?{hand:[],deadline:Date.now()+90000}:{}),selfIndex:i,round:match.round,matchId:match.id,
     playerName:p.name,playerAvatar:p.avatar,opponent:q.name,opponentAvatar:q.avatar,
     score:i===0?match.scores:[...match.scores].reverse(),deckSize:9,durationMs:5000};
    send(p.ws,p.lastHand=event);
   }
-  saveMatch(this,match);this.armDraft(match);
+  saveMatch(this,match);if(match.phase!=='initiative')this.armDraft(match);
  }
  armDraft(match){
   const side=match.draft.activeSide,p=match.players[side];
@@ -248,7 +249,7 @@ export class PvpLobby {
  advanceDraft(match){
   match.players.forEach((p,i)=>{p.used=[...match.draft.used[i]];});
   if(!match.draft.done){this.publishDraft(match);return;}
-  this.clearTimers(match);match.players.forEach((p,i)=>{p.teamCards=match.draft.teams[i];p.chosen=p.teamCards[0];});
+  this.clearTimers(match);match.phase='combat';match.players.forEach((p,i)=>{p.teamCards=match.draft.teams[i];p.chosen=p.teamCards[0];});
   this.prepareCombat(match,[]);
  }
  armSelection(match){
@@ -268,6 +269,7 @@ export class PvpLobby {
  play(player,id,automatic=false){
   const match=player.match;
   if(match?.team&&match.draft&&!match.draft.done){
+   if(match.phase==='initiative')return;
    if(match.draft.pick(match.players.indexOf(player),id,Date.now()))this.advanceDraft(match);
    return;
   }
@@ -336,7 +338,7 @@ export class PvpLobby {
  }
  prepareCombat(match,blessings){
   match.combat=null;match.combatLoading=new Set(match.players.filter(p=>!p.isBot).map(p=>p.uid));match.combatBlessings=blessings;
-  match.players.forEach((p,i)=>send(p.ws,p.lastPrepare={type:'combat_prepare',protocol:2,team:!!match.team,matchId:match.id,round:match.round,selfIndex:i,attempts:match.team?[]:match.round===1?match.initiative.attempts:[],starter:starterForRound(match.initiative.starter,match.round),cards:match.team?match.players.flatMap(q=>q.teamCards):match.players.map(q=>q.chosen)}));
+  match.players.forEach((p,i)=>send(p.ws,p.lastPrepare={type:'combat_prepare',protocol:2,phase:match.phase,team:!!match.team,matchId:match.id,round:match.round,selfIndex:i,attempts:match.phase==='initiative'?match.initiative.attempts:match.team?[]:match.round===1?match.initiative.attempts:[],starter:starterForRound(match.initiative.starter,match.round),cards:match.team?match.players.flatMap(q=>q.teamCards||[]):match.players.map(q=>q.chosen)}));
   // Failed asset loads must not charge a loss or award a farming reward.
   match.loadDeadline=Date.now()+90000;saveMatch(this,match);this.armLoading(match);
  }
@@ -347,7 +349,7 @@ export class PvpLobby {
   const match=player.match;
   if(!match||!this.matches.has(match.id)||match.protocol!==2||data.matchId!==match.id||data.round!==match.round||!match.combatLoading?.has(player.uid))return;
   match.combatLoading.delete(player.uid);saveMatch(this,match);
-  if(match.combatLoading.size===0){clearTimeout(match.combatLoadTimer);match.combatLoadTimer=null;match.combatLoading=null;this.startCombat(match,match.combatBlessings);match.combatBlessings=null;}
+  if(match.combatLoading.size===0){clearTimeout(match.combatLoadTimer);match.combatLoadTimer=null;match.combatLoading=null;if(match.phase==='initiative'){match.phase='draft';match.round=1;match.draft.deadline=Date.now()+5000;for(const p of match.players)p.lastPrepare=null;this.publishDraft(match);}else this.startCombat(match,match.combatBlessings);match.combatBlessings=null;}
  }
  startCombat(match,blessings){
   for(const p of match.players)p.combatEventCursor=0;

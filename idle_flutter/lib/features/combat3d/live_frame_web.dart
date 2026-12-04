@@ -16,6 +16,17 @@ void preloadCombatArena() {
   web.document.head?.appendChild(link);
 }
 
+void preloadTeamHeroes(Iterable<String> heroes){
+ const assets={'sam':'SamCombat.glb?v=20261127-new','lira':'Lira.glb','rhea':'Rhea.glb','dren':'Dren.glb','tor':'Tor.glb','aria':'Aria.glb','kael':'Kael.glb','neris':'Neris.glb','nyra':'Nyra.glb','zeus':'ZeusCombat.glb','poseidon':'Poseidon.glb','hades':'Hades.glb','athena':'Athena.glb','ares':'Ares.glb?v=60fps','apollo':'Apollo.glb'};
+ for(final hero in heroes.toSet()){
+  final path=assets[hero],id='kr-preload-hero-$hero';
+  if(path==null||web.document.getElementById(id)!=null)continue;
+  final link=web.HTMLLinkElement()..id=id..rel='preload'..setAttribute('as','fetch')..crossOrigin='anonymous'
+    ..href=Uri.parse(web.document.baseURI).resolve('combat3d/$path').toString();
+  web.document.head?.appendChild(link);
+ }
+}
+
 Widget onlineArena(Map<String,dynamic> prepare, Stream<Map<String,dynamic>> states, void Function(Map<String,dynamic>) send) =>
     _Frame(key:ObjectKey(prepare),prepare:prepare,states:states,send:send);
 
@@ -47,7 +58,7 @@ class _FrameState extends State<_Frame> {
   final f=frame=e as web.HTMLIFrameElement;
   f.title='KardRune PvP 3D';
   f.style..width='100%'..height='100%'..border='0';
-  final base=Uri.parse(web.document.baseURI).resolve('combat3d/duel.html?mode=online&embedded=1');
+  final base=Uri.parse(web.document.baseURI).resolve(widget.prepare['phase']=='initiative'?'combat3d/initiative.html':'combat3d/duel.html?mode=online&embedded=1');
   f.src='$base#${Uri.encodeComponent(jsonEncode(widget.prepare))}';
  });
  @override void dispose(){

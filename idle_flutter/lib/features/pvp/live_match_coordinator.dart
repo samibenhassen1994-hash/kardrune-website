@@ -8,7 +8,7 @@ import '../../services/api_client.dart';
 import '../../services/live_pvp_socket.dart';
 import 'live_pvp_arena.dart';
 import 'pvp_controller.dart';
-import '../combat3d/live_frame_stub.dart' if (dart.library.js_interop) '../combat3d/live_frame_web.dart' show preloadCombatArena;
+import '../combat3d/live_frame_stub.dart' if (dart.library.js_interop) '../combat3d/live_frame_web.dart' show preloadCombatArena, preloadTeamHeroes;
 
 typedef PvpSocketConnector = PvpEventSocket Function(String url, String ticket);
 
@@ -51,7 +51,7 @@ class LiveMatchCoordinator extends ChangeNotifier {
     notifyListeners();
     try {
       final ticket = await repository.liveTicket();
-      final socket = connect(kIsWeb ? Uri.parse(ticket.url).replace(queryParameters:{...Uri.parse(ticket.url).queryParameters,'protocol':'2','format':'team3'}).toString() : ticket.url, ticket.ticket);
+      final socket = connect(kIsWeb ? Uri.parse(ticket.url).replace(queryParameters:{...Uri.parse(ticket.url).queryParameters,'protocol':'2','format':'team3','rules':'2'}).toString() : ticket.url, ticket.ticket);
       _listen(socket);
       state = LiveMatchState.waiting;
       message = 'Connected. Finding another player…';
@@ -101,7 +101,7 @@ class LiveMatchCoordinator extends ChangeNotifier {
         await _socket?.close();
         if(epoch!=_epoch||_closing||!_recovering)return;
         final attempt=_resumeAttempt=Completer<bool>();
-        _listen(connect(base.replace(queryParameters:{...base.queryParameters,'resume':id,'protocol':'2','format':'team3'}).toString(),ticket.ticket));
+        _listen(connect(base.replace(queryParameters:{...base.queryParameters,'resume':id,'protocol':'2','format':'team3','rules':'2'}).toString(),ticket.ticket));
         final left=deadline.difference(DateTime.now());
         if(left.isNegative)break;
         final wait=left<const Duration(seconds:9)?left:const Duration(seconds:9);
@@ -122,12 +122,14 @@ class LiveMatchCoordinator extends ChangeNotifier {
       case DiceEvent():
         _online=event.online;
         if(event.online)preloadCombatArena();
-        if(!event.online||event.team)arena.showDice(event);
+        if(!event.online)arena.showDice(event);
         state = LiveMatchState.arena;
         message = event.starter == 0
             ? 'You won initiative.'
             : 'Rival won initiative.';
       case HandEvent():
+        final teams=event.draft?['teams'] as List?;
+        if(teams!=null)preloadTeamHeroes(teams.expand((team)=>(team as List)).map((card)=>(card as Map)['hero'] as String));
         final sameScene=_recovering && arena.prepare3d?['matchId']==event.matchId
             && arena.prepare3d?['round']==event.round;
         _resolveAttempt(true);_recovering=false;

@@ -224,8 +224,20 @@
           if (pendingRelease) url.searchParams.set('krv', pendingRelease);
           window.location.replace(url);
         } catch (_) {
-          requested = false;
-          announce();
+          // If the worker cannot activate (e.g. suspended iOS installation),
+          // reload the verified online release without deleting any user data.
+          try {
+            const fresh = new URL('index.html', document.baseURI);
+            fresh.searchParams.set('krv', pendingRelease);
+            const response = await fetch(fresh, {cache:'no-store'});
+            if (!response.ok || !(await response.text()).includes(pendingRelease)) throw Error('Release unavailable');
+            const target = new URL(window.location.href);
+            target.searchParams.set('krv', pendingRelease);
+            window.location.replace(target);
+          } catch (_) {
+            requested = false;
+            announce();
+          }
         }
       });
       if ('serviceWorker' in navigator) {

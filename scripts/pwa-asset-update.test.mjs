@@ -118,3 +118,14 @@ test('manual release packaging stamps HTML, bootstrap and worker consistently',(
  for(const name of ['index.html','flutter_bootstrap.js','kardrune_service_worker.js'])assert.equal(readFileSync(join(dir,name),'utf8'),'release=abcdef1');
  assert.equal(verifyRelease(dir),true);
 });
+
+test('UPDATE reloads a verified online release if worker installation fails, preserving local data',async()=>{
+ const script=[...indexSource.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('const releaseUrl'));
+ const handlers=new Map(),storage=new Map([['save','progress']]);let destination;
+ const window={location:{href:'https://kardrune.com/idle/',replace:url=>{destination=String(url);}},addEventListener:(name,fn)=>handlers.set(name,fn),dispatchEvent:()=>{},setInterval:()=>{},setTimeout:()=>{}};
+ const context=createContext({URL,Event,Date,window,document:{baseURI:'https://kardrune.com/idle/',addEventListener:()=>{}},navigator:{serviceWorker:{register:async()=>{throw Error('installation failed');}}},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},fetch:async url=>String(url).includes('release-id.json')?new Response(JSON.stringify({release:'abcdef2'})):new Response('release=abcdef2')});
+ runInContext(script.replaceAll('__KARDRUNE_PACKAGED_RELEASE__','abcdef1'),context);
+ await handlers.get('kardrune-apply-update')();
+ assert.equal(destination,'https://kardrune.com/idle/?krv=abcdef2');
+ assert.equal(storage.get('save'),'progress');
+});
