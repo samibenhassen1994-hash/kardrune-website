@@ -4,6 +4,11 @@ import {createD20Throw} from './d20.mjs';
 // Each pair is in canonical server order. selfIndex only selects the local side.
 export async function playInitiative({attempts,selfIndex,scene,camera,renderer}){
  if(!attempts?.length)return;
+ const Audio=window.AudioContext||window.webkitAudioContext;
+ const sound=Audio?new Audio():null;
+ const unlock=()=>sound?.resume().catch(()=>{});
+ window.addEventListener('pointerdown',unlock);
+ void sound?.resume().catch(()=>{});
  const [asset,mapping]=await Promise.all([
   new GLTFLoader().loadAsync(matchMedia('(pointer:coarse), (max-width:700px)').matches?'d20/d20-zaffiro-mobile.glb':'d20/d20-zaffiro.glb'),
   fetch('d20/d20-faces.json').then(r=>r.json())
@@ -14,10 +19,6 @@ export async function playInitiative({attempts,selfIndex,scene,camera,renderer})
   die.traverse(node=>{if(node.isMesh){node.material=node.material.clone();materials.push(node.material);}});
   die.scale.setScalar(.52);scene.add(die);
  }
- const Audio=window.AudioContext||window.webkitAudioContext;
- const sound=Audio?new Audio():null;
- const unlock=()=>sound?.resume().catch(()=>{});
- window.addEventListener('pointerdown',unlock);
  function bounce(level){
   if(sound?.state!=='running'||localStorage.getItem('kardrune-arena-muted')==='true')return;
   const tone=sound.createOscillator(),gain=sound.createGain(),now=sound.currentTime;

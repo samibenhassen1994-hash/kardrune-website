@@ -39,16 +39,18 @@ export class RealtimeDuel{
  heal(i,amount){const p=this.players[i];if(p.hp<=0)return;const value=Math.min(p.maxHp-p.hp,Math.max(0,Math.floor(amount)));p.hp+=value;if(value)this.emit('heal',i,i,{amount:value});}
  damage(i,j,raw,detail={}){const p=this.players[j];const amount=Math.min(p.hp,Math.max(0,Math.floor(raw)));p.hp-=amount;this.emit('damage',i,j,{amount,...detail});return amount;}
  hit(i,a){const p=this.players[i],q=this.players[a.target],j=a.target,c=this.config,id=p.skill,manual=a.kind==='skill',enabled=!p.silence;const first=p.attacks===0;
- for(const d of [...p.dots]){this.damage(j,i,d.amount,{dot:true,skillId:d.id});if(--d.left<=0)p.dots.splice(p.dots.indexOf(d),1);} // Existing DoT continues through silence.
+ const aliveBeforeDots=p.hp>0;
+ for(const d of [...p.dots]){this.damage(d.source??j,i,d.amount,{dot:true,skillId:d.id});if(--d.left<=0)p.dots.splice(p.dots.indexOf(d),1);} // Existing DoT continues through silence.
+ if(aliveBeforeDots&&p.hp<=0)return;
  if(p.silence)p.silence--;p.attacks++;
  if(manual){this.activate(i,j,{actionId:a.id,manual:true});if(id==='N4'||id==='D6'){this.heal(i,p.maxHp*BALANCE.healFraction);return;}if(id==='D2'||id==='D4'){p.ward=p.maxHp*BALANCE.wardFraction;p.guardAt=this.time;p.guardUntil=this.time+c.guardDuration;this.emit('guard',i,j);return;}}
  let attack=p.attack*(1-(p.cursed?.25:0))*(1-(p.weaken?.1:0))+p.attack*.15*p.ascension;
- if(id==='D1'||id==='D5')attack*=1+BALANCE.divineAttackBonus;
+ if(id==='D1'||id==='D5')attack*=1+(c.officialTeam?(id==='D1'?.22:.12):BALANCE.divineAttackBonus);
  let critical=a.critical;
  let raw=attack,ignoreShield=false;
  if(enabled){if(id==='C1'&&first){raw+=8;this.activate(i);}if(id==='C4'&&p.hp<p.maxHp*.5&&!p.used.C4){raw+=10;p.used.C4=true;this.activate(i);}if(id==='N1'&&p.hp<p.maxHp*.5){raw*=1.15;this.activate(i);}if(id==='R5'&&q.hp>p.hp)raw*=1.2;
  if(manual&&id==='E4'){raw*=1.2;ignoreShield=true;}if(manual&&id==='L2'&&q.hp<q.maxHp*.3)raw*=1.5;
- if((id==='D1'||id==='D5')&&first)raw+=BALANCE.divineFirstHit;
+ if((id==='D1'||id==='D5')&&first)raw+=c.officialTeam?(id==='D1'?18:15):BALANCE.divineFirstHit;
  if(id==='E5'&&!p.used.E5){if(critical||p.attacks===5){raw+=p.arcane;p.used.E5=true;this.activate(i);}else p.arcane=Math.min(30,p.arcane+10);}}
  if(p.weaken)p.weaken--;
  const multiplier=a.kind==='auto'?c.autoDamage:manual?c.skillDamage:c.manualDamage;
@@ -62,11 +64,11 @@ export class RealtimeDuel{
  if(a.kind==='attack'&&p.riposteUntil>this.time){raw*=1+BALANCE.riposteBonus;p.riposteUntil=0;this.emit('riposte',i,j);}
  let amount=raw*multiplier;if(q.ward>0){const blocked=Math.min(q.ward,amount);q.ward-=blocked;amount-=blocked;this.emit('block',j,i,{amount:blocked});}
  const actual=this.damage(i,j,amount,{critical,actionId:a.id});p.hits+=actual>0?1:0;
- if(actual>0){if(['R1','D3'].includes(id))this.heal(i,actual*BALANCE.lifesteal);
+ if(actual>0){if(['R1','D3'].includes(id))this.heal(i,actual*(c.officialTeam?.12:BALANCE.lifesteal));
  if(q.skill==='N3'&&!q.used.N3&&!q.silence){q.used.N3=true;this.activate(j,i);this.damage(j,i,15,{counter:true});}
  if(q.skill==='E3'&&critical&&!q.used.E3&&!q.silence){q.used.E3=true;q.guaranteed=true;this.activate(j,i);}
- if(enabled){if(id==='R4'&&critical&&!p.used.R4){p.used.R4=true;q.dots.push({id,amount:12,left:2});this.activate(i);}
- if(manual){if(id==='N2')q.dots.push({id,amount:6,left:2});if(id==='U3')q.dots.push({id,amount:Math.min(35,q.maxHp*.1),left:3});if(id==='N5')q.weaken=2;if(id==='L1')q.cursed=true;if(id==='L3')q.silence=2;if(id==='L4')q.sabotaged=true;if(id==='L5')q.freeze=1;if(id==='E1'||id==='U1')this.damage(i,j,attack*(id==='E1'?.5:.7)*multiplier,{extra:true});}
+ if(enabled){if(id==='R4'&&critical&&!p.used.R4){p.used.R4=true;q.dots.push({id,source:i,amount:12,left:2});this.activate(i);}
+ if(manual){if(id==='N2')q.dots.push({id,source:i,amount:6,left:2});if(id==='U3')q.dots.push({id,source:i,amount:Math.min(35,q.maxHp*.1),left:3});if(id==='N5')q.weaken=2;if(id==='L1')q.cursed=true;if(id==='L3')q.silence=2;if(id==='L4')q.sabotaged=true;if(id==='L5')q.freeze=1;if(id==='E1'||id==='U1')this.damage(i,j,attack*(id==='E1'?.5:.7)*multiplier,{extra:true});}
  if(id==='U5'){p.ascension=Math.min(4,p.ascension+1);this.activate(i,i);}}}
  }
  cpu(){const p=this.players[1],q=this.players[0];if(this.time<p.reactAt)return;const factor={easy:2.2,normal:1.25,hard:.75}[this.config.difficulty];p.reactAt=this.time+this.config.reaction*factor*(.8+this.random()*.4);if(this.random()<({easy:.55,normal:.3,hard:.12}[this.config.difficulty]))return;const threat=q.action&&!q.action.done&&q.action.impactAt-this.time<=Math.min(this.config.dodgeWindow,this.config.guardDuration);

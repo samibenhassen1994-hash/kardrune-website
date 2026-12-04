@@ -211,7 +211,9 @@ export async function mount(){
  }
  function reset(){sfx.unlock();sfx.reset();cinematic?.stop();companionTime=0;intro=null;healBurst=null;healing.visible=false;flare.visible=false;preview=0;game.reset();active=null;clearBolts();for(const id of ['hero','zeus']){if(fighters[id]){fighters[id].model.rotation.z=0;fighters[id].model.position.x=fighters[id].baseX;fighters[id].model.rotation.y=fighters[id].baseYaw;play(id,'Idle');}}$('announcement').textContent='';$('damage').textContent='';$('log').replaceChildren();log(label('hero')+' apre lo scontro.');document.body.dataset.action='';beginIntro();ui();}
 
- function tick(now){if(disposed||document.hidden)return;if(params.get('review')==='1'){updateCompanions(0);renderer.render(scene,camera);raf=requestAnimationFrame(tick);return;}const dt=last?Math.min((now-last)/1000,.05):0;last=now;
+ const frameSamples=[];
+ window.kardrunePerformance=()=>({frames:frameSamples.length,meanFrameMs:frameSamples.length?frameSamples.reduce((a,b)=>a+b,0)/frameSamples.length:0,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries,heapBytes:performance.memory?.usedJSHeapSize??null});
+ function tick(now){if(disposed||document.hidden)return;if(last&&now-last<1000){frameSamples.push(now-last);if(frameSamples.length>180)frameSamples.shift();}if(params.get('review')==='1'){updateCompanions(0);renderer.render(scene,camera);raf=requestAnimationFrame(tick);return;}const dt=last?Math.min((now-last)/1000,.05):0;last=now;
 
   for(const f of Object.values(fighters))f.mixer.update(dt);
   if(intro)updateIntro(dt);
@@ -261,7 +263,7 @@ export async function mount(){
 
  function visibility(){sfx.visibility();cancelAnimationFrame(raf);last=0;if(!document.hidden&&!disposed)raf=requestAnimationFrame(tick);}
 
- function dispose(){if(disposed)return;realtime?.dispose();disposeTeamEnvironment?.();sfx.dispose();cinematic?.dispose();art?.dispose();disposed=true;abort.abort();cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',pageHide);window.removeEventListener('pageshow',pageShow);for(const f of Object.values(fighters)){f.mixer.stopAllAction();f.mixer.uncacheRoot(f.model);}free(scene);renderer.dispose();renderer.forceContextLoss();}
+ function dispose(){if(disposed)return;realtime?.dispose();disposeTeamEnvironment?.();sfx.dispose();cinematic?.dispose();art?.dispose();disposed=true;abort.abort();cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',pageHide);window.removeEventListener('pageshow',pageShow);for(const f of Object.values(fighters)){f.mixer.stopAllAction();f.mixer.uncacheRoot(f.model);}free(scene);renderer.dispose();renderer.forceContextLoss();delete window.kardrunePerformance;}
 
  function pageHide(e){sfx.reset();if(e.persisted){cancelAnimationFrame(raf);last=0;}else dispose();}
 

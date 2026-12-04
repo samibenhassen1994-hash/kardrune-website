@@ -25,6 +25,7 @@ export class OnlineReplica {
   return true;
  }
  request(side,action){
+  if(this.team&&action!=='skill')return false;
   if((this.team?(!Number.isInteger(side)||side<0||side>2):side!==0)||this.state!=='running'||!['attack','skill','guard','dodge'].includes(action))return false;
   this.onInput({type:'combat_input',matchId:this.matchId,round:this.round,seq:++this.sequence,action,...(this.team?{actor:this.selfIndex*3+side}:{})});return true;
  }
