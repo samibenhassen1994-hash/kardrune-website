@@ -84,3 +84,6 @@ Phase 1: removed the nine extra attack/guard/dodge buttons; removed TeamBattle.r
 Phase 2, base damage: official team autoDamage=1, legacy duel unchanged. Deterministic regression proved 70 ATK => 70 normal / 140 critical, 15% threshold (0.149 succeeds, 0.15 fails), and damage events equal HP removed. Red/green observed.
 Validation: 87 targeted Node tests pass. No deployment: cadence needs recalibration before enabling full ATK in production.
 Remaining: full 36-skill audit and realtime adaptation report; balance simulations; measured rendering optimization; sapphire initiative before draft; complete fantasy draft UI; fix and test PWA UPDATE packaging/activation; browser two-client/CPU checks with skill-only controls, Flutter/build, publish Pages and Worker. Existing browser fixture still targets removed guard/attack buttons and must be adapted before browser validation.
+
+## Continuation after 1aa2c6a
+Fixed manual packaging leaving __KARDRUNE_PACKAGED_RELEASE__ in HTML/bootstrap/service worker; red/green test demonstrates consistent stamping. Team renderer now uses presentationTime for animation clips and VFX instead of the 10 Hz authoritative clock; HP and command authority unchanged. Seven targeted tests pass. No FPS improvement claimed until browser measurements. Changes not deployed; all remaining gates from prior checkpoint still apply.

@@ -32,6 +32,10 @@ function digest(directory) {
 
 export function stampRelease(release, directory) {
   if (!/^[0-9a-f]{7,40}$/i.test(release)) throw Error('Invalid release SHA');
+  for (const name of ['index.html', 'flutter_bootstrap.js', 'kardrune_service_worker.js']) {
+    const path = join(directory, name);
+    if (existsSync(path)) writeFileSync(path, readFileSync(path, 'utf8').replaceAll('__KARDRUNE_PACKAGED_RELEASE__', release));
+  }
   const identity = { release, ...digest(directory) };
   writeFileSync(join(directory, 'release-id.json'), JSON.stringify(identity) + '\n');
   return identity;

@@ -108,3 +108,13 @@ test('release identity proves the bundle and asset contents match', () => {
   writeFileSync(join(directory, 'assets', 'arena.webp'), 'stale artwork');
   assert.equal(verifyRelease(directory), false);
 });
+
+test('manual release packaging stamps HTML, bootstrap and worker consistently',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'kr-release-stamp-'));
+ mkdirSync(join(dir,'assets'));
+ writeFileSync(join(dir,'main.dart.js'),'compiled app');
+ for(const name of ['index.html','flutter_bootstrap.js','kardrune_service_worker.js'])writeFileSync(join(dir,name),'release=__KARDRUNE_PACKAGED_RELEASE__');
+ stampRelease('abcdef1',dir);
+ for(const name of ['index.html','flutter_bootstrap.js','kardrune_service_worker.js'])assert.equal(readFileSync(join(dir,name),'utf8'),'release=abcdef1');
+ assert.equal(verifyRelease(dir),true);
+});
