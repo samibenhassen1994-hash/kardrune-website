@@ -97,7 +97,7 @@ try{
    }
    await Promise.all(pages.map(async(page,index)=>{
     const uid=mode+index;
-    if(process.env.KR_TEAM==='1')await page.frameLocator('iframe').locator('#roll').click({timeout:90000});
+    // Initiative starts automatically; no click is sent by this test.
     for(const action of ['guard','attack','dodge','attack']){
      const button=page.frameLocator('iframe').locator(process.env.KR_TEAM==='1'?'.team-skill button:enabled':'#rt-'+action+':enabled').first();
      await button.click({timeout:150000});
@@ -108,6 +108,7 @@ try{
     assert.ok(acks?.some(e=>e.accepted),uid+' inputs: '+JSON.stringify(acks));
     if(process.env.KR_TEAM==='1'){await page.waitForTimeout(2000);const frame=page.frames().find(f=>f.url().includes('duel.html'));console.log('performance',uid,await frame.evaluate(()=>window.kardrunePerformance?.()));}
     await page.waitForFunction(()=>!!document.body.dataset.result,null,{timeout:350000});
+    if(process.env.KR_TEAM==='1'){await page.frameLocator('iframe').locator('.team-results').waitFor({timeout:15000});assert.equal(await page.frameLocator('iframe').locator('.team-stats article').count(),6);if(process.env.KR_SCREENSHOT){await page.waitForTimeout(1000);await page.screenshot({path:process.env.KR_SCREENSHOT});}}
    }));
    assert.ok(resumed.has(mode+'0'),'Flutter resumed its own match');
    for(let index=0;index<pages.length;index++){

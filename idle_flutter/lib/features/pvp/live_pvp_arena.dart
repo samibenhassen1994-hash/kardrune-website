@@ -62,6 +62,7 @@ class ArenaViewController extends ChangeNotifier {
 
   String matchWinner = 'draw';
   int roundsPlayed = 0;
+  int? rankDelta;
   String rewardStatus='none';
   void setRewardStatus(String status){rewardStatus=status;notifyListeners();}
   final Map<int,List<int>> _roundStatistics={};
@@ -375,7 +376,7 @@ class ArenaViewController extends ChangeNotifier {
   }
 
   void finish(String winner, List<int> value, {int reward = 0}) {
-    prepare3d=null;
+    if(prepare3d?['team']!=true||prepare3d?['phase']!='combat')prepare3d=null;
     matchFinished = true;
     rewardStatus=reward==100 ? 'pending' : 'none';
     matchWinner = winner;
@@ -647,11 +648,13 @@ class _LivePvpArenaState extends State<LivePvpArena> {
       return Material(color:const Color(0xff091225),child:SafeArea(child:Column(children:[
         Padding(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),child:Row(children:[
           Expanded(child:Text(current?.playerName??widget.playerName,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.lightBlueAccent))),
-          Text(c.prepare3d?['phase']=='initiative'?'D20':c.prepare3d?['team']==true?'3 vs 3':'${context.tr('ROUND')} ${current?.round??1}/3',style:const TextStyle(color:Colors.white)),
+          Text(c.matchFinished?context.tr(c.popup??'MATCH ENDED'):c.prepare3d?['phase']=='initiative'?'D20':c.prepare3d?['team']==true?'3 vs 3':'${context.tr('ROUND')} ${current?.round??1}/3',style:const TextStyle(color:Colors.white)),
           Expanded(child:Text(current?.opponent??'',textAlign:TextAlign.end,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.redAccent))),
         ])),
         Expanded(child:onlineArena(c.prepare3d!,c.combatStates.stream,c.sendCombat!)),
-        if(widget.onSurrender!=null)TextButton(onPressed:widget.onSurrender,child:Text(context.tr('SURRENDER'))),
+        if(c.matchFinished&&c.rankDelta!=null)Text('${c.rankDelta!>=0?'+':''}${c.rankDelta} ${context.tr('Points')}',style:const TextStyle(color:Colors.amber)),
+        if(c.matchFinished)Padding(padding:const EdgeInsets.symmetric(horizontal:10),child:Row(children:[Expanded(child:Text(c.rewardStatus=='credited'?'+100 Shards':context.tr(c.rewardStatus=='pending'?'REWARD PENDING':c.rewardStatus=='limit'?'PvP daily reward limit reached (10/24h).':'No PvP reward for this match.'),style:const TextStyle(color:Colors.amber,fontWeight:FontWeight.bold))),TextButton(onPressed:widget.onComplete,child:Text(context.tr('CONTINUE')))]))
+        else if(widget.onSurrender!=null)TextButton(onPressed:widget.onSurrender,child:Text(context.tr('SURRENDER'))),
       ])));
     }
     if(c.hand?.draft!=null && !c.matchFinished){
@@ -674,7 +677,9 @@ class _LivePvpArenaState extends State<LivePvpArena> {
           Padding(padding:const EdgeInsets.symmetric(vertical:6),child:Container(padding:const EdgeInsets.all(8),
             decoration:BoxDecoration(color:const Color(0xdd101e35),border:Border.all(color:Colors.amber),borderRadius:BorderRadius.circular(10)),
             child:Row(children:[Expanded(child:Text(d['activeSide']==own?h.playerName??widget.playerName:h.opponent,maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(color:d['activeSide']==own?Colors.lightBlueAccent:Colors.redAccent))),
-              const Text('3 vs 3',style:TextStyle(color:Colors.amber)),const SizedBox(width:16),Text('${c.seconds.clamp(0,5)}s',style:const TextStyle(color:Colors.white,fontSize:24))]))),
+              const Text('3 vs 3',style:TextStyle(color:Colors.amber)),const SizedBox(width:16),Text('${c.seconds.clamp(0,10)}s',style:const TextStyle(color:Colors.white,fontSize:24))]))),
+          TweenAnimationBuilder<double>(key:ValueKey(d['turn']),tween:Tween(begin:(((h.deadline-DateTime.now().millisecondsSinceEpoch))/10000).clamp(0.0,1.0),end:0),duration:Duration(milliseconds:(h.deadline-DateTime.now().millisecondsSinceEpoch).clamp(0,10000)),builder:(context,value,child)=>LinearProgressIndicator(value:value,minHeight:6,backgroundColor:Colors.white12,color:value<=.3?Colors.redAccent:value<.5?Colors.orange:Colors.amber)),
+          if(d['activeSide']!=own)Padding(padding:const EdgeInsets.only(top:6),child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[const SizedBox(width:14,height:14,child:CircularProgressIndicator(strokeWidth:2)),const SizedBox(width:8),Flexible(child:Text(context.tr('Waiting for opponent...'),style:const TextStyle(color:Colors.amber)))])),
           Expanded(flex:3,child:squad(own,bounds.maxHeight*.22)),
           Expanded(flex:4,child:Row(children:[for(final card in h.hand)Expanded(child:Padding(padding:const EdgeInsets.all(4),child:Column(children:[
             Expanded(child:GestureDetector(onTap:()=>widget.onPlay(card.id),child:FittedBox(child:_BattleCard(card:card,selected:false,width:100,height:148)))),

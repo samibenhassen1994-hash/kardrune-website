@@ -11,11 +11,13 @@ void main(){
    final c=ArenaViewController();
    c.startHand(PvpEvent.decode({'type':'hand','team':true,'round':1,'matchId':'draft','selfIndex':0,'activeSide':0,'turn':4,
     'playerName':'Player','opponent':'Opponent','score':[0,0],'hand':cards,'teams':[cards.take(2).toList(),cards.take(2).toList()],
-    'deckSize':9,'usedCount':6,'durationMs':5000,'deadline':5000}) as HandEvent);
+    'deckSize':9,'usedCount':6,'durationMs':10000,'deadline':DateTime.now().millisecondsSinceEpoch+10000}) as HandEvent);
    String? selected;
    await tester.pumpWidget(MaterialApp(home:LivePvpArena(controller:c,onPlay:(id)=>selected=id,onReady:(){})));
    await tester.pump(const Duration(milliseconds:500));
    expect(tester.takeException(),isNull);
+   expect(find.text('10s'),findsOneWidget);
+   expect(tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).color,Colors.amber);
    await tester.tap(find.byKey(const ValueKey('battle-card-frame-sam:1')).last);
    expect(selected,'sam:1');expect(find.text('3 vs 3'),findsOneWidget);
    await tester.pumpWidget(const SizedBox.shrink());c.dispose();

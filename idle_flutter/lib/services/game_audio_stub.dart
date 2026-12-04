@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 class GameAudio extends ChangeNotifier {
+  void setBattleMix(bool active) {}
   bool musicEnabled = true, sfxEnabled = true;
   double musicVolume = .35, sfxVolume = .70;
   void unlock() {}

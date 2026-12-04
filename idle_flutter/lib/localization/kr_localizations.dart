@@ -66,6 +66,8 @@ abstract final class KrTranslations {
   };
 
   static const _catalog = <String, Map<KrLanguage, String>>{
+    'Waiting for opponent...': {KrLanguage.italian: "Attesa dell'avversario...", KrLanguage.spanish: 'Esperando al oponente...', KrLanguage.german: 'Warten auf den Gegner...', KrLanguage.japanese: '\u5bfe\u6226\u76f8\u624b\u3092\u5f85\u3063\u3066\u3044\u307e\u3059...', KrLanguage.korean: '\uc0c1\ub300\ub97c \uae30\ub2e4\ub9ac\ub294 \uc911...', KrLanguage.chinese: '\u7b49\u5f85\u5bf9\u624b...'},
+
     "ADMIN_TEST_RESOURCES": {KrLanguage.english:"Admin test resources",KrLanguage.italian:"Risorse test admin",KrLanguage.spanish:"Recursos de prueba admin",KrLanguage.japanese:"管理者テスト資源",KrLanguage.korean:"관리자 테스트 자원",KrLanguage.chinese:"管理员测试资源",KrLanguage.german:"Admin-Testressourcen"},
     "ADMIN_MIGRATION_REQUIRED": {KrLanguage.english:"Requires migration 0017.",KrLanguage.italian:"Richiede la migrazione 0017.",KrLanguage.spanish:"Requiere migración 0017.",KrLanguage.japanese:"移行0017が必要です。",KrLanguage.korean:"마이그레이션 0017이 필요합니다.",KrLanguage.chinese:"需要迁移0017。",KrLanguage.german:"Migration 0017 erforderlich."},
     "KEYS_EACH_COLOR": {KrLanguage.english:"Keys per color (0–1000)",KrLanguage.italian:"Chiavi per colore (0–1000)",KrLanguage.spanish:"Llaves por color (0–1000)",KrLanguage.japanese:"各色の鍵 (0–1000)",KrLanguage.korean:"색상별 열쇠 (0–1000)",KrLanguage.chinese:"每种颜色的钥匙 (0–1000)",KrLanguage.german:"Schlüssel je Farbe (0–1000)"},

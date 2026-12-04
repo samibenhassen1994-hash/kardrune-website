@@ -17,6 +17,12 @@ class GameAudio extends ChangeNotifier {
   static const _prefix = 'idle-audio-v1-';
   bool musicEnabled = true, sfxEnabled = true;
   double musicVolume = .35, sfxVolume = .70;
+  double _battleMix=1;
+  void setBattleMix(bool active){
+    final target=active ? 0.25 : 1.0;if(_battleMix==target)return;_battleMix=target;
+    final gain=_musicGain?.gain,now=_context?.currentTime;
+    if(gain!=null&&now!=null){gain.cancelScheduledValues(now);gain.setValueAtTime(gain.value,now);gain.linearRampToValueAtTime(musicVolume*_battleMix,now+.35);}
+  }
   web.AudioContext? _context;
   web.GainNode? _musicGain, _sfxGain;
   void _connect(web.HTMLAudioElement player, bool music) {
@@ -34,7 +40,7 @@ class GameAudio extends ChangeNotifier {
   void _createContext() {
     if (_context != null) return;
     final context = _context = web.AudioContext();
-    _musicGain = context.createGain()..gain.value = musicVolume;
+    _musicGain = context.createGain()..gain.value = musicVolume*_battleMix;
     _sfxGain = context.createGain()..gain.value = sfxVolume;
     _musicGain!.connect(context.destination);
     _sfxGain!.connect(context.destination);
@@ -142,7 +148,7 @@ class GameAudio extends ChangeNotifier {
     if (player.src.isEmpty) player.src = 'assets/assets/audio/music/$_track.mp3';
     player.loop = true;
     player.preload = 'auto';
-    _musicGain?.gain.value = musicVolume;
+    _musicGain?.gain.value = musicVolume*_battleMix;
     try { player.play().toDart.ignore(); } catch (_) { /* Audio is optional. */ }
   }
 
@@ -188,7 +194,7 @@ class GameAudio extends ChangeNotifier {
   void setMusicVolume(double value) {
     musicVolume = value.clamp(0,1);
     web.window.localStorage.setItem('${_prefix}musicVolume', '$musicVolume');
-    _musicGain?.gain.value = musicVolume;
+    _musicGain?.gain.value = musicVolume*_battleMix;
     notifyListeners();
   }
   void setSfxVolume(double value) {

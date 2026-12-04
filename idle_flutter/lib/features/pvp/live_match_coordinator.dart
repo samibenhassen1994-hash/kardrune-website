@@ -160,6 +160,8 @@ class LiveMatchCoordinator extends ChangeNotifier {
           Future<void>.delayed(const Duration(seconds:2),(){if(!_closing&&generation==arena.generation)ready();});
         }else{arena.replay(event.json);}
       case FinishedEvent():
+        if(event.combat!=null)arena.combatStates.add(event.combat!);
+        arena.rankDelta=event.rankDelta;
         _resolveAttempt(true);_recovering=false;_online=false;
         arena.finish(event.winner, event.score, reward: event.reward);
         final id = _protocol?.matchId ?? arena.hand?.matchId;

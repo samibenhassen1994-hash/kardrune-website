@@ -33,3 +33,16 @@ test('official automatic attacks use card ATK and exact CRIT threshold',()=>{
   assert.equal(target.maxHp-target.hp,received);
  }
 });
+
+test('authoritative contribution totals survive restore and include support',()=>{
+ const d=make();d.engine.damage(0,3,40,{critical:true});d.engine.heal(3,10);
+ d.engine.emit('block',4,0,{amount:18});d.engine.activate(4,4);
+ d.collect();const s=d.summary();assert.equal(s.players[0].damage,40);
+ assert.equal(s.players[3].received,40);assert.equal(s.players[3].healing,10);
+ assert.equal(s.players[4].absorbed,18);assert.equal(s.players[4].skills,1);
+ assert.equal(s.players[0].criticals,1);
+ assert.deepEqual(OnlineDuel.restore(d.checkpoint()).summary(),s);
+ d.engine.damage(0,3,999);d.engine.emit('death',3,3);d.collect();
+ assert.equal(d.summary().players[0].kills,1);
+ const same=d.summary();d.collect();assert.deepEqual(d.summary(),same);
+});

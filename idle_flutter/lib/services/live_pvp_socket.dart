@@ -82,6 +82,8 @@ sealed class PvpEvent {
           j['winner'] as String,
           List<int>.from(j['score'] as List),
           reward: (j['reward'] as num?)?.toInt() ?? 0,
+          rankDelta:(j['rankDelta'] as num?)?.toInt(),
+          combat:j['combat'] is Map?Map<String,dynamic>.from(j['combat'] as Map):null,
         );
       case 'error':
         return ErrorEvent(
@@ -163,10 +165,12 @@ class RoundResultEvent extends PvpEvent {
 }
 
 class FinishedEvent extends PvpEvent {
-  const FinishedEvent(this.reason, this.winner, this.score, {this.reward = 0});
+  const FinishedEvent(this.reason, this.winner, this.score, {this.reward = 0,this.combat,this.rankDelta});
   final String reason, winner;
   final List<int> score;
   final int reward;
+  final Map<String,dynamic>? combat;
+  final int? rankDelta;
 }
 
 class ErrorEvent extends PvpEvent {

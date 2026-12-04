@@ -16,6 +16,7 @@ export class OnlineReplica {
   this.winner=this.localSide(snapshot.winner);this.sequence=Math.max(this.sequence,snapshot.ack||0);
   const order=this.team?(this.selfIndex===0?[0,1,2,3,4,5]:[3,4,5,0,1,2]):[this.selfIndex,1-this.selfIndex];
   this.players=order.map(i=>{const p=structuredClone(snapshot.players[i]);if(this.selfIndex===1)p.x=-p.x;if(this.team)p.team=this.localSide(p.team);if(p.action){p.action.actor=this.localActor(p.action.actor);p.action.target=this.localActor(p.action.target);}return p;});
+  if(snapshot.summary)this.summary={mvp:this.localActor(snapshot.summary.mvp),players:order.map(i=>structuredClone(snapshot.summary.players[i]))};
   this.cards=order.map(i=>structuredClone(snapshot.cards[i]));
   for(const event of [...snapshot.events].sort((a,b)=>a.id-b.id)){
    if(event.id<=this.lastEventId)continue;

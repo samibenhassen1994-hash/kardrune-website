@@ -472,6 +472,7 @@ class _IdleShellState extends State<IdleShell> {
   }
 
   void _pvpFinished(String matchId, String reason, int reward) {
+    _gameAudio.setBattleMix(false);
     if (_audioFinishedMatchId != matchId) {
       _audioFinishedMatchId = matchId;
       final winner = _pvp?.arena.matchWinner;
@@ -528,6 +529,7 @@ class _IdleShellState extends State<IdleShell> {
   }
 
   void _pvpChanged() {
+    _gameAudio.setBattleMix(_pvp?.arena.prepare3d?['phase']=='combat' && _pvp?.arena.matchFinished==false);
     if (_pvp?.state == LiveMatchState.arena) {
       final matchId = _pvp?.arena.dice?.matchId ?? _pvp?.arena.hand?.matchId;
       if (matchId != null && matchId != _battleMusicMatchId) {

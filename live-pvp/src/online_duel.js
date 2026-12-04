@@ -24,7 +24,7 @@ export class OnlineDuel {
   this.sequences=[0,0];this.buckets=[{at:now,n:0},{at:now,n:0}];this.events=[];
   this.engine=new (team?TeamBattle:RealtimeDuel)(cards.map(c=>({hero:c.hero,skill:c.skillId,hp:[0,240,340,430][c.stage],attack:c.attack,crit:c.crit})),{cpu:false,duration:team?120:60,...(team?{officialTeam:true,autoDamage:1,autoInterval:4,initialCharge:2}:{})},timings??cards.map(cardTiming));
   this.engine.random=random;
-  this.roundLog=[];
+  this.roundLog=[];this.contributions=cards.map(()=>({damage:0,received:0,healing:0,absorbed:0,criticals:0,skills:0,kills:0}));this.lastHit={};
   // The D20 winner opens. Both sides retain defensive control from the first tick.
   const begin=this.engine.begin.bind(this.engine);
   this.starter=starter;this.openerImpact=null;
@@ -55,7 +55,7 @@ export class OnlineDuel {
   const {tick,time,serial,state,winner,players,nextAutoBeat}=this.engine;
   return {team:this.team,matchId:this.matchId,round:this.round,cards:this.cards,starter:this.starter,blessings:this.blessings,
    now:this.startedAt,lastNow:this.lastNow,sequences:this.sequences,buckets:this.buckets,
-   openerImpact:this.openerImpact,spent:[...this.spent],roundLog:this.roundLog,
+   contributions:this.contributions,lastHit:this.lastHit,openerImpact:this.openerImpact,spent:[...this.spent],roundLog:this.roundLog,
    engine:{tick,time,serial,state,winner,players,nextAutoBeat}};
  }
  static restore(saved){
@@ -63,12 +63,19 @@ export class OnlineDuel {
   Object.assign(duel.engine,saved.engine);
   duel.engine.events=[];duel.events=[];
   duel.lastNow=saved.lastNow;duel.sequences=saved.sequences;duel.buckets=saved.buckets;
-  duel.openerImpact=saved.openerImpact;duel.roundLog=saved.roundLog;
+  duel.contributions=saved.contributions??duel.contributions;duel.lastHit=saved.lastHit??{};duel.openerImpact=saved.openerImpact;duel.roundLog=saved.roundLog;
   for(const side of saved.spent)duel.spent.add(side);
   return duel;
  }
  collect(){const batch=this.engine.drain();this.events.push(...batch);
   for(const e of batch){
+   const a=this.contributions[e.actor],t=this.contributions[e.target];
+   if(e.type==='damage'&&a&&t){a.damage+=e.amount;t.received+=e.amount;if(e.critical&&e.amount>0)a.criticals++;if(e.amount>0)this.lastHit[e.target]=e.actor;}
+   if(e.type==='heal'&&a)a.healing+=e.amount;
+   if(e.type==='block'&&a)a.absorbed+=Math.max(0,e.amount??0);
+   if(e.type==='skill'&&a)a.skills++;
+   if(e.type==='death'&&this.lastHit[e.actor]!=null)this.contributions[this.lastHit[e.actor]].kills++;
+
    if(e.type==='damage')this.roundLog.push({kind:e.dot?'dot':e.counter?'counter':e.extra?'extra_hit':'hit',actor:e.actor,target:e.target,damage:e.amount,critical:e.critical===true});
    if(e.type==='heal'||e.type==='skill')this.roundLog.push({kind:e.type,actor:e.actor,target:e.target,heal:e.amount,skillId:e.skillId});
   }if(this.events.length>512)this.events.splice(0,this.events.length-512);}
@@ -97,8 +104,13 @@ export class OnlineDuel {
   const actions=this.team?['skill']:threat?['dodge','guard','skill','attack']:['skill','attack'];
   for(const action of actions)if(this.input(side,{matchId:this.matchId,round:this.round,seq:this.sequences[side]+1,action,...(this.team?{actor}:{})},now))break;
  }
+ summary(){
+  const players=this.contributions.map((s,i)=>({...s,hero:this.cards[i].hero,skillId:this.cards[i].skillId,cardId:this.cards[i].id,hp:this.engine.players[i].hp,maxHp:this.engine.players[i].maxHp,team:Math.floor(i/3),score:s.damage+s.healing+s.absorbed+s.skills*10+s.kills*25}));
+  const mvp=players.reduce((best,p,i)=>p.score>players[best].score?i:best,0);
+  return {players,mvp};
+ }
  snapshot(side,after=0){return {type:'combat_state',team:this.team,protocol:ONLINE_PROTOCOL,matchId:this.matchId,round:this.round,selfIndex:side,
-  serverTime:this.lastNow,startedAt:this.startedAt,time:this.engine.time,duration:this.engine.config.duration,state:this.engine.state,winner:this.engine.winner,ack:this.sequences[side],cards:this.cards,
+  ...(this.engine.state==='finished'?{summary:this.summary()}:{}),serverTime:this.lastNow,startedAt:this.startedAt,time:this.engine.time,duration:this.engine.config.duration,state:this.engine.state,winner:this.engine.winner,ack:this.sequences[side],cards:this.cards,
   players:this.engine.players.map((p,i)=>({hero:p.hero,skill:p.skill,hp:p.hp,maxHp:p.maxHp,x:p.x,z:p.z,team:p.team,action:p.action?{...p.action}:null,cooldowns:{...p.cooldowns},guardUntil:p.guardUntil,dodgeUntil:p.dodgeUntil,ward:p.ward??0,used:{...p.used},dots:structuredClone(p.dots),silence:p.silence,weaken:p.weaken,cursed:p.cursed,sabotaged:p.sabotaged,freeze:p.freeze,ascension:p.ascension,riposteUntil:p.riposteUntil??0,queued:p.queued??null,skillCooldown:p.skillCooldown??this.engine.config.skillCooldown,range:this.engine.range(i),available:Object.fromEntries(['attack','skill','guard','dodge'].map(k=>[k,this.engine.available(i,k)])),queueable:Object.fromEntries(['attack','skill'].map(k=>[k,this.engine.canQueue(i,k)]))})),
   events:this.events.filter(e=>e.id>after).map(e=>({...e})),lastEventId:this.engine.serial};}
 }

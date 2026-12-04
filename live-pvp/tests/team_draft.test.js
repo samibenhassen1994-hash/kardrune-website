@@ -15,13 +15,13 @@ test('six alternating public picks, three private options, no reused cards',()=>
  assert.deepEqual(d.teams.map(x=>x.length),[3,3]);
  assert.equal(d.pick(0,'0:0',999),false);
 });
-test('deadline is five seconds and expired choices cannot override automatic pick',()=>{
- const d=new TeamDraft(decks(),0,100);assert.equal(d.deadline,5100);
- assert.equal(d.expire(5099,()=>0),false);
- assert.equal(d.pick(0,'0:2',5100),false);
- assert.equal(d.expire(5100,()=>0),true);assert.equal(d.teams[0][0].id,'0:0');
- assert.equal(d.activeSide,1);assert.equal(d.deadline,10100);
- assert.equal(d.expire(5100,()=>0),false);
+test('deadline is ten seconds and expired choices cannot override automatic pick',()=>{
+ const d=new TeamDraft(decks(),0,100);assert.equal(d.deadline,10100);
+ assert.equal(d.expire(10099,()=>0),false);
+ assert.equal(d.pick(0,'0:2',10100),false);
+ assert.equal(d.expire(10100,()=>0),true);assert.equal(d.teams[0][0].id,'0:0');
+ assert.equal(d.activeSide,1);assert.equal(d.deadline,20100);
+ assert.equal(d.expire(10100,()=>0),false);
 });
 test('reject invalid decks and initiative',()=>{
  assert.throws(()=>new TeamDraft([[],[]],0,0));

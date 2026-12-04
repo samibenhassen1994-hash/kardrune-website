@@ -1,5 +1,5 @@
 // Server-only draft; decks arrive already shuffled and ownership-verified.
-export const DRAFT_CHOICE_MS=5000;
+export const DRAFT_CHOICE_MS=10000;
 export class TeamDraft {
  constructor(decks,starter,now){
   if(![0,1].includes(starter)||!Number.isFinite(now)||decks?.length!==2||decks.some(d=>d.length!==9||new Set(d.map(c=>c.id)).size!==9))throw Error('Invalid team draft');

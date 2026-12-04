@@ -1,4 +1,4 @@
-import {TeamDraft} from './team_draft.js';
+import {TeamDraft,DRAFT_CHOICE_MS} from './team_draft.js';
 import {saveMatch,recoverMatches,removeMatch} from './match_journal.js';
 import {OnlineDuel,ONLINE_PROTOCOL} from './online_duel.js';
 import {buildHand,resolveDuelFromStarter,pickWinner,rollInitiative,starterForRound} from './rules.js';
@@ -229,7 +229,7 @@ export class PvpLobby {
    const p=match.players[i],q=match.players[1-i],view=match.draft.snapshot(i);
    const event={type:'hand',team:true,...view,...(match.phase==='initiative'?{hand:[],deadline:Date.now()+90000}:{}),selfIndex:i,round:match.round,matchId:match.id,
     playerName:p.name,playerAvatar:p.avatar,opponent:q.name,opponentAvatar:q.avatar,
-    score:i===0?match.scores:[...match.scores].reverse(),deckSize:9,durationMs:5000};
+    score:i===0?match.scores:[...match.scores].reverse(),deckSize:9,durationMs:DRAFT_CHOICE_MS};
    send(p.ws,p.lastHand=event);
   }
   saveMatch(this,match);if(match.phase!=='initiative')this.armDraft(match);
@@ -244,7 +244,7 @@ export class PvpLobby {
    const hand=match.draft.hand();
    const id=chooseBotCard({hand,remaining:p.deck.filter(c=>!match.draft.used[side].includes(c.id)),points:p.points,style:p.style,score:[0,0]},secureRandom);
    this.play(p,id);
-  },Math.max(0,match.draft.deadline-5000-Date.now())+500+Math.floor(secureRandom()*3000));
+  },Math.max(0,match.draft.deadline-DRAFT_CHOICE_MS-Date.now())+500+Math.floor(secureRandom()*3000));
  }
  advanceDraft(match){
   match.players.forEach((p,i)=>{p.used=[...match.draft.used[i]];});
@@ -349,7 +349,7 @@ export class PvpLobby {
   const match=player.match;
   if(!match||!this.matches.has(match.id)||match.protocol!==2||data.matchId!==match.id||data.round!==match.round||!match.combatLoading?.has(player.uid))return;
   match.combatLoading.delete(player.uid);saveMatch(this,match);
-  if(match.combatLoading.size===0){clearTimeout(match.combatLoadTimer);match.combatLoadTimer=null;match.combatLoading=null;if(match.phase==='initiative'){match.phase='draft';match.round=1;match.draft.deadline=Date.now()+5000;for(const p of match.players)p.lastPrepare=null;this.publishDraft(match);}else this.startCombat(match,match.combatBlessings);match.combatBlessings=null;}
+  if(match.combatLoading.size===0){clearTimeout(match.combatLoadTimer);match.combatLoadTimer=null;match.combatLoading=null;if(match.phase==='initiative'){match.phase='draft';match.round=1;match.draft.deadline=Date.now()+DRAFT_CHOICE_MS;for(const p of match.players)p.lastPrepare=null;this.publishDraft(match);}else this.startCombat(match,match.combatBlessings);match.combatBlessings=null;}
  }
  startCombat(match,blessings){
   for(const p of match.players)p.combatEventCursor=0;
@@ -393,13 +393,18 @@ export class PvpLobby {
   const winner=leaverUid?match.players.find(p=>p.uid!==leaverUid)?.uid:null;
   const winning=winner||(reason==='completed'&&pickWinner(match.scores)!=='draw'?match.players[pickWinner(match.scores)].uid:null);
   const [a,b]=match.players;
-  const job=this.persistResult(match,a,b,winning,reason).then(persisted=>{
+  const job=this.persistResult(match,a,b,winning,reason).then(async persisted=>{
+   const ranks=await Promise.all(match.players.map(async p=>{
+    if(p.isBot||!persisted)return null;
+    try{const row=await this.env.DB.prepare('SELECT delta FROM pvp_ranked_results WHERE match_id=? AND uid=?').bind(match.id,p.uid).first();return row?Math.max(-(p.startPoints??Infinity),Number(row.delta)):0;}catch{return null;}
+   }));
    match.players.forEach((p,i)=>{
     p.match=null;p.chosen=null;
     if(this.sockets.get(p.uid)!==p)return;
     const event={type:'finished',matchId:match.id,reason,winner:winning===null?'draw':winning===p.uid?'you':'opponent',
      reward:persisted&&['completed','opponent_disconnected','replay_timeout'].includes(reason)&&winning===p.uid?100:0,
-     score:i===0?match.scores:[...match.scores].reverse()};
+     rankDelta:ranks[i],score:i===0?match.scores:[...match.scores].reverse(),
+     ...(match.team&&match.combat?{combat:{...match.combat.snapshot(i),summary:match.combat.summary(),state:'finished',winner:winning===null?'draw':match.players.findIndex(q=>q.uid===winning)}}:{})};
     if(match.protocol===2)this.finishedSessions.set(p.uid,{matchId:match.id,until:Date.now()+30000,event});
     send(p.ws,event);
     if(p.graceUntil){clearTimeout(p.graceTimer);this.sockets.delete(p.uid);}

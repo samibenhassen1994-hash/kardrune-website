@@ -95,3 +95,15 @@ UPDATE: manual packaging stamps HTML/bootstrap/worker consistently; failed worke
 Validation: 181 Node tests; 195 non-golden Flutter tests plus 3 responsive tests; analyzer clean. Browser CPU and two independent Chrome clients completed Sapphire/draft/combat/reconnect with single result and foreign-key validation. Loopback human measurements: D20 4.35/4.79s, arena 1.53/1.62s, reconnect 2ms. 446 snapshots,1849506 bytes, mean 4147 bytes; local Node tick mean 1.82ms. Not production network latency or Cloudflare CPU measurements.
 Rendering: visual clock advances between snapshots. SwiftShader CPU renderer is hardware-unrepresentative: older CPU scene sampled 394ms/frame (~2.5FPS), updated CPU scene 495ms (~2FPS); rosters differed, so no claimed FPS improvement. Fixed-human final scene 468/502ms,1.37M triangles,9-11 calls,27 textures,~177-183MB JS heap. Physical iPhone/Android FPS and GPU load unavailable, no 30/60FPS guarantee. Original 15 optimized models retained. Existing goldens excluded, not regenerated.
 Focused final review found no release blockers; initiative attempts now retained for recreated iframe after reconnect. No database migration or account mutations required. Rollback reverts frontend+Worker together; PVP_TEAM_REVISION gates old clients.
+
+
+## 2026-12-04 - automatic initiative and presentation polish
+- Automatic Sapphire D20, original server results/rerolls; supplied table optimized to 333 KB WebP, aspect preserved, gold/purple lighting and shadows.
+- Centralized 10-second draft deadline for humans/CPU, automatic expiry, countdown bar and localized opponent wait indicator.
+- Authoritative per-character damage, received damage, effective healing, absorption, criticals, skill activations, kills and remaining HP; checkpointed counters and complete final snapshot/finished payload for reconnect.
+- MVP score = damage + effective healing + absorption + 10 per actual skill activation + 25 per elimination. Healing and protection count equally with damage. Presentation score only, never used for ranking/rewards.
+- Final screen reuses loaded rigs: victory animation, illuminated pedestal, gold particles, cinematic framing, portraits and six comparative stat panels. Ranking delta read from existing ledger; pending reward remains distinct from confirmed credit.
+- Combat music at 25% of user volume, restored with 350 ms ramp. User SFX mute/volume, bounded voices/compressor and skill priority preserved.
+- Validation: 183 Node tests, 32 relevant Flutter tests, clean analyzer and release build. Complete Chrome CPU/two-client matches including automatic dice, reconnect, six final panels and SQLite integrity/idempotence. No live player accounts used.
+- Visual check at 390x844 corrected an overly close MVP camera. SwiftShader is not a physical mobile FPS benchmark. Mobile sound autoplay remains browser-controlled; dice animation never requires audio unlock.
+- No database migrations or economy/ranking rule changes. Publish frontend and Worker; rollback via previous deployments without data changes.
