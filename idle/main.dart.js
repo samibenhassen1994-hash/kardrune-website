@@ -111525,7 +111525,7 @@ r.d=a
 a.title="KardRune Adventure 3 vs 3"
 r=J.hX(r.a.c,new A.aBM(),t.xE)
 s=A.a_(r,r.$ti.i("at.E"))
-a.src=A.eh(v.G.document.baseURI,0,null).Z("combat3d/adventure.html").k(0)+"#"+A.Bh(2,B.Z.dH(s,null),B.aw,!1)
+a.src=A.eh(v.G.document.baseURI,0,null).Z("combat3d/adventure.html?mode=adventure&embedded=1&v=2").k(0)+"#"+A.Bh(2,B.Z.dH(s,null),B.aw,!1)
 r=a.style
 r.border="0"
 r.width="100%"
