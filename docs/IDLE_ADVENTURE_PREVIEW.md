@@ -10,3 +10,6 @@ The stage uses the existing arena as temporary scenery. Base enemy HP 180, ATK 1
 ## Checks
 Run node --test scripts/adventure-engine.test.mjs and flutter analyze/test from the normal project workflow. Browser smoke test is required with the actual goblin and on Android/iOS before release. Verify FBX import, texture orientation, rig, attack and KO animations and actual card selection.
 Production Shards require a separate authenticated server-authoritative PvE session with idempotent settlement, owned-card validation, replay protection, rate limits and balance policy. Never credit client preview results. No migration or deployment in this branch.
+
+## Automatic FBX loading
+For the preview, upload the original files renamed `GoblinLootrunner.fbx` and `GoblinLootrunner.png` into `idle_flutter/web/combat3d/`. After building the Flutter release, Adventure automatically tries these files if a GLB is unavailable; manual import remains the fallback. For direct static testing without a Flutter build, copy the same two files into `idle/combat3d/`. The FBX loader needs network access to the pinned CDN; GLB is preferred for production.

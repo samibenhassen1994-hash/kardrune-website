@@ -113,7 +113,18 @@ async function boot(){
  scene.add(arena.scene);art.arena(arena.scene);await actor('hero',model.scene,model.animations,selected.height);
  engine=createAdventure(hero);ui();frame=requestAnimationFrame(tick);
  try{const response=await fetch('GoblinLootrunner.glb');if(!response.ok)throw Error('Missing model');const bytes=await response.arrayBuffer();const model=await loader.parseAsync(bytes,location.href);await actor('zeus',model.scene,model.animations,2.2);reset();}
- catch(e){$('asset').hidden=false;status('Import the Meshy goblin to begin');}
+ catch(e){
+  try{
+   const names=['GoblinLootrunner.fbx','GoblinLootrunner.png'];
+   const files=await Promise.all(names.map(async name=>{
+    const response=await fetch(name);
+    if(!response.ok||response.headers.get('content-type')?.includes('text/html'))throw Error('Missing '+name);
+    return new File([await response.blob()],name);
+   }));
+   await importMonster(files);
+   if(!actors.zeus)throw Error('Model import failed');
+  }catch(error){$('asset').hidden=false;status('Import the Meshy goblin to begin');}
+ }
 }
 $('files').onchange=e=>void importMonster(Array.from(e.target.files));
 $('start').onclick=()=>{if(engine?.state!=='ready'||!actors.zeus)return;engine.start();status('BATTLE');events();};
