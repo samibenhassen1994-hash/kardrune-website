@@ -19,7 +19,7 @@ try{for(const engine of process.argv.slice(2).length?process.argv.slice(2):['thr
  const page=await browser.newPage({viewport:{width:960,height:640}});
  const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.log(engine,'ERROR',e.message);});page.on('console',m=>{if(m.type()==='error')console.log(engine,m.text().slice(0,600));});
  page.on('response',r=>{if(r.status()>=400)console.log(engine,'HTTP',r.status(),r.url());});
- await page.goto(`${process.env.KR_BENCHMARK_URL||`http://127.0.0.1:${server.address().port}`}/benchmarks/test.html?engine=${engine}`);
+ await page.goto(`${process.env.KR_BENCHMARK_URL||`http://127.0.0.1:${server.address().port}`}/benchmarks/test.html?engine=${engine}&v=20261207b`);
  await page.getByRole('button',{name:'AVVIA TEST'}).waitFor({timeout:180000}).catch(async e=>{await page.screenshot({path:`benchmark-work/${engine}-failed.png`});console.log(await page.locator('#status').textContent());throw e;});
  await page.getByRole('button',{name:'AVVIA TEST'}).click();
  console.log(engine,'started');await page.screenshot({path:`benchmark-work/${engine}-start.png`});

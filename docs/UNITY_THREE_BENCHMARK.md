@@ -27,8 +27,11 @@ file. The fixture uses Sam, Lira, Dren, Tor, Zeus and Athena, not goblins.
 
 The current package uses standard GLB textures, not KTX2, Draco or Meshopt. It
 therefore does not measure those codecs or claim their load-time benefits. The
-same GLBs are downloaded by both engines. Unity runtime code is gzip-compressed;
-the corresponding Content-Encoding rules are in `_headers`.
+same GLBs are downloaded by both engines. Unity runtime code is gzip-compressed
+in content-addressed opaque files. `unity-transport.mjs` uses the browser's native
+DecompressionStream and temporary blob URLs to avoid Pages double compression.
+Blob URLs are released after runtime initialization. A modern browser supporting
+DecompressionStream is required for Unity; no phone installation is needed.
 
 Presets use render scales 0.75 / 1 / 1.5, capped by device pixel ratio. Optional
 adaptive resolution is off by default and explicitly recorded in JSON. Camera
@@ -57,15 +60,16 @@ Desktop headless results must not be interpreted as iPhone/Android performance.
    `KR_CHROME` to Chrome; run `node scripts/benchmark/bake-motions.mjs`.
 3. Unity 6000.3.30f1: `-batchmode -nographics -quit -projectPath <unity-benchmark>
    -executeMethod BuildBenchmark.Build -logFile <external-log>`.
-4. `node --test scripts/benchmark/*.test.mjs scripts/team-engine.test.mjs
+4. `node scripts/benchmark/package-unity.mjs` packages the completed build.
+5. `node --test scripts/benchmark/*.test.mjs scripts/team-engine.test.mjs
    scripts/realtime-engine.test.mjs scripts/online-replica.test.mjs`.
-5. `node scripts/benchmark/smoke.mjs unity three` runs both 120-second sessions,
+6. `node scripts/benchmark/smoke.mjs unity three` runs both 120-second sessions,
    checks errors and event hashes, and writes JSON/screenshots to ignored
    `benchmark-work/`.
 
 Do not serve or upload Unity's build output while a build is writing it: mixing
 old WASM/framework files with new data produces invalid runtime results. Serve
-the completed package with gzip headers, never using a plain generic file server.
+the opaque package without Content-Encoding overrides for its `.bin` files.
 
 Checkpoint before this work: `checkpoint/pre-unity-web-comparison-20261206`.
 Backend/Worker/D1 release operations are unnecessary for these isolated pages.

@@ -21,17 +21,5 @@
 /idle/assets/*
   Cache-Control: no-cache, must-revalidate
 
-/benchmarks/unity/Build/*.wasm.gz
-  Content-Type: application/wasm
-  Content-Encoding: gzip
-  Cache-Control: no-cache, must-revalidate
-
-/benchmarks/unity/Build/*.js.gz
-  Content-Type: application/javascript
-  Content-Encoding: gzip
-  Cache-Control: no-cache, must-revalidate
-
-/benchmarks/unity/Build/*.data.gz
-  Content-Type: application/octet-stream
-  Content-Encoding: gzip
+/benchmarks/*
   Cache-Control: no-cache, must-revalidate

@@ -1,1 +1,6 @@
-{"loader":"./unity/Build/unity.loader.js","dataUrl":"./unity/Build/unity.data.gz","frameworkUrl":"./unity/Build/unity.framework.js.gz","codeUrl":"./unity/Build/unity.wasm.gz"}
+{
+  "loader": "./unity/Build/unity.loader-f96bd7d6c3b2.js",
+  "dataUrl": "./unity/Build/unity.data-7d229064f276.bin",
+  "frameworkUrl": "./unity/Build/unity.framework.js-4f9aad7672f2.bin",
+  "codeUrl": "./unity/Build/unity.wasm-1795fdb534af.bin"
+}
