@@ -1,0 +1,7 @@
+unity-benchmark/Library/
+unity-benchmark/Temp/
+unity-benchmark/Logs/
+unity-benchmark/Obj/
+unity-benchmark/UserSettings/
+unity-benchmark/.vs/
+benchmark-work/

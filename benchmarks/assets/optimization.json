@@ -1,0 +1,51 @@
+[
+  {
+    "asset": "SamCombat",
+    "originalTriangles": 31672,
+    "optimizedTriangles": 14998,
+    "bytes": 4342712,
+    "animationActions": 15
+  },
+  {
+    "asset": "Lira",
+    "originalTriangles": 213646,
+    "optimizedTriangles": 14998,
+    "bytes": 6617408,
+    "animationActions": 19
+  },
+  {
+    "asset": "Dren",
+    "originalTriangles": 31689,
+    "optimizedTriangles": 14998,
+    "bytes": 4056200,
+    "animationActions": 13
+  },
+  {
+    "asset": "Tor",
+    "originalTriangles": 310169,
+    "optimizedTriangles": 14998,
+    "bytes": 7065072,
+    "animationActions": 13
+  },
+  {
+    "asset": "ZeusCombat",
+    "originalTriangles": 55080,
+    "optimizedTriangles": 14998,
+    "bytes": 3229656,
+    "animationActions": 7
+  },
+  {
+    "asset": "Athena",
+    "originalTriangles": 60080,
+    "optimizedTriangles": 14998,
+    "bytes": 7250076,
+    "animationActions": 13
+  },
+  {
+    "asset": "RoyalArena",
+    "originalTriangles": 70000,
+    "optimizedTriangles": 20000,
+    "bytes": 3890260,
+    "animationActions": 0
+  }
+]
