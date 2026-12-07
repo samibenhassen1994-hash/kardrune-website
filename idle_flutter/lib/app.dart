@@ -25,6 +25,7 @@ import 'features/pvp/live_pvp_arena.dart';
 import 'features/pvp/flame_battle_audio.dart';
 import 'features/pvp/arena_landing.dart';
 import 'features/combat3d/open_adventure.dart';
+import 'features/combat3d/open_benchmark.dart';
 import 'features/pvp/league_leaderboard.dart';
 import 'features/clans/clans_screen.dart';
 import 'features/clans/clan_invite_persistence.dart';
@@ -2876,6 +2877,21 @@ class _Profile extends StatelessWidget {
               tooltip: context.tr('Audio settings'),
               icon: const Icon(Icons.volume_up, size: 16),
             ),
+            if (benchmarkAvailable)
+              TextButton.icon(
+                key: const Key('engine-benchmark'),
+                onPressed: () async {
+                  audio.suspendMusic(true);
+                  try {
+                    await openBenchmark(context);
+                  } finally {
+                    audio.suspendMusic(false);
+                  }
+                },
+                icon: const Icon(Icons.speed, size: 16),
+                label: const Text('Unity / Three.js',
+                    style: TextStyle(fontSize: 9)),
+              ),
             ]),
           ],
         ),
