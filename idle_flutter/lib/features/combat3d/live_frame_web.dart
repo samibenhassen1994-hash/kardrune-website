@@ -4,28 +4,29 @@ import 'dart:js_interop';
 import 'package:flutter/widgets.dart';
 import 'package:web/web.dart' as web;
 
-void preloadCombatArena() {
-  const id='kr-combat-arena-preload';
+Future<Map<String, dynamic>>? _assetManifest;
+Future<Map<String, dynamic>> _manifest() => _assetManifest ??= () async {
+  final url=Uri.parse(web.document.baseURI).resolve('combat3d/optimized/manifest.json?v=20261208a');
+  final response=await web.window.fetch(url.toString().toJS).toDart;
+  if(!response.ok)throw StateError('Asset manifest unavailable');
+  return jsonDecode((await response.text().toDart).toDart) as Map<String,dynamic>;
+}();
+void _preload(String id,String path){
   if(web.document.getElementById(id)!=null)return;
-  final link=web.HTMLLinkElement()
-    ..id=id
-    ..rel='preload'
-    ..setAttribute('as','fetch')
-    ..crossOrigin='anonymous'
-    ..href=Uri.parse(web.document.baseURI).resolve('combat3d/RoyalArena.glb').toString();
-  web.document.head?.appendChild(link);
-}
-
-void preloadTeamHeroes(Iterable<String> heroes){
- const assets={'sam':'SamCombat.glb?v=20261127-new','lira':'Lira.glb','rhea':'Rhea.glb','dren':'Dren.glb','tor':'Tor.glb','aria':'Aria.glb','kael':'Kael.glb','neris':'Neris.glb','nyra':'Nyra.glb','zeus':'ZeusCombat.glb','poseidon':'Poseidon.glb','hades':'Hades.glb','athena':'Athena.glb','ares':'Ares.glb?v=60fps','apollo':'Apollo.glb'};
- for(final hero in heroes.toSet()){
-  final path=assets[hero],id='kr-preload-hero-$hero';
-  if(path==null||web.document.getElementById(id)!=null)continue;
   final link=web.HTMLLinkElement()..id=id..rel='preload'..setAttribute('as','fetch')..crossOrigin='anonymous'
     ..href=Uri.parse(web.document.baseURI).resolve('combat3d/$path').toString();
   web.document.head?.appendChild(link);
- }
 }
+void preloadCombatArena(){unawaited(() async {
+  try {final m=await _manifest();_preload('kr-combat-arena-preload',m['arena']['url'] as String);}
+  catch(_){_assetManifest=null;}
+}());}
+void preloadTeamHeroes(Iterable<String> heroes){unawaited(() async {
+  try {final m=await _manifest();for(final hero in heroes.toSet()){
+    final key={'athena':'atena','hades':'ade'}[hero]??hero;
+    final row=m['heroes'][key];if(row!=null)_preload('kr-preload-hero-$hero',row['url'] as String);
+  }}catch(_){_assetManifest=null;}
+}());}
 
 Widget onlineArena(Map<String,dynamic> prepare, Stream<Map<String,dynamic>> states, void Function(Map<String,dynamic>) send) =>
     _Frame(key:ObjectKey(prepare),prepare:prepare,states:states,send:send);
@@ -58,7 +59,7 @@ class _FrameState extends State<_Frame> {
   final f=frame=e as web.HTMLIFrameElement;
   f.title='KardRune PvP 3D';
   f.style..width='100%'..height='100%'..border='0';
-  final base=Uri.parse(web.document.baseURI).resolve(widget.prepare['phase']=='initiative'?'combat3d/initiative.html':'combat3d/duel.html?mode=online&embedded=1');
+  final base=Uri.parse(web.document.baseURI).resolve(widget.prepare['phase']=='initiative'?'combat3d/initiative.html':'combat3d/duel.html?mode=online&embedded=1&v=20261208a${Uri.base.queryParameters['pvpDiagnostics']=='1'?'&diagnostics=1':''}');
   f.src='$base#${Uri.encodeComponent(jsonEncode(widget.prepare))}';
  });
  @override void dispose(){

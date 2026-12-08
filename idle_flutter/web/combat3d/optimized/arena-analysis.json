@@ -1,0 +1,225 @@
+[
+  {
+    "asset": "original",
+    "blenderBounds": {
+      "min": [
+        -16.134105682373047,
+        -14.126872062683105,
+        -0.26242595911026
+      ],
+      "max": [
+        16.131824493408203,
+        14.129328727722168,
+        15.743263244628906
+      ]
+    },
+    "centerDownwardRays": [
+      {
+        "blenderXY": [
+          0,
+          0
+        ],
+        "floorZ": 0.0052032470703125,
+        "object": "Mesh_0"
+      },
+      {
+        "blenderXY": [
+          -0.05,
+          0
+        ],
+        "floorZ": 0.005462646484375,
+        "object": "Mesh_0"
+      },
+      {
+        "blenderXY": [
+          0.05,
+          0
+        ],
+        "floorZ": 0.00495147705078125,
+        "object": "Mesh_0"
+      },
+      {
+        "blenderXY": [
+          0,
+          0.1
+        ],
+        "floorZ": 0.00276947021484375,
+        "object": "Mesh_0"
+      },
+      {
+        "blenderXY": [
+          0,
+          -0.1
+        ],
+        "floorZ": 0.00762939453125,
+        "object": "Mesh_0"
+      }
+    ],
+    "objects": [
+      {
+        "name": "Mesh_0",
+        "triangles": 70000
+      }
+    ]
+  },
+  {
+    "asset": "optimized",
+    "blenderBounds": {
+      "min": [
+        -0.49975600838661194,
+        -0.4040530025959015,
+        -0.26098600029945374
+      ],
+      "max": [
+        0.49975600838661194,
+        0.4040530025959015,
+        0.26098600029945374
+      ]
+    },
+    "centerDownwardRays": [
+      {
+        "blenderXY": [
+          0,
+          0
+        ],
+        "floorZ": -0.25156402587890625,
+        "object": "Mesh_0"
+      },
+      {
+        "blenderXY": [
+          -0.05,
+          0
+        ],
+        "floorZ": -0.2515716552734375,
+        "object": "Mesh_0"
+      },
+      {
+        "blenderXY": [
+          0.05,
+          0
+        ],
+        "floorZ": -0.25156402587890625,
+        "object": "Mesh_0"
+      },
+      {
+        "blenderXY": [
+          0,
+          0.1
+        ],
+        "floorZ": -0.25165557861328125,
+        "object": "Mesh_0"
+      },
+      {
+        "blenderXY": [
+          0,
+          -0.1
+        ],
+        "floorZ": -0.25147247314453125,
+        "object": "Mesh_0"
+      }
+    ],
+    "objects": [
+      {
+        "name": "Mesh_0",
+        "triangles": 17705
+      },
+      {
+        "name": "Grata_Mobile",
+        "triangles": 172
+      },
+      {
+        "name": "Spettatore_Ocra_1",
+        "triangles": 856
+      },
+      {
+        "name": "Spettatore_Ocra_2",
+        "triangles": 848
+      },
+      {
+        "name": "Spettatore_Ocra_3",
+        "triangles": 804
+      },
+      {
+        "name": "Spettatore_Ocra_4",
+        "triangles": 848
+      },
+      {
+        "name": "Spettatore_Ocra_5",
+        "triangles": 856
+      },
+      {
+        "name": "Spettatore_Verde_1",
+        "triangles": 917
+      },
+      {
+        "name": "Spettatore_Verde_2",
+        "triangles": 726
+      },
+      {
+        "name": "Spettatore_Verde_3",
+        "triangles": 804
+      },
+      {
+        "name": "Spettatore_Verde_4",
+        "triangles": 726
+      },
+      {
+        "name": "geometry_0",
+        "triangles": 2463
+      },
+      {
+        "name": "geometry_0.001",
+        "triangles": 2463
+      },
+      {
+        "name": "Vano_Ingresso",
+        "triangles": 24
+      }
+    ],
+    "proposedGltfTransform": {
+      "uniformScale": 32.281683095664036,
+      "translation": [
+        0,
+        8.12611340876259,
+        0
+      ],
+      "rotationY": 0,
+      "rationale": "match original outer X width and center ray floor; confirm camera/framing and entrance orientation visually"
+    },
+    "transformedMarkers": [
+      {
+        "name": "Grata_Mobile",
+        "gltfPosition": [
+          0.0,
+          13.743126105780519,
+          -0.0
+        ]
+      },
+      {
+        "name": "Ingresso_Spawn",
+        "gltfPosition": [
+          0.0,
+          0.12671257778949574,
+          -10.62067361532862
+        ]
+      },
+      {
+        "name": "Ingresso_Uscita",
+        "gltfPosition": [
+          0.0,
+          0.0008133256445663761,
+          -3.712393623346203
+        ]
+      }
+    ],
+    "decimationProbe": {
+      "changedMesh": "Mesh_0",
+      "before": 17705,
+      "after": 2493,
+      "untouchedOtherTriangles": 12507,
+      "ratio": 0.14080768144591924,
+      "gateUntouched": true,
+      "decision": "NOT APPLIED: visual fidelity unverified; architecture would lose substantial triangles"
+    }
+  }
+]

@@ -1,0 +1,171 @@
+{
+  "name": "Aria",
+  "clips": [
+    {
+      "name": "Attack",
+      "duration": 2.6666667461395264
+    },
+    {
+      "name": "BaseLayer",
+      "duration": 3.0166666507720947
+    },
+    {
+      "name": "BaseLayer.001",
+      "duration": 4.516666889190674
+    },
+    {
+      "name": "BaseLayer.002",
+      "duration": 13.983333587646484
+    },
+    {
+      "name": "BaseLayer.003",
+      "duration": 0.6499999761581421
+    },
+    {
+      "name": "BaseLayer.004",
+      "duration": 1.0499999523162842
+    },
+    {
+      "name": "C1",
+      "duration": 4.333333492279053
+    },
+    {
+      "name": "C2",
+      "duration": 3.4666666984558105
+    },
+    {
+      "name": "C3",
+      "duration": 3.4666666984558105
+    },
+    {
+      "name": "C4",
+      "duration": 4.333333492279053
+    },
+    {
+      "name": "C5",
+      "duration": 2.6666667461395264
+    },
+    {
+      "name": "Defeat",
+      "duration": 2.5
+    },
+    {
+      "name": "Hit",
+      "duration": 1.6333333253860474
+    },
+    {
+      "name": "Idle",
+      "duration": 9.966666221618652
+    },
+    {
+      "name": "Parry",
+      "duration": 2.9666666984558105
+    },
+    {
+      "name": "Victory",
+      "duration": 4.5
+    },
+    {
+      "name": "Waiting",
+      "duration": 6.733333110809326
+    },
+    {
+      "name": "motion_ce4fa7a9ae63ec0a5181",
+      "duration": 2.6666669845581055
+    },
+    {
+      "name": "motion_bb91d53e831444a186ed",
+      "duration": 2.299999952316284
+    },
+    {
+      "name": "motion_aa8d2331f52776c4ff8a",
+      "duration": 1.8666670322418213
+    },
+    {
+      "name": "motion_c02c6697c74b2e68574d",
+      "duration": 4.266666889190674
+    },
+    {
+      "name": "motion_c16f218a60d134a57e08",
+      "duration": 4.300000190734863
+    },
+    {
+      "name": "motion_c76f1332dd99f314a131",
+      "duration": 2.5
+    },
+    {
+      "name": "motion_46ce26d48f498caedad9",
+      "duration": 2.299999952316284
+    },
+    {
+      "name": "motion_89b3b856e2c712fa3581",
+      "duration": 2.1666669845581055
+    },
+    {
+      "name": "motion_615bd60b99a3a197a2c4",
+      "duration": 2.700000047683716
+    },
+    {
+      "name": "motion_b2fdb7906fd6549ba888",
+      "duration": 2.316667079925537
+    },
+    {
+      "name": "motion_6035b7622dae88937faf",
+      "duration": 2.683332920074463
+    },
+    {
+      "name": "motion_31dade7a557d1477b869",
+      "duration": 2.700000047683716
+    },
+    {
+      "name": "motion_6e36e61a20835a9f00de",
+      "duration": 2.1666669845581055
+    },
+    {
+      "name": "motion_bd2e5353245477d86b7a",
+      "duration": 3.016666889190674
+    },
+    {
+      "name": "motion_fd178bfc5f93bade3b4e",
+      "duration": 3.3499999046325684
+    },
+    {
+      "name": "motion_7a1f86b8d94da22444a6",
+      "duration": 2.2166669368743896
+    },
+    {
+      "name": "motion_aa775a01b5df2f1ad7f2",
+      "duration": 2.316667079925537
+    },
+    {
+      "name": "motion_bd3e2bd78d8a19e38fe9",
+      "duration": 2.683332920074463
+    },
+    {
+      "name": "motion_dc1e18cd6b1024e91cd9",
+      "duration": 1.350000023841858
+    },
+    {
+      "name": "motion_96a78c5140272b6f7248",
+      "duration": 2
+    },
+    {
+      "name": "motion_3920e85ca363831f02de",
+      "duration": 1.4333330392837524
+    },
+    {
+      "name": "motion_52743d34fe617a3d3694",
+      "duration": 2.950000047683716
+    },
+    {
+      "name": "motion_d5782f718c4163410255",
+      "duration": 2.2833330631256104
+    },
+    {
+      "name": "motion_7192242e7163e5a6ef84",
+      "duration": 1.0499999523162842
+    }
+  ],
+  "framesPerClip": 3,
+  "poseidonTestYaw": 0
+}

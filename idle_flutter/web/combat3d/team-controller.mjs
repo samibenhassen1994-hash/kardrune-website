@@ -9,7 +9,7 @@ import {resolveProfile,parseProfiles} from './skill-profiles.mjs';
 import {retargetMotion,createMotionLibrary} from './motion-library.mjs';
 import {prepareBasicMotions} from './basic-motions.mjs';
 import {selectPresentationClip} from './presentation-config.mjs';
-import {createRealtimePresentation} from './realtime-presentation.mjs';
+import {createRealtimePresentation} from './realtime-presentation.mjs?v=20261208a';
 export async function mountRealtime(context){
  const {online,fighters,ids,stage,frameCamera,beginIntro,inIntro,cancelIntro,teamSelection,adventure=false}=context;
  const $=id=>document.getElementById(id);
@@ -25,9 +25,10 @@ export async function mountRealtime(context){
  for(let i=0;i<6;i++){
   $('loading').textContent=`Preparazione squadra ${i+1} / 6…`;
   const h=heroes[i],f=fighters[slots[i]],c=resolveProfile(registry,approved,adventure&&i>=3?'sam':h.id,h.skill);configs.push(c);
+  if(f.embeddedOnly){c.motionId='';c.animation='SovereignTide';}
   if(c.motionId&&!f.actions[c.motionId]){const data=await library.get(catalog.clips.find(m=>m.id===c.motionId));f.actions[c.motionId]=f.mixer.clipAction(retargetMotion(data,f.rig,c.motionId).clip);}
   c.clip=selectPresentationClip(f.actions,registry.skills.find(s=>s.id===h.skill),c);c.duration=Math.max(c.duration,(f.actions[c.clip]?.getClip().duration||1)/c.rate);
-  c.basic=await prepareBasicMotions(f,adventure&&i>=3?'sam':h.id,catalog.clips,library,retargetMotion);
+  c.basic=f.embeddedOnly?{attack:'Attack',critical:'Axe_Spin_Attack',dodge:'Parry',hit:'Hit'}:await prepareBasicMotions(f,adventure&&i>=3?'sam':h.id,catalog.clips,library,retargetMotion);
   const duration=2/1.75;c.attackRate=f.actions[c.basic.attack].getClip().duration/duration;c.criticalRate=f.actions[c.basic.critical].getClip().duration/duration;
   timings.push({attack:{duration,impact:duration*.45},criticalAttack:{duration,impact:duration*.45},skill:{duration:c.duration,impact:c.impact}});idle(i);
   const card=document.createElement('article');card.innerHTML='<strong></strong><meter min="0" max="700" value="700"></meter><span></span>';card.querySelector('strong').textContent=h.name;card.className=i<3?'ally':'enemy';card.setAttribute('aria-label','Vita di '+h.name);hud.append(card);health.push(card);
@@ -55,7 +56,7 @@ export async function mountRealtime(context){
  buttons.forEach((b,i)=>b.onclick=async()=>{await presentation.unlock();engine.request(i,'skill');consume();});
  function reset(){cancelIntro();presentation.stop();engine.reset();visuals.fill(null);accumulator=0;last=performance.now();$('announcement').textContent='';for(let i=0;i<6;i++){const f=fighters[slots[i]],p=engine.players[i];f.model.position.x=p.x;f.model.position.z=p.z;f.model.rotation.y=f.baseYaw;f.model.rotation.z=0;f.companionVisible=true;idle(i);}frameCamera();beginIntro();armed=true;ui();}
  toolbar.querySelector('[data-action="reset"]').onclick=async()=>{await presentation.unlock();reset();};toolbar.querySelector('[data-action="team"]').onclick=()=>location.reload();toolbar.querySelector('[data-action="audio"]').onclick=async e=>{await presentation.unlock();muted=!muted;presentation.mute(muted);e.target.textContent=muted?'♪ Muto':'♪ Audio';};
- const timer=setInterval(()=>{if(online)return;const now=performance.now(),elapsed=(now-last)/1000;last=now;if(disposed||document.hidden)return;if(armed&&!inIntro()){armed=false;engine.start();accumulator=0;consume();}if(engine.state==='running'){accumulator+=elapsed;while(accumulator>=1/60&&engine.state==='running'){engine.step();consume();accumulator-=1/60;}}},16);
+ const timer=online?null:setInterval(()=>{const now=performance.now(),elapsed=(now-last)/1000;last=now;if(disposed||document.hidden)return;if(armed&&!inIntro()){armed=false;engine.start();accumulator=0;consume();}if(engine.state==='running'){accumulator+=elapsed;while(accumulator>=1/60&&engine.state==='running'){engine.step();consume();accumulator-=1/60;}}},16);
  const healthPoint=new T.Vector3();
  function positionHealth(){context.camera.updateMatrixWorld();for(let i=0;i<6;i++){const f=fighters[slots[i]],card=health[i];healthPoint.set(f.model.position.x,heroes[i].height+.28,f.model.position.z).project(context.camera);card.hidden=healthPoint.z<-1||healthPoint.z>1;card.style.left=(healthPoint.x*.5+.5)*100+'%';card.style.top=(-healthPoint.y*.5+.5)*100+'%';}}
  function draw(){if(engine.players.length!==6)return;if(resultView){resultView.draw();return;}hud.hidden=inIntro();if(inIntro())return;const visualTime=online?engine.presentationTime:engine.time;frameCamera();for(let i=0;i<6;i++){const p=engine.players[i],f=fighters[slots[i]],v=visuals[i];f.companionVisible=p.hp>0;f.model.position.x=p.x;f.model.position.z=p.z;if(p.hp>0&&engine.state==='running'){const q=engine.players[p.action?.target??engine.target(i)];f.model.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);}if(v&&f.actions[v.clip]){f.actions[v.clip].time=Math.min(f.actions[v.clip].getClip().duration,Math.max(0,visualTime-v.start)*v.rate);f.mixer.update(0);if(visualTime>=v.end&&!p.action&&p.hp>0){visuals[i]=null;idle(i);}}}presentation.draw(visualTime);positionHealth();}
