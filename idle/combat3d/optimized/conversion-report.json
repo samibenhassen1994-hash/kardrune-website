@@ -1,0 +1,2376 @@
+[
+  {
+    "asset": "Hades",
+    "source": "C:\\Users\\samib\\Desktop\\ottimizazzione\\ade-rig-15k.fbx",
+    "originalBytes": 4709244,
+    "outputBytes": 3791692,
+    "original": {
+      "triangles": 30953,
+      "bones": 86,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "Defeat",
+        "Hit",
+        "Parry",
+        "ShadowPact",
+        "Stomp",
+        "Victory",
+        "Waiting"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -0.9999999403953552,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          0.9999999403953552,
+          1.9977704286575317
+        ]
+      },
+      "gateNodes": []
+    },
+    "input": {
+      "triangles": 16025,
+      "bones": 24,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.jpg",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "animations": [
+        "Armature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.7154610753059387,
+          -0.5086709260940552,
+          -2.0868746730684506e-07
+        ],
+        "max": [
+          0.715461015701294,
+          0.5086708664894104,
+          1.7000004053115845
+        ]
+      },
+      "gateNodes": []
+    },
+    "output": {
+      "triangles": 16025,
+      "bones": 24,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.jpg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Armature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.7154610753059387,
+          -0.5086709260940552,
+          -2.0868746730684506e-07
+        ],
+        "max": [
+          0.715461015701294,
+          0.5086708664894104,
+          1.7000004053115845
+        ]
+      },
+      "gateNodes": []
+    },
+    "animationStatus": "requires original combat retarget",
+    "geometryPolicy": "authored geometry preserved"
+  },
+  {
+    "asset": "Apollo",
+    "source": "C:\\Users\\samib\\Desktop\\ottimizazzione\\apollo-rig-15k.fbx",
+    "originalBytes": 9255644,
+    "outputBytes": 3659380,
+    "original": {
+      "triangles": 38243,
+      "bones": 66,
+      "materials": 2,
+      "textures": [
+        {
+          "name": "Image_0",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Image_2",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic-Material_0_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "texture_0_metallic-texture_0_roughness",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "Confused_Scratch",
+        "Defeat",
+        "HealingLight",
+        "Hit",
+        "jumping_jacks",
+        "Parry",
+        "Running",
+        "Stand_Up8",
+        "Victory",
+        "Waiting",
+        "Walking"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -1.1510504484176636,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          0.9999999403953552,
+          1.8210057020187378
+        ]
+      },
+      "gateNodes": []
+    },
+    "input": {
+      "triangles": 15386,
+      "bones": 24,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.jpg",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "animations": [
+        "Armature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.7013436555862427,
+          -0.3749634921550751,
+          -9.909331311064307e-08
+        ],
+        "max": [
+          0.7013439536094666,
+          0.3749632239341736,
+          1.6999999284744263
+        ]
+      },
+      "gateNodes": []
+    },
+    "output": {
+      "triangles": 15386,
+      "bones": 24,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.jpg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Armature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.7013436555862427,
+          -0.3749634921550751,
+          -9.909331311064307e-08
+        ],
+        "max": [
+          0.7013439536094666,
+          0.3749632239341736,
+          1.6999999284744263
+        ]
+      },
+      "gateNodes": []
+    },
+    "animationStatus": "requires original combat retarget",
+    "geometryPolicy": "authored geometry preserved"
+  },
+  {
+    "asset": "Ares",
+    "source": "C:\\Users\\samib\\Desktop\\ottimizazzione\\ares-rig-15k.fbx",
+    "originalBytes": 8747404,
+    "outputBytes": 3584432,
+    "original": {
+      "triangles": 38403,
+      "bones": 66,
+      "materials": 2,
+      "textures": [
+        {
+          "name": "Image_0",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Image_2",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic-Material_0_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "texture_0_metallic-texture_0_roughness",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "Crouch_and_Step_Back",
+        "Defeat",
+        "Hit",
+        "Jump_with_Arms_and_Legs_Open",
+        "Parry",
+        "Running",
+        "Victory",
+        "Waiting",
+        "Walking",
+        "WarFury"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -1.211303472518921,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          0.9999999403953552,
+          1.7293134927749634
+        ]
+      },
+      "gateNodes": []
+    },
+    "input": {
+      "triangles": 15463,
+      "bones": 24,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.jpg",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "animations": [
+        "Armature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.6988524198532104,
+          -0.34589633345603943,
+          -1.0639135439305392e-07
+        ],
+        "max": [
+          0.6988520622253418,
+          0.34589606523513794,
+          1.6999998092651367
+        ]
+      },
+      "gateNodes": []
+    },
+    "output": {
+      "triangles": 15463,
+      "bones": 24,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.jpg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Armature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.6988524198532104,
+          -0.34589633345603943,
+          -1.0639135439305392e-07
+        ],
+        "max": [
+          0.6988520622253418,
+          0.34589606523513794,
+          1.6999998092651367
+        ]
+      },
+      "gateNodes": []
+    },
+    "animationStatus": "requires original combat retarget",
+    "geometryPolicy": "authored geometry preserved"
+  },
+  {
+    "asset": "Aria",
+    "source": "C:\\Users\\samib\\Desktop\\ottimizazzione\\Aria-rig-15k.fbx",
+    "originalBytes": 25825540,
+    "outputBytes": 3369308,
+    "original": {
+      "triangles": 308611,
+      "bones": 40,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "BakedMaterial_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial_metallic-BakedMaterial_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial_normal",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "BaseLayer",
+        "BaseLayer.001",
+        "BaseLayer.002",
+        "BaseLayer.003",
+        "BaseLayer.004",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "Defeat",
+        "Hit",
+        "Idle",
+        "Parry",
+        "Victory",
+        "Waiting"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -0.9999999403953552,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          0.9999999403953552,
+          1.7091319561004639
+        ]
+      },
+      "gateNodes": []
+    },
+    "input": {
+      "triangles": 15367,
+      "bones": 24,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.jpg",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "animations": [
+        "Armature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.6066672205924988,
+          -0.4397413432598114,
+          -3.97831087184386e-07
+        ],
+        "max": [
+          0.6066672801971436,
+          0.4397410452365875,
+          1.6999995708465576
+        ]
+      },
+      "gateNodes": []
+    },
+    "output": {
+      "triangles": 15367,
+      "bones": 24,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.jpg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Armature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.6066672205924988,
+          -0.4397413432598114,
+          -3.97831087184386e-07
+        ],
+        "max": [
+          0.6066672801971436,
+          0.4397410452365875,
+          1.6999995708465576
+        ]
+      },
+      "gateNodes": []
+    },
+    "animationStatus": "requires original combat retarget",
+    "geometryPolicy": "authored geometry preserved"
+  },
+  {
+    "asset": "Athena",
+    "source": "C:\\Users\\samib\\Desktop\\ottimizazzione\\athena-rig-15k.fbx",
+    "originalBytes": 11566416,
+    "outputBytes": 2338548,
+    "original": {
+      "triangles": 60080,
+      "bones": 66,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "BakedMaterial_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial_metallic-BakedMaterial_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial_normal",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Cast2",
+        "Cast3",
+        "Cast4",
+        "Cast5",
+        "Cast6",
+        "Cast7",
+        "Cast8",
+        "Defeat",
+        "Hit",
+        "Idle",
+        "Parry",
+        "Victory",
+        "Waiting"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -0.9999999403953552,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          0.9999999403953552,
+          1.6018638610839844
+        ]
+      },
+      "gateNodes": []
+    },
+    "input": {
+      "triangles": 16702,
+      "bones": 24,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.png",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "animations": [
+        "Armature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.7768971920013428,
+          -0.5596438646316528,
+          -7.207385976926162e-08
+        ],
+        "max": [
+          0.7768971920013428,
+          0.5596436262130737,
+          2.179999589920044
+        ]
+      },
+      "gateNodes": []
+    },
+    "output": {
+      "triangles": 16702,
+      "bones": 24,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.png",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Armature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.7768971920013428,
+          -0.5596438646316528,
+          -7.207385976926162e-08
+        ],
+        "max": [
+          0.7768971920013428,
+          0.5596436262130737,
+          2.179999589920044
+        ]
+      },
+      "gateNodes": []
+    },
+    "animationStatus": "requires original combat retarget",
+    "geometryPolicy": "authored geometry preserved"
+  },
+  {
+    "asset": "Kael",
+    "source": "C:\\Users\\samib\\Desktop\\ottimizazzione\\kael-rig-15k.fbx",
+    "originalBytes": 22354176,
+    "outputBytes": 5750724,
+    "original": {
+      "triangles": 307707,
+      "bones": 70,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "BakedMaterial_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial_metallic-BakedMaterial_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial_normal",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "BaseLayer",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "Defeat",
+        "Hit",
+        "Idle",
+        "Parry",
+        "Victory",
+        "Waiting"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -0.9999999403953552,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          0.9999999403953552,
+          1.8495577573776245
+        ]
+      },
+      "gateNodes": []
+    },
+    "input": {
+      "triangles": 15529,
+      "bones": 44,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "BakedMaterial_baseColor.png",
+          "width": 4096,
+          "height": 4096
+        },
+        {
+          "name": "BakedMaterial_metallic.png",
+          "width": 4096,
+          "height": 4096
+        },
+        {
+          "name": "BakedMaterial_normal.png",
+          "width": 4096,
+          "height": 4096
+        },
+        {
+          "name": "BakedMaterial_roughness.png",
+          "width": 4096,
+          "height": 4096
+        }
+      ],
+      "animations": [
+        "SmartRigArmature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.6273703575134277,
+          -0.27390578389167786,
+          1.727752305669128e-07
+        ],
+        "max": [
+          0.6273705363273621,
+          0.27390509843826294,
+          1.6999999284744263
+        ]
+      },
+      "gateNodes": []
+    },
+    "output": {
+      "triangles": 15529,
+      "bones": 44,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "BakedMaterial_baseColor.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial_metallic.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial_normal.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial_roughness.png",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "SmartRigArmature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.6273703575134277,
+          -0.27390578389167786,
+          1.727752305669128e-07
+        ],
+        "max": [
+          0.6273705363273621,
+          0.27390509843826294,
+          1.6999999284744263
+        ]
+      },
+      "gateNodes": []
+    },
+    "animationStatus": "requires original combat retarget",
+    "geometryPolicy": "authored geometry preserved"
+  },
+  {
+    "asset": "Lira",
+    "source": "C:\\Users\\samib\\Desktop\\ottimizazzione\\lira-rig-15k.fbx",
+    "originalBytes": 18268412,
+    "outputBytes": 3351356,
+    "original": {
+      "triangles": 213646,
+      "bones": 78,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic-Material_0_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "BaseLayer",
+        "BaseLayer.001",
+        "BaseLayer.002",
+        "BaseLayer.003",
+        "BaseLayer.004",
+        "BaseLayer.005",
+        "BaseLayer.006",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "Defeat",
+        "Hit",
+        "Idle",
+        "Parry",
+        "Victory",
+        "Waiting"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -0.9999999403953552,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          0.9999999403953552,
+          2.05790638923645
+        ]
+      },
+      "gateNodes": []
+    },
+    "input": {
+      "triangles": 14279,
+      "bones": 64,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.jpg",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "animations": [
+        "SmartRigArmature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.7888935804367065,
+          -0.45915454626083374,
+          -2.5821512394941237e-07
+        ],
+        "max": [
+          0.7888938784599304,
+          0.4591541290283203,
+          2.0299997329711914
+        ]
+      },
+      "gateNodes": []
+    },
+    "output": {
+      "triangles": 14279,
+      "bones": 64,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.jpg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "SmartRigArmature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.7888935804367065,
+          -0.45915454626083374,
+          -2.5821512394941237e-07
+        ],
+        "max": [
+          0.7888938784599304,
+          0.4591541290283203,
+          2.0299997329711914
+        ]
+      },
+      "gateNodes": []
+    },
+    "animationStatus": "requires original combat retarget",
+    "geometryPolicy": "authored geometry preserved"
+  },
+  {
+    "asset": "Neris",
+    "source": "C:\\Users\\samib\\Desktop\\ottimizazzione\\Neris-rig-15k.fbx",
+    "originalBytes": 11268104,
+    "outputBytes": 6155920,
+    "original": {
+      "triangles": 50080,
+      "bones": 66,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "BakedMaterial_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial_metallic-BakedMaterial_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial_normal",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "Defeat",
+        "Electrocuted_Fall",
+        "Hit",
+        "Idle",
+        "Parry",
+        "Running",
+        "SpiritBond",
+        "Stand_Up8",
+        "Victory",
+        "Waiting",
+        "Walking"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -0.9999999403953552,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          0.9999999403953552,
+          1.6315408945083618
+        ]
+      },
+      "gateNodes": []
+    },
+    "input": {
+      "triangles": 14999,
+      "bones": 66,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.png",
+          "width": 4096,
+          "height": 4096
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 4096,
+          "height": 4096
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 4096,
+          "height": 4096
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 4096,
+          "height": 4096
+        }
+      ],
+      "animations": [
+        "SmartRigArmature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.668141782283783,
+          -0.2923962473869324,
+          7.767951615278434e-08
+        ],
+        "max": [
+          0.6681416630744934,
+          0.29239583015441895,
+          1.7000000476837158
+        ]
+      },
+      "gateNodes": []
+    },
+    "output": {
+      "triangles": 14999,
+      "bones": 66,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "SmartRigArmature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.668141782283783,
+          -0.2923962473869324,
+          7.767951615278434e-08
+        ],
+        "max": [
+          0.6681416630744934,
+          0.29239583015441895,
+          1.7000000476837158
+        ]
+      },
+      "gateNodes": []
+    },
+    "animationStatus": "requires original combat retarget",
+    "geometryPolicy": "authored geometry preserved"
+  },
+  {
+    "asset": "Poseidon",
+    "source": "C:\\Users\\samib\\Desktop\\ottimizazzione\\Poseidone-rig-15k.fbx",
+    "originalBytes": 9349268,
+    "outputBytes": 3803932,
+    "original": {
+      "triangles": 38753,
+      "bones": 66,
+      "materials": 2,
+      "textures": [
+        {
+          "name": "Image_0",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Image_2",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic-Material_0_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "texture_0_metallic-texture_0_roughness",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "Charged_Axe_Chop",
+        "Defeat",
+        "Hit",
+        "Idle",
+        "Parry",
+        "Running",
+        "SovereignTide",
+        "Victory",
+        "Waiting",
+        "Walking"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -0.9999999403953552,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          1.0828750133514404,
+          1.6067674160003662
+        ]
+      },
+      "gateNodes": []
+    },
+    "input": {
+      "triangles": 16204,
+      "bones": 24,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.jpg",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "animations": [
+        "Armature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.72293621301651,
+          -0.5767706036567688,
+          -3.6209004861120775e-07
+        ],
+        "max": [
+          0.72293621301651,
+          0.5767701268196106,
+          1.6999998092651367
+        ]
+      },
+      "gateNodes": []
+    },
+    "output": {
+      "triangles": 16204,
+      "bones": 24,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.jpg",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Armature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.72293621301651,
+          -0.5767706036567688,
+          -3.6209004861120775e-07
+        ],
+        "max": [
+          0.72293621301651,
+          0.5767701268196106,
+          1.6999998092651367
+        ]
+      },
+      "gateNodes": []
+    },
+    "animationStatus": "requires original combat retarget",
+    "geometryPolicy": "authored geometry preserved"
+  },
+  {
+    "asset": "Rhea",
+    "source": "C:\\Users\\samib\\Desktop\\ottimizazzione\\rhea-rig-15k.fbx",
+    "originalBytes": 22869772,
+    "outputBytes": 5611372,
+    "original": {
+      "triangles": 308636,
+      "bones": 36,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "BakedMaterial_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial_metallic-BakedMaterial_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial_normal",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "BaseLayer",
+        "BaseLayer.001",
+        "BaseLayer.002",
+        "BaseLayer.003",
+        "BaseLayer.004",
+        "BaseLayer.005",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "Defeat",
+        "Hit",
+        "Idle",
+        "Parry",
+        "Victory",
+        "Waiting"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -0.9999999403953552,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          0.9999999403953552,
+          2.0408170223236084
+        ]
+      },
+      "gateNodes": []
+    },
+    "input": {
+      "triangles": 15000,
+      "bones": 34,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.png",
+          "width": 4096,
+          "height": 4096
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 4096,
+          "height": 4096
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 4096,
+          "height": 4096
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 4096,
+          "height": 4096
+        }
+      ],
+      "animations": [
+        "SmartRigArmature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.7233886122703552,
+          -0.2764226198196411,
+          1.3972555734653724e-07
+        ],
+        "max": [
+          0.723388671875,
+          0.27642229199409485,
+          1.8700002431869507
+        ]
+      },
+      "gateNodes": []
+    },
+    "output": {
+      "triangles": 15000,
+      "bones": 34,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "SmartRigArmature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.7233886122703552,
+          -0.2764226198196411,
+          1.3972555734653724e-07
+        ],
+        "max": [
+          0.723388671875,
+          0.27642229199409485,
+          1.8700002431869507
+        ]
+      },
+      "gateNodes": []
+    },
+    "animationStatus": "requires original combat retarget",
+    "geometryPolicy": "authored geometry preserved"
+  },
+  {
+    "asset": "Tor",
+    "source": "C:\\Users\\samib\\Desktop\\ottimizazzione\\tor-rig-15k.fbx",
+    "originalBytes": 23650972,
+    "outputBytes": 6753684,
+    "original": {
+      "triangles": 310169,
+      "bones": 47,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "BakedMaterial_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial_metallic-BakedMaterial_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial_normal",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "BaseLayer",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "Defeat",
+        "Hit",
+        "Idle",
+        "Parry",
+        "Victory",
+        "Waiting"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -0.9999999403953552,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          0.9999999403953552,
+          1.8224129676818848
+        ]
+      },
+      "gateNodes": []
+    },
+    "input": {
+      "triangles": 15596,
+      "bones": 66,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "BakedMaterial.001_baseColor.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "BakedMaterial.001_metallic.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "BakedMaterial.001_normal.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "BakedMaterial.001_roughness.png",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "animations": [
+        "SmartRigArmature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.79562908411026,
+          -0.29881522059440613,
+          -7.119773215435998e-08
+        ],
+        "max": [
+          0.7956291437149048,
+          0.29881516098976135,
+          1.940000057220459
+        ]
+      },
+      "gateNodes": []
+    },
+    "output": {
+      "triangles": 15596,
+      "bones": 66,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "BakedMaterial.001_baseColor.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial.001_metallic.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial.001_normal.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial.001_roughness.png",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "SmartRigArmature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.79562908411026,
+          -0.29881522059440613,
+          -7.119773215435998e-08
+        ],
+        "max": [
+          0.7956291437149048,
+          0.29881516098976135,
+          1.940000057220459
+        ]
+      },
+      "gateNodes": []
+    },
+    "animationStatus": "requires original combat retarget",
+    "geometryPolicy": "authored geometry preserved"
+  },
+  {
+    "asset": "ZeusCombat",
+    "source": "C:\\Users\\samib\\Desktop\\ottimizazzione\\zeus-rig-15k.fbx",
+    "originalBytes": 5112772,
+    "outputBytes": 5379864,
+    "original": {
+      "triangles": 55080,
+      "bones": 33,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Meshy_AI_Olympian_Thunder_King_20261123_texture",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "Defeat",
+        "DivineJudgment",
+        "Hit",
+        "Parry",
+        "Victory",
+        "Waiting"
+      ],
+      "bounds": {
+        "min": [
+          -1.9066494703292847,
+          -1.762998342514038,
+          -1.0
+        ],
+        "max": [
+          2.038404703140259,
+          2.067880153656006,
+          6.213833332061768
+        ]
+      },
+      "gateNodes": []
+    },
+    "input": {
+      "triangles": 15000,
+      "bones": 52,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "animations": [
+        "SmartRigArmature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.6659691333770752,
+          -0.4052559733390808,
+          -9.25232299664458e-08
+        ],
+        "max": [
+          0.6659691333770752,
+          0.40525567531585693,
+          1.7000001668930054
+        ]
+      },
+      "gateNodes": []
+    },
+    "output": {
+      "triangles": 15000,
+      "bones": 52,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal.png",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_roughness.png",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "SmartRigArmature|rest|BaseLayer"
+      ],
+      "bounds": {
+        "min": [
+          -0.6659691333770752,
+          -0.4052559733390808,
+          -9.25232299664458e-08
+        ],
+        "max": [
+          0.6659691333770752,
+          0.40525567531585693,
+          1.7000001668930054
+        ]
+      },
+      "gateNodes": []
+    },
+    "animationStatus": "requires original combat retarget",
+    "geometryPolicy": "authored geometry preserved"
+  },
+  {
+    "asset": "SamCombat",
+    "source": "C:\\Users\\samib\\.codex\\worktrees\\pvp3d-online\\kardrune-website\\idle_flutter\\web\\combat3d\\SamCombat.glb",
+    "originalBytes": 5817132,
+    "outputBytes": 4342712,
+    "original": {
+      "triangles": 31672,
+      "bones": 66,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic-Material_0_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "Defeat",
+        "Hit",
+        "Idle",
+        "Parry",
+        "Running",
+        "Sword_Judgment",
+        "Victory",
+        "Waiting",
+        "Walking"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -0.9999999403953552,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          0.9999999403953552,
+          1.524708867073059
+        ]
+      },
+      "gateNodes": []
+    },
+    "input": {
+      "triangles": 31672,
+      "bones": 66,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic-Material_0_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "Defeat",
+        "Hit",
+        "Idle",
+        "Parry",
+        "Running",
+        "Sword_Judgment",
+        "Victory",
+        "Waiting",
+        "Walking"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -0.9999999403953552,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          0.9999999403953552,
+          1.524708867073059
+        ]
+      },
+      "gateNodes": []
+    },
+    "output": {
+      "triangles": 14998,
+      "bones": 66,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic-Material_0_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "Defeat",
+        "Hit",
+        "Idle",
+        "Parry",
+        "Running",
+        "Sword_Judgment",
+        "Victory",
+        "Waiting",
+        "Walking"
+      ],
+      "bounds": {
+        "min": [
+          -1.0438892841339111,
+          -0.9927977919578552,
+          -0.9942759871482849
+        ],
+        "max": [
+          1.0438892841339111,
+          0.9927977919578552,
+          1.525111436843872
+        ]
+      },
+      "gateNodes": []
+    },
+    "animationStatus": "source actions retained",
+    "geometryPolicy": "decimated rest mesh; visual review required"
+  },
+  {
+    "asset": "Dren",
+    "source": "C:\\Users\\samib\\.codex\\worktrees\\pvp3d-online\\kardrune-website\\idle_flutter\\web\\combat3d\\Dren.glb",
+    "originalBytes": 5200260,
+    "outputBytes": 4056200,
+    "original": {
+      "triangles": 31689,
+      "bones": 36,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic-Material_0_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "BaseLayer",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "Defeat",
+        "Hit",
+        "Idle",
+        "Parry",
+        "Victory",
+        "Waiting"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -0.9999999403953552,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          0.9999999403953552,
+          1.6961700916290283
+        ]
+      },
+      "gateNodes": []
+    },
+    "input": {
+      "triangles": 31689,
+      "bones": 36,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic-Material_0_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "BaseLayer",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "Defeat",
+        "Hit",
+        "Idle",
+        "Parry",
+        "Victory",
+        "Waiting"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -0.9999999403953552,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          0.9999999403953552,
+          1.6961700916290283
+        ]
+      },
+      "gateNodes": []
+    },
+    "output": {
+      "triangles": 14998,
+      "bones": 36,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Material_0_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_metallic-Material_0_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Material_0_normal",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "BaseLayer",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "Defeat",
+        "Hit",
+        "Idle",
+        "Parry",
+        "Victory",
+        "Waiting"
+      ],
+      "bounds": {
+        "min": [
+          -1.0438892841339111,
+          -0.9927977919578552,
+          -0.9942759871482849
+        ],
+        "max": [
+          1.0438892841339111,
+          0.9927977919578552,
+          1.697502851486206
+        ]
+      },
+      "gateNodes": []
+    },
+    "animationStatus": "source actions retained",
+    "geometryPolicy": "decimated rest mesh; visual review required"
+  },
+  {
+    "asset": "Nyra",
+    "source": "C:\\Users\\samib\\.codex\\worktrees\\pvp3d-online\\kardrune-website\\idle_flutter\\web\\combat3d\\Nyra.glb",
+    "originalBytes": 6900952,
+    "outputBytes": 6530872,
+    "original": {
+      "triangles": 9928,
+      "bones": 24,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "BakedMaterial.001_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial.001_metallic-BakedMaterial.001_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial.001_normal",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "Defeat",
+        "FlowerDance",
+        "Hit",
+        "Idle",
+        "Parry",
+        "Running",
+        "Victory",
+        "Waiting",
+        "Walking"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -0.9999999403953552,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          0.9999999403953552,
+          1.5772019624710083
+        ]
+      },
+      "gateNodes": []
+    },
+    "input": {
+      "triangles": 9928,
+      "bones": 24,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "BakedMaterial.001_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial.001_metallic-BakedMaterial.001_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial.001_normal",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "Defeat",
+        "FlowerDance",
+        "Hit",
+        "Idle",
+        "Parry",
+        "Running",
+        "Victory",
+        "Waiting",
+        "Walking"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -0.9999999403953552,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          0.9999999403953552,
+          1.5772019624710083
+        ]
+      },
+      "gateNodes": []
+    },
+    "output": {
+      "triangles": 9928,
+      "bones": 24,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "BakedMaterial.001_baseColor",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial.001_metallic-BakedMaterial.001_roughness",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "BakedMaterial.001_normal",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [
+        "Attack",
+        "Defeat",
+        "FlowerDance",
+        "Hit",
+        "Idle",
+        "Parry",
+        "Running",
+        "Victory",
+        "Waiting",
+        "Walking"
+      ],
+      "bounds": {
+        "min": [
+          -0.9510578513145447,
+          -0.9999999403953552,
+          -1.0
+        ],
+        "max": [
+          0.9510578513145447,
+          0.9999999403953552,
+          1.5772017240524292
+        ]
+      },
+      "gateNodes": []
+    },
+    "animationStatus": "source actions retained",
+    "geometryPolicy": "decimated rest mesh; visual review required"
+  },
+  {
+    "asset": "RoyalArena",
+    "source": "C:\\Users\\samib\\Desktop\\ottimizazzione\\royal-arena-citadel-rifinita-v4.glb",
+    "originalBytes": 5393404,
+    "outputBytes": 21350360,
+    "original": {
+      "triangles": 70000,
+      "bones": 0,
+      "materials": 1,
+      "textures": [
+        {
+          "name": "Image_0",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "Image_2",
+          "width": 1024,
+          "height": 1024
+        },
+        {
+          "name": "texture_0_metallic-texture_0_roughness",
+          "width": 1024,
+          "height": 1024
+        }
+      ],
+      "animations": [],
+      "bounds": {
+        "min": [
+          -16.134105682373047,
+          -14.126872062683105,
+          -0.26242595911026
+        ],
+        "max": [
+          16.131824493408203,
+          14.129328727722168,
+          15.743263244628906
+        ]
+      },
+      "gateNodes": []
+    },
+    "input": {
+      "triangles": 30212,
+      "bones": 0,
+      "materials": 7,
+      "textures": [
+        {
+          "name": "Image_0",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Image_2",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Image_3",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Image_4",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Image_5",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Image_6",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Image_7",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Image_8",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "texture_0_metallic-texture_0_roughness",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "animations": [
+        "grata_abbassa",
+        "grata_alza"
+      ],
+      "bounds": {
+        "min": [
+          -0.49975600838661194,
+          -0.4040530025959015,
+          -0.26098600029945374
+        ],
+        "max": [
+          0.49975600838661194,
+          0.4040530025959015,
+          0.26098600029945374
+        ]
+      },
+      "gateNodes": []
+    },
+    "output": {
+      "triangles": 30212,
+      "bones": 0,
+      "materials": 7,
+      "textures": [
+        {
+          "name": "Image_0",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Image_2",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Image_3",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Image_4",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Image_5",
+          "width": 2048,
+          "height": 2048
+        },
+        {
+          "name": "Image_6",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Image_7",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "Image_8",
+          "width": 512,
+          "height": 512
+        },
+        {
+          "name": "texture_0_metallic-texture_0_roughness",
+          "width": 2048,
+          "height": 2048
+        }
+      ],
+      "animations": [
+        "grata_abbassa",
+        "grata_alza"
+      ],
+      "bounds": {
+        "min": [
+          -0.49975600838661194,
+          -0.4040530025959015,
+          -0.26098600029945374
+        ],
+        "max": [
+          0.49975600838661194,
+          0.4040530025959015,
+          0.26098600029945374
+        ]
+      },
+      "gateNodes": []
+    },
+    "animationStatus": "source actions retained",
+    "geometryPolicy": "authored geometry preserved"
+  }
+]

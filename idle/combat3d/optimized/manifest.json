@@ -1,0 +1,70 @@
+{
+  "version": "20261208a",
+  "arena": {
+    "url": "optimized/packed/RoyalArena-bfbde5425355.glb",
+    "scale": 32.2816831,
+    "y": 8.12611341
+  },
+  "heroes": {
+    "sam": {
+      "url": "optimized/packed/SamCombat-446602fdb8bc.glb",
+      "source": "optimized"
+    },
+    "lira": {
+      "url": "optimized/packed/Lira-e78b1f0291ef.glb",
+      "source": "optimized"
+    },
+    "dren": {
+      "url": "optimized/packed/Dren-dc30a1e9ea5a.glb",
+      "source": "optimized"
+    },
+    "rhea": {
+      "url": "optimized/packed/Rhea-57b45bfcc838.glb",
+      "source": "optimized"
+    },
+    "aria": {
+      "url": "optimized/packed/Aria-99178cd04b78.glb",
+      "source": "optimized"
+    },
+    "kael": {
+      "url": "optimized/packed/Kael-97c89536b5c7.glb",
+      "source": "optimized"
+    },
+    "tor": {
+      "url": "optimized/packed/Tor-8b68843338ab.glb",
+      "source": "optimized"
+    },
+    "neris": {
+      "url": "optimized/packed/Neris-20c2cff7d26f.glb",
+      "source": "optimized"
+    },
+    "nyra": {
+      "url": "optimized/packed/Nyra-f349a18883d6.glb",
+      "source": "optimized"
+    },
+    "zeus": {
+      "url": "optimized/packed/ZeusCombat-98cb596d9ec9.glb",
+      "source": "optimized"
+    },
+    "poseidon": {
+      "url": "optimized/packed/Poseidon-140830b10037.glb",
+      "source": "user-fixed-integrated-animations"
+    },
+    "apollo": {
+      "url": "optimized/packed/Apollo-132346b5a2b0.glb",
+      "source": "original"
+    },
+    "ares": {
+      "url": "optimized/packed/Ares-33a68b719ce1.glb",
+      "source": "optimized"
+    },
+    "atena": {
+      "url": "optimized/packed/Athena-d3e3563f8fed.glb",
+      "source": "optimized"
+    },
+    "ade": {
+      "url": "optimized/packed/Hades-6f1925458503.glb",
+      "source": "optimized"
+    }
+  }
+}
