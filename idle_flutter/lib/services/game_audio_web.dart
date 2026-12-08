@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 import 'package:flutter/foundation.dart';
 import 'package:web/web.dart' as web;
 
@@ -40,6 +41,7 @@ class GameAudio extends ChangeNotifier {
   void _createContext() {
     if (_context != null) return;
     final context = _context = web.AudioContext();
+    web.window.setProperty('kardruneAudioContext'.toJS, context);
     _musicGain = context.createGain()..gain.value = musicVolume*_battleMix;
     _sfxGain = context.createGain()..gain.value = sfxVolume;
     _musicGain!.connect(context.destination);

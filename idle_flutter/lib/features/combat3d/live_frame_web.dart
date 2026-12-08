@@ -6,7 +6,7 @@ import 'package:web/web.dart' as web;
 
 Future<Map<String, dynamic>>? _assetManifest;
 Future<Map<String, dynamic>> _manifest() => _assetManifest ??= () async {
-  final url=Uri.parse(web.document.baseURI).resolve('combat3d/optimized/manifest.json?v=20261208a');
+  final url=Uri.parse(web.document.baseURI).resolve('combat3d/optimized/manifest.json?v=20261208b');
   final response=await web.window.fetch(url.toString().toJS).toDart;
   if(!response.ok)throw StateError('Asset manifest unavailable');
   return jsonDecode((await response.text().toDart).toDart) as Map<String,dynamic>;
@@ -58,8 +58,9 @@ class _FrameState extends State<_Frame> {
  @override Widget build(BuildContext context)=>HtmlElementView.fromTagName(tagName:'iframe',onElementCreated:(e){
   final f=frame=e as web.HTMLIFrameElement;
   f.title='KardRune PvP 3D';
+  f.setAttribute('allow','autoplay');
   f.style..width='100%'..height='100%'..border='0';
-  final base=Uri.parse(web.document.baseURI).resolve(widget.prepare['phase']=='initiative'?'combat3d/initiative.html':'combat3d/duel.html?mode=online&embedded=1&v=20261208a${Uri.base.queryParameters['pvpDiagnostics']=='1'?'&diagnostics=1':''}');
+  final base=Uri.parse(web.document.baseURI).resolve(widget.prepare['phase']=='initiative'?'combat3d/initiative.html':'combat3d/duel.html?mode=online&embedded=1&v=20261208b${Uri.base.queryParameters['pvpDiagnostics']=='1'?'&diagnostics=1':''}');
   f.src='$base#${Uri.encodeComponent(jsonEncode(widget.prepare))}';
  });
  @override void dispose(){
