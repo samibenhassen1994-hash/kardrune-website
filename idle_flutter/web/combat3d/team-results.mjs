@@ -26,6 +26,12 @@ export function showTeamResults({summary,scene,camera,stage,fighters,slots,heroe
  const original=model.position.clone();fighters[slots[index]].companionVisible=false;
  for(let i=0;i<6;i++)fighters[slots[i]].model.visible=i===index;
  model.position.set(0,original.y+.24,0);model.rotation.y=.15;play(index,'Victory',1,true);
+ const fighter=fighters[slots[index]];fighter.mixer.update(0);model.updateMatrixWorld(true);
+ const feet=[];model.traverse(o=>{if(o.isBone&&/(?:foot|toebase|toe)[:_]?([lr])?$/i.test(o.name))feet.push(o);});
+ const point=new T.Vector3(),footY=()=>Math.min(...feet.map(b=>b.getWorldPosition(point).y));
+ const initialBounds=new T.Box3().setFromObject(model,true),soleOffset=feet.length?footY()-initialBounds.min.y:0;
+ model.position.y+=.23-initialBounds.min.y;
+ const ground=()=>{if(feet.length){model.updateMatrixWorld(true);model.position.y+=.23-(footY()-soleOffset);}};
  const pedestal=new T.Mesh(new T.CylinderGeometry(1.05,1.2,.22,32),new T.MeshStandardMaterial({color:0x493258,metalness:.65,roughness:.3,emissive:0xa27820,emissiveIntensity:.3}));pedestal.position.y=.12;scene.add(pedestal);
  const glow=new T.PointLight(0xffcb69,5,8);glow.position.set(0,2,2);scene.add(glow);
  const points=new Float32Array(144);for(let n=0;n<48;n++){const a=n*2.399;points[n*3]=Math.cos(a)*1.3;points[n*3+1]=(n%12)/5;points[n*3+2]=Math.sin(a)*1.3;}
@@ -33,5 +39,5 @@ export function showTeamResults({summary,scene,camera,stage,fighters,slots,heroe
  const bounds=new T.Box3().setFromObject(model),size=bounds.getSize(new T.Vector3()),center=bounds.getCenter(new T.Vector3());
  const targetY=center.y-size.y*.55,distance=Math.max(size.y/.38,size.x/Math.max(.3,camera.aspect)/.8)/(2*Math.tan(camera.fov*Math.PI/360));
  const started=performance.now(),from=camera.position.clone();
- return {draw(){const elapsed=(performance.now()-started)/1000,t=Math.min(1,elapsed/.8);camera.position.lerpVectors(from,new T.Vector3(0,targetY+.5,distance),1-Math.pow(1-t,3));camera.lookAt(0,targetY,0);particles.rotation.y=elapsed*.18;},dispose(){panel.remove();style.remove();for(const object of [pedestal,particles]){scene.remove(object);object.geometry.dispose();object.material.dispose();}scene.remove(glow);}};
+ return {draw(){ground();const elapsed=(performance.now()-started)/1000,t=Math.min(1,elapsed/.8);camera.position.lerpVectors(from,new T.Vector3(0,targetY+.5,distance),1-Math.pow(1-t,3));camera.lookAt(0,targetY,0);particles.rotation.y=elapsed*.18;},dispose(){panel.remove();style.remove();for(const object of [pedestal,particles]){scene.remove(object);object.geometry.dispose();object.material.dispose();}scene.remove(glow);}};
 }

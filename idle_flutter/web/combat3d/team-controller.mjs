@@ -1,4 +1,4 @@
-import {showTeamResults} from './team-results.mjs';
+import {showTeamResults} from './team-results.mjs?v=20261208c';
 import {OnlineReplica} from './online-replica.mjs';
 import * as T from './vendor/three.module.js';
 import {TeamBattle} from './team-engine.mjs';
@@ -6,10 +6,10 @@ import {createAdventure} from './adventure-engine.mjs';
 import {ACTIVE,SINGLE_USE} from './realtime-engine.mjs';
 import {TEAM_SLOTS as slots,canonical} from './team-selection.mjs';
 import {resolveProfile,parseProfiles} from './skill-profiles.mjs';
-import {retargetMotion,createMotionLibrary} from './motion-library.mjs?v=20261208b';
+import {retargetMotion,createMotionLibrary} from './motion-library.mjs?v=20261208c';
 import {prepareBasicMotions} from './basic-motions.mjs';
 import {selectPresentationClip} from './presentation-config.mjs';
-import {createRealtimePresentation} from './realtime-presentation.mjs?v=20261208b';
+import {createRealtimePresentation} from './realtime-presentation.mjs?v=20261208c';
 export async function mountRealtime(context){
  const {online,fighters,ids,stage,frameCamera,beginIntro,inIntro,cancelIntro,teamSelection,adventure=false}=context;
  const $=id=>document.getElementById(id);
