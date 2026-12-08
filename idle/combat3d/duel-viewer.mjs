@@ -1,8 +1,9 @@
-import {createOfficialRenderer} from './official-renderer.mjs';
+import {createArenaOrbit} from './arena-orbit.mjs?v=20261208c';
+import {createOfficialRenderer} from './official-renderer.mjs?v=20261208c';
 import {resolveQuality,loadQuality} from './rendering-quality.mjs';
 import {createGraphicsControls} from './graphics-controls.mjs';
 import {createArenaDiagnostics} from './arena-diagnostics.mjs';
-import {createGateEntrance} from './gate-entrance.mjs?v=20261208b';
+import {createGateEntrance} from './gate-entrance.mjs?v=20261208c';
 import * as T from './vendor/three.module.js';
 
 import {GLTFLoader} from './vendor/GLTFLoader.js';
@@ -14,7 +15,7 @@ import {createSkillDirector,SKILL_CINEMATICS} from './skill-cinematics.mjs';
 import {createCombatAudio,animationRate,COMBAT_RATE} from './combat-audio.mjs';
 
 import {Duel} from './duel-state.mjs';
-import {captureRestRig} from './motion-library.mjs?v=20261208b';
+import {captureRestRig} from './motion-library.mjs?v=20261208c';
 
 const $=id=>document.getElementById(id);
 
@@ -64,6 +65,7 @@ export async function mount({mode}={}){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
 
  const art=official?createOfficialRenderer(renderer,scene,{quality:resolveQuality(loadQuality(),navigator)}):params.get('style')==='original'?null:createStylizedRenderer(renderer,scene);
+ const orbit=official?createArenaOrbit(renderer.domElement,camera,T):null;
  const graphics=official?createGraphicsControls(stage,renderer,q=>art.setQuality(q),()=>resize()):null;
  const diagnostics=official?createArenaDiagnostics(stage,renderer,params.get('diagnostics')==='1'):null;
  if(!art){
@@ -88,7 +90,7 @@ export async function mount({mode}={}){
 
  function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setPixelRatio(graphics?graphics.pixelRatio:Math.min(devicePixelRatio,1.5,Math.sqrt(1400000/(w*h))));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();frameCamera();cinematic?.rebase();}
 
- function frameCamera(){if(teamMode){camera.position.set(camera.aspect<1?-24:-18,camera.aspect<1?21:16,camera.aspect<1?25:19);camera.lookAt(.6,1.7,0);camera.updateProjectionMatrix();return;}if(fighters.hero)fighters.hero.model.visible=!focused;if(focused){camera.position.set(3.7,3.7,6.0);camera.lookAt(1.35,2.95,0);}else{const mobile=camera.aspect<1;camera.position.set(0,mobile?12:10.8,mobile?21:16.8);camera.lookAt(0,1.85,0);}camera.updateProjectionMatrix();}
+ function frameCamera(){if(orbit){orbit.apply();camera.updateProjectionMatrix();return;}if(teamMode){camera.position.set(camera.aspect<1?-24:-18,camera.aspect<1?21:16,camera.aspect<1?25:19);camera.lookAt(.6,1.7,0);camera.updateProjectionMatrix();return;}if(fighters.hero)fighters.hero.model.visible=!focused;if(focused){camera.position.set(3.7,3.7,6.0);camera.lookAt(1.35,2.95,0);}else{const mobile=camera.aspect<1;camera.position.set(0,mobile?12:10.8,mobile?21:16.8);camera.lookAt(0,1.85,0);}camera.updateProjectionMatrix();}
 
  const observer=new ResizeObserver(resize);observer.observe(stage);
 
@@ -274,7 +276,7 @@ export async function mount({mode}={}){
 
  function visibility(){sfx.visibility();graphics?.reset();diagnostics?.resetClock();cancelAnimationFrame(raf);last=0;if(!document.hidden&&!disposed)raf=requestAnimationFrame(tick);}
 
- function dispose(){if(disposed)return;realtime?.dispose();entry?.dispose();assetLoader?.dispose();graphics?.dispose();diagnostics?.dispose();disposeTeamEnvironment?.();sfx.dispose();cinematic?.dispose();art?.dispose();disposed=true;abort.abort();cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',pageHide);window.removeEventListener('pageshow',pageShow);for(const f of Object.values(fighters)){f.mixer.stopAllAction();f.mixer.uncacheRoot(f.model);}free(scene);renderer.dispose();renderer.forceContextLoss();delete window.kardrunePerformance;}
+ function dispose(){if(disposed)return;realtime?.dispose();orbit?.dispose();entry?.dispose();assetLoader?.dispose();graphics?.dispose();diagnostics?.dispose();disposeTeamEnvironment?.();sfx.dispose();cinematic?.dispose();art?.dispose();disposed=true;abort.abort();cancelAnimationFrame(raf);observer.disconnect();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',pageHide);window.removeEventListener('pageshow',pageShow);for(const f of Object.values(fighters)){f.mixer.stopAllAction();f.mixer.uncacheRoot(f.model);}free(scene);renderer.dispose();renderer.forceContextLoss();delete window.kardrunePerformance;}
 
  function pageHide(e){sfx.reset();if(e.persisted){cancelAnimationFrame(raf);last=0;}else dispose();}
 
@@ -298,7 +300,7 @@ export async function mount({mode}={}){
   // Start only the two confirmed fighters. Identical heroes share transfer bytes,
   // but get separate rigs and mixers. Parse sequentially to bound mobile heap.
   const downloads=new Map();
-  if(official){optimizedManifest=await fetch('optimized/manifest.json?v=20261208b',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Asset manifest unavailable');return r.json();});for(const [hero,row]of Object.entries(optimizedManifest.heroes))roster[hero][1]=row.url;}
+  if(official){optimizedManifest=await fetch('optimized/manifest.json?v=20261208c',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Asset manifest unavailable');return r.json();});for(const [hero,row]of Object.entries(optimizedManifest.heroes))roster[hero][1]=row.url;}
   if(online){
    for(const hero of Object.values(ids)){
     const url=roster[hero][1];
@@ -366,7 +368,7 @@ export async function mount({mode}={}){
   }
 
   if(!online)await Promise.all([cinematic?.preload('DivineJudgment'),sfx.preload()]);
-  if(realtimeMode){const {mountRealtime}=await import(teamMode?'./team-controller.mjs?v=20261208b':'./realtime-controller.mjs');realtime=await mountRealtime({online,adventure,teamSelection:onlineTeam||teamSelection,quality:()=>graphics?.quality,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
+  if(realtimeMode){const {mountRealtime}=await import(teamMode?'./team-controller.mjs?v=20261208c':'./realtime-controller.mjs');realtime=await mountRealtime({online,adventure,teamSelection:onlineTeam||teamSelection,quality:()=>graphics?.quality,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
   if(disposed)return;
   updateCompanions(0);resize();if(official&&renderer.compileAsync)await renderer.compileAsync(scene,camera);diagnostics?.loaded();$('loading').hidden=true;document.body.dataset.ready='true';
   if(online){

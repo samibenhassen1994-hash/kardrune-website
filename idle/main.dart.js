@@ -111539,7 +111539,7 @@ A.aUN.prototype={
 $0(){var s=0,r=A.z(t.a),q,p,o,n,m,l
 var $async$$0=A.v(function(a,b){if(a===1)return A.w(b,r)
 for(;;)switch(s){case 0:p=v.G
-o=A.e6(p.document.baseURI,0,null).Z("combat3d/optimized/manifest.json?v=20261208b")
+o=A.e6(p.document.baseURI,0,null).Z("combat3d/optimized/manifest.json?v=20261208c")
 s=3
 return A.p(A.c0(p.window.fetch(o.k(0)),t.m),$async$$0)
 case 3:n=b
@@ -111651,7 +111651,7 @@ s.height="100%"
 s.border="0"
 s=A.e6(v.G.document.baseURI,0,null)
 if(J.c(q.a.c.h(0,"phase"),"initiative"))r="combat3d/initiative.html"
-else r="combat3d/duel.html?mode=online&embedded=1&v=20261208b"+(A.a0c().gmK().h(0,"pvpDiagnostics")==="1"?"&diagnostics=1":"")
+else r="combat3d/duel.html?mode=online&embedded=1&v=20261208c"+(A.a0c().gmK().h(0,"pvpDiagnostics")==="1"?"&diagnostics=1":"")
 a.src=s.Z(r).k(0)+"#"+A.Bl(2,B.Y.dH(q.a.c,null),B.aw,!1)},
 $S:39}
 A.aVM.prototype={

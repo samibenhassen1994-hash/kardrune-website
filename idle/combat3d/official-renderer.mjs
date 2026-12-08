@@ -22,10 +22,10 @@ function makeEnvironment(renderer){
 export function createOfficialRenderer(renderer,scene,{quality=QUALITY_PRESETS.medium}={}){
  const previous={environment:scene.environment,toneMapping:renderer.toneMapping,exposure:renderer.toneMappingExposure,colorSpace:renderer.outputColorSpace,shadows:renderer.shadowMap.enabled,shadowType:renderer.shadowMap.type};
  const materials=new Map(),meshes=new Map(),owned=new T.Group();owned.name='Official PBR lighting';scene.add(owned);
- const hemisphere=new T.HemisphereLight(0xfffaf3,0x635770,1.15);
- const key=new T.DirectionalLight(0xfff2df,2.4);key.position.set(-4,8,5);
- const fill=new T.DirectionalLight(0xdde8ff,.65);fill.position.set(5,4,3);
- const rim=new T.DirectionalLight(0xc9d8ff,1.1);rim.position.set(2,5,-5);
+ const hemisphere=new T.HemisphereLight(0xffdca2,0x514b85,.85);
+ const key=new T.DirectionalLight(0xffd092,1.85);key.position.set(-4,8,5);
+ const fill=new T.DirectionalLight(0x91baff,.55);fill.position.set(5,4,3);
+ const rim=new T.DirectionalLight(0xb29aff,.85);rim.position.set(2,5,-5);
  owned.add(hemisphere,key,key.target,fill,rim);
  key.shadow.camera.left=-9;key.shadow.camera.right=9;key.shadow.camera.top=9;key.shadow.camera.bottom=-9;
  key.shadow.camera.near=.5;key.shadow.camera.far=30;key.shadow.bias=-.0003;key.shadow.normalBias=.035;key.shadow.radius=2;
@@ -46,7 +46,7 @@ export function createOfficialRenderer(renderer,scene,{quality=QUALITY_PRESETS.m
  }
  function setQuality(next){
   config=typeof next==='string'?resolveQuality(next):next;
-  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;renderer.outputColorSpace=T.SRGBColorSpace;
+  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;renderer.outputColorSpace=T.SRGBColorSpace;
   const shadow=Boolean(config.shadowMapSize);
   if(key.shadow.map&&(!shadow||key.shadow.mapSize.x!==config.shadowMapSize)){key.shadow.map.dispose();key.shadow.map=null;}
   renderer.shadowMap.enabled=shadow;renderer.shadowMap.type=T.PCFSoftShadowMap;key.castShadow=shadow;
