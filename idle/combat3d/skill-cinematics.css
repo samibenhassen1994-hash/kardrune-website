@@ -16,3 +16,9 @@
 .skill-cutin-image{mask-image:linear-gradient(90deg,#000 76%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,#000 76%,transparent 100%)}
 .skill-cutin-title strong{background:none;-webkit-text-fill-color:initial;color:#fff9e8;text-shadow:0 0 10px #2786ce,0 2px 3px #020a1c}
 .skill-cutin-title strong span:last-child{color:#ffe19a}
+
+/* Keep portraits and long skill labels readable inside the mobile arena. */
+.skill-cutin-image{width:55%;height:100%;object-fit:contain;object-position:center}
+.skill-cutin-title{left:54%;right:3%;min-width:0}
+.skill-cutin-title strong{font-size:clamp(16px,4vw,36px);overflow-wrap:anywhere;line-height:1.12}
+@media(max-width:600px){.skill-cutin{top:29%;height:30%;min-height:130px}.skill-cutin-title strong{font-size:clamp(16px,4.6vw,24px)}}

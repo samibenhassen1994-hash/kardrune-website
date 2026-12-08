@@ -2,7 +2,7 @@ import {createOfficialRenderer} from './official-renderer.mjs';
 import {resolveQuality,loadQuality} from './rendering-quality.mjs';
 import {createGraphicsControls} from './graphics-controls.mjs';
 import {createArenaDiagnostics} from './arena-diagnostics.mjs';
-import {createGateEntrance} from './gate-entrance.mjs';
+import {createGateEntrance} from './gate-entrance.mjs?v=20261208b';
 import * as T from './vendor/three.module.js';
 
 import {GLTFLoader} from './vendor/GLTFLoader.js';
@@ -14,7 +14,7 @@ import {createSkillDirector,SKILL_CINEMATICS} from './skill-cinematics.mjs';
 import {createCombatAudio,animationRate,COMBAT_RATE} from './combat-audio.mjs';
 
 import {Duel} from './duel-state.mjs';
-import {captureRestRig} from './motion-library.mjs';
+import {captureRestRig} from './motion-library.mjs?v=20261208b';
 
 const $=id=>document.getElementById(id);
 
@@ -298,7 +298,7 @@ export async function mount({mode}={}){
   // Start only the two confirmed fighters. Identical heroes share transfer bytes,
   // but get separate rigs and mixers. Parse sequentially to bound mobile heap.
   const downloads=new Map();
-  if(official){optimizedManifest=await fetch('optimized/manifest.json?v=20261208a',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Asset manifest unavailable');return r.json();});for(const [hero,row]of Object.entries(optimizedManifest.heroes))roster[hero][1]=row.url;}
+  if(official){optimizedManifest=await fetch('optimized/manifest.json?v=20261208b',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Asset manifest unavailable');return r.json();});for(const [hero,row]of Object.entries(optimizedManifest.heroes))roster[hero][1]=row.url;}
   if(online){
    for(const hero of Object.values(ids)){
     const url=roster[hero][1];
@@ -338,7 +338,7 @@ export async function mount({mode}={}){
    if(placements.filter(p=>roster[ids[p[0]]][1]===url).at(-1)?.[0]===id)downloads.delete(url);
    if(disposed){free(gltf.scene);return;}
 
-   const model=gltf.scene;const rig=realtimeMode?captureRestRig(model):null;art?.characters(model);
+   const model=gltf.scene;const rig=realtimeMode?captureRestRig(model,{restoreBind:!official}):null;art?.characters(model);
    // Scale the body independently of the removable sword.
    const body=model.getObjectByName('Mesh_0') || model;
    const box=new T.Box3().setFromObject(body);model.scale.setScalar(height/(box.max.y-box.min.y));model.position.set(x,-box.min.y*model.scale.x,z);model.rotation.y=rotation;scene.add(model);
@@ -366,7 +366,7 @@ export async function mount({mode}={}){
   }
 
   if(!online)await Promise.all([cinematic?.preload('DivineJudgment'),sfx.preload()]);
-  if(realtimeMode){const {mountRealtime}=await import(teamMode?'./team-controller.mjs?v=20261208a':'./realtime-controller.mjs');realtime=await mountRealtime({online,adventure,teamSelection:onlineTeam||teamSelection,quality:()=>graphics?.quality,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
+  if(realtimeMode){const {mountRealtime}=await import(teamMode?'./team-controller.mjs?v=20261208b':'./realtime-controller.mjs');realtime=await mountRealtime({online,adventure,teamSelection:onlineTeam||teamSelection,quality:()=>graphics?.quality,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
   if(disposed)return;
   updateCompanions(0);resize();if(official&&renderer.compileAsync)await renderer.compileAsync(scene,camera);diagnostics?.loaded();$('loading').hidden=true;document.body.dataset.ready='true';
   if(online){

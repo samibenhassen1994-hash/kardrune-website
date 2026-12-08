@@ -1,7 +1,7 @@
 // Bounded voices, shared decoded buffers, gain envelopes and a safety compressor.
 export function createLabAudio(registry){
- let ctx,master,limiter;const buffers=new Map(),voices=new Set();let disposed=false;
- function context(){if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('Web Audio non disponibile');ctx=new C();master=ctx.createGain();master.gain.value=.9;limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-6;limiter.knee.value=6;limiter.ratio.value=12;limiter.attack.value=.003;limiter.release.value=.1;master.connect(limiter);limiter.connect(ctx.destination);}return ctx;}
+ let ctx,master,limiter,shared=false;const buffers=new Map(),voices=new Set();let disposed=false;
+ function context(){if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw Error('Web Audio non disponibile');try{const candidate=window.parent.kardruneAudioContext;if(candidate&&candidate.state!=='closed'){ctx=candidate;shared=true;}}catch{}ctx??=new C();master=ctx.createGain();master.gain.value=.9;limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-6;limiter.knee.value=6;limiter.ratio.value=12;limiter.attack.value=.003;limiter.release.value=.1;master.connect(limiter);limiter.connect(ctx.destination);}return ctx;}
  async function preload(names){context();await Promise.all([...new Set(names)].map(async name=>{
   if(buffers.has(name))return;const item=registry.catalog.audio.find(s=>s.id===name&&s.bundled);if(!item)throw Error('Suono mancante: '+name);
   let buffer;const paths=[item.url];if(item.url.endsWith('.ogg'))paths.push(item.url.replace('.ogg','.wav'));
@@ -9,8 +9,10 @@ export function createLabAudio(registry){
   if(!disposed)buffers.set(name,buffer);
  }));}
  async function unlock(){context();await ctx.resume();}
+ const gesture=()=>{unlock().catch(()=>{});};window.addEventListener('pointerdown',gesture,{passive:true});window.addEventListener('keydown',gesture);
  function stop(){for(const v of voices){try{v.stop();}catch{}}voices.clear();}
  function play(cues,volume,{concurrent=false,priority=false}={}){
+ if(disposed||!ctx||ctx.state!=='running')return;
  const store=window.localStorage;
  if(store.getItem('idle-audio-v1-sfx')==='false')return;
  const preference=Math.min(1,Math.max(0,Number(store.getItem('idle-audio-v1-sfxVolume')??.7)));
@@ -27,6 +29,6 @@ if(!concurrent)stop();const now=ctx.currentTime;const active=cues.filter(c=>buff
  }
  return now;
  }
- function dispose(){disposed=true;stop();buffers.clear();ctx?.close();}
+ function dispose(){disposed=true;stop();buffers.clear();window.removeEventListener('pointerdown',gesture);window.removeEventListener('keydown',gesture);master?.disconnect();limiter?.disconnect();if(!shared)ctx?.close();}
  return {preload,unlock,play,stop,dispose};
 }

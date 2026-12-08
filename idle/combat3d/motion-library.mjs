@@ -1,10 +1,10 @@
 import * as T from './vendor/three.module.js';
 export function boneKey(name){const key=name.toLowerCase().replace(/^mixamorig\d*[:_]?/,'').replaceAll('_','');const map={pelvis:'hips',spine01:'spine',spine02:'spine1',spine03:'spine2',neck01:'neck'};for(const [side,end]of [['left','l'],['right','r']]){for(const [src,dst]of [['clavicle','shoulder'],['upperarm','arm'],['lowerarm','forearm'],['hand','hand'],['thigh','upleg'],['calf','leg'],['foot','foot'],['ball','toebase']])map[src+end]=side+dst;for(const finger of ['thumb','index','middle','ring','pinky'])for(const n of [1,2,3])map[finger+'0'+n+end]=side+'hand'+finger+n;}return map[key]||key;}
-export function captureRestRig(model){
+export function captureRestRig(model,{restoreBind=true}={}){
  model.updateMatrixWorld(true);const bindWorld=new Map();model.traverse(o=>{if(o.isSkinnedMesh)for(let i=0;i<o.skeleton.bones.length;i++)bindWorld.set(o.skeleton.bones[i],o.skeleton.boneInverses[i].clone().invert());});
  // Skeleton.pose() ignores the non-bone Armature parent for root bones. Include
  // that parent here, otherwise FBX/glTF axis conversion is applied twice.
- for(const [bone,world] of bindWorld){const parent=bindWorld.get(bone.parent)||bone.parent.matrixWorld;const local=parent.clone().invert().multiply(world);local.decompose(bone.position,bone.quaternion,bone.scale);}model.updateMatrixWorld(true);
+ if(restoreBind)for(const [bone,world] of bindWorld){const parent=bindWorld.get(bone.parent)||bone.parent.matrixWorld;const local=parent.clone().invert().multiply(world);local.decompose(bone.position,bone.quaternion,bone.scale);}model.updateMatrixWorld(true);
  const bones=new Map();model.traverse(b=>{if(!b.isBone)return;const key=boneKey(b.name);bones.set(key,{bone:b,local:b.quaternion.clone(),position:b.position.clone(),world:b.getWorldQuaternion(new T.Quaternion()),worldPosition:b.getWorldPosition(new T.Vector3()),parentInverse:new T.Matrix3().setFromMatrix4(b.parent.matrixWorld.clone().invert())});});
  const ys=[...bones.entries()].filter(([key])=>!/(end|tip)$/.test(key)).map(([,b])=>b.worldPosition.y),height=Math.max(...ys)-Math.min(...ys);
  if(!bones.has('hips')||!Number.isFinite(height)||height<=0)throw Error('Scheletro non adatto al catalogo movimenti');return {bones,height};

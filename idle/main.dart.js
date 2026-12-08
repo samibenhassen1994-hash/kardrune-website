@@ -111539,7 +111539,7 @@ A.aUN.prototype={
 $0(){var s=0,r=A.z(t.a),q,p,o,n,m,l
 var $async$$0=A.v(function(a,b){if(a===1)return A.w(b,r)
 for(;;)switch(s){case 0:p=v.G
-o=A.e6(p.document.baseURI,0,null).Z("combat3d/optimized/manifest.json?v=20261208a")
+o=A.e6(p.document.baseURI,0,null).Z("combat3d/optimized/manifest.json?v=20261208b")
 s=3
 return A.p(A.c0(p.window.fetch(o.k(0)),t.m),$async$$0)
 case 3:n=b
@@ -111644,13 +111644,14 @@ A.aIV.prototype={
 $1(a){var s,r,q=this.a
 q.d=a
 a.title="KardRune PvP 3D"
+a.setAttribute("allow","autoplay")
 s=a.style
 s.width="100%"
 s.height="100%"
 s.border="0"
 s=A.e6(v.G.document.baseURI,0,null)
 if(J.c(q.a.c.h(0,"phase"),"initiative"))r="combat3d/initiative.html"
-else r="combat3d/duel.html?mode=online&embedded=1&v=20261208a"+(A.a0c().gmK().h(0,"pvpDiagnostics")==="1"?"&diagnostics=1":"")
+else r="combat3d/duel.html?mode=online&embedded=1&v=20261208b"+(A.a0c().gmK().h(0,"pvpDiagnostics")==="1"?"&diagnostics=1":"")
 a.src=s.Z(r).k(0)+"#"+A.Bl(2,B.Y.dH(q.a.c,null),B.aw,!1)},
 $S:39}
 A.aVM.prototype={
@@ -116058,15 +116059,17 @@ gCH(){var s=A.cz("iPhone|iPad|iPod",!1),r=v.G.window.navigator.userAgent
 return s.b.test(r)},
 JT(){var s,r,q=this
 if(q.f!=null)return
-s=q.f=new v.G.AudioContext()
-r=s.createGain()
-r.gain.value=q.c*q.e
-q.r=r
-r=s.createGain()
-r.gain.value=q.d
-q.w=r
-q.r.connect(s.destination)
-q.w.connect(s.destination)},
+s=v.G
+r=q.f=new s.AudioContext()
+s.window.kardruneAudioContext=r
+s=r.createGain()
+s.gain.value=q.c*q.e
+q.r=s
+s=r.createGain()
+s.gain.value=q.d
+q.w=s
+q.r.connect(r.destination)
+q.w.connect(r.destination)},
 oJ(a){return this.atD(a)},
 atD(a){var s=0,r=A.z(t.H),q,p=2,o=[],n=this,m,l,k,j,i,h
 var $async$oJ=A.v(function(b,c){if(b===1){o.push(c)
