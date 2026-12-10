@@ -73,7 +73,13 @@ class _ForgeState extends State<ForgeScreen> {
       .toList();
   Map<String, dynamic>? get card =>
       cards.where((c) => c['id'] == cardId).firstOrNull;
-  bool get skillLocked => card?['skillLocked'] == true;
+  bool get skillLocked => card?['skillLocked'] == true ||
+      KardRuneCatalog.isOlympus(cardId?.split(':').first ?? '');
+  Color get forgeAccent => switch (color) {
+    'red' => const Color(0xffff7964),
+    'blue' => const Color(0xff70cfff),
+    _ => const Color(0xff8ee5a4),
+  };
   void _selectCard(String? id) {
     cardId = id;
     if (skillLocked && stat == 'SKILL') stat = 'ATK';
@@ -140,7 +146,8 @@ class _ForgeState extends State<ForgeScreen> {
         widget.accountCurrent?.call() == false) {
       return;
     }
-    if (pending == null && (card == null || quantity < 1 || atCap || (skillLocked && stat == 'SKILL'))) return;
+    if (skillLocked && (stat == 'SKILL' || pending?['stat'] == 'SKILL')) return;
+    if (pending == null && (card == null || quantity < 1 || atCap)) return;
     pending ??= {
       'requestId': List.generate(
         32,
@@ -301,11 +308,16 @@ class _ForgeState extends State<ForgeScreen> {
     fit: BoxFit.contain,
     cacheWidth: 256,
   );
-  Widget slot(Widget child) => Container(
+  Widget slot(Widget child) => AnimatedContainer(
+    duration: const Duration(milliseconds: 220),
     padding: const EdgeInsets.all(8),
     decoration: BoxDecoration(
-      color: const Color(0xc0132032),
-      border: Border.all(color: const Color(0xffe6ba68), width: 2),
+      gradient: const LinearGradient(
+        begin: Alignment.topLeft, end: Alignment.bottomRight,
+        colors: [Color(0xe62b2632), Color(0xe6101825)],
+      ),
+      border: Border.all(color: forgeAccent.withValues(alpha: .8), width: 1.5),
+      boxShadow: [BoxShadow(color: forgeAccent.withValues(alpha: .18), blurRadius: 12)],
       borderRadius: BorderRadius.circular(14),
     ),
     child: child,
@@ -435,13 +447,16 @@ class _ForgeState extends State<ForgeScreen> {
       data: c['id'] as String,
       maxSimultaneousDrags: locked ? 0 : 1,
       feedback: Material(color: Colors.transparent, child: art(c, 130)),
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           border: Border.all(
             color: cardId == c['id'] ? Colors.amber : Colors.transparent,
             width: 2,
           ),
+          borderRadius: BorderRadius.circular(10),
+          color: cardId == c['id'] ? const Color(0x22ffbf50) : Colors.transparent,
         ),
         child: art(c, height),
       ),
@@ -460,6 +475,14 @@ class _ForgeState extends State<ForgeScreen> {
       padding: const EdgeInsets.all(12),
       child: Column(
         children: [
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: .85, end: 1),
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOutCubic,
+            builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
+            child: Icon(success ? Icons.auto_awesome : Icons.shield_outlined,
+                color: success ? Colors.greenAccent : Colors.redAccent, size: 30),
+          ),
           Text(
             context.tr(success ? 'FORGE_SUCCESS' : 'FORGE_FAILED'),
             textAlign: TextAlign.center,
@@ -494,7 +517,7 @@ class _ForgeState extends State<ForgeScreen> {
                   'CRT: ${before['crit']}% → ${after['crit']}%',
                   style: const TextStyle(fontSize: 20),
                 ),
-                Text(
+                if (!skillLocked) Text(
                   '${skillName(before['skillId'])} → ${skillName(after['skillId'])}',
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 15),
@@ -555,7 +578,10 @@ class _ForgeState extends State<ForgeScreen> {
           cacheWidth: 1080,
         ),
       ),
-      const ColoredBox(color: Color(0x55000000)),
+      const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(
+        begin: Alignment.topCenter, end: Alignment.bottomCenter,
+        colors: [Color(0x99100b15), Color(0x331b1110), Color(0xdd0b101a)],
+      ))),
       SafeArea(
         bottom: false,
         child: Column(
@@ -709,8 +735,10 @@ class _ForgeState extends State<ForgeScreen> {
                                           ])
                                             ChoiceChip(
                                               label: Text(context.tr(s)),
+                                              avatar: Icon(s == 'ATK' ? Icons.flash_on : s == 'CRT' ? Icons.gps_fixed : Icons.auto_awesome, size: 16),
+                                              selectedColor: const Color(0xff795326),
                                               selected: stat == s,
-                                              onSelected: locked
+                                              onSelected: locked || (skillLocked && s == 'SKILL')
                                                   ? null
                                                   : (_) => setState(
                                                       () => stat = s,
@@ -718,6 +746,12 @@ class _ForgeState extends State<ForgeScreen> {
                                             ),
                                         ],
                                       ),
+                                      if (skillLocked)
+                                        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                          const Icon(Icons.lock_outline, size: 14, color: Colors.amber),
+                                          const SizedBox(width: 5),
+                                          Text(skillName(card?['skillId']), style: const TextStyle(color: Colors.amber, fontSize: 12)),
+                                        ]),
                                       Text(
                                         '${context.tr('FORGE_CHANCE')}: ${(state?['chances'] as Map?)?[color] ?? 0}%',
                                         style: const TextStyle(
@@ -725,10 +759,18 @@ class _ForgeState extends State<ForgeScreen> {
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
+                                      Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+                                        child: TweenAnimationBuilder<double>(
+                                          tween: Tween(end: ((state?['chances'] as Map?)?[color] as num? ?? 0).toDouble() / 100),
+                                          duration: const Duration(milliseconds: 250),
+                                          builder: (context, value, _) => LinearProgressIndicator(value: value, color: forgeAccent, backgroundColor: const Color(0xff302a30), borderRadius: BorderRadius.circular(6)),
+                                        ),
+                                      ),
                                       SizedBox(
                                         height: 48,
                                         child: Center(
-                                          child: stat == 'SKILL'
+                                          child: stat == 'SKILL' && !skillLocked
                                               ? TextButton(
                                                   onPressed: _odds,
                                                   child: Text(
@@ -817,7 +859,7 @@ class _ForgeState extends State<ForgeScreen> {
                                         pending == null &&
                                             (card == null ||
                                                 quantity < 1 ||
-                                                atCap)
+                                                atCap || (skillLocked && stat == 'SKILL'))
                                     ? null
                                     : _start,
                                 child: Text(
