@@ -73,6 +73,11 @@ class _ForgeState extends State<ForgeScreen> {
       .toList();
   Map<String, dynamic>? get card =>
       cards.where((c) => c['id'] == cardId).firstOrNull;
+  bool get skillLocked => card?['skillLocked'] == true;
+  void _selectCard(String? id) {
+    cardId = id;
+    if (skillLocked && stat == 'SKILL') stat = 'ATK';
+  }
   int get stage => int.tryParse(cardId?.split(':').last ?? '1') ?? 1;
   int get cap =>
       ((state?['caps'] as Map?)?['$stage'] as Map?)?[stat == 'ATK'
@@ -106,8 +111,9 @@ class _ForgeState extends State<ForgeScreen> {
         }
 
         if (!cards.any((c) => c['id'] == cardId)) {
-          cardId = cards.firstOrNull?['id'] as String?;
+          _selectCard(cards.firstOrNull?['id'] as String?);
         }
+        if (skillLocked && stat == 'SKILL' && pending == null && result == null) stat = 'ATK';
       });
     } catch (e) {
       if (mounted) {
@@ -134,7 +140,7 @@ class _ForgeState extends State<ForgeScreen> {
         widget.accountCurrent?.call() == false) {
       return;
     }
-    if (pending == null && (card == null || quantity < 1 || atCap)) return;
+    if (pending == null && (card == null || quantity < 1 || atCap || (skillLocked && stat == 'SKILL'))) return;
     pending ??= {
       'requestId': List.generate(
         32,
@@ -424,7 +430,7 @@ class _ForgeState extends State<ForgeScreen> {
 
   bool get locked => busy || pending != null || result != null;
   Widget pickCard(Map<String, dynamic> c, double height) => GestureDetector(
-    onTap: locked ? null : () => setState(() => cardId = c['id'] as String),
+    onTap: locked ? null : () => setState(() => _selectCard(c['id'] as String)),
     child: LongPressDraggable<String>(
       data: c['id'] as String,
       maxSimultaneousDrags: locked ? 0 : 1,
@@ -617,7 +623,7 @@ class _ForgeState extends State<ForgeScreen> {
                                                   (c) => c['id'] == d.data,
                                                 ),
                                             onAcceptWithDetails: (d) =>
-                                                setState(() => cardId = d.data),
+                                                setState(() => _selectCard(d.data)),
                                             builder: (c, a, r) => slot(
                                               card == null
                                                   ? const SizedBox(
@@ -699,7 +705,7 @@ class _ForgeState extends State<ForgeScreen> {
                                           for (final s in [
                                             'ATK',
                                             'CRT',
-                                            'SKILL',
+                                            if (!skillLocked) 'SKILL',
                                           ])
                                             ChoiceChip(
                                               label: Text(context.tr(s)),
