@@ -451,14 +451,15 @@ class _ForgeState extends State<ForgeScreen> {
         duration: const Duration(milliseconds: 180),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          border: Border.all(
-            color: cardId == c['id'] ? Colors.amber : Colors.transparent,
-            width: 2,
-          ),
           borderRadius: BorderRadius.circular(10),
-          color: cardId == c['id'] ? const Color(0x22ffbf50) : Colors.transparent,
+          color: cardId == c['id'] ? const Color(0xe6090c13) : Colors.transparent,
         ),
-        child: art(c, height),
+        child: AnimatedScale(
+          scale: cardId == c['id'] ? 1.0 : .86,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          child: art(c, height),
+        ),
       ),
     ),
   );
