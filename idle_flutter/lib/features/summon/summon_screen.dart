@@ -112,7 +112,7 @@ class _SummonScreenState extends State<SummonScreen>
   }
 
   Future<void> _pull({required bool featured, bool free = false,bool event=false}) async {
-    if (busy) return;
+    if (busy || featured) return;
     setState(() => busy = true);
     try {
       if (free) {
@@ -261,16 +261,16 @@ class _SummonScreenState extends State<SummonScreen>
   Widget _banner(double height) {
     final title = switch (section) {
       0 => 'STANDARD PORTAL',
-      1 => 'DREN · FEATURED SUMMON',
+      1 => 'MERLIN & KING ARTHUR',
       _ => 'GODS OF OLYMPUS',
     };
     return Container(
       key: const Key('summon-banner-frame'),
       height: height,
       width: double.infinity,
-      padding: const EdgeInsets.all(2),
+      padding: EdgeInsets.all(section == 2 ? 0 : 2),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: section == 2 ? null : const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
@@ -290,7 +290,7 @@ class _SummonScreenState extends State<SummonScreen>
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: const Color(0x66091326),
-          border: Border.all(color: const Color(0xff4f2d13), width: 2),
+          border: section == 2 ? null : Border.all(color: const Color(0xff4f2d13), width: 2),
           borderRadius: BorderRadius.circular(11),
         ),
         child: AnimatedSwitcher(
@@ -313,20 +313,23 @@ class _SummonScreenState extends State<SummonScreen>
                 )
               else if (section == 1)
                 Image.asset(
-                  'assets/idle/summon/banners/Dren_banner.webp',
+                  'assets/idle/summon/banners/Camelot_banner.webp',
                   key: const Key('summon-banner-art-featured'),
                   fit: BoxFit.cover,
                   alignment: Alignment.center,
-                  opacity: const AlwaysStoppedAnimation(.9),
+                  errorBuilder: (context, error, stackTrace) => const DecoratedBox(
+                    decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xff32174c), Color(0xff152a50)])),
+                    child: Center(child: Text('Legends of Camelot', style: TextStyle(color: Color(0xffffdf9d), fontSize: 22))),
+                  ),
                 )
               else
                 Image.asset(
                   'assets/idle/summon/banners/Banner_Gods_of_olympus.webp',
                   key: const Key('summon-banner-art-event'),
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
                   alignment: Alignment.center,
                 ),
-              if(section!=2) const DecoratedBox(
+              if(section==0) const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
@@ -452,13 +455,13 @@ class _SummonScreenState extends State<SummonScreen>
   Widget _featured() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _title('${context.tr('FEATURED SUMMON')} · DREN'),
-      _info('Dren rate-up · 600 Shards'),
+      _title('MERLIN & KING ARTHUR'),
+      _info('Legends of Camelot'),
       const SizedBox(height: 9),
       _button(
-        context.tr('FEATURED PULL  ◆ 600'),
-        widget.shards >= 600 && !busy,
-        () => _pull(featured: true),
+        'UPCOMING',
+        false,
+        () {},
       ),
     ],
   );
@@ -575,9 +578,8 @@ class _SummonScreenState extends State<SummonScreen>
                           _info('All 9 heroes: 11.11% each.'),
                           _info('Stage 1: 78% · Stage 2: 19% · Stage 3: 3%'),
                         ] else if (section == 1) ...[
-                          _info('Cost: 600 Shards. Dren is rate-up.'),
-                          _info('Stage 1: 60% · Stage 2: 30% · Stage 3: 10%'),
-                          _info('Dren: 42.22%; each other hero: 7.22%.'),
+                          _info('Merlin & King Arthur · Legends of Camelot'),
+                          _info('UPCOMING'),
                         ] else
                           Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
                             _info(context.tr('OLYMPUS_PROGRESSIVE_INFO')),
@@ -585,7 +587,7 @@ class _SummonScreenState extends State<SummonScreen>
                             _info(context.tr('Fallback stages: Stage 1 55%, Stage 2 30%, Stage 3 15%.')),
                             _info(context.tr('OLYMPUS_RANDOM_INFO')),
                           ]),
-                        if (section != 2) ...[
+                        if (section == 0) ...[
                           _info('ATK: 1–100 · CRIT: 0–25% · 1 skill per card.'),
                           _info(
                             'Duplicate: keep new stats or take 100 Shards.',
