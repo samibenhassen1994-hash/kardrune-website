@@ -326,8 +326,8 @@ class _SummonScreenState extends State<SummonScreen>
                 Image.asset(
                   'assets/idle/summon/banners/Banner_Gods_of_olympus.webp',
                   key: const Key('summon-banner-art-event'),
-                  fit: BoxFit.contain,
-                  alignment: Alignment.center,
+                  fit: BoxFit.cover,
+                  alignment: Alignment.topCenter,
                 ),
               if(section==0) const DecoratedBox(
                 decoration: BoxDecoration(

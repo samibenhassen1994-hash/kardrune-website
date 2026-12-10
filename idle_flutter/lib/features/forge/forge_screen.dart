@@ -452,7 +452,7 @@ class _ForgeState extends State<ForgeScreen> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(10),
-          color: cardId == c['id'] ? const Color(0xe6090c13) : Colors.transparent,
+          color: cardId == c['id'] ? const Color(0x55090c13) : Colors.transparent,
         ),
         child: AnimatedScale(
           scale: cardId == c['id'] ? 1.0 : .86,
@@ -726,6 +726,7 @@ class _ForgeState extends State<ForgeScreen> {
                                           ),
                                         ],
                                       ),
+                                      const SizedBox(height: 12),
                                       Wrap(
                                         spacing: 4,
                                         children: [
