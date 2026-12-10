@@ -1,11 +1,11 @@
 import {secureInt,grantsFor} from './skill_store.js';
 import {CARD_STAT_LIMITS,effectiveCardStats} from '../../../shared/card_stat_limits.js';
-import {SKILLS,SKILL_WEIGHTS,RARITIES,SKILL_VERSION,validSkillForStage} from '../../../shared/skill_catalog.js';
+import {SKILLS,SKILL_WEIGHTS,RARITIES,SKILL_VERSION,validSkillForCard,isOlympusHero} from '../../../shared/skill_catalog.js';
 export const FORGE_CHANCES=Object.freeze({green:35,blue:55,red:75});
 export const FORGE_INCREMENTS=Object.freeze({ATK:{min:1,max:5},CRT:{min:1,max:2}});
 export function forgeOutcome(card,color,stat,range=FORGE_INCREMENTS[stat],random=secureInt){
  const stage=Number(card.card_id.split(':')[1]),limits=CARD_STAT_LIMITS[stage];
- if(!limits||!Object.hasOwn(FORGE_CHANCES,color)||!['ATK','CRT','SKILL'].includes(stat)||!validSkillForStage(card.skill_id,stage))throw new Error('FORGE_INVALID');
+ if(!limits||!Object.hasOwn(FORGE_CHANCES,color)||!['ATK','CRT','SKILL'].includes(stat)||!validSkillForCard(card.card_id,card.skill_id,stage)||(stat==='SKILL'&&isOlympusHero(card.card_id.split(':')[0])))throw new Error('FORGE_INVALID');
  const before={attack:card.attack,crit:card.crit,skillId:card.skill_id,rarity:card.rarity,v:SKILL_VERSION};
  const after={...before};
  const field=stat==='ATK'?'attack':'crit';
@@ -32,10 +32,10 @@ export async function forgeState(env,uid){
  const pending=await env.DB.prepare(`SELECT a.result_json FROM forge_attempts a LEFT JOIN forge_skill_decisions d ON d.uid=a.uid AND d.request_id=a.request_id WHERE a.uid=? AND json_extract(a.result_json,'$.pendingSkill')=1 AND d.request_id IS NULL LIMIT 1`).bind(uid).first();
  const grants=await grantsFor(env,uid);
  return {pendingSkill:pending?present(JSON.parse(pending.result_json)):null,revision:save?.revision??0,keys:Object.fromEntries(['green','blue','red'].map(c=>[c,inventory.results.find(r=>r.color===c)?.quantity??0])),
- chances:FORGE_CHANCES,increments:FORGE_INCREMENTS,cards:grants.filter(c=>owned.includes(c.card_id)&&!['zeus','poseidon','hades','athena','ares','apollo'].includes(c.card_id.split(':')[0])&&validSkillForStage(c.skill_id,Number(c.card_id.split(':')[1]))).map(c=>({id:c.card_id,...effectiveCardStats(Number(c.card_id.split(':')[1]),c.attack,c.crit),skillId:c.skill_id})),caps:CARD_STAT_LIMITS};
+ chances:FORGE_CHANCES,increments:FORGE_INCREMENTS,cards:grants.filter(c=>owned.includes(c.card_id)&&validSkillForCard(c.card_id,c.skill_id,Number(c.card_id.split(':')[1]))).map(c=>({id:c.card_id,...effectiveCardStats(Number(c.card_id.split(':')[1]),c.attack,c.crit),skillId:c.skill_id,skillLocked:isOlympusHero(c.card_id.split(':')[0])})),caps:CARD_STAT_LIMITS};
 }
 export async function forgeAttempt(env,uid,body,random=secureInt){
- if(!body||typeof body.requestId!=='string'||!/^[-a-f0-9]{32,36}$/.test(body.requestId)||typeof body.cardId!=='string'||!/^(sam|lira|rhea|dren|tor|aria|kael|neris|nyra):[123]$/.test(body.cardId)||!Object.hasOwn(FORGE_CHANCES,body.color)||!['ATK','CRT','SKILL'].includes(body.stat)||!Number.isSafeInteger(body.revision)||body.revision<1)throw new Error('FORGE_INVALID');
+ if(!body||typeof body.requestId!=='string'||!/^[-a-f0-9]{32,36}$/.test(body.requestId)||typeof body.cardId!=='string'||!(/^(sam|lira|rhea|dren|tor|aria|kael|neris|nyra):[123]$/.test(body.cardId)||(/^(zeus|poseidon|hades|athena|ares|apollo):3$/.test(body.cardId)&&body.stat!=='SKILL'))||!Object.hasOwn(FORGE_CHANCES,body.color)||!['ATK','CRT','SKILL'].includes(body.stat)||!Number.isSafeInteger(body.revision)||body.revision<1)throw new Error('FORGE_INVALID');
  const payload=JSON.stringify({cardId:body.cardId,color:body.color,stat:body.stat});
  const receipt=()=>env.DB.prepare('SELECT payload,result_json FROM forge_attempts WHERE uid=? AND request_id=?').bind(uid,body.requestId).first();
  const replay=old=>{if(old.payload!==payload)throw new Error('FORGE_INVALID');return present(JSON.parse(old.result_json));};
