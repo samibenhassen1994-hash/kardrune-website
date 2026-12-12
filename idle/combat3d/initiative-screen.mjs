@@ -1,5 +1,5 @@
 import * as T from './vendor/three.module.js';
-import {playInitiative} from './d20/initiative.mjs';
+import {playInitiative} from './d20/initiative.mjs?v=20261212a';
 const data=JSON.parse(decodeURIComponent(location.hash.slice(1)));
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);
 const renderer=new T.WebGLRenderer({canvas:document.querySelector('canvas'),antialias:true,alpha:true});

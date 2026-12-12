@@ -59,6 +59,8 @@
   @media (min-width:900px) { #kr-loading { inset:auto; width:430px; height:min(100dvh,780px); left:50%; top:50%; transform:translate(-50%,-50%); } }
   @keyframes kr-spin { to { transform:rotate(360deg); } }
   @media(prefers-reduced-motion:reduce) { #kr-loading-status::before { animation:none; } #kr-loading { transition:none; } }
+body.pvp-fullscreen #idle-game-frame{width:100vw;max-width:none;height:100dvh;flex:0 0 100%;border:0;box-shadow:none}body.pvp-fullscreen #idle-side-art{display:none}
+#kr-loading img{object-fit:cover}#kr-loading-status::before{display:none}#kr-load-progress{display:block;width:80%;margin:12px auto;accent-color:#e7b554}
 </style>
 <link rel="preload" as="image" href="arena_loading.webp">
 
@@ -81,9 +83,9 @@
 <body>
   <div id="kr-loading" role="status" aria-live="polite">
     <img src="arena_loading.webp" alt="KardRune Arena" fetchpriority="high">
-    <div id="kr-loading-status"><span id="kr-loading-text">Loading...</span><button id="kr-retry" hidden>Retry</button></div>
+    <div id="kr-loading-status"><progress id="kr-load-progress" max="100" value="5"></progress><span id="kr-loading-percent">5%</span> <span id="kr-loading-text">Loading...</span><button id="kr-retry" hidden>Retry</button></div>
   </div>
-  <script src="boot-loading.js?v=ad931d6"></script>
+  <script src="boot-loading.js?v=289ce84"></script>
   <div id="idle-side-art" aria-hidden="true"></div>
   <div id="idle-game-frame" aria-label="Idle KardRune"></div>
 
@@ -132,14 +134,14 @@
     if(old && old!==uid) await window.kardrunePushUnsubscribe();
   };
 </script>
-  <script src="flutter_bootstrap.js?v=ad931d6" onerror="window.kardruneLoadingError?.()" async></script>
+  <script src="flutter_bootstrap.js?v=289ce84" onerror="window.kardruneLoadingError?.()" async></script>
   <script>
     // A version endpoint lets iOS home-screen PWAs detect deploys even without
     // a service-worker updatefound event. Keep all game data in local storage.
     (() => {
       const releaseUrl = new URL('release-id.json', document.baseURI);
       // CI replaces this marker before Flutter builds its service-worker manifest.
-      const bundledRelease = 'ad931d6';
+      const bundledRelease = '289ce84';
       let checking = false, needsUpdate = false, pendingRelease = null;
       let registration = null, requested = false;
       function workerUrl(release) {

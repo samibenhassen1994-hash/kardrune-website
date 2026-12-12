@@ -1,9 +1,11 @@
+import {createLoadingScreen} from '../loading-screen.mjs?v=20261212a';
 import {GLTFLoader} from '../vendor/GLTFLoader.js';
 import {createD20Throw} from './d20.mjs';
 
 // Each pair is in canonical server order. selfIndex only selects the local side.
 export async function playInitiative({attempts,selfIndex,scene,camera,renderer}){
  if(!attempts?.length)return;
+ const loading=createLoadingScreen();loading.set(5);
  const Audio=window.AudioContext||window.webkitAudioContext;
  const sound=Audio?new Audio():null;
  const unlock=()=>sound?.resume().catch(()=>{});
@@ -12,7 +14,8 @@ export async function playInitiative({attempts,selfIndex,scene,camera,renderer})
  const [asset,mapping]=await Promise.all([
   new GLTFLoader().loadAsync(matchMedia('(pointer:coarse), (max-width:700px)').matches?'d20/d20-zaffiro-mobile.glb':'d20/d20-zaffiro.glb'),
   fetch('d20/d20-faces.json').then(r=>r.json())
- ]);
+ ]).catch(error=>{loading.dispose();window.removeEventListener('pointerdown',unlock);void sound?.close();throw error;});
+ loading.set(55);
  const dice=[asset.scene,asset.scene.clone(true)];
  const materials=[];
  for(const die of dice){
@@ -29,6 +32,9 @@ export async function playInitiative({attempts,selfIndex,scene,camera,renderer})
  const label=document.getElementById('announcement');
  try{
   camera.position.set(0,Math.max(4,4/camera.aspect),2.1);camera.lookAt(0,.35,0);
+  dice.forEach((die,i)=>die.position.set(i?.7:-.7,.6,0));
+  loading.set(75);if(renderer.compileAsync)await renderer.compileAsync(scene,camera);
+  renderer.render(scene,camera);renderer.getContext().finish();loading.set(95);await loading.finish();
   for(const pair of attempts){
    const values=[pair[selfIndex],pair[1-selfIndex]];
    const throws=values.map((result,i)=>createD20Throw(mapping,{result,scale:.52,startXZ:[i?1.5:-1.5,-.4],toXZ:[i?.7:-.7,0]}));
@@ -49,7 +55,7 @@ export async function playInitiative({attempts,selfIndex,scene,camera,renderer})
    });
   }
  }finally{
-  label.textContent='';dice.forEach(d=>scene.remove(d));materials.forEach(m=>m.dispose());
+  loading.dispose();label.textContent='';dice.forEach(d=>scene.remove(d));materials.forEach(m=>m.dispose());
   asset.scene.traverse(n=>{if(n.isMesh)n.geometry.dispose();});
   const textures=new Set(materials.flatMap(m=>Object.values(m).filter(v=>v?.isTexture)));textures.forEach(t=>t.dispose());
   window.removeEventListener('pointerdown',unlock);await sound?.close();

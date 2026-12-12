@@ -1,5 +1,5 @@
 {
-  "version": "20261208a",
+  "version": "20261212a",
   "arena": {
     "url": "optimized/packed/RoyalArena-bfbde5425355.glb",
     "scale": 32.2816831,
@@ -35,8 +35,8 @@
       "source": "optimized"
     },
     "neris": {
-      "url": "optimized/packed/Neris-20c2cff7d26f.glb",
-      "source": "optimized"
+      "url": "optimized/packed/Neris-f945ff37e655.glb",
+      "source": "user-fixed-existing-animations"
     },
     "nyra": {
       "url": "optimized/packed/Nyra-f349a18883d6.glb",
@@ -59,12 +59,12 @@
       "source": "optimized"
     },
     "atena": {
-      "url": "optimized/packed/Athena-d3e3563f8fed.glb",
-      "source": "optimized"
+      "url": "optimized/packed/Athena-c6763e19fdf6.glb",
+      "source": "user-fixed-existing-animations"
     },
     "ade": {
-      "url": "optimized/packed/Hades-6f1925458503.glb",
-      "source": "optimized"
+      "url": "optimized/packed/Hades-b1428ec14118.glb",
+      "source": "user-fixed-existing-animations"
     }
   }
 }
