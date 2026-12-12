@@ -1,4 +1,4 @@
-import {showTeamResults} from './team-results.mjs?v=20261208c';
+import {showTeamResults} from './team-results.mjs?v=20261212b';
 import {OnlineReplica} from './online-replica.mjs';
 import * as T from './vendor/three.module.js';
 import {TeamBattle} from './team-engine.mjs';

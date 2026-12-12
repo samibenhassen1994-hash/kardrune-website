@@ -646,7 +646,7 @@ class _LivePvpArenaState extends State<LivePvpArena> {
     if(c.prepare3d!=null && c.sendCombat!=null){
       final current=c.hand;
       return Material(color:const Color(0xff091225),child:Stack(children:[
-        Positioned.fill(child:onlineArena(c.prepare3d!,c.combatStates.stream,c.sendCombat!)),
+        Positioned.fill(child:onlineArena(c.prepare3d!,c.combatStates.stream,c.sendCombat!,onComplete:widget.onComplete,onSurrender:widget.onSurrender,ui:{'finished':c.matchFinished,'enabled':c.matchFinished?widget.onComplete!=null:widget.onSurrender!=null,'button':context.tr(c.matchFinished?'CONTINUE':'SURRENDER'),'points':c.rankDelta==null?'':'${c.rankDelta!>=0?'+':''}${c.rankDelta} ${context.tr('Points')}','reward':c.rewardStatus=='credited'?'+100 Shards':context.tr(c.rewardStatus=='pending'?'REWARD PENDING':c.rewardStatus=='limit'?'PvP daily reward limit reached (10/24h).':'No PvP reward for this match.')})),
         SafeArea(child:Column(children:[
         Padding(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),child:Row(children:[
           Expanded(child:Text(current?.playerName??widget.playerName,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.lightBlueAccent))),
@@ -654,9 +654,6 @@ class _LivePvpArenaState extends State<LivePvpArena> {
           Expanded(child:Text(current?.opponent??'',textAlign:TextAlign.end,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.redAccent))),
         ])),
         const Spacer(),
-        if(c.matchFinished&&c.rankDelta!=null)Text('${c.rankDelta!>=0?'+':''}${c.rankDelta} ${context.tr('Points')}',style:const TextStyle(color:Colors.amber)),
-        if(c.matchFinished)Padding(padding:const EdgeInsets.symmetric(horizontal:10),child:Row(children:[Expanded(child:Text(c.rewardStatus=='credited'?'+100 Shards':context.tr(c.rewardStatus=='pending'?'REWARD PENDING':c.rewardStatus=='limit'?'PvP daily reward limit reached (10/24h).':'No PvP reward for this match.'),style:const TextStyle(color:Colors.amber,fontWeight:FontWeight.bold))),TextButton(onPressed:widget.onComplete,child:Text(context.tr('CONTINUE')))]))
-        else if(widget.onSurrender!=null)TextButton(onPressed:widget.onSurrender,child:Text(context.tr('SURRENDER'))),
       ])),]));
     }
     if(c.hand?.draft!=null && !c.matchFinished){

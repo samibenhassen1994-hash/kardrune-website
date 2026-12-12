@@ -61,6 +61,7 @@
   @media(prefers-reduced-motion:reduce) { #kr-loading-status::before { animation:none; } #kr-loading { transition:none; } }
 body.pvp-fullscreen #idle-game-frame{width:100vw;max-width:none;height:100dvh;flex:0 0 100%;border:0;box-shadow:none}body.pvp-fullscreen #idle-side-art{display:none}
 #kr-loading img{object-fit:cover}#kr-loading-status::before{display:none}#kr-load-progress{display:block;width:80%;margin:12px auto;accent-color:#e7b554}
+@media(min-width:900px){body.pvp-fullscreen #idle-game-frame{width:430px;max-width:430px;flex:0 0 430px;height:min(100dvh,780px)}body.pvp-fullscreen #idle-side-art{display:block}}
 </style>
 <link rel="preload" as="image" href="arena_loading.webp">
 
