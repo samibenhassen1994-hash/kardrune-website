@@ -34,7 +34,7 @@ export async function mount({mode}={}){
  if(params.get('embedded')==='1'){document.querySelector('header').hidden=true;$('back-game').hidden=true;}
  const pick=(key,fallback)=>Object.hasOwn(roster,params.get(key))?params.get(key):fallback;
  const teamMode=adventure||(onlineMode?prepare.team===true:realtimeMode&&params.get('format')!=='duel');
- const official=onlineMode&&teamMode;
+ const official=(onlineMode||adventure)&&teamMode;
  const teamSelection=adventure?(await import('./adventure-team.mjs')).adventureSelection(location.hash):teamMode&&!onlineMode?await (await import('./team-selection.mjs')).chooseTeam(roster):null;
  const alias=id=>({athena:'atena',hades:'ade'}[id]||id);
  const ordered=prepare?.team?(prepare.selfIndex===0?prepare.cards:[...prepare.cards.slice(3),...prepare.cards.slice(0,3)]):null;
@@ -301,8 +301,9 @@ export async function mount({mode}={}){
   // but get separate rigs and mixers. Parse sequentially to bound mobile heap.
   const downloads=new Map();
   if(official){optimizedManifest=await fetch('optimized/manifest.json?v=20261208c',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('Asset manifest unavailable');return r.json();});for(const [hero,row]of Object.entries(optimizedManifest.heroes))roster[hero][1]=row.url;}
-  if(online){
+  if(online||adventure){
    for(const hero of Object.values(ids)){
+    if(adventure&&hero==='goblin')continue;
     const url=roster[hero][1];
     if(downloads.has(url))continue;
     const pending=assetLoader?assetLoader.bytes(url):fetch(url,{signal:abort.signal}).then(response=>{
@@ -368,7 +369,7 @@ export async function mount({mode}={}){
   }
 
   if(!online)await Promise.all([cinematic?.preload('DivineJudgment'),sfx.preload()]);
-  if(realtimeMode){const {mountRealtime}=await import(teamMode?'./team-controller.mjs?v=20261208c':'./realtime-controller.mjs');realtime=await mountRealtime({online,adventure,teamSelection:onlineTeam||teamSelection,quality:()=>graphics?.quality,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
+  if(realtimeMode){const {mountRealtime}=await import(teamMode?(adventure?'./team-controller.mjs?v=adventure-speed-1':'./team-controller.mjs?v=20261208c'):'./realtime-controller.mjs');realtime=await mountRealtime({online,adventure,teamSelection:onlineTeam||teamSelection,quality:()=>graphics?.quality,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
   if(disposed)return;
   updateCompanions(0);resize();if(official&&renderer.compileAsync)await renderer.compileAsync(scene,camera);diagnostics?.loaded();$('loading').hidden=true;document.body.dataset.ready='true';
   if(online){
