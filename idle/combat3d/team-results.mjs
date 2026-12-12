@@ -6,6 +6,7 @@ export function showTeamResults({summary,scene,camera,stage,fighters,slots,heroe
  const panel=document.createElement('section');panel.className='team-results';
  const style=document.createElement('style');style.textContent=`
  .team-results{position:absolute;inset:0;pointer-events:none;color:#ffe4a0;font:13px Georgia;display:flex;flex-direction:column;justify-content:space-between;padding:10px;box-sizing:border-box}
+ .has-result-footer .team-results{padding-bottom:100px}.has-result-footer .team-stats{max-height:42%}
  .mvp-title{text-align:center;text-shadow:0 2px 6px #000;animation:mvp-enter .6s ease-out}.mvp-title b{display:block;font-size:30px;letter-spacing:5px}.mvp-title img{width:38px;height:38px;object-fit:cover;border:2px solid #e8bb5b;border-radius:50%;vertical-align:middle;margin-right:8px}
  .team-stats{pointer-events:auto;max-height:48%;overflow:auto;background:#0b1229dc;border:1px solid #d5ab59;border-radius:12px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
  .team-stats article{min-width:0;padding:5px;border:1px solid #436990;border-radius:6px}.team-stats article.enemy{border-color:#a44d57}.team-stats strong{display:block;margin-bottom:5px;overflow:hidden;text-overflow:ellipsis}.stat-row{display:flex;justify-content:space-between;gap:3px;font:11px system-ui}.team-stats meter{display:block;width:100%;height:4px;margin:2px 0 4px;accent-color:#e0bb69}
