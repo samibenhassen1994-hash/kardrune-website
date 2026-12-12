@@ -15,7 +15,9 @@ _flutter.loader.load({
   config: { hostElement: document.getElementById('idle-game-frame') },
   onEntrypointLoaded: async (initializer) => {
     try {
+      window.kardruneLoadingProgress?.(40);
       const runner = await initializer.initializeEngine({hostElement: document.getElementById('idle-game-frame')});
+      window.kardruneLoadingProgress?.(80);
       await runner.runApp();
     } catch (_) { window.kardruneLoadingError?.(); }
   }

@@ -16,6 +16,7 @@
   label.textContent = texts[0]; retry.textContent = texts[2];
   retry.addEventListener('click', () => location.reload());
   let finished = false;
+  window.kardruneLoadingProgress=n=>{document.getElementById('kr-load-progress').value=n;document.getElementById('kr-loading-percent').textContent=n+'%';};
   window.kardruneLoadingError = () => {
     if (finished) return;
     label.textContent = texts[1]; retry.hidden = false;
@@ -23,7 +24,7 @@
   const timeout = setTimeout(window.kardruneLoadingError, 20000);
   window.addEventListener('flutter-first-frame', () => {
     if (finished) return;
-    finished = true; clearTimeout(timeout);
+    window.kardruneLoadingProgress(100);finished = true; clearTimeout(timeout);
     root.style.opacity = '0'; root.style.pointerEvents = 'none';
     setTimeout(() => root.remove(), 220);
   }, {once:true});

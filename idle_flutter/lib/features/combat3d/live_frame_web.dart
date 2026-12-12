@@ -6,7 +6,7 @@ import 'package:web/web.dart' as web;
 
 Future<Map<String, dynamic>>? _assetManifest;
 Future<Map<String, dynamic>> _manifest() => _assetManifest ??= () async {
-  final url=Uri.parse(web.document.baseURI).resolve('combat3d/optimized/manifest.json?v=20261208c');
+  final url=Uri.parse(web.document.baseURI).resolve('combat3d/optimized/manifest.json?v=20261212a');
   final response=await web.window.fetch(url.toString().toJS).toDart;
   if(!response.ok)throw StateError('Asset manifest unavailable');
   return jsonDecode((await response.text().toDart).toDart) as Map<String,dynamic>;
@@ -39,12 +39,13 @@ class _Frame extends StatefulWidget {
  @override State<_Frame> createState()=>_FrameState();
 }
 
+int _activeArenaFrames=0;
 class _FrameState extends State<_Frame> {
  web.HTMLIFrameElement? frame;
  late final StreamSubscription<Map<String,dynamic>> subscription;
  late final web.EventListener listener;
  @override void initState(){
-  super.initState();
+  super.initState();_activeArenaFrames++;web.document.body?.classList.add('pvp-fullscreen');
   listener=((web.Event raw){
    final event=raw as web.MessageEvent;
    if(frame==null || event.origin!=web.window.location.origin || event.source!=frame!.contentWindow)return;
@@ -60,11 +61,11 @@ class _FrameState extends State<_Frame> {
   f.title='KardRune PvP 3D';
   f.setAttribute('allow','autoplay');
   f.style..width='100%'..height='100%'..border='0';
-  final base=Uri.parse(web.document.baseURI).resolve(widget.prepare['phase']=='initiative'?'combat3d/initiative.html':'combat3d/duel.html?mode=online&embedded=1&v=20261208c${Uri.base.queryParameters['pvpDiagnostics']=='1'?'&diagnostics=1':''}');
+  final base=Uri.parse(web.document.baseURI).resolve(widget.prepare['phase']=='initiative'?'combat3d/initiative.html?v=20261212a':'combat3d/duel.html?mode=online&embedded=1&v=20261212a${Uri.base.queryParameters['pvpDiagnostics']=='1'?'&diagnostics=1':''}');
   f.src='$base#${Uri.encodeComponent(jsonEncode(widget.prepare))}';
  });
  @override void dispose(){
-  web.window.removeEventListener('message',listener);subscription.cancel();frame?.src='about:blank';super.dispose();
+  web.window.removeEventListener('message',listener);subscription.cancel();frame?.src='about:blank';if(--_activeArenaFrames==0)web.document.body?.classList.remove('pvp-fullscreen');super.dispose();
  }
 }
 
