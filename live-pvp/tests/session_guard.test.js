@@ -19,11 +19,14 @@ test('same UID is rejected while first search or match remains active',async()=>
   globalThis.Response=class {constructor(body,options){this.body=body;Object.assign(this,options)}};
   const writes=[];
   const db={prepare:sql=>({first:async()=>null,bind:(...args)=>({run:async()=>{writes.push({sql,args})}})})};
-  const lobby=new PvpLobby({waitUntil:()=>{}},{DB:db});
+  const jobs=[];
+  const lobby=new PvpLobby({waitUntil:job=>jobs.push(job)},{DB:db});
   const deck=Array.from({length:9},(_,i)=>({id:`hero:${i}`,stage:1,attack:1,crit:0}));
   const join=(uid,protocol='1')=>lobby.fetch(new Request('https://lobby/connect',{headers:{Upgrade:'websocket','X-Player':uid,'X-Combat-Protocol':protocol,'X-Name':uid,'X-Deck':JSON.stringify(deck)}}));
   try{
+    assert.equal(lobby.heartbeat,null);
     const first=await join('a');
+    assert.ok(lobby.heartbeat);
     assert.equal(first.status,101);
     const duplicate=await join('a','2');
     assert.equal(duplicate.status,101);
@@ -47,6 +50,9 @@ test('same UID is rejected while first search or match remains active',async()=>
     assert.equal((await join('a')).status,101);
     assert.equal(lobby.waiting.uid,'a');
     assert.equal(lobby.sockets.get('a').match,null);
+    lobby.sockets.get('a').ws.close();
+    await Promise.all(jobs);
+    assert.equal(lobby.heartbeat,null);
   }finally{
     clearInterval(lobby.heartbeat);
     for(const match of lobby.matches.values())lobby.clearTimers(match);

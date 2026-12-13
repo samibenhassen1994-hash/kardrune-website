@@ -15,7 +15,9 @@ export function snapshot(g){
 export function input(s,msg){
  if(!s.ready||s.game.state!=='running')return;
  if(msg.type==='move'&&[msg.x,msg.z].every(v=>Number.isFinite(v)&&Math.abs(v)<=1)){
-  s.x=msg.x;s.z=msg.z;s.moved=Date.now();
+  if(msg.seq!==undefined&&(!Number.isSafeInteger(msg.seq)||msg.seq<1||msg.seq<=(s.received||0)))return;
+  s.received=msg.seq;
+  (s.commands??=[]).push({x:msg.x,z:msg.z,moved:Date.now(),ack:msg.seq||0});
  }else if(msg.type==='skill')s.game.useSkill();
  else if(msg.type==='open')interact(s.game);
 }
@@ -39,7 +41,14 @@ export function advanceRoom(room,active,now){
   if(!alive.length)break;
   const leader=alive[0].game;
   for(const s of alive){
-   if(now-s.moved<500)s.game.move(s.x,s.z,1/60);
+   const tickTime=now-world.carry*1000/60;
+   while(s.commands?.length&&s.commands[0].moved<=tickTime){
+    Object.assign(s,s.commands.shift());s.consumed=0;
+   }
+   if(tickTime-s.moved<1600){
+    s.game.move(s.x,s.z,1/60);
+    s.consumed++;
+   }
   }
   if(leader.tick%3===0){
    monstersTick(leader,alive.map(s=>s.game));
@@ -56,22 +65,38 @@ export function joinAdventure(room,request){
  const game=new Territory(map,card);
  const s={game,ws,x:0,z:0,window:Date.now(),count:0,seen:Date.now(),id:crypto.randomUUID(),hero:card.hero,name:decodeURIComponent(request.headers.get('X-Name')).slice(0,22)};
  sessions.set(uid,s);ws.accept();
- function end(){if(sessions.get(uid)===s)sessions.delete(uid);if(!sessions.size)room.territory=null;try{ws.close(1000,'end');}catch{}}
+ function end(){
+  if(sessions.get(uid)!==s)return;
+  sessions.delete(uid);
+  if(!sessions.size){
+   clearTimeout(room.exploreTimer);room.exploreTimer=null;room.territory=null;
+  }
+  try{ws.close(1000,'end');}catch{}
+ }
  ws.addEventListener('close',end);ws.addEventListener('error',end);
  ws.addEventListener('message',e=>{
+  if(sessions.get(uid)!==s)return;
   if(typeof e.data!=='string'||e.data.length>160)return end();
   try{
    const msg=JSON.parse(e.data);s.seen=Date.now();
    if(s.seen-s.window>=1000){s.count=0;s.window=s.seen;}
    if(++s.count>60)return end();
+   if(msg.type==='ping'&&Number.isFinite(msg.stamp)){
+    ws.send(JSON.stringify({type:'pong',stamp:msg.stamp}));return;
+   }
    if(msg.type==='ready'&&!s.ready){s.ready=true;s.last=s.seen;}
    else input(s,msg);
   }catch{end();}
  });
  s.end=end;
- if(!room.exploreTimer)room.exploreTimer=setInterval(()=>{
-  if(!sessions.size){clearInterval(room.exploreTimer);room.exploreTimer=null;return;}
+ if(!room.exploreTimer){
+  let due=Date.now()+50;
+  function tick(){
+  if(!sessions.size)return;
   const now=Date.now();
+  // Absolute deadlines avoid accumulating timer jitter. Never burst after stalls.
+  due=due+50<=now?now+50:due+50;
+  room.exploreTimer=setTimeout(tick,due-now);
   for(const a of sessions.values())if(!a.paying&&now-a.seen>20000)a.end();
   const active=[...sessions.values()].filter(s=>s.ready&&!s.paying);
   try{advanceRoom(room,active,now);}
@@ -94,10 +119,12 @@ export function joinAdventure(room,request){
      combat.push({id:b.id,skill:p.skill,action:p.action,hits});
      peers.push([b.id,b.hero,b.name,+p.x.toFixed(2),+p.z.toFixed(2)]);
     }
-    a.ws.send(JSON.stringify({...frames.get(a),peers,combat,focus:g.players.map(m=>m.focus===a.id?null:m.focus)}));
+    a.ws.send(JSON.stringify({...frames.get(a),ack:a.ack||0,consumedMs:(a.consumed||0)*1000/60,peers,combat,focus:g.players.map(m=>m.focus===a.id?null:m.focus)}));
     if(g.state!=='running')a.end();
    }catch{a.end();}
   }
- },100);
+  }
+  room.exploreTimer=setTimeout(tick,50);
+ }
  return new Response(null,{status:101,webSocket:client});
 }

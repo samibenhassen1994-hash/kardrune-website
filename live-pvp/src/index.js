@@ -50,7 +50,7 @@ export default {
    const card=deck.find(c=>c.id===url.searchParams.get('card'));
    if(!card)return new Response('Card unavailable',{status:403});
    card.hp=[0,240,340,430][card.stage];
-   return env.LOBBY.get(env.LOBBY.idFromName('adventure-v1')).fetch('https://lobby/adventure',{headers:{Upgrade:'websocket','X-Player':row.uid,'X-Name':encodeURIComponent(deckRow.display_name||card.hero),'X-Card':JSON.stringify(card)}});
+   return env.ADVENTURE.get(env.ADVENTURE.idFromName('adventure-v1')).fetch('https://lobby/adventure',{headers:{Upgrade:'websocket','X-Player':row.uid,'X-Name':encodeURIComponent(deckRow.display_name||card.hero),'X-Card':JSON.stringify(card)}});
   }
   const realtime=env.PVP_COMBAT3D_ENABLED==='true'&&url.searchParams.get('protocol')===String(ONLINE_PROTOCOL);
   const id=env.LOBBY.idFromName('friendly-global-v1');
@@ -58,15 +58,35 @@ export default {
   return env.LOBBY.get(id).fetch('https://lobby/connect',{headers:{Upgrade:'websocket','X-Combat-Protocol':realtime?String(ONLINE_PROTOCOL):'1','X-Resume-Match':url.searchParams.get('resume')||'','X-Player':row.uid,'X-Name':deckRow.display_name,'X-Avatar':avatar,'X-Deck':JSON.stringify(deck)}});
  }
 };
+// Separate Cloudflare namespace: no PvP journal, ranking or lobby heartbeat.
+export class AdventureRoom {
+ constructor(state,env){this.env=env;this.state=state;}
+ fetch(request){
+  if(this.env.ADVENTURE_LIVE!=='true'||request.headers.get('Upgrade')?.toLowerCase()!=='websocket')
+   return new Response('Unavailable',{status:403});
+  return joinAdventure(this,request);
+ }
+}
 export class PvpLobby {
  constructor(state,env){
   this.state=state;this.env=env;this.waiting=null;this.matches=new Map();this.sockets=new Map();this.finishedSessions=new Map();
   if(state.blockConcurrencyWhile&&state.storage?.list)state.blockConcurrencyWhile(()=>recoverMatches(this));
-  this.heartbeat=setInterval(()=>this.checkConnections(),5000);
+  this.heartbeat=null;
+ }
+ updateHeartbeat(){
+  const connected=[...this.sockets.values()].some(p=>!p.graceUntil&&p.ws?.readyState===1);
+  if(connected&&!this.heartbeat)this.heartbeat=setInterval(()=>this.checkConnections(),5000);
+  if(!connected&&this.heartbeat){clearInterval(this.heartbeat);this.heartbeat=null;}
+ }
+ release(player,code=1000){
+  if(this.sockets.get(player.uid)!==player)return;
+  this.sockets.delete(player.uid);
+  clearTimeout(player.graceTimer);clearTimeout(player.botTimer);
+  this.updateHeartbeat();
+  try{player.ws?.close(code,'Session ended');}catch{}
  }
  async fetch(request){
   if(request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return new Response('WebSocket required',{status:426});
-  if(new URL(request.url).pathname==='/adventure'&&this.env.ADVENTURE_LIVE==='true')return joinAdventure(this,request);
   const uid=request.headers.get('X-Player'),name=request.headers.get('X-Name'),avatar=request.headers.get('X-Avatar')||'player',deck=JSON.parse(request.headers.get('X-Deck')||'[]');
   if(!uid||deck.length!==9)return new Response('Invalid match participant',{status:400});
   // The Durable Object serializes requests to this lobby. Reject a second
@@ -89,7 +109,7 @@ export class PvpLobby {
   for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
   const player=returning?previous:{protocol:request.headers.get('X-Combat-Protocol')==='2'?2:1,uid,name,avatar,deck,ws:server,used:[],chosen:null,nextBlessing:null,match:null,lastSeen:Date.now()};
   clearTimeout(player.graceTimer);player.graceUntil=0;player.ws=server;player.lastSeen=Date.now();
-  this.sockets.set(uid,player);
+  this.sockets.set(uid,player);this.updateHeartbeat();
   server.addEventListener('message',event=>{
    if(this.sockets.get(uid)!==player||player.ws!==server)return;
    player.lastSeen=Date.now();
@@ -115,6 +135,7 @@ export class PvpLobby {
    saveMatch(this,player.match);
    const prepare=player.lastPrepare?{...player.lastPrepare,attempts:player.lastPrepare.phase==='initiative'?player.lastPrepare.attempts:[]}:null;
    for(const event of [player.lastHand,player.lastLock,prepare,player.lastRound])if(event)send(server,event);
+   if(player.match.combat&&!player.match.awaiting&&!player.match.combatTimer)this.runCombatClock(player.match);
    return new Response(null,{status:101,webSocket:client});
   }
   const waiting=this.waiting;this.waiting=null;
@@ -186,7 +207,7 @@ export class PvpLobby {
   for(const player of this.sockets.values()){
    if(player.graceUntil)continue;
    if(now-player.lastSeen>PONG_GRACE_MS){
-    this.drop(player);try{player.ws.close(4001,'Connection lost')}catch{}
+    this.drop(player);
    }else send(player.ws,{type:'ping'});
   }
  }
@@ -196,12 +217,16 @@ export class PvpLobby {
   if(!immediate && player.match?.protocol===2 && this.matches.has(player.match.id)){
    if(!player.graceUntil){
     player.graceUntil=Date.now()+30000;saveMatch(this,player.match);
+    this.updateHeartbeat();
+    if(player.match.players.every(p=>p.isBot||p.graceUntil)){
+     clearInterval(player.match.combatTimer);player.match.combatTimer=null;
+    }
+    try{player.ws?.close(4001,'Connection lost');}catch{}
     player.graceTimer=setTimeout(()=>this.drop(player,true),30000);
    }
    return;
   }
-  clearTimeout(player.graceTimer);this.sockets.delete(player.uid);
-  clearTimeout(player.botTimer);
+  this.release(player);
   if(this.waiting===player)this.waiting=null;
   const match=player.match;if(!match||!this.matches.has(match.id))return;
   this.finish(match,'opponent_disconnected',player.uid);
@@ -384,7 +409,10 @@ export class PvpLobby {
   saveMatch(this,match);this.runCombatClock(match);
  }
  runCombatClock(match){
-  this.tickCombat(match,Date.now());if(match.awaiting)return;match.combatTimer=setInterval(()=>this.tickCombat(match,Date.now()),100);
+  if(match.players.every(p=>p.isBot||p.graceUntil))return;
+  this.tickCombat(match,Date.now());
+  if(match.awaiting||!this.matches.has(match.id))return;
+  match.combatTimer=setInterval(()=>this.tickCombat(match,Date.now()),100);
  }
  tickCombat(match,now){
    if(!this.matches.has(match.id)||match.awaiting)return;
@@ -434,7 +462,7 @@ export class PvpLobby {
      ...(match.team&&match.combat?{combat:{...match.combat.snapshot(i),summary:match.combat.summary(),state:'finished',winner:winning===null?'draw':match.players.findIndex(q=>q.uid===winning)}}:{})};
     if(match.protocol===2)this.finishedSessions.set(p.uid,{matchId:match.id,until:Date.now()+30000,event});
     send(p.ws,event);
-    if(p.graceUntil){clearTimeout(p.graceTimer);this.sockets.delete(p.uid);}
+    this.release(p);
    });
    if(persisted)return removeMatch(this,match);
   });

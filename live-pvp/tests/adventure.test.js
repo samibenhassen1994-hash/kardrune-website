@@ -72,7 +72,17 @@ test('two simulated WebSocket clients see each other, not private IDs or loot',a
    const peers=s.ws.frame.peers;assert.equal(peers.length,1);assert.equal(peers[0].length,5);
    assert.ok(!JSON.stringify(peers).includes('private'));
   }
- }finally{clearInterval(room.exploreTimer);[globalThis.WebSocketPair,globalThis.Response]=saved;}
+  a.ws.dispatchEvent(new Event('close'));
+  assert.ok(room.exploreTimer);
+  b.ws.dispatchEvent(new Event('error'));
+  assert.equal(room.exploreTimer,null);
+  assert.equal(room.territory,null);
+  joinAdventure(room,{headers:new Headers({'X-Player':'private1','X-Card':JSON.stringify(card),'X-Name':'Hero'})});
+  assert.ok(room.exploreTimer);
+  room.explorers.get('private1').seen-=21000;
+  await new Promise(r=>setTimeout(r,110));
+  assert.equal(room.exploreTimer,null);
+ }finally{clearTimeout(room.exploreTimer);[globalThis.WebSocketPair,globalThis.Response]=saved;}
 });
 
 function setup(){

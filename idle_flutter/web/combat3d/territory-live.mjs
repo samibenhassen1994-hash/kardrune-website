@@ -1,3 +1,4 @@
+import {prediction,timeline} from './territory-net.mjs';
 import {territoryEffects} from './territory-fx.mjs?v=7';
 import * as T from './vendor/three.module.js';
 import {clone} from './vendor/SkeletonUtils.js';
@@ -53,18 +54,24 @@ export function crowd({loader,manifest,place,scene,runData,camera,ring,asset,id,
    }
    for(const [key,p] of peers)if(!keep.has(key)){remove(p);peers.delete(key);}
   },
+  interpolate(rows,t){
+   for(const [key,,,x,z] of rows){
+    const p=peers.get(key);if(!p)continue;
+    p.renderX=p.x+(x-p.x)*t;p.renderZ=p.z+(z-p.z)*t;
+   }
+  },
   draw(dt,time){
    for(const p of peers.values()){
     if(!p.obj)continue;
-    const pos=p.obj.position,dx=p.x-pos.x,dz=p.z-pos.z,k=1-Math.exp(-14*dt);
-    pos.x+=dx*k;pos.z+=dz*k;
+    const pos=p.obj.position,dx=(p.renderX??p.x)-pos.x,dz=(p.renderZ??p.z)-pos.z;
+    pos.x+=dx;pos.z+=dz;
     point.set(pos.x,2,pos.z).project(camera);
     p.obj.visible=p.mark.visible=Math.abs(point.x)<1.4&&Math.abs(point.y)<1.5&&point.z<1&&point.z> -1&&camera.position.distanceToSquared(pos)<26**2;
     p.tag.hidden=!p.obj.visible;
     p.fx?.draw(time);
     if(!p.obj.visible)continue;
     p.mark.position.set(pos.x,.07,pos.z);
-    const moving=p.running&&dx*dx+dz*dz>.0001;
+    const moving=dx*dx+dz*dz>.0000001;
     const a=p.attack,goal=actors[a?.target];
     if(a&&goal){
      p.obj.rotation.y=Math.atan2(goal.position.x-pos.x,goal.position.z-pos.z);
@@ -93,20 +100,36 @@ export function crowd({loader,manifest,place,scene,runData,camera,ring,asset,id,
   }
  };
 }
-export function connect(card,game,others){
+export function connect(card,game,others,stats){
  const url=new URL(card.live.url);
  if(url.protocol!=='wss:'||url.pathname!=='/adventure')throw Error('Adventure URL');
  url.searchParams.set('ticket',card.live.ticket);url.searchParams.set('card',card.id);
  const socket=new WebSocket(url);
- let last=-Infinity,frame,clock=0,ended=false,prevX,prevZ;
- const send=m=>{if(socket.readyState===1)socket.send(JSON.stringify(m));};
+ const local=prediction(game),remote=timeline();
+ let ended=false,received=false,lastPing=-Infinity;
+ const send=m=>{if(socket.readyState===1){socket.send(JSON.stringify(m));stats.sent();}};
  socket.onopen=()=>send({type:'ready'});
- socket.onclose=()=>{if(!ended)game.state='error';};
+ const stopHidden=()=>{
+  if(document.hidden&&!ended){
+   const stop=local.command(0,0,performance.now());
+   if(stop)send(stop);
+  }
+ };
+ document.addEventListener('visibilitychange',stopHidden);
+ socket.onclose=()=>{document.removeEventListener('visibilitychange',stopHidden);if(!ended)game.state='error';};
  addEventListener('pagehide',()=>socket.close(),{once:true});
  socket.onmessage=e=>{
+  stats.received();
   const data=JSON.parse(e.data);
+  const now=performance.now();
+  if(data.type==='pong'){stats.pong(now-data.stamp,now);return;}
   if(data.state==='error'){game.state='error';ended=true;return;}
-  frame=data;clock=0;
+  stats.packet(now);received=true;
+  if(data.state!=='running')ended=true;
+  local.reconcile(data,now);
+  remote.push(data);
+ };
+ function apply(data){
   Object.assign(game,{state:data.state,paid:data.paid,level:data.level,xp:data.xp,required:data.required,loot:data.loot,time:data.time,
    opening:data.opening===null?null:{start:data.opening}});
   game.events.push(...data.events);
@@ -118,23 +141,25 @@ export function connect(card,game,others){
    for(const hit of entry.hits)game.events.push({...hit,ally:true});
   }
   game.players.forEach((p,i)=>{p.focus=data.focus?.[i];});
-  ended=data.state!=='running';
- };
+ }
  return {
   command:type=>send({type}),
   step(dx,dz,dt,now){
-   if(!frame||ended)return;
-   const edge=!!(dx||dz)!==!!(prevX||prevZ);
-   if(edge||now-last>=95||((dx!==prevX||dz!==prevZ)&&now-last>45)){
-    send({type:'move',x:T.MathUtils.clamp(dx,-1,1),z:T.MathUtils.clamp(dz,-1,1)});
-    last=now;prevX=dx;prevZ=dz;
+   if(!received)return;
+   if(!ended){
+    if(now-lastPing>=5000){lastPing=now;send({type:'ping',stamp:performance.now()});}
+    const length=Math.max(1,Math.hypot(dx,dz));
+    const cmd=local.command(dx/length,dz/length,now);
+    if(cmd)send(cmd);
+    local.step(dx,dz,dt,now);
    }
-   clock=Math.min(.1,clock+dt);game.time=frame.time+clock;
-   frame.players.forEach(([x,z],i)=>{
-    const p=game.players[i],k=1-Math.exp(-(i?20:32)*dt);
-    if(Math.hypot(x-p.x,z-p.z)<.004){p.x=x;p.z=z;return;}
-    p.x+=(x-p.x)*k;p.z+=(z-p.z)*k;
-   });
+   const {a,b,t,time}=remote.sample(dt,apply);
+   game.time=time;
+   others.interpolate(b.peers||[],t);
+   for(let i=1;i<a.players.length;i++){
+    const [x,z]=a.players[i],[bx,bz]=b.players[i],p=game.players[i];
+    p.x=x+(bx-x)*t;p.z=z+(bz-z)*t;
+   }
   }
  };
 }

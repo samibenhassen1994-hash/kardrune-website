@@ -1,4 +1,5 @@
-import {crowd,connect} from './territory-live.mjs?v=7';
+import {diagnostics} from './territory-net.mjs';
+import {crowd,connect} from './territory-live.mjs?v=8';
 import {exitPoint} from './territory-session.mjs?v=7';
 import {clone} from './vendor/SkeletonUtils.js';
 import {nearby,interact} from './territory-session.mjs?v=7';
@@ -184,16 +185,9 @@ async function run(){
   projected.copy(obj.position);projected.y+=h;projected.project(camera);
   return [(1+projected.x)*innerWidth/2,(1-projected.y)*innerHeight/2];
  }
- let last=0,slow=0;
- const limit=renderer.getPixelRatio();
+ let last=0;
+ const stats=diagnostics($('network'));
  function frame(now){
-  if(last&&now-last<14){raf=requestAnimationFrame(frame);return;}
-  if(last&&now-last<120){
-   slow=Math.max(0,slow+(now-last>34?1:-1));
-   if(slow>=35&&renderer.getPixelRatio()>1){
-    renderer.setPixelRatio(Math.max(1,Math.min(limit,renderer.getPixelRatio()-.15)));slow=0;
-   }
-  }
   const dt=last?Math.min(.06,(now-last)/1000):0;last=now;
   const right=x+Number(keys.has('KeyA')||keys.has('ArrowLeft'))-Number(keys.has('KeyD')||keys.has('ArrowRight'));
   const forward=z+Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'));
@@ -289,6 +283,7 @@ async function run(){
   if(skill.textContent!==text)skill.textContent=text;
   others.draw(dt,game.time);fx?.draw(game.time);
   renderer.render(scene,camera);
+  stats.render(performance.now(),!!link);
   if(game.state!=='running'){
    $('result').hidden=false;
    $('result').textContent=game.state==='error'?words[4]:!hero.hp?words[2]:(game.paid?words[3]:words[1])+'\n'+balance;
@@ -296,7 +291,7 @@ async function run(){
   }
   raf=requestAnimationFrame(frame);
  }
- if(card.live?.ticket)link=connect(card,game,others);
+ if(card.live?.ticket)link=connect(card,game,others,stats);
  loading.set(95);frame(performance.now());await loading.finish();
 }
 run().catch(e=>{console.error(e);loading.error();});
