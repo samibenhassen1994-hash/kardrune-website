@@ -25,7 +25,15 @@ button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px s
 #dot{position:absolute;width:9px;height:9px;border-radius:50%;background:#009aff;border:2px solid white;box-shadow:0 0 4px black;transform:translate(-50%,-50%)}
 #dot:after{content:'';position:absolute;left:-2px;bottom:8px;border:5px solid transparent;border-bottom:7px solid white}
 #hp,#skill,#pad,#restart{z-index:1}
+
+#resetView{position:fixed;right:calc(18px + clamp(52px,14.5vw,70px));transform:translateX(50%);bottom:calc(36px + clamp(104px,29vw,140px));width:40px;height:40px;padding:8px;border-radius:50%;background:#102639b8;z-index:2}
+#cinema{position:fixed;top:21%;left:0;width:100%;height:min(19dvh,180px);overflow:hidden;pointer-events:none;opacity:0;display:grid;align-content:center;justify-items:start;padding-left:52%;color:#fff3ca;text-shadow:0 2px 6px #000;z-index:3;background:linear-gradient(100deg,#123650,#092645cb 70%,transparent)}
+#cinema img{position:absolute;height:100%;width:63%;object-fit:cover;object-position:25% center;mask-image:linear-gradient(90deg,black 55%,transparent)}
+#cinema strong,#cinema small{position:relative;font-family:Georgia,serif}
+#cinema strong{font-size:clamp(16px,4vw,36px)}
 </style><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
 <body><canvas></canvas><div id="hp"><div id="life"></div><span id="value"></span></div>
-<div id="portrait"></div><div id="map"><i id="dot"></i></div><div id="pad"><div id="stick"></div></div><button id="skill" disabled></button><button id="restart" hidden>↻</button>
-<script type="module" src="territory.mjs?v=2"></script></body></html>
+<div id="portrait"></div><div id="map"><i id="dot"></i></div><div id="cinema"><img alt=""><small></small><strong></strong></div>
+<button id="resetView" aria-label="Reset camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h5l2-3h6l2 3h5v14H2z"/><circle cx="12" cy="14" r="4"/></svg></button>
+<div id="pad"><div id="stick"></div></div><button id="skill" disabled></button><button id="restart" hidden>↻</button>
+<script type="module" src="territory.mjs?v=3"></script></body></html>

@@ -1,3 +1,4 @@
+import {territoryEffects} from './territory-fx.mjs';
 import * as T from './vendor/three.module.js';
 import {createOptimizedLoader} from './optimized-loader.mjs';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
@@ -50,7 +51,9 @@ function place(body,height){
  group.scale.setScalar(s);group.add(body);group.position.y=-box.min.y*s;
  const root=new T.Group();root.add(group);scene.add(root);return root;
 }
-let yaw=0,pitch=.94,orbit;
+const homePitch=.47;
+let yaw=0,pitch=homePitch,orbit;
+$('resetView').onclick=()=>{yaw=0;pitch=homePitch;orbit=null;};
 canvas.onpointerdown=e=>{
  if(orbit||e.button!==0)return;
  canvas.setPointerCapture(e.pointerId);orbit=e;
@@ -116,7 +119,10 @@ async function run(){
   const mark=ring(.47,0xff684e);mark.position.set(enemy.x,.06,enemy.z);markers.push(mark);
   const label=document.createElement('div');label.className='enemy';label.innerHTML='<b></b><span></span>';document.body.append(label);labels.push(label);
  }
- skill.style.backgroundImage='url('+registry.characters.find(c=>c.id===card.hero).cutin+')';
+ const champion=registry.characters.find(c=>c.id===card.hero);
+ const presentation=registry.skills.find(s=>s.id===card.skillId)?.presentation;
+ const fx=presentation?await territoryEffects(scene,camera,renderer,presentation,actors,champion,card).catch(console.error):null;
+ skill.style.backgroundImage='url('+champion.cutin+')';
  $('portrait').style.backgroundImage=skill.style.backgroundImage;
  skill.onclick=()=>game.useSkill();
  addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='Space'){e.preventDefault();if(!e.repeat)game.useSkill();}});
@@ -125,8 +131,16 @@ async function run(){
   projected.copy(obj.position);projected.y+=h;projected.project(camera);
   return [(1+projected.x)*innerWidth/2,(1-projected.y)*innerHeight/2];
  }
- let last=0;
+ let last=0,slow=0;
+ const limit=renderer.getPixelRatio();
  function frame(now){
+  if(last&&now-last<14){raf=requestAnimationFrame(frame);return;}
+  if(last&&now-last<120){
+   slow=Math.max(0,slow+(now-last>34?1:-1));
+   if(slow>=35&&renderer.getPixelRatio()>1){
+    renderer.setPixelRatio(Math.max(1,Math.min(limit,renderer.getPixelRatio()-.15)));slow=0;
+   }
+  }
   const dt=last?Math.min(.06,(now-last)/1000):0;last=now;
   const right=x+Number(keys.has('KeyA')||keys.has('ArrowLeft'))-Number(keys.has('KeyD')||keys.has('ArrowRight'));
   const forward=z+Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'));
@@ -144,6 +158,11 @@ async function run(){
   }
   play(!hero.hp?clips.Defeat||clips.Dead:hero.action?(hero.action.kind==='skill'?cast:attack):moving?runClip:idle,!hero.action&&hero.hp>0);
   mixer.update(dt);
+  if(hero.action){
+   const t=(game.time-hero.action.time)/(hero.action.impactAt-hero.action.time);
+   const shift=t<.55?-.14*t/.55:t<1?-.14+.53*(t-.55)/.45:.39*Math.max(0,1-(game.time-hero.action.impactAt)/.32);
+   root.position.x+=Math.sin(root.rotation.y)*shift;root.position.z+=Math.cos(root.rotation.y)*shift;
+  }
   const scale=Math.max(1,Math.min(1.7,.78/camera.aspect));
   const distance=8*scale,offset=distance*Math.cos(pitch);
   camera.position.set(hero.x-sin*offset,.6+distance*Math.sin(pitch),hero.z-cos*offset);
@@ -151,6 +170,7 @@ async function run(){
   const dot=$('dot');dot.style.left=(hero.x+30)/.6+'%';dot.style.top=(30-hero.z)/.6+'%';
   dot.style.transform='translate(-50%,-50%) rotate('+yaw+'rad)';
   for(const event of game.drain()){
+   fx?.event(event);
    if(event.type==='skill')skill.animate([{transform:'scale(1.12)'},{transform:'scale(1)'}],350);
    if(event.type==='damage'||event.type==='heal'){
     const [left,top]=project(actors[event.target],1.9);
@@ -162,12 +182,15 @@ async function run(){
   circle.material.color.setHex(target?0xff3345:0x278aff);
   for(let i=1;i<actors.length;i++){
    const q=game.players[i],obj=actors[i],label=labels[i];
-   obj.visible=markers[i].visible=q.hp>0;label.hidden=!q.hp;
-   if(!q.hp)continue;
+   const visible=q.hp>0&&camera.position.distanceToSquared(obj.position)<36**2;
+   if(visible!==obj.visible){
+    obj.visible=markers[i].visible=visible;label.hidden=!visible;
+   }
+   if(!visible)continue;
    obj.rotation.y=Math.atan2(hero.x-q.x,hero.z-q.z);
    motions[i]?.(q.action,game.time);
    const thrust=q.action?Math.sin(Math.PI*(game.time-q.action.time)/(q.action.endAt-q.action.time)):0;
-   obj.position.set(q.x+Math.sin(obj.rotation.y)*thrust*.28,i===4?.17*thrust:0,q.z+Math.cos(obj.rotation.y)*thrust*.28);
+   obj.position.set(q.x+Math.sin(obj.rotation.y)*thrust*.41,i===4?.17*thrust:0,q.z+Math.cos(obj.rotation.y)*thrust*.41);
    const [u,v]=project(obj,[0,1.4,1.1,2,1.55][i]);label.hidden=projected.z>1||projected.z< -1;label.style.transform='translate('+(u-31)+'px,'+v+'px)';
    if(label.dataset.life!==String(q.hp)){label.dataset.life=q.hp;label.lastChild.textContent=q.hp;label.firstChild.style.transform='scaleX('+q.hp/q.maxHp+')';}
   }
@@ -175,9 +198,11 @@ async function run(){
    $('value').dataset.life=hero.hp;$('value').textContent=hero.hp+' / '+hero.maxHp+' HP';$('life').style.transform='scaleX('+hero.hp/hero.maxHp+')';
   }
   const wait=Math.ceil(hero.cooldowns.skill-game.time);
-  skill.disabled=!target||!game.canQueue(0,'skill');
+  const disabled=!target||!game.canQueue(0,'skill');
+  if(skill.disabled!==disabled)skill.disabled=disabled;
   const text=hero.used.armed||hero.used.manualSkill?'✓':wait>0?wait+'s':card.skillName;
   if(skill.textContent!==text)skill.textContent=text;
+  fx?.draw(game.time);
   renderer.render(scene,camera);
   if(!hero.hp){$('restart').hidden=false;return;}
   raf=requestAnimationFrame(frame);
