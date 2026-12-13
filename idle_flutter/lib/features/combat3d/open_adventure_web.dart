@@ -1,40 +1,180 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:web/web.dart' as web;
+
 import '../../services/live_pvp_socket.dart';
 import 'adventure_draft.dart';
+import '../../game/catalog.dart';
+import '../../game/combat_rules.dart';
+import '../../game/skill_catalog.dart';
+import '../../localization/kr_localizations.dart';
+import '../../localization/skill_localizations.dart';
+import '../cards/card_stat_badges.dart';
+
 const bool adventureAvailable = true;
 void openAdventure(BuildContext context, List<PvpCard> cards) {
-  Navigator.of(context).push(MaterialPageRoute<void>(
-    builder: (menuContext) => Scaffold(
-      appBar: AppBar(title: const Text('Adventure')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        Card(child: ListTile(
-          leading: const Icon(Icons.pets, color: Colors.greenAccent),
-          title: const Text('LEVEL 1 · Goblin Lootrunner'),
-          subtitle: const Text('3 vs 3'),
-          trailing: const Icon(Icons.play_arrow),
-          onTap: () => Navigator.of(menuContext).push(MaterialPageRoute<void>(
-            builder: (_) => AdventureDraft(cards: cards, battle: (team) => _Adventure(team: team)),
-          )),
-        )),
-        for (final level in [2, 3])
-          Card(child: ListTile(
-            enabled: false,
-            leading: const Icon(Icons.lock_outline),
-            title: Text('LEVEL $level'),
-            subtitle: const Text('UPCOMING'),
-          )),
-      ]),
+  final lang = context.krLanguage.code;
+  final title =
+      const {
+        'it': 'Avventura · Scegli un campione',
+        'es': 'Aventura · Elige un campeón',
+        'de': 'Abenteuer · Held wählen',
+        'ja': '冒険 · 英雄を選択',
+        'ko': '모험 · 영웅 선택',
+        'zh': '冒险 · 选择英雄',
+      }[lang] ??
+      'Adventure · Choose a champion';
+  Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (menu) => Scaffold(
+        backgroundColor: const Color(0xff081425),
+        appBar: AppBar(
+          title: FittedBox(
+            child: Text(
+              title,
+              style: const TextStyle(color: Color(0xffffd990)),
+            ),
+          ),
+        ),
+        body: SafeArea(
+          child: GridView.count(
+            padding: const EdgeInsets.all(12),
+            crossAxisCount: 3,
+            childAspectRatio: .59,
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 6,
+            children: [
+              for (final card in cards)
+                Builder(
+                  builder: (_) {
+                    final h = KardRuneCatalog.heroes.firstWhere(
+                      (v) => v.id == card.hero,
+                    );
+                    final skill =
+                        SkillCatalog.byId(card.skillId)
+                            ?.localized(context)
+                            .name ??
+                        'Skill';
+                    return InkWell(
+                      onTap: () => Navigator.of(menu).push(
+                        MaterialPageRoute<void>(
+                          builder: (world) => Scaffold(
+                            backgroundColor: const Color(0xff0a1724),
+                            body: SafeArea(
+                              child: Column(
+                                children: [
+                                  SizedBox(
+                                    height: 40,
+                                    child: Row(
+                                      children: [
+                                        BackButton(
+                                          onPressed: () => Navigator.pop(world),
+                                        ),
+                                        Expanded(
+                                          child: Text(
+                                            card.hero.toUpperCase(),
+                                            style: const TextStyle(
+                                              color: Color(0xffffda8b),
+                                            ),
+                                          ),
+                                        ),
+                                        Text(
+                                          'ATK ${card.attack}    CRIT ${card.crit}%    ',
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            color: Colors.white,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: _Adventure(
+                                      team: [card],
+                                      skill: skill,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: FittedBox(
+                              child: SizedBox(
+                                width: 112,
+                                height: 148,
+                                child: CharacterCardArt(
+                                  asset: h.cardAsset(
+                                    h.stages[(card.stage - 1).clamp(
+                                      0,
+                                      h.stages.length - 1,
+                                    )],
+                                  ),
+                                  hp: CombatRules.hpForStage(card.stage),
+                                  attack: card.attack,
+                                  crit: card.crit,
+                                  skillId: card.skillId,
+                                  compact: true,
+                                  imageCacheWidth: 320,
+                                ),
+                              ),
+                            ),
+                          ),
+                          Text(
+                            card.hero.toUpperCase(),
+                            style: const TextStyle(
+                              color: Color(0xffffda8b),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            skill,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 11,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+            ],
+          ),
+        ),
+        bottomNavigationBar: SafeArea(
+          child: TextButton(
+            onPressed: () => Navigator.of(menu).push(
+              MaterialPageRoute<void>(
+                builder: (_) => AdventureDraft(
+                  cards: cards,
+                  battle: (team) => _Adventure(team: team),
+                ),
+              ),
+            ),
+            child: const Text('Goblin Lootrunner · 3 vs 3'),
+          ),
+        ),
+      ),
     ),
-  ));
+  );
 }
+
 class _Adventure extends StatefulWidget {
-  const _Adventure({required this.team});
+  const _Adventure({required this.team, this.skill});
+  final String? skill;
   final List<PvpCard> team;
   @override
   State<_Adventure> createState() => _AdventureState();
 }
+
 class _AdventureState extends State<_Adventure> {
   web.HTMLIFrameElement? _frame;
   @override
@@ -42,11 +182,41 @@ class _AdventureState extends State<_Adventure> {
     tagName: 'iframe',
     onElementCreated: (element) {
       final frame = _frame = element as web.HTMLIFrameElement;
-      frame.title = 'KardRune Adventure 3 vs 3';
-      final cards = widget.team.map((c) => {'id':c.id,'hero':c.hero,'stage':c.stage,'attack':c.attack,'crit':c.crit,'skillId':c.skillId}).toList();
-      final base = Uri.parse(web.document.baseURI).resolve('combat3d/adventure.html?mode=adventure&embedded=1&v=3');
+      frame.title = 'KardRune Adventure';
+      final cards = widget.team
+          .map(
+            (c) => {
+              'id': c.id,
+              'hero': c.hero,
+              'stage': c.stage,
+              'attack': c.attack,
+              'crit': c.crit,
+              'skillId': c.skillId,
+            },
+          )
+          .toList();
+      if (widget.skill != null) {
+        final url = Uri.parse(web.document.baseURI)
+            .resolve('combat3d/territory.html?v=1');
+        final data = {
+          ...cards.single,
+          'hp': CombatRules.hpForStage(widget.team.single.stage),
+          'skillName': widget.skill,
+        };
+        frame.src = '$url#${Uri.encodeComponent(jsonEncode(data))}';
+        frame.style
+          ..border = '0'
+          ..width = '100%'
+          ..height = '100%';
+        return;
+      }
+      final base = Uri.parse(web.document.baseURI)
+          .resolve('combat3d/adventure.html?mode=adventure&embedded=1&v=3');
       frame.src = '$base#${Uri.encodeComponent(jsonEncode(cards))}';
-      frame.style..border='0'..width='100%'..height='100%';
+      frame.style
+        ..border = '0'
+        ..width = '100%'
+        ..height = '100%';
     },
   );
   @override
