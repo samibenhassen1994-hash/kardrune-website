@@ -4,13 +4,13 @@
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}
 body{margin:0;overflow:hidden;background:#0a1922;color:#fff4d5;font:600 13px system-ui}
 canvas{display:block;width:100vw;height:100dvh}
-#hp{position:fixed;top:14px;left:14px;width:min(46%,210px);background:#071521df;border:1px solid #e8c477;border-radius:20px;text-align:center;overflow:hidden}
+#hp{position:fixed;top:24px;left:55px;width:min(46%,210px);background:#071521df;border:1px solid #e8c477;border-radius:20px;text-align:center;overflow:hidden}
 #life{position:absolute;inset:0;background:linear-gradient(#2c9b82,#14664e);transform-origin:left}
-#value{position:relative;display:block;padding:4px}
-#pad{position:fixed;bottom:26px;left:18px;width:clamp(104px,29vw,140px);aspect-ratio:1;border:2px solid #fff3cc77;background:#06142644;border-radius:50%;box-shadow:inset 0 0 20px #0005}
+#value{position:relative;display:block;padding:4px 0 4px 10px}
+#pad{position:fixed;bottom:26px;right:18px;width:clamp(104px,29vw,140px);aspect-ratio:1;border:2px solid #fff3cc77;background:#06142644;border-radius:50%;box-shadow:inset 0 0 20px #0005}
 #stick{position:absolute;inset:30%;border-radius:50%;background:#ffe5ad77;border:2px solid #fff5cdcc;box-shadow:0 3px 8px #0006}
 button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px solid #ffcf74}
-#skill{position:fixed;bottom:32px;right:22px;border-radius:50%;width:clamp(78px,21vw,100px);aspect-ratio:1;background-size:cover;background-position:25% center;box-shadow:0 0 18px #fbc14a88,inset 0 -35px 20px #001433df;display:flex;align-items:end;justify-content:center;padding:0 6px 12px;font-size:11px;text-shadow:0 1px 3px black;overflow-wrap:anywhere}
+#skill{position:fixed;bottom:32px;left:22px;border-radius:50%;width:clamp(78px,21vw,100px);aspect-ratio:1;background-size:cover;background-position:25% center;box-shadow:0 0 18px #fbc14a88,inset 0 -35px 20px #001433df;display:flex;align-items:end;justify-content:center;padding:0 6px 12px;font-size:11px;text-shadow:0 1px 3px black;overflow-wrap:anywhere}
 #skill:disabled{filter:saturate(.4);opacity:.72}
 .enemy,.damage{position:fixed;pointer-events:none;top:0;left:0;text-shadow:0 1px 4px #000}
 .enemy{background:#300e0de0;border-radius:8px;overflow:hidden;width:62px;text-align:center;font-size:10px}
@@ -18,7 +18,14 @@ button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px s
 .damage{font:bold 20px Georgia;animation:hit .7s ease-out forwards}
 @keyframes hit{to{translate:0 -36px;opacity:0}}
 #restart{position:fixed;left:50%;top:48%;transform:translate(-50%,-50%);padding:16px;border-radius:12px}
+
+#portrait,#map{position:fixed;z-index:2;pointer-events:none;border:2px solid #e8c477;box-shadow:0 2px 8px #0009}
+#portrait{left:10px;top:10px;width:54px;height:54px;border-radius:50%;background:#102032 center left 25%/cover}
+#map{right:10px;top:10px;width:clamp(86px,26vw,152px);aspect-ratio:1;border-radius:10px;background:url(kardrune-territorio-pianta.png) 8% 58.33%/186.21% auto;overflow:hidden}
+#dot{position:absolute;width:9px;height:9px;border-radius:50%;background:#009aff;border:2px solid white;box-shadow:0 0 4px black;transform:translate(-50%,-50%)}
+#dot:after{content:'';position:absolute;left:-2px;bottom:8px;border:5px solid transparent;border-bottom:7px solid white}
+#hp,#skill,#pad,#restart{z-index:1}
 </style><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
 <body><canvas></canvas><div id="hp"><div id="life"></div><span id="value"></span></div>
-<div id="pad"><div id="stick"></div></div><button id="skill" disabled></button><button id="restart" hidden>↻</button>
-<script type="module" src="territory.mjs"></script></body></html>
+<div id="portrait"></div><div id="map"><i id="dot"></i></div><div id="pad"><div id="stick"></div></div><button id="skill" disabled></button><button id="restart" hidden>↻</button>
+<script type="module" src="territory.mjs?v=2"></script></body></html>

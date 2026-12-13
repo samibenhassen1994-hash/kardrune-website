@@ -1,11 +1,11 @@
 import {RealtimeDuel} from './realtime-engine.mjs';
 import {LEVEL} from './adventure-engine.mjs';
 
-export const radius=3.6;
+export const radius=1.95;
 export class Territory extends RealtimeDuel {
  constructor(map,card){
   const goblin={hero:'goblin',skill:'C1',hp:LEVEL.hp,attack:LEVEL.attack,crit:LEVEL.crit};
-  super([{...card,skill:card.skillId},goblin],{officialTeam:true,cpu:false,autoInterval:4,autoDamage:1,initialCharge:0,seed:Math.floor(Math.random()*4294967296)});
+  super([{...card,skill:card.skillId},goblin],{officialTeam:true,cpu:false,autoInterval:1.55,autoDamage:1,initialCharge:0,seed:Math.floor(Math.random()*4294967296)});
   const [hero,enemy]=this.players;
   this.players=[hero,...map.enemySpawnCandidates.map(()=>structuredClone(enemy))];
   [map.playerSpawn,...map.enemySpawnCandidates].forEach(({position:[x,,z]},i)=>Object.assign(this.players[i],{x,z}));
@@ -62,7 +62,10 @@ export class Territory extends RealtimeDuel {
    if(!this.reachable(i||this.target(i))){p.queued=null;continue;}
    if(p.action)continue;
    if(p.queued&&this.available(i,'skill')){p.queued=null;this.input(i,'skill');}
-   else if(this.time>=p.nextAuto)this.begin(i,'auto');
+   else if(this.time>=p.nextAuto){
+    this.begin(i,'auto');
+    if(i)p.nextAuto=this.time+3;
+   }
   }
   if(!this.players[0].hp)this.state='finished';
  }
