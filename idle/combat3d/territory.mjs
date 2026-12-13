@@ -1,9 +1,11 @@
+import {clone} from './vendor/SkeletonUtils.js';
+import {nearby,interact} from './territory-session.mjs';
 import {territoryEffects} from './territory-fx.mjs';
 import * as T from './vendor/three.module.js';
 import {createOptimizedLoader} from './optimized-loader.mjs';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
-import {Territory,radius} from './territory-engine.mjs?v=2';
+import {Territory,radius} from './territory-engine.mjs?v=4';
 
 const $=id=>document.getElementById(id);
 const loading=createLoadingScreen();
@@ -85,13 +87,27 @@ function enemyMotion(model,clips){
 }
 async function run(){
  loading.set(8);
- const [map,manifest,registry,runData,strike]=await Promise.all(['kardrune-territorio.json','optimized/manifest.json','skill-registry.json','motions/motion_79ff04ba971e2027ae71.json','motions/motion_79ff71d728086adeca5d.json'].map(json));
- map.enemySpawnCandidates.push({position:[0,0,-16]});
+ const [map,manifest,registry,runData,strike]=await Promise.all(['kardrune-territorio-hq.json','optimized/manifest.json','skill-registry.json','motions/motion_79ff04ba971e2027ae71.json','motions/motion_79ff71d728086adeca5d.json'].map(json));
+ const profile=navigator.deviceMemory<=3||navigator.hardwareConcurrency<=2?2:matchMedia('(pointer:coarse)').matches?1:0;
+ map.asset=map.mapRendering.lods[profile].file;
  const game=new Territory(map,card),hero=game.players[0];
  loading.set(26);
- const [world,asset,wolf,slime,skeleton,foe]=await Promise.all([loader.load(map.asset),loader.load(manifest.heroes[id].url),loader.load('enemy_wolf_with_animation.glb'),loader.load('melma-runica-animata.glb'),loader.load('scheletro-guardiano-rig.glb'),loader.load('territory-goblin.glb')]);
+ const [world,asset,wolf,slime,skeleton,foe,...treasure]=await Promise.all([loader.load(map.asset),loader.load(manifest.heroes[id].url),loader.load('enemy_wolf_with_animation.glb'),loader.load('melma-runica-animata.glb'),loader.load('scheletro-guardiano-rig.glb'),loader.load('territory-raider.glb'),...map.chestAssets.map(a=>loader.load(a.file))]);
  loading.set(72);
  world.scene.traverse(o=>{if(o.isMesh){if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();o.material.side=T.DoubleSide;o.material.roughness=1;o.material.metalness=0;}});
+ // Cut a sight line only through scenery between camera and champion.
+ const focusDepth={value:8};
+ world.scene.traverse(o=>{
+  if(!o.isMesh||!['Bosco','Rovine','Rocce'].includes(o.name))return;
+  o.material=o.material.clone();
+  o.material.onBeforeCompile=shader=>{
+   shader.uniforms.focusDepth=focusDepth;
+   shader.fragmentShader='uniform float focusDepth;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+    #include <clipping_planes_fragment>
+    if(vViewPosition.z < focusDepth-1.0 && dot(vViewPosition.xy,vViewPosition.xy)<5.4) discard;
+   `);
+  };
+ });
  scene.add(world.scene);
  const body=asset.scene,root=place(body,map.referenceCharacterHeightM);
  const mixer=new T.AnimationMixer(body);
@@ -110,14 +126,37 @@ async function run(){
  const circle=ring(radius,0x278aff);
  const actors=[root],labels=[null],markers=[ring(.43,0x65edff)];
  const models=[wolf,slime,skeleton,foe];
- const motions=[null,enemyMotion(wolf.scene,[T.AnimationClip.findByName(wolf.animations,'wolf_jump_start'),T.AnimationClip.findByName(wolf.animations,'wolf_jump_end')]),
-  enemyMotion(slime.scene,[T.AnimationClip.findByName(slime.animations,'Attacco')]),
-  enemyMotion(skeleton.scene,[retargetMotion(strike,captureRestRig(skeleton.scene),'Strike').clip])];
- for(const [index,enemy] of game.players.slice(1).entries()){
-  const obj=place(models[index].scene,[1.15,.85,1.75,1.25][index]);
+ const boxes=game.chests.map(c=>{
+  const model=treasure[Number(c.gold)],body=clone(model.scene),obj=place(body,.82);
+  obj.rotation.y=Math.PI;obj.position.x=c.x;obj.position.z=c.z;
+  const mixer=new T.AnimationMixer(body);
+  const clip=mixer.clipAction(T.AnimationClip.findByName(model.animations,'Apri'));
+  clip.clampWhenFinished=true;clip.setLoop(T.LoopOnce,1);
+  return {mixer,clip};
+ });
+ const open=$('open'),xp=$('xp'),reward=$('reward');
+ open.onclick=()=>interact(game);
+ const lang=(navigator.language||'en').split('-')[0];
+ const names=({it:['Lupo','Melma','Scheletro','Goblin','Apri'],es:['Lobo','Limo','Esqueleto','Goblin','Abrir'],de:['Wolf','Schleim','Skelett','Goblin','Öffnen'],ja:['狼','スライム','骸骨','ゴブリン','開く'],ko:['늑대','슬라임','해골','고블린','열기'],zh:['狼','史莱姆','骷髅','哥布林','打开']})[lang]||['Wolf','Slime','Skeleton','Goblin','Open'];
+ const motions=[null],heights=[1.15,.85,1.75,1.25];
+ for(const enemy of game.players.slice(1)){
+  const index=enemy.type,model=models[index],body=clone(model.scene);
+  const clip=n=>T.AnimationClip.findByName(model.animations,n);
+  const rig=index===2?captureRestRig(body):null;
+  const strikes=index===0?[clip('wolf_jump_start'),clip('wolf_jump_end')]:index===1?[clip('Attacco')]:index===2?[retargetMotion(strike,rig,'Strike').clip]:[clip('Charged_Upward_Slash')];
+  const walk=index===0?clip('cat_walk'):index===2?retargetMotion(runData,rig,'Run').clip:index===3?clip('Running'):null;
+  const animate=enemyMotion(body,strikes),walker=new T.AnimationMixer(body),cycle=walk&&walker.clipAction(walk);
+  motions.push((q,dt)=>{
+   if(q.action)cycle?.stop();
+   animate(q.action,game.time);
+   if(!q.action&&cycle){
+    if(q.walking){cycle.play();walker.update(dt*(q.state==='patrol'?.46:1));}else cycle.stop();
+   }
+  });
+  const obj=place(body,heights[index]);
   obj.position.set(enemy.x,0,enemy.z);actors.push(obj);
   const mark=ring(.47,0xff684e);mark.position.set(enemy.x,.06,enemy.z);markers.push(mark);
-  const label=document.createElement('div');label.className='enemy';label.innerHTML='<b></b><span></span>';document.body.append(label);labels.push(label);
+  const label=document.createElement('div');label.className='enemy';label.innerHTML='<em></em><b></b><span></span>';document.body.append(label);labels.push(label);
  }
  const champion=registry.characters.find(c=>c.id===card.hero);
  const presentation=registry.skills.find(s=>s.id===card.skillId)?.presentation;
@@ -165,12 +204,18 @@ async function run(){
   }
   const scale=Math.max(1,Math.min(1.7,.78/camera.aspect));
   const distance=8*scale,offset=distance*Math.cos(pitch);
+  focusDepth.value=distance;
   camera.position.set(hero.x-sin*offset,.6+distance*Math.sin(pitch),hero.z-cos*offset);
   camera.lookAt(hero.x,.6,hero.z);camera.updateMatrixWorld();
   const dot=$('dot');dot.style.left=(hero.x+30)/.6+'%';dot.style.top=(30-hero.z)/.6+'%';
   dot.style.transform='translate(-50%,-50%) rotate('+yaw+'rad)';
   for(const event of game.drain()){
    fx?.event(event);
+   if(event.type==='chest')boxes[event.index].clip.play();
+   if(event.type==='xp'||event.type==='level'){
+    reward.textContent=event.type==='level'?'✦ LV '+game.level+' ✦':'+'+event.amount+' XP';
+    reward.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.72},{opacity:0}],1450);
+   }
    if(event.type==='skill')skill.animate([{transform:'scale(1.12)'},{transform:'scale(1)'}],350);
    if(event.type==='damage'||event.type==='heal'){
     const [left,top]=project(actors[event.target],1.9);
@@ -179,20 +224,40 @@ async function run(){
     document.body.append(el);setTimeout(()=>el.remove(),720);
    }
   }
+  for(const box of boxes)if(box.clip.isRunning())box.mixer.update(dt);
+  const chest=nearby(game);
+  open.hidden=!chest||!!target||!hero.hp;
+  if(!open.hidden){
+   const progress=game.opening?(game.time-game.opening.start)/2.5:0;
+   open.style.setProperty('--progress',progress*100+'%');
+   const prompt=game.opening?Math.max(0,2.5-progress*2.5).toFixed(1)+' s':names[4]+' · 2.5 s';
+   if(open.textContent!==prompt)open.textContent=prompt;
+  }
+  if(xp.dataset.val!==String(game.xp)+'/'+game.level){
+   xp.dataset.val=game.xp+'/'+game.level;
+   xp.firstChild.textContent='LV '+game.level+'   ·   '+game.xp+'/'+game.required+' XP';
+   xp.lastChild.style.width=100*game.xp/game.required+'%';
+  }
   circle.material.color.setHex(target?0xff3345:0x278aff);
   for(let i=1;i<actors.length;i++){
    const q=game.players[i],obj=actors[i],label=labels[i];
-   const visible=q.hp>0&&camera.position.distanceToSquared(obj.position)<36**2;
+   projected.set(q.x,1,q.z).project(camera);
+   const visible=q.hp>0&&projected.z<1&&projected.z> -1&&Math.abs(projected.x)<1.55&&Math.abs(projected.y)<1.6&&(camera.position.x-q.x)**2+(camera.position.z-q.z)**2<32**2;
    if(visible!==obj.visible){
     obj.visible=markers[i].visible=visible;label.hidden=!visible;
    }
    if(!visible)continue;
-   obj.rotation.y=Math.atan2(hero.x-q.x,hero.z-q.z);
-   motions[i]?.(q.action,game.time);
+   obj.rotation.y=q.action?Math.atan2(hero.x-q.x,hero.z-q.z):q.heading;
+   motions[i](q,dt);
    const thrust=q.action?Math.sin(Math.PI*(game.time-q.action.time)/(q.action.endAt-q.action.time)):0;
-   obj.position.set(q.x+Math.sin(obj.rotation.y)*thrust*.41,i===4?.17*thrust:0,q.z+Math.cos(obj.rotation.y)*thrust*.41);
-   const [u,v]=project(obj,[0,1.4,1.1,2,1.55][i]);label.hidden=projected.z>1||projected.z< -1;label.style.transform='translate('+(u-31)+'px,'+v+'px)';
-   if(label.dataset.life!==String(q.hp)){label.dataset.life=q.hp;label.lastChild.textContent=q.hp;label.firstChild.style.transform='scaleX('+q.hp/q.maxHp+')';}
+   obj.position.set(q.x+Math.sin(obj.rotation.y)*thrust*.41,q.type===1&&q.walking?.14*Math.abs(Math.sin(game.time*6)):0,q.z+Math.cos(obj.rotation.y)*thrust*.41);
+   const [u,v]=project(obj,heights[q.type]+.62);label.hidden=projected.z>1||projected.z< -1||v<80||v>innerHeight;label.style.transform='translate('+(u-40)+'px,'+v+'px)';
+   if(label.dataset.level!==String(game.level)){
+    label.dataset.level=game.level;
+    label.firstChild.textContent=names[q.type]+' · '+q.level;
+    label.firstChild.style.color=q.level<=game.level?'#77ff99':q.level===game.level+1?'#ffe367':'#ff7165';
+   }
+   if(label.dataset.life!==String(q.hp)){label.dataset.life=q.hp;label.lastChild.textContent=q.hp;label.children[1].style.transform='scaleX('+q.hp/q.maxHp+')';}
   }
   if($('value').dataset.life!==String(hero.hp)){
    $('value').dataset.life=hero.hp;$('value').textContent=hero.hp+' / '+hero.maxHp+' HP';$('life').style.transform='scaleX('+hero.hp/hero.maxHp+')';

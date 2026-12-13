@@ -31,9 +31,18 @@ button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px s
 #cinema img{position:absolute;height:100%;width:63%;object-fit:cover;object-position:25% center;mask-image:linear-gradient(90deg,black 55%,transparent)}
 #cinema strong,#cinema small{position:relative;font-family:Georgia,serif}
 #cinema strong{font-size:clamp(16px,4vw,36px)}
+
+.enemy{width:80px;background:none;overflow:visible;filter:drop-shadow(0 1px 2px #111)}
+.enemy b{top:auto;height:5px;border-radius:4px;background:linear-gradient(90deg,#af2832,#ff7663)}
+.enemy span{display:block;color:white;padding-bottom:6px;font-size:9px}
+.enemy em{display:block;font:800 12px system-ui;text-shadow:0 1px 3px black,0 0 3px #000}
+#xp{position:fixed;top:56px;left:64px;width:min(42%,190px);padding:3px 8px 6px;background:#102234d9;border-radius:7px;color:#ffdc88;font-size:11px;overflow:hidden;pointer-events:none}
+#xp i{position:absolute;bottom:0;left:0;height:3px;background:#ffca54}
+#open{position:fixed;bottom:24%;left:50%;transform:translateX(-50%);border-radius:24px;padding:12px 22px;background:linear-gradient(90deg,#935717 var(--progress,0%),#102234ef 0);box-shadow:0 0 18px #ffa94d55;white-space:nowrap}
+#reward{position:fixed;top:33%;width:100%;text-align:center;pointer-events:none;color:#fff4ab;text-shadow:0 2px 6px #542e01;font:bold 21px Georgia;opacity:0}
 </style><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
 <body><canvas></canvas><div id="hp"><div id="life"></div><span id="value"></span></div>
 <div id="portrait"></div><div id="map"><i id="dot"></i></div><div id="cinema"><img alt=""><small></small><strong></strong></div>
 <button id="resetView" aria-label="Reset camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h5l2-3h6l2 3h5v14H2z"/><circle cx="12" cy="14" r="4"/></svg></button>
-<div id="pad"><div id="stick"></div></div><button id="skill" disabled></button><button id="restart" hidden>↻</button>
-<script type="module" src="territory.mjs?v=3"></script></body></html>
+<div id="xp"><span></span><i></i></div><button hidden id="open"></button><div id="reward"></div><div id="pad"><div id="stick"></div></div><button id="skill" disabled></button><button id="restart" hidden>↻</button>
+<script type="module" src="territory.mjs?v=4"></script></body></html>

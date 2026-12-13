@@ -1,0 +1,1232 @@
+{
+  "version": 2,
+  "asset": "kardrune-territorio-lod0.glb",
+  "coordinateSystem": {
+    "units": "m",
+    "up": "+Y",
+    "north": "+Z",
+    "origin": "map center at floor"
+  },
+  "bounds": {
+    "min": [
+      -30,
+      0,
+      -30
+    ],
+    "max": [
+      30,
+      7.5,
+      30
+    ]
+  },
+  "referenceCharacterHeightM": 1.7,
+  "mainPathWidthM": 3.25,
+  "ground": {
+    "type": "box",
+    "kind": "ground",
+    "center": [
+      0,
+      -0.15,
+      0
+    ],
+    "size": [
+      60,
+      0.3,
+      60
+    ]
+  },
+  "collisionBoxes": [
+    {
+      "id": "muro_01",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -8.5,
+        0.9,
+        12.0
+      ],
+      "size": [
+        7.06,
+        1.8,
+        2.06
+      ]
+    },
+    {
+      "id": "muro_02",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -12.0,
+        0.71,
+        8.5
+      ],
+      "size": [
+        2.06,
+        1.42,
+        5.06
+      ]
+    },
+    {
+      "id": "muro_03",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        9.5,
+        1.0,
+        14.0
+      ],
+      "size": [
+        7.06,
+        2.0,
+        2.06
+      ]
+    },
+    {
+      "id": "muro_04",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        13.0,
+        0.78,
+        10.5
+      ],
+      "size": [
+        2.06,
+        1.56,
+        5.06
+      ]
+    },
+    {
+      "id": "muro_05",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -19.5,
+        0.615,
+        -10.0
+      ],
+      "size": [
+        3.06,
+        1.23,
+        2.06
+      ]
+    },
+    {
+      "id": "muro_06",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        20.5,
+        0.65,
+        -9.0
+      ],
+      "size": [
+        3.06,
+        1.3,
+        2.06
+      ]
+    },
+    {
+      "id": "muro_07",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -8.5,
+        0.615,
+        -5.0
+      ],
+      "size": [
+        3.06,
+        1.23,
+        2.06
+      ]
+    },
+    {
+      "id": "muro_08",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        7.5,
+        0.67,
+        -10.0
+      ],
+      "size": [
+        3.06,
+        1.34,
+        2.06
+      ]
+    },
+    {
+      "id": "muro_09",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        3.5,
+        0.605,
+        5.0
+      ],
+      "size": [
+        3.06,
+        1.21,
+        2.06
+      ]
+    },
+    {
+      "id": "pilastro_ingresso_27.32",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -2.68,
+        1.6,
+        -26.9
+      ],
+      "size": [
+        1.59,
+        3.2,
+        1.67
+      ]
+    },
+    {
+      "id": "pilastro_ingresso_32.68",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        2.68,
+        1.6,
+        -26.9
+      ],
+      "size": [
+        1.59,
+        3.2,
+        1.67
+      ]
+    },
+    {
+      "id": "roccia_00",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        15.2212,
+        0.1956,
+        -26.7577
+      ],
+      "size": [
+        0.973,
+        0.391,
+        0.973
+      ]
+    },
+    {
+      "id": "roccia_01",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -17.2799,
+        0.2653,
+        16.7304
+      ],
+      "size": [
+        1.134,
+        0.531,
+        1.134
+      ]
+    },
+    {
+      "id": "roccia_12",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        14.1962,
+        0.2355,
+        -9.1494
+      ],
+      "size": [
+        1.211,
+        0.471,
+        1.211
+      ]
+    },
+    {
+      "id": "roccia_26",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        17.2805,
+        0.4611,
+        -18.2299
+      ],
+      "size": [
+        1.295,
+        0.922,
+        1.295
+      ]
+    },
+    {
+      "id": "roccia_32",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        20.8032,
+        0.3082,
+        -13.3359
+      ],
+      "size": [
+        0.975,
+        0.616,
+        0.975
+      ]
+    },
+    {
+      "id": "roccia_34",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -12.4921,
+        0.3261,
+        -25.3409
+      ],
+      "size": [
+        1.148,
+        0.652,
+        1.148
+      ]
+    },
+    {
+      "id": "roccia_35",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -12.9585,
+        0.2363,
+        4.4463
+      ],
+      "size": [
+        0.873,
+        0.473,
+        0.873
+      ]
+    },
+    {
+      "id": "roccia_36",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        1.3204,
+        0.345,
+        27.4095
+      ],
+      "size": [
+        0.961,
+        0.69,
+        0.961
+      ]
+    },
+    {
+      "id": "roccia_38",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -11.3226,
+        0.2958,
+        28.1575
+      ],
+      "size": [
+        0.832,
+        0.592,
+        0.832
+      ]
+    },
+    {
+      "id": "roccia_40",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        24.2162,
+        0.2973,
+        21.4729
+      ],
+      "size": [
+        1.036,
+        0.595,
+        1.036
+      ]
+    },
+    {
+      "id": "roccia_43",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -23.724,
+        0.312,
+        -1.5969
+      ],
+      "size": [
+        1.089,
+        0.624,
+        1.089
+      ]
+    },
+    {
+      "id": "tronco_00",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        23.6894,
+        1.2942,
+        10.5782
+      ],
+      "size": [
+        0.387,
+        2.588,
+        0.387
+      ]
+    },
+    {
+      "id": "tronco_01",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        23.0562,
+        1.439,
+        0.4445
+      ],
+      "size": [
+        0.5,
+        2.878,
+        0.5
+      ]
+    },
+    {
+      "id": "tronco_02",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -23.5405,
+        1.7014,
+        8.9153
+      ],
+      "size": [
+        0.322,
+        3.403,
+        0.322
+      ]
+    },
+    {
+      "id": "tronco_03",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -25.859,
+        1.487,
+        6.3146
+      ],
+      "size": [
+        0.479,
+        2.974,
+        0.479
+      ]
+    },
+    {
+      "id": "tronco_04",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -24.3056,
+        2.1547,
+        -17.2155
+      ],
+      "size": [
+        0.435,
+        4.309,
+        0.435
+      ]
+    },
+    {
+      "id": "tronco_05",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        26.0919,
+        1.3479,
+        0.4286
+      ],
+      "size": [
+        0.403,
+        2.696,
+        0.403
+      ]
+    },
+    {
+      "id": "tronco_06",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -27.3319,
+        1.3012,
+        -15.9072
+      ],
+      "size": [
+        0.334,
+        2.602,
+        0.334
+      ]
+    },
+    {
+      "id": "tronco_07",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        8.4773,
+        1.8404,
+        -24.0484
+      ],
+      "size": [
+        0.36,
+        3.681,
+        0.36
+      ]
+    },
+    {
+      "id": "tronco_08",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        26.0116,
+        1.5691,
+        6.1583
+      ],
+      "size": [
+        0.434,
+        3.138,
+        0.434
+      ]
+    },
+    {
+      "id": "tronco_09",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -20.1004,
+        2.0104,
+        24.6223
+      ],
+      "size": [
+        0.454,
+        4.021,
+        0.454
+      ]
+    },
+    {
+      "id": "tronco_10",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        23.2661,
+        1.3417,
+        -3.9862
+      ],
+      "size": [
+        0.488,
+        2.683,
+        0.488
+      ]
+    },
+    {
+      "id": "tronco_11",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        21.0837,
+        1.4814,
+        20.1197
+      ],
+      "size": [
+        0.335,
+        2.963,
+        0.335
+      ]
+    },
+    {
+      "id": "tronco_12",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -26.8536,
+        1.2691,
+        -4.5607
+      ],
+      "size": [
+        0.433,
+        2.538,
+        0.433
+      ]
+    },
+    {
+      "id": "tronco_13",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -24.5534,
+        1.8875,
+        27.5274
+      ],
+      "size": [
+        0.489,
+        3.775,
+        0.489
+      ]
+    },
+    {
+      "id": "tronco_14",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        2.8181,
+        1.9279,
+        22.9917
+      ],
+      "size": [
+        0.431,
+        3.856,
+        0.431
+      ]
+    },
+    {
+      "id": "tronco_15",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -17.1462,
+        1.269,
+        -27.033
+      ],
+      "size": [
+        0.395,
+        2.538,
+        0.395
+      ]
+    },
+    {
+      "id": "tronco_16",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        24.9499,
+        2.0686,
+        14.8069
+      ],
+      "size": [
+        0.391,
+        4.137,
+        0.391
+      ]
+    },
+    {
+      "id": "tronco_17",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -23.0763,
+        1.461,
+        22.8425
+      ],
+      "size": [
+        0.438,
+        2.922,
+        0.438
+      ]
+    },
+    {
+      "id": "tronco_18",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        20.1307,
+        2.0734,
+        -26.1188
+      ],
+      "size": [
+        0.418,
+        4.147,
+        0.418
+      ]
+    },
+    {
+      "id": "tronco_19",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        25.892,
+        1.9891,
+        24.9105
+      ],
+      "size": [
+        0.438,
+        3.978,
+        0.438
+      ]
+    },
+    {
+      "id": "tronco_20",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -23.4411,
+        1.3424,
+        -22.6091
+      ],
+      "size": [
+        0.324,
+        2.685,
+        0.324
+      ]
+    },
+    {
+      "id": "tronco_21",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        26.9736,
+        1.5054,
+        -16.6451
+      ],
+      "size": [
+        0.354,
+        3.011,
+        0.354
+      ]
+    },
+    {
+      "id": "tronco_22",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -2.9609,
+        1.5347,
+        26.2036
+      ],
+      "size": [
+        0.332,
+        3.069,
+        0.332
+      ]
+    },
+    {
+      "id": "tronco_23",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -23.8427,
+        1.373,
+        17.0802
+      ],
+      "size": [
+        0.376,
+        2.746,
+        0.376
+      ]
+    },
+    {
+      "id": "tronco_24",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -26.2325,
+        1.5862,
+        24.0853
+      ],
+      "size": [
+        0.4,
+        3.172,
+        0.4
+      ]
+    },
+    {
+      "id": "tronco_25",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        16.5506,
+        1.4967,
+        -26.1224
+      ],
+      "size": [
+        0.453,
+        2.993,
+        0.453
+      ]
+    },
+    {
+      "id": "tronco_26",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        24.8825,
+        1.6613,
+        -26.3132
+      ],
+      "size": [
+        0.324,
+        3.323,
+        0.324
+      ]
+    },
+    {
+      "id": "tronco_27",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -27.491,
+        1.2734,
+        -23.2523
+      ],
+      "size": [
+        0.459,
+        2.547,
+        0.459
+      ]
+    },
+    {
+      "id": "tronco_28",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -25.9415,
+        2.1523,
+        -11.7943
+      ],
+      "size": [
+        0.428,
+        4.305,
+        0.428
+      ]
+    },
+    {
+      "id": "tronco_29",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -6.957,
+        1.5336,
+        24.9295
+      ],
+      "size": [
+        0.396,
+        3.067,
+        0.396
+      ]
+    },
+    {
+      "id": "tronco_30",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        18.5582,
+        1.4828,
+        -23.2508
+      ],
+      "size": [
+        0.373,
+        2.966,
+        0.373
+      ]
+    },
+    {
+      "id": "tronco_31",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -9.7232,
+        2.1288,
+        -27.8997
+      ],
+      "size": [
+        0.341,
+        4.258,
+        0.341
+      ]
+    },
+    {
+      "id": "tronco_32",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -12.6952,
+        1.5378,
+        25.6748
+      ],
+      "size": [
+        0.398,
+        3.076,
+        0.398
+      ]
+    },
+    {
+      "id": "tronco_33",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        20.6067,
+        1.9937,
+        27.2995
+      ],
+      "size": [
+        0.447,
+        3.987,
+        0.447
+      ]
+    },
+    {
+      "id": "tronco_34",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -1.0456,
+        1.9078,
+        23.6513
+      ],
+      "size": [
+        0.383,
+        3.816,
+        0.383
+      ]
+    },
+    {
+      "id": "tronco_35",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -24.3439,
+        1.8871,
+        -7.7292
+      ],
+      "size": [
+        0.394,
+        3.774,
+        0.394
+      ]
+    },
+    {
+      "id": "tronco_36",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -23.0,
+        1.9179,
+        13.0354
+      ],
+      "size": [
+        0.402,
+        3.836,
+        0.402
+      ]
+    },
+    {
+      "id": "tronco_37",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -28.0997,
+        1.5812,
+        9.5942
+      ],
+      "size": [
+        0.422,
+        3.162,
+        0.422
+      ]
+    },
+    {
+      "id": "tronco_38",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        27.7479,
+        2.1756,
+        8.9789
+      ],
+      "size": [
+        0.408,
+        4.351,
+        0.408
+      ]
+    },
+    {
+      "id": "tronco_39",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        24.4206,
+        1.6028,
+        19.5379
+      ],
+      "size": [
+        0.433,
+        3.206,
+        0.433
+      ]
+    },
+    {
+      "id": "tronco_40",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        5.9705,
+        1.7334,
+        22.9678
+      ],
+      "size": [
+        0.468,
+        3.467,
+        0.468
+      ]
+    },
+    {
+      "id": "tronco_41",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        25.7798,
+        1.4587,
+        -8.6194
+      ],
+      "size": [
+        0.321,
+        2.917,
+        0.321
+      ]
+    },
+    {
+      "id": "tronco_42",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        -12.7444,
+        1.7669,
+        -25.0742
+      ],
+      "size": [
+        0.373,
+        3.534,
+        0.373
+      ]
+    },
+    {
+      "id": "tronco_43",
+      "type": "box",
+      "kind": "obstacle",
+      "center": [
+        12.3397,
+        1.6435,
+        22.8263
+      ],
+      "size": [
+        0.412,
+        3.287,
+        0.412
+      ]
+    },
+    {
+      "id": "limite_1",
+      "type": "box",
+      "kind": "boundary",
+      "center": [
+        -29.77,
+        1.7,
+        0
+      ],
+      "size": [
+        0.46,
+        3.4,
+        60
+      ]
+    },
+    {
+      "id": "limite_2",
+      "type": "box",
+      "kind": "boundary",
+      "center": [
+        29.77,
+        1.7,
+        0
+      ],
+      "size": [
+        0.46,
+        3.4,
+        60
+      ]
+    },
+    {
+      "id": "limite_3",
+      "type": "box",
+      "kind": "boundary",
+      "center": [
+        0,
+        1.7,
+        29.77
+      ],
+      "size": [
+        60,
+        3.4,
+        0.46
+      ]
+    },
+    {
+      "id": "limite_4",
+      "type": "box",
+      "kind": "boundary",
+      "center": [
+        0,
+        1.7,
+        -29.77
+      ],
+      "size": [
+        60,
+        3.4,
+        0.46
+      ]
+    }
+  ],
+  "playerSpawn": {
+    "id": "ingresso",
+    "position": [
+      0,
+      0,
+      -25
+    ],
+    "forward": [
+      0,
+      0,
+      1
+    ]
+  },
+  "enemySpawnCandidates": [
+    {
+      "id": "nemico_01",
+      "position": [
+        -4,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "nemico_02",
+      "position": [
+        4,
+        0,
+        -6
+      ]
+    },
+    {
+      "id": "nemico_03",
+      "position": [
+        2,
+        0,
+        1
+      ]
+    }
+  ],
+  "chestSpawnCandidates": [
+    {
+      "id": "forziere_01",
+      "position": [
+        -19,
+        0,
+        -5
+      ]
+    },
+    {
+      "id": "forziere_02",
+      "position": [
+        -10,
+        0,
+        9.6
+      ]
+    },
+    {
+      "id": "forziere_03",
+      "position": [
+        0,
+        0,
+        17
+      ]
+    },
+    {
+      "id": "forziere_04",
+      "position": [
+        15.3,
+        0,
+        9.8
+      ]
+    },
+    {
+      "id": "forziere_05",
+      "position": [
+        17,
+        0,
+        -10
+      ]
+    },
+    {
+      "id": "forziere_06",
+      "position": [
+        3,
+        0,
+        -17
+      ]
+    }
+  ],
+  "chestSpawnPolicy": {
+    "countPerMatchSuggested": 2,
+    "allowDuplicatePositions": false,
+    "integration": "Select unique chestSpawnCandidates without replacement. Instance chests separately; each chest needs its own AnimationMixer. Play Apri once, with clampWhenFinished=true."
+  },
+  "integrationNotes": [
+    "Load the GLB at scale 1 and origin (0,0,0). Coordinates in this JSON are in the same world space.",
+    "Use the simplified ground and boxes for collision instead of a triangle collider on the art mesh. Boundary boxes are invisible.",
+    "Chest, loot, combat and random selection are controlled by KardRune; this package provides positions, not game logic."
+  ],
+  "mapRendering": {
+    "layout": "Load exactly one of these full-map LODs at scale 1 and origin (0,0,0). Use the same colliders for all LODs. Start with one profile; do not render all three simultaneously.",
+    "requiredLoaders": {
+      "mesh": "GLTFLoader.setMeshoptDecoder(MeshoptDecoder)",
+      "texture": "GLTFLoader.setKTX2Loader(KTX2Loader.setTranscoderPath(localBasisDirectory).detectSupport(renderer))"
+    },
+    "shadowing": "Static tree and ruin shadowing is baked into the ground base color; avoid double static shadows in runtime. Characters can have dynamic shadows if the device profile allows.",
+    "lods": [
+      {
+        "level": 0,
+        "profile": "alta",
+        "file": "kardrune-territorio-lod0.glb",
+        "triangles": 50138,
+        "bytes": 3180560
+      },
+      {
+        "level": 1,
+        "profile": "bilanciata",
+        "file": "kardrune-territorio-lod1.glb",
+        "triangles": 35172,
+        "bytes": 2532516
+      },
+      {
+        "level": 2,
+        "profile": "leggera",
+        "file": "kardrune-territorio-lod2.glb",
+        "triangles": 11446,
+        "bytes": 1468284
+      }
+    ]
+  },
+  "chestAssets": [
+    {
+      "type": "base",
+      "file": "forzieri/chest-base.glb",
+      "openClip": "Apri"
+    },
+    {
+      "type": "oro",
+      "file": "forzieri/chest-oro.glb",
+      "openClip": "Apri"
+    }
+  ]
+}
