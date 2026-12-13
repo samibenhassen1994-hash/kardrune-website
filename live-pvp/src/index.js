@@ -26,7 +26,9 @@ export default {
   if(!adventure&&env.PVP_TEAM3_ENABLED==='true'&&env.PVP_TEAM_REVISION==='2'&&url.searchParams.get('rules')!=='2')return new Response('Update Idle KardRune for the sapphire initiative',{status:409});
   const ticket=url.searchParams.get('ticket');
   if(!ticket||!/^[0-9a-f-]{36}$/i.test(ticket))return new Response('Invalid ticket',{status:401});
-  const row=await env.DB.prepare(adventure?'SELECT uid FROM adventure_tickets WHERE ticket=? AND expires_at>?':'SELECT uid FROM pvp_live_tickets WHERE ticket=? AND expires_at>?').bind(ticket,Date.now()).first();
+  const row=await env.DB.prepare(adventure?`SELECT t.uid,(SELECT count(*) FROM adventure_extractions e
+    WHERE e.uid=t.uid AND e.created_at>=?2-(?2%86400000)) AS daily
+    FROM adventure_tickets t WHERE ticket=?1 AND expires_at>?2`:'SELECT uid FROM pvp_live_tickets WHERE ticket=? AND expires_at>?').bind(ticket,Date.now()).first();
   if(!row)return new Response('Ticket expired',{status:401});
   const result=await env.DB.prepare(adventure?'DELETE FROM adventure_tickets WHERE uid=? AND ticket=? AND expires_at>?':'DELETE FROM pvp_live_tickets WHERE uid=? AND ticket=? AND expires_at>?').bind(row.uid,ticket,Date.now()).run();
   if(result.meta?.changes!==1)return new Response('Ticket already used',{status:401});
@@ -50,6 +52,7 @@ export default {
    const card=deck.find(c=>c.id===url.searchParams.get('card'));
    if(!card)return new Response('Card unavailable',{status:403});
    card.hp=[0,240,340,430][card.stage];
+   card.daily=Number(row.daily)||0;
    return env.ADVENTURE.get(env.ADVENTURE.idFromName('adventure-v1')).fetch('https://lobby/adventure',{headers:{Upgrade:'websocket','X-Player':row.uid,'X-Name':encodeURIComponent(deckRow.display_name||card.hero),'X-Card':JSON.stringify(card)}});
   }
   const realtime=env.PVP_COMBAT3D_ENABLED==='true'&&url.searchParams.get('protocol')===String(ONLINE_PROTOCOL);

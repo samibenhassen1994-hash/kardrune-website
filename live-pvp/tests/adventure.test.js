@@ -15,7 +15,11 @@ function loot(){
  return g;
 }
 test('only living players reaching the exit keep loot, ending the run',()=>{
- const g=loot(),p=g.players[0];Object.assign(p,{x:0,z:22});g.advance(.1);
+ const g=loot(),p=g.players[0];Object.assign(p,{x:0,z:22});g.advance(2.9);
+ assert.equal(g.state,'running');
+ g.move(1,0,.03);g.advance(.2);
+ assert.equal(g.state,'running');assert.ok(g.exitTicks<15);
+ g.advance(2.9);
  assert.equal(g.state,'extracted');
  const dead=loot();Object.assign(dead.players[0],{x:0,z:22,hp:0});dead.advance(.1);
  assert.equal(dead.state,'finished');assert.deepEqual(Object.values(dead.loot),[0,0,0,0]);
@@ -46,6 +50,12 @@ test('atomic extraction ledger, replay, bans and save isolation',async()=>{
  const save=db.prepare("SELECT * FROM demo_saves WHERE uid='a'").get();
  assert.equal(save.revision,4);assert.deepEqual(JSON.parse(save.save_json),{owned:['sam:1'],shards:57});
  assert.equal(db.prepare("SELECT shards FROM skill_wallets WHERE uid='b'").get().shards,13);
+ assert.equal(await credit(mock,'second','a',bag),true);
+ assert.equal(await credit(mock,'third','a',bag),false);
+ assert.equal(db.prepare('SELECT sum(quantity) n FROM forge_keys').get().n,4);
+ assert.equal(db.prepare("SELECT shards FROM skill_wallets WHERE uid='a'").get().shards,107);
+ assert.equal(await credit(mock,'next-day','a',bag,Date.now()+86400000),true);
+ assert.equal(await credit(mock,'next-day','a',bag,Date.now()+86400000),false);
  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
  db.close();
 });
@@ -141,4 +151,47 @@ test('hunting enemy and player share the same attack recovery',()=>{
  assert.equal(game.players[4].action.kind,'auto');
  assert.equal(game.players[0].action.kind,'auto');
  assert.equal(game.players[4].nextAuto,game.players[0].nextAuto);
+});
+
+test('room deadline applies to late arrivals and cancels extraction before payout',()=>{
+ const room={},make=id=>({id,game:new Territory(map,card)});
+ const a=make('a'),b=make('b');
+ advanceRoom(room,[a],1000);
+ advanceRoom(room,[a,b],598000);
+ assert.equal(a.game.remaining,3);assert.equal(b.game.remaining,3);
+ for(const s of [a,b]){
+  s.game.loot.shards=15;s.game.exitTicks=180;
+  Object.assign(s.game.players[0],{x:0,z:22});
+ }
+ advanceRoom(room,[a,b],601000);
+ for(const s of [a,b]){
+  assert.equal(s.game.state,'expired');assert.equal(s.game.loot.shards,0);
+ }
+});
+
+test('room shutdown closes all sockets, clears the timer and starts a fresh clock',async()=>{
+ const saved=[globalThis.WebSocketPair,globalThis.Response],room={};
+ class Socket extends EventTarget{accept(){}close(){this.closed=true;}send(data){this.frame=JSON.parse(data);}}
+ globalThis.WebSocketPair=class{constructor(){this[0]=new Socket();this[1]=new Socket();}};
+ globalThis.Response=class{constructor(_,init){this.status=init.status;}};
+ const join=uid=>{
+  joinAdventure(room,{headers:new Headers({'X-Player':uid,'X-Card':JSON.stringify(card),'X-Name':'Hero'})});
+  const s=room.explorers.get(uid);
+  s.ws.dispatchEvent(new MessageEvent('message',{data:'{"type":"ready"}'}));
+  return s.ws;
+ };
+ try{
+  const sockets=[join('a'),join('b')];
+  await new Promise(r=>setTimeout(r,110));
+  room.territory.deadline=Date.now()-1;
+  await new Promise(r=>setTimeout(r,110));
+  for(const socket of sockets){
+   assert.equal(socket.frame.state,'expired');
+   assert.equal(socket.closed,true);
+  }
+  assert.equal(room.explorers.size,0);assert.equal(room.exploreTimer,null);
+  const fresh=join('a');
+  await new Promise(r=>setTimeout(r,110));
+  assert.ok(fresh.frame.remaining>599);
+ }finally{clearTimeout(room.exploreTimer);[globalThis.WebSocketPair,globalThis.Response]=saved;}
 });

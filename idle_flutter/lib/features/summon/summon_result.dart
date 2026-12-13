@@ -59,8 +59,9 @@ class _SummonResultState extends State<SummonResult> {
     super.didChangeDependencies();
     if (started) return;
     started = true;
-    if (widget.reducedMotion || (MediaQuery.disableAnimationsOf(context) &&
-        !widget.allowVideoWithReducedMotion)) {
+    if (widget.reducedMotion ||
+        (MediaQuery.disableAnimationsOf(context) &&
+            !widget.allowVideoWithReducedMotion)) {
       phase = _Phase.result;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) widget.onVideoComplete?.call();
@@ -80,48 +81,63 @@ class _SummonResultState extends State<SummonResult> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: false,
-    child: switch (phase) {
-      _Phase.video => SizedBox.expand(
-        child: ColoredBox(
-          color: Colors.black,
-          child: SummonVideo(onComplete: finishVideo),
-        ),
-      ),
-      _Phase.reveal => SizedBox.expand(
-        child: SummonReveal(
-          asset: widget.asset,
-          onReveal: () => widget.onEffect?.call('card_reveal'),
-          onEnd: () {
-            if (!mounted || phase != _Phase.reveal) return;
-            setState(() => phase = _Phase.result);
-            widget.onEffect?.call(
-              widget.duplicate ? 'pop_up_notification' : 'chest_reward',
-            );
-          },
-        ),
-      ),
-      _Phase.result => Dialog(
-        insetPadding: const EdgeInsets.all(8),
-        backgroundColor: Colors.transparent,
-        child: Container(
-          width: 510,
-          height: math.min(730, MediaQuery.sizeOf(context).height * .94),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(19),
-            border: Border.all(color: const Color(0xff8d7046)),
-            gradient: const RadialGradient(
-              center: Alignment.topCenter,
-              radius: 1,
-              colors: [Color(0xff23324d), Color(0xff131f35), Color(0xff101a2e)],
-            ),
+  Widget build(BuildContext context) {
+    final skill = SkillCatalog.byId(widget.newSkillId);
+    final color = skill?.color ?? const Color(0xff59759b);
+    return PopScope(
+      canPop: false,
+      child: switch (phase) {
+        _Phase.video => SizedBox.expand(
+          child: ColoredBox(
+            color: Colors.black,
+            child: SummonVideo(onComplete: finishVideo),
           ),
-          child: _result(),
         ),
-      ),
-    },
-  );
+        _Phase.reveal => SizedBox.expand(
+          child: SummonReveal(
+            asset: widget.asset,
+            attack: widget.newAttack,
+            crit: widget.newCrit,
+            hp: widget.hp,
+            skill: skill?.localized(context).name ?? '',
+            tint:
+                '#${color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2)}',
+            onReveal: () => widget.onEffect?.call('card_reveal'),
+            onEnd: () {
+              if (!mounted || phase != _Phase.reveal) return;
+              setState(() => phase = _Phase.result);
+              widget.onEffect?.call(
+                widget.duplicate ? 'pop_up_notification' : 'chest_reward',
+              );
+            },
+          ),
+        ),
+        _Phase.result => Dialog(
+          insetPadding: const EdgeInsets.all(8),
+          backgroundColor: Colors.transparent,
+          child: Container(
+            width: 510,
+            height: math.min(730, MediaQuery.sizeOf(context).height * .94),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(19),
+              border: Border.all(color: const Color(0xff8d7046)),
+              gradient: const RadialGradient(
+                center: Alignment.topCenter,
+                radius: 1,
+                colors: [
+                  Color(0xff23324d),
+                  Color(0xff131f35),
+                  Color(0xff101a2e),
+                ],
+              ),
+            ),
+            child: _result(),
+          ),
+        ),
+      },
+    );
+  }
+
   Widget _result() => Column(
     children: [
       const SizedBox(height: 10),

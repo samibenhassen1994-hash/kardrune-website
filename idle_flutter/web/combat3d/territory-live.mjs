@@ -130,7 +130,7 @@ export function connect(card,game,others,stats){
   remote.push(data);
  };
  function apply(data){
-  Object.assign(game,{state:data.state,paid:data.paid,level:data.level,xp:data.xp,required:data.required,loot:data.loot,time:data.time,
+  Object.assign(game,{remaining:data.remaining,serverExitTicks:data.exitTicks,daily:data.daily,state:data.state,paid:data.paid,level:data.level,xp:data.xp,required:data.required,loot:data.loot,time:data.time,
    opening:data.opening===null?null:{start:data.opening}});
   game.events.push(...data.events);
   data.opened.forEach((v,i)=>game.chests[i].opened=v);

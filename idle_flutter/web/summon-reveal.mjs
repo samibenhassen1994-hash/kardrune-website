@@ -1,18 +1,18 @@
 // Importare una volta. <kardrune-summon><img slot="card" ...></kardrune-summon>
 // play() -> effetto visuale; dismiss() -> chiusura; `summon-reveal` e `summon-end` per l'integrazione.
-const duration=1600;
+const duration=2350;
 const style=`
 :host{position:fixed;inset:0;display:block;pointer-events:none;z-index:50;isolation:isolate;--summon-gold:#ffd891;--summon-cyan:#69dcff;--summon-ink:#101d37}
 :host([embedded]){position:absolute}
 *,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
-.fx{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;isolation:isolate}
+.fx{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;isolation:isolate}
 .veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,#1e416276,#0b1328d9 65%,#050a16f0);z-index:-1}
 .beam{position:absolute;left:50%;top:50%;width:clamp(115px,58%,360px);height:92%;translate:-50% -50%;background:radial-gradient(ellipse at center,#ebce9a9c 0,#429bc188 26%,transparent 67%);transform-origin:center;mix-blend-mode:screen}
 .orbit{position:absolute;left:50%;top:50%;width:min(96%,520px);height:auto;max-height:100%;aspect-ratio:1;translate:-50% -50%;overflow:visible;filter:drop-shadow(0 0 6px #58caff7d)}
 .orbit .outer{transform-origin:160px 160px}.orbit .inner{transform-origin:160px 160px}
-.card{position:relative;width:min(53%,218px,40svh);aspect-ratio:5/7;max-height:80%;border-radius:12px;isolation:isolate}
+.card{position:relative;width:min(76%,310px,54vh);aspect-ratio:5/7;transform-origin:50% 50%;border-radius:12px;isolation:isolate}
 .glass{position:absolute;inset:0;border:1px solid #ffdca2;border-radius:inherit;background:radial-gradient(ellipse at 52% 33%,#213b57,#10192f 76%);box-shadow:0 0 23px #5bcfff72,0 10px 35px #000b,inset 0 0 0 4px #120f26,inset 0 0 0 6px #b179366e;z-index:-1}
-.face{position:absolute;inset:7px;border-radius:7px;overflow:hidden;display:grid;place-items:center;color:var(--summon-gold)}
+.face{position:absolute;inset:9% 3% 7%;border-radius:7px;overflow:hidden;display:grid;place-items:center;color:var(--summon-gold)}
 ::slotted(img),::slotted(canvas){display:block;width:100%;height:100%;object-fit:contain;max-width:100%;max-height:100%}
 .emblem{width:54%;height:51%;opacity:.67}.edge{position:absolute;inset:-7px;overflow:visible;width:calc(100% + 14px);height:calc(100% + 14px);filter:drop-shadow(0 0 3px #e4a3469c);pointer-events:none}
 .flash{position:absolute;left:50%;top:50%;width:min(88%,480px);aspect-ratio:1;translate:-50% -50%;background:radial-gradient(circle,#fff7dcdb 0,#fae5ae96 15%,#8ddcff43 38%,transparent 64%);mix-blend-mode:screen;z-index:2;pointer-events:none}
@@ -20,7 +20,17 @@ const style=`
 .fx.in .veil{animation:veil .85s both}.fx.in .beam{animation:beam 1.1s .09s both}.fx.in .orbit{animation:orbit 1.28s both}.fx.in .outer{animation:turn 1.48s ease-out both}.fx.in .inner{animation:turn2 1.35s ease-out both}.fx.in .card{animation:card 1.23s .24s cubic-bezier(.19,.73,.23,1) both}.fx.in .flash{animation:flash .57s .77s both}.fx.in .spark{animation:spark .65s var(--delay) ease-out both}.fx.out{animation:leave .27s ease both}
 @keyframes veil{from{opacity:0}to{opacity:1}}@keyframes beam{0%{opacity:0;scale:.07 .45}45%{opacity:.98;scale:.51 1.06}100%{opacity:.33;scale:1 1}}
 @keyframes orbit{0%{opacity:0;scale:.24}62%{opacity:1;scale:1.02}100%{opacity:.76;scale:1}}@keyframes turn{from{rotate:-62deg}to{rotate:0}}@keyframes turn2{from{rotate:77deg}to{rotate:0}}
-@keyframes card{0%{opacity:0;transform:perspective(670px) rotateY(-84deg) translateY(32px) scale(.60)}44%{opacity:1;transform:perspective(670px) rotateY(-31deg) translateY(11px) scale(.85)}73%{opacity:1;transform:perspective(670px) rotateY(4deg) translateY(-2px) scale(1.035)}100%{opacity:1;transform:none}}
+@keyframes card{
+ 0%{opacity:0;transform:translate3d(0,32px,0) rotateY(-90deg) scale(.64)}
+ 32%{opacity:1;transform:translate3d(0,8px,0) rotateY(-48deg) scale(.88)}
+ 66%{opacity:1;transform:translate3d(0,-2px,0) rotateY(6deg) scale(1.025)}
+ 85%,100%{opacity:1;transform:translate3d(0,0,0) rotateY(0deg) scale(1)}
+}
+.stats{position:absolute;inset:4% 7% auto;display:flex;justify-content:space-between;z-index:3}
+.stat{display:grid;place-content:center;text-align:center;width:22%;aspect-ratio:1;border:2px solid #fff0c1;border-radius:50%;box-shadow:0 3px 8px #0009,inset 0 2px 6px #ffffff42;color:white;font:800 clamp(14px,4.6vw,19px)/1.12 system-ui;text-shadow:0 1px 3px #000}
+.stat small{font-size:.58em;letter-spacing:.04em}
+.skill{position:absolute;bottom:5%;left:10%;width:80%;padding:6px;border-radius:12px;border:1px solid #ffe4ab;background:linear-gradient(#0b152d55,#0b152dc9),var(--tint);box-shadow:0 0 12px var(--tint);text-align:center;overflow-wrap:anywhere;color:white;text-shadow:0 1px 3px #000;font:800 clamp(12px,3.8vw,16px)/1.15 system-ui}
+@media(max-height:460px){.stat{font-size:11px}.skill{font-size:10px;padding:3px}}
 @keyframes flash{0%,100%{opacity:0;scale:.40}24%{opacity:.84;scale:1}75%{opacity:.18;scale:1.10}}@keyframes spark{0%{opacity:0;transform:translate(0,0) scale(.18)}25%{opacity:.95}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.3)}}@keyframes leave{to{opacity:0;scale:1.025}}
 @media(prefers-reduced-motion:reduce){:host(:not([full-motion])) .fx.in *,:host(:not([full-motion])) .fx.out{animation-duration:1ms!important;animation-delay:0ms!important}:host(:not([full-motion])) .flash,:host(:not([full-motion])) .beam,:host(:not([full-motion])) .spark{display:none!important}}
 `;
@@ -35,6 +45,24 @@ export class KardRuneSummon extends HTMLElement {
   image.slot='card';image.alt='';
   image.src=this.getAttribute('data-art');
   this.append(image);
+  const card=this.fx.querySelector('.card');
+  const stats=document.createElement('div');
+  stats.className='stats';
+  const {attack,crit,hp,skill,tint}=this.dataset;
+  if(attack&&crit&&hp){
+   for(const [label,value,color] of [['ATK',attack,'#bf2742'],['CRIT',crit+'%','#8842bb'],['HP',hp,'#1668ad']]){
+    const stat=document.createElement('div'),caption=document.createElement('small');
+    stat.className='stat';caption.textContent=label;
+    stat.style.background='linear-gradient('+color+',#101a32)';
+    stat.append(caption,value);stats.append(stat);
+   }
+   card.append(stats);
+  }
+  if(skill){
+   const badge=document.createElement('div');
+   badge.className='skill';badge.textContent=skill;
+   badge.style.setProperty('--tint',tint||'#59759b');card.append(badge);
+  }
   image.decode().then(()=>{
    if(this.isConnected)requestAnimationFrame(()=>{if(this.isConnected)this.play();});
   }).catch(()=>this.dispatchEvent(new Event('summon-end')));

@@ -52,9 +52,15 @@ button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px s
 #result{top:35%;width:min(90%,410px);left:50%;transform:translateX(-50%);text-align:center;white-space:pre-line;font-size:16px;padding:22px;line-height:1.75}
 #restart{top:68%}
 #network{position:fixed;top:calc(16px + clamp(86px,26vw,152px));right:10px;z-index:4;white-space:pre-line;font:600 10px/1.6 system-ui;font-variant-numeric:tabular-nums;padding:5px 7px;border-radius:8px;color:#a8ffe1;border:1px solid #ba975a;background:#071727df}
+#clock,#extract{position:fixed;z-index:5;pointer-events:none;background:#071727ed;border:1px solid #e6bd79;border-radius:10px;font-variant-numeric:tabular-nums;color:#ffdf91}
+#clock{left:12px;top:149px;padding:4px 9px;font-size:12px}
+#extract{bottom:29%;left:50%;transform:translateX(-50%);padding:10px 16px;min-width:50%;text-align:center;white-space:pre-line;overflow:hidden}
+#extract:after{content:'';position:absolute;bottom:0;left:0;height:4px;background:#64ffcf;width:var(--progress)}
+body.won> :not(canvas):not(kardrune-rewards):not(#restart){display:none!important}
+body.won #restart{top:8%;left:90%;z-index:60;padding:9px}
 </style><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
-<body><canvas></canvas><div id="hp"><div id="life"></div><span id="value"></span></div>
+<body><div id="clock"></div><div id="extract" hidden></div><canvas></canvas><div id="hp"><div id="life"></div><span id="value"></span></div>
 <div id="portrait"></div><div id="map"><span id="exit">⇧</span><i id="dot"></i></div><div id="cinema"><img alt=""><small></small><strong></strong></div>
 <button id="resetView" aria-label="Reset camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h5l2-3h6l2 3h5v14H2z"/><circle cx="12" cy="14" r="4"/></svg></button>
 <div id="xp"><span></span><i></i></div><button hidden id="open"></button><button id="network" aria-label="FPS, ping, jitter" aria-expanded="false">— FPS · — ms</button><div id="signal"></div><div id="loot"></div><div id="result" hidden></div><div id="reward"></div><div id="pad"><div id="stick"></div></div><button id="skill" disabled></button><button id="restart" hidden>↻</button>
-<script type="module" src="territory.mjs?v=13"></script></body></html>
+<script type="module" src="territory.mjs?v=15"></script></body></html>

@@ -111,10 +111,16 @@ class SummonReveal extends StatefulWidget {
   const SummonReveal({
     super.key,
     required this.asset,
+    required this.attack,
+    required this.crit,
+    required this.hp,
+    required this.skill,
+    required this.tint,
     required this.onReveal,
     required this.onEnd,
   });
-  final String asset;
+  final String asset, skill, tint;
+  final int attack, crit, hp;
   final VoidCallback onReveal, onEnd;
   @override
   State<SummonReveal> createState() => _SummonRevealState();
@@ -134,7 +140,7 @@ class _SummonRevealState extends State<SummonReveal> {
   void initState() {
     super.initState();
     // If an older cached shell lacks the component, still expose the decision.
-    timeout = Timer(const Duration(seconds: 4), finish);
+    timeout = Timer(const Duration(seconds: 6), finish);
   }
 
   @override
@@ -153,6 +159,11 @@ class _SummonRevealState extends State<SummonReveal> {
         ..width = '100%'
         ..height = '100%';
       final fx = web.document.createElement('kardrune-summon');
+      fx.setAttribute('data-attack', widget.attack.toString());
+      fx.setAttribute('data-crit', widget.crit.toString());
+      fx.setAttribute('data-hp', widget.hp.toString());
+      fx.setAttribute('data-skill', widget.skill);
+      fx.setAttribute('data-tint', widget.tint);
       fx.setAttribute('embedded', '');
       fx.setAttribute('full-motion', '');
       fx.setAttribute('data-art', 'assets/${widget.asset}');

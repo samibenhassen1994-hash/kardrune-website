@@ -1,4 +1,4 @@
-import './ricompense.mjs?v=13';
+import './ricompense.mjs?v=15';
 
 const labels={
  en:['Chest loot','Forge key','Extract to keep your loot','Close'],

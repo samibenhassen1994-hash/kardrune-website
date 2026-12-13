@@ -17,11 +17,11 @@ void openAdventure(
   BuildContext context,
   List<PvpCard> cards, {
   Future<Map<String, dynamic>> Function()? ticket,
+  bool reducedMotion = false,
   ValueChanged<bool>? onWorldActive,
   VoidCallback? onReturn,
 }) {
   final lang = context.krLanguage.code;
-  final reducedMotion = MediaQuery.disableAnimationsOf(context);
   final title =
       const {
         'it': 'Avventura · Scegli un campione',
@@ -239,7 +239,7 @@ class _AdventureState extends State<_Adventure> {
           .toList();
       if (widget.skill != null) {
         final url = Uri.parse(web.document.baseURI)
-            .resolve('combat3d/territory.html?v=13');
+            .resolve('combat3d/territory.html?v=14');
         final data = {
           ...cards.single,
           'hp': CombatRules.hpForStage(widget.team.single.stage),

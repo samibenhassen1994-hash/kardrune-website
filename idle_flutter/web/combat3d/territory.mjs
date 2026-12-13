@@ -1,7 +1,8 @@
+import {extractionUI} from './extraction.mjs?v=15';
 import {adventureAudio} from './adventure-audio.mjs?v=12';
-import {chestRewards} from './chest-rewards.mjs?v=13';
+import {chestRewards} from './chest-rewards.mjs?v=15';
 import {diagnostics} from './territory-net.mjs';
-import {crowd,connect} from './territory-live.mjs?v=8';
+import {crowd,connect} from './territory-live.mjs?v=15';
 import {exitPoint} from './territory-session.mjs?v=8';
 import {clone} from './vendor/SkeletonUtils.js';
 import {nearby,interact} from './territory-session.mjs?v=8';
@@ -10,7 +11,7 @@ import * as T from './vendor/three.module.js';
 import {createOptimizedLoader} from './optimized-loader.mjs';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
-import {Territory,radius} from './territory-engine.mjs?v=8';
+import {Territory,radius} from './territory-engine.mjs?v=15';
 
 const $=id=>document.getElementById(id);
 const loading=createLoadingScreen();
@@ -148,7 +149,8 @@ async function run(){
  const body=asset.scene,root=place(body,map.referenceCharacterHeightM);
  const mixer=new T.AnimationMixer(body);
  const clips=Object.fromEntries(asset.animations.map(c=>[c.name,c]));
- const runClip=retargetMotion(runData,captureRestRig(body,{restoreBind:false}),'Running').clip;
+ const rigHero=captureRestRig(body,{restoreBind:false});
+ const runClip=retargetMotion(runData,rigHero,'Running').clip;
  const idle=clips.Idle||clips.Waiting,attack=clips.Attack||clips.Heavy_Hammer_Swing||clips.Cast2;
  const cast=clips[card.skillId]||clips.DivineJudgment||clips.ShadowPact||clips.Charged_Axe_Chop||clips.HealingLight||clips.WarFury||clips.Cast3||clips.SpiritBond||clips.FlowerDance||attack;
  let current;
@@ -223,6 +225,33 @@ async function run(){
   projected.copy(obj.position);projected.y+=h;projected.project(camera);
   return [(1+projected.x)*innerWidth/2,(1-projected.y)*innerHeight/2];
  }
+ let victory=clips.Victory||clips.Celebration||clips.Win;
+ if(!victory)json('motions/motion_c3a52f5a5d1a0a2ccfa3.json')
+  .then(data=>{victory=retargetMotion(data,rigHero,'Victory').clip;}).catch(console.warn);
+ const extraction=extractionUI(lang,words,card,game,()=>{
+  if(victory)mixer.clipAction(victory);
+ });
+ function celebrate(){
+  document.body.classList.add('won');
+  for(const child of scene.children)if(child!==root&&child!==world.scene&&!child.isLight)child.visible=false;
+  root.rotation.y=0;
+  play(victory||idle,false);
+  current.timeScale=1;
+  const start=performance.now();
+  function pose(now){
+   const elapsed=(now-start)/1000;
+   mixer.update(Math.min(.06,(now-last)/1000));last=now;
+   const wide=innerHeight<=500;
+   const distance=(wide?3.9:4.7)+.75*Math.exp(-elapsed*3);
+   camera.position.set(root.position.x,1.65,root.position.z+distance);
+   camera.lookAt(root.position.x,.9,root.position.z);
+   camera.setViewOffset(innerWidth,innerHeight,wide?innerWidth*.28:0,wide?0:innerHeight*.205,innerWidth,innerHeight);
+   focusDepth.value=distance;
+   renderer.render(scene,camera);
+   if(elapsed<Math.max(3,victory?.duration||0))raf=requestAnimationFrame(pose);
+  }
+  raf=requestAnimationFrame(pose);
+ }
  let last=0;
  const stats=diagnostics($('network'));
  function frame(now){
@@ -234,6 +263,7 @@ async function run(){
   const oldX=hero.x,oldZ=hero.z;
   if(link)link.step(dx,dz,dt,now);
   else {game.move(dx,dz,dt);game.advance(dt);}
+  extraction.update(!!link);
   const bag=game.loot;
   const balance='◆ '+bag.shards+'   🔑 🟢 '+bag.green+'  🔵 '+bag.blue+'  🔴 '+bag.red;
   if($('loot').textContent!==balance)$('loot').textContent=balance;
@@ -334,8 +364,12 @@ async function run(){
   if(game.state!=='running'){
    audio.stop();
    rewards.close();
+   if(game.state==='extracted'&&(!link||game.paid)){
+    $('restart').hidden=!!link;
+    extraction.success();celebrate();return;
+   }
    $('result').hidden=false;
-   $('result').textContent=game.state==='error'?words[4]:!hero.hp?words[2]:(game.paid?words[3]:words[1])+'\n'+balance;
+   $('result').textContent=game.state==='expired'?extraction.expired:game.state==='quota'?extraction.quota:game.state==='error'?words[4]:!hero.hp?words[2]:(game.paid?words[3]:words[1])+'\n'+balance;
    $('restart').hidden=!!link;open.hidden=skill.hidden=pad.hidden=true;return;
   }
   raf=requestAnimationFrame(frame);

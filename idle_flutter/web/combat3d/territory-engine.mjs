@@ -2,6 +2,7 @@ import {combatSpeed,initSession,sessionTick,exitPoint,emptyLoot} from './territo
 import {RealtimeDuel} from './realtime-engine.mjs';
 import {LEVEL} from './adventure-engine.mjs';
 
+export const sessionSeconds=600;
 export const radius=1.95;
 export class Territory extends RealtimeDuel {
  constructor(map,card){
@@ -13,12 +14,15 @@ export class Territory extends RealtimeDuel {
   this.boxes=map.collisionBoxes.map(({center:[x,,z],size:[w,,h]})=>[x-w/2,x+w/2,z-h/2,z+h/2]);
   this.config.duration=Infinity;
   this.state='running';
+  this.exitTicks=0;
+  this.remaining=sessionSeconds;
   if(map.version===2)initSession(this,map);
  }
  free(x,z){return !this.boxes.some(([l,r,b,t])=>(x-Math.max(l,Math.min(x,r)))**2+(z-Math.max(b,Math.min(z,t)))**2<.31**2);}
  move(x,z,dt){
   const p=this.players[0],scale=dt*combatSpeed/Math.max(1,Math.hypot(x,z));
   if(!p.hp)return;
+  if(x||z){this.exitTicks=0;this.movingInput=true;}
   if(this.free(p.x+x*scale,p.z))p.x+=x*scale;
   if(this.free(p.x,p.z+z*scale))p.z+=z*scale;
  }
@@ -88,6 +92,13 @@ export class Territory extends RealtimeDuel {
   }
   const hero=this.players[0];
   if(!hero.hp){this.state='finished';this.loot=emptyLoot();}
-  else if(this.chests&&this.loot.shards&&Math.hypot(hero.x-exitPoint.x,hero.z-exitPoint.z)<=exitPoint.radius)this.state='extracted';
+  else if(this.chests){
+   if(!this.partyId)this.remaining=Math.min(this.remaining,sessionSeconds-this.time);
+   if(this.remaining<=0){this.state='expired';this.loot=emptyLoot();return;}
+   if(!this.movingInput&&this.loot.shards&&Math.hypot(hero.x-exitPoint.x,hero.z-exitPoint.z)<=exitPoint.radius){
+    if(++this.exitTicks>=181)this.state='extracted';
+   }else this.exitTicks=0;
+   this.movingInput=false;
+  }
  }
 }

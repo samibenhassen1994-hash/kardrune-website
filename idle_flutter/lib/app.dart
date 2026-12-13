@@ -818,6 +818,7 @@ class _IdleShellState extends State<IdleShell> {
                                           final account = _cloud;
                                           final uid = account?.identity?.uid;
                                           openAdventure(context, cards,
+                                            reducedMotion: motion == MotionPreference.reduced,
                                             onWorldActive: _gameAudio.suspendMusic,
                                             ticket: uid != null && account?.state == CloudAccountState.synced
                                               ? () => account!.api.post('/api/adventure-ticket') : null,

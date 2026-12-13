@@ -14,10 +14,16 @@ class SummonReveal extends StatelessWidget {
   const SummonReveal({
     super.key,
     required this.asset,
+    required this.attack,
+    required this.crit,
+    required this.hp,
+    required this.skill,
+    required this.tint,
     required this.onReveal,
     required this.onEnd,
   });
-  final String asset;
+  final String asset, skill, tint;
+  final int attack, crit, hp;
   final VoidCallback onReveal, onEnd;
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();

@@ -1,14 +1,20 @@
-import {Territory} from '../../idle_flutter/web/combat3d/territory-engine.mjs';
-import {interact,monstersTick} from '../../idle_flutter/web/combat3d/territory-session.mjs';
+import {Territory,sessionSeconds} from '../../idle_flutter/web/combat3d/territory-engine.mjs';
+import {interact,monstersTick,emptyLoot} from '../../idle_flutter/web/combat3d/territory-session.mjs';
 import map from '../../idle_flutter/web/combat3d/kardrune-territorio-hq.json' with {type:'json'};
 
-export async function credit(db,id,uid,loot){
+const dayMs=86400000;
+export async function credit(db,id,uid,loot,now=Date.now()){
  const {shards,green,blue,red}=loot;
- await db.prepare('INSERT INTO adventure_extractions(run_id,uid,shards,green,blue,red,created_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(run_id) DO NOTHING')
-  .bind(id,uid,shards,green,blue,red,Date.now()).run();
+ // The quota check, unique run and wallet trigger share a single SQLite write.
+ const result=await db.prepare(`INSERT INTO adventure_extractions(run_id,uid,shards,green,blue,red,created_at)
+  SELECT ?1,?2,?3,?4,?5,?6,?7 WHERE
+  (SELECT count(*) FROM adventure_extractions WHERE uid=?2 AND created_at>=?8 AND created_at<?9)<2
+  ON CONFLICT(run_id) DO NOTHING`)
+  .bind(id,uid,shards,green,blue,red,now,now-now%dayMs,now-now%dayMs+dayMs).run();
+ return (result.meta??result).changes>0;
 }
 export function snapshot(g){
- return {time:g.time,level:g.level,xp:g.xp,required:g.required,loot:g.loot,state:g.state,
+ return {remaining:g.remaining,exitTicks:g.exitTicks,daily:g.daily,time:g.time,level:g.level,xp:g.xp,required:g.required,loot:g.loot,state:g.state,
   opening:g.opening?.start??null,opened:g.chests.map(c=>c.opened),events:g.drain(),
   players:g.players.map(p=>[+p.x.toFixed(3),+p.z.toFixed(3),p.hp,p.maxHp,p.action,p.heading,p.walking,p.state]),cooldown:g.players[0].cooldowns.skill};
 }
@@ -25,9 +31,11 @@ export function input(s,msg){
 export function advanceRoom(room,active,now){
  if(!active.length)return;
  const party=active.map(s=>s.game);
- const world=room.territory??={mobs:party[0].players.slice(1),tick:0,last:now,carry:0};
+ const world=room.territory??={mobs:party[0].players.slice(1),tick:0,last:now,carry:0,deadline:now+sessionSeconds*1000};
  for(const s of active){
   const g=s.game;
+  g.remaining=Math.max(0,(world.deadline-now)/1000);
+  if(!g.remaining){g.state='expired';g.loot=emptyLoot();continue;}
   if(!g.partyId){
    g.partyId=s.id;g.tick=world.tick;g.time=g.tick/60;
    g.players.splice(1,world.mobs.length,...world.mobs);
@@ -63,6 +71,7 @@ export function joinAdventure(room,request){
  if(!uid||!card||sessions.has(uid)||sessions.size>=12)return new Response('Room unavailable',{status:409});
  const [client,ws]=Object.values(new WebSocketPair());
  const game=new Territory(map,card);
+ game.daily=card.daily||0;game.day=Math.floor(Date.now()/dayMs);
  const s={game,ws,x:0,z:0,window:Date.now(),count:0,seen:Date.now(),id:crypto.randomUUID(),hero:card.hero,name:decodeURIComponent(request.headers.get('X-Name')).slice(0,22)};
  sessions.set(uid,s);ws.accept();
  function end(){
@@ -98,6 +107,10 @@ export function joinAdventure(room,request){
   due=due+50<=now?now+50:due+50;
   room.exploreTimer=setTimeout(tick,due-now);
   for(const a of sessions.values())if(!a.paying&&now-a.seen>20000)a.end();
+  for(const s of sessions.values()){
+   if(s.game.day!==Math.floor(now/dayMs)){s.game.day=Math.floor(now/dayMs);s.game.daily=0;}
+   if(!s.ready&&room.territory?.deadline<=now)s.end();
+  }
   const active=[...sessions.values()].filter(s=>s.ready&&!s.paying);
   try{advanceRoom(room,active,now);}
   catch(error){console.error('Adventure room simulation',error);for(const s of active)s.end();return;}
@@ -108,7 +121,8 @@ export function joinAdventure(room,request){
     const g=a.game;
     if(g.state==='extracted'){
      a.paying=true;
-     credit(room.env.DB,a.id,key,g.loot).then(()=>a.ws.send(JSON.stringify({...frames.get(a),paid:true})))
+     credit(room.env.DB,a.id,key,g.loot,now).then(paid=>a.ws.send(JSON.stringify({...frames.get(a),paid,
+       state:paid?'extracted':'quota',daily:paid?g.daily+1:2,loot:paid?g.loot:emptyLoot()})))
       .catch(()=>{try{a.ws.send('{"state":"error"}');}catch{}}).finally(a.end);
      continue;
     }
