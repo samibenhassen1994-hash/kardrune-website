@@ -93,3 +93,26 @@ test('second seat taps map to owned hero and opposing target',async()=>{
  assert.ok(d.input(1,msg,0));view.accept(d.snapshot(1));
  assert.equal(view.players[1].nextTarget,5);
 });
+
+test('focus changes before, during and after swings never restart the four-second clock',()=>{
+ for(const starter of [0,1]){
+  const d=new OnlineDuel({team:true,matchId:'clock',round:1,cards,starter,now:0,random:()=>.9});
+  let seq=0;
+  for(const ms of [33,300,510,990,1234,4090,4101,4200,7200,7950]){
+   d.advance(ms);
+   const p=d.engine.players[0],before=[p.nextAuto,p.action?.impactAt,p.action?.endAt,p.cooldowns.skill];
+   assert.ok(d.input(0,{matchId:'clock',round:1,seq:++seq,actor:0,action:'target',target:3+seq%3},ms));
+   assert.deepEqual([p.nextAuto,p.action?.impactAt,p.action?.endAt,p.cooldowns.skill],before);
+  }
+  d.advance(12000);
+  const hits=d.events.filter(e=>e.type==='action');
+  assert.equal(hits[0].actor,starter*3);
+  const totals=[0,0];
+  for(let i=0;i<6;i++){
+   const ticks=hits.filter(e=>e.actor===i).map(e=>e.tick);
+   assert.equal(ticks.length,3);totals[Math.floor(i/3)]+=ticks[0];
+   assert.equal(ticks[1]-ticks[0],240);assert.equal(ticks[2]-ticks[1],240);
+  }
+  assert.equal(totals[0],totals[1]);
+ }
+});

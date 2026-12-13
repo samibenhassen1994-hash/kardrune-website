@@ -33,3 +33,16 @@ body.official-fullscreen:has(.battle-gear) .duel-rings{top:39px}
 .battle-options .give-up{color:#ffbdbd;border-color:#a35b64;background:#422038}
 body.official-fullscreen .team-results{padding-top:12px}
 body.official-fullscreen .team-skill b{font-size:10px}
+
+.match-feed{position:absolute;z-index:3;top:clamp(112px,21%,195px);right:4px;width:clamp(70px,22%,94px);padding:0;margin:0;pointer-events:none;list-style:none}
+.match-feed li{display:grid;grid-template-columns:26px minmax(0,1fr);align-items:center;position:relative;min-height:32px;border-radius:20px 6px 6px 20px;margin-bottom:4px;padding:2px 3px;background:linear-gradient(90deg,#091326e8,#091326a8);border-right:2px solid var(--team);color:white;text-align:right;font:600 10px system-ui;animation:feed-in .2s ease-out}
+.match-feed .mine{--team:#59cfff}.match-feed .rival{--team:#ff747a}
+.match-feed li:nth-child(2){opacity:.86}.match-feed li:nth-child(3){opacity:.68}
+.match-feed img{box-sizing:border-box;grid-row:1/3;width:25px;height:25px;object-fit:cover;border:2px solid var(--team);border-radius:50%}
+.match-feed img+img{position:absolute;left:15px;bottom:-1px;width:15px;height:15px;object-position:25% center;border-width:1px}
+.match-feed span{font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:0}
+.match-feed b{font-size:12px;color:var(--team);line-height:1}.match-feed .big-hit b{color:#ffdc66}
+.arena-critical{display:inline-block;white-space:nowrap;font:bold clamp(18px,5.6vw,29px) Georgia;color:#ffef99;text-shadow:0 2px 0 #9c3108,0 0 7px #ff7010,0 2px 6px black;animation:critical-pop .76s ease-out both}
+@keyframes critical-pop{0%{transform:scale(.35) rotate(-13deg);opacity:0}22%{transform:scale(1.38) rotate(-6deg);opacity:1;color:white}46%{transform:scale(.96) rotate(-5deg)}100%{transform:translateY(-13px) rotate(-5deg)}}
+@keyframes feed-in{from{transform:translateX(14px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.arena-critical,.match-feed li{animation:none}}

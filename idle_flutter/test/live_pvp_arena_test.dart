@@ -10,6 +10,29 @@ const cards = [
   PvpCard(id: 'dren:1', hero: 'dren', stage: 1, attack: 65, crit: 7),
 ];
 void main() {
+ testWidgets('draft deals exactly three cards and keeps selection usable at 320px',(tester)async{
+  tester.view.physicalSize=const Size(320,568);
+  tester.view.devicePixelRatio=1;
+  addTearDown(tester.view.resetDevicePixelRatio);
+  addTearDown(tester.view.resetPhysicalSize);
+  final c=ArenaViewController();
+  final sounds=<String>[],picks=<String>[];
+  await tester.pumpWidget(MaterialApp(home:LivePvpArena(controller:c,onPlay:picks.add,onReady:(){},onDraftSound:sounds.add)));
+  for(final turn in [0,1]){
+   c.startHand(HandEvent(draft:{'turn':turn,'teams':[[],[]],'activeSide':turn,'selfIndex':0},
+     round:1,opponent:'Rival',score:[0,0],hand:turn==0?cards:[],deckSize:9,usedCount:0,durationMs:10000,
+     deadline:DateTime.now().millisecondsSinceEpoch+10000,matchId:'draft'));
+   await tester.pump();
+   await tester.pump(const Duration(milliseconds:700));
+   if(turn==0){
+    expect(sounds.where((s)=>s=='card_swipe').length,3);
+    await tester.tapAt(tester.getCenter(find.text('SAM'))-const Offset(0,30));
+    expect(picks,['sam:1']);
+   }else{expect(find.text('KR'),findsNWidgets(3));}
+   expect(tester.takeException(),isNull);
+  }
+  await tester.pumpWidget(const SizedBox.shrink());c.dispose();
+ });
  testWidgets('MVP continue exits independently of the 3D iframe', (tester) async {
   tester.view.physicalSize=const Size(320,568);
   tester.view.devicePixelRatio=1;

@@ -379,7 +379,7 @@ export async function mount({mode}={}){
   }
 
   if(!online)await Promise.all([cinematic?.preload('DivineJudgment'),sfx.preload()]);
-  if(realtimeMode){const {mountRealtime}=await import(teamMode?(adventure?'./team-controller.mjs?v=adventure-speed-1':'./team-controller.mjs?v=20261213d'):'./realtime-controller.mjs');realtime=await mountRealtime({online,adventure,teamSelection:onlineTeam||teamSelection,quality:()=>graphics?.quality,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
+  if(realtimeMode){const {mountRealtime}=await import(teamMode?(adventure?'./team-controller.mjs?v=adventure-speed-1':'./team-controller.mjs?v=20261213e'):'./realtime-controller.mjs');realtime=await mountRealtime({online,adventure,teamSelection:onlineTeam||teamSelection,quality:()=>graphics?.quality,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
   if(disposed)return;
   updateCompanions(0);resize();if(official&&renderer.compileAsync)await renderer.compileAsync(scene,camera);diagnostics?.loaded();
   if(official){
@@ -395,7 +395,7 @@ export async function mount({mode}={}){
    window.addEventListener('message',receive,{signal:abort.signal});
    if(!teamMode){const {playInitiative}=await import('./d20/initiative.mjs');await playInitiative({...prepare,scene,camera,renderer});}frameCamera();
    if(official){entry=createGateEntrance({arena:arena.scene,clips:arena.animations,fighters,walk,scene,camera,render:(s,c)=>renderer.render(s,c),update:()=>art.update(fighters),signal:abort.signal});let seen=false;try{seen=sessionStorage.getItem('kr-pvp-entry')===prepare.matchId;}catch{}const epoch=await sceneStart(prepare,loadScreen);
-   if(seen||performance.now()-epoch>6350)entry.cancel();else{await entry.play(epoch);try{sessionStorage.setItem('kr-pvp-entry',prepare.matchId);}catch{}}diagnostics?.entered();}if(!disposed)online.send({type:'combat_ready',matchId:prepare.matchId,round:prepare.round});
+   if(seen||performance.now()-epoch>6350)entry.cancel();else{if(online&&performance.now()-epoch<500)realtime.entrance();await entry.play(epoch);try{sessionStorage.setItem('kr-pvp-entry',prepare.matchId);}catch{}}diagnostics?.entered();}if(!disposed)online.send({type:'combat_ready',matchId:prepare.matchId,round:prepare.round});
   }
   if(params.get('review')==='1'){
     // Deterministic still: same camera, pose and assets for both art directions.

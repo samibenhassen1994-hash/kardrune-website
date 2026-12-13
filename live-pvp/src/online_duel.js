@@ -22,7 +22,7 @@ export class OnlineDuel {
   for(const c of cards){const cap=CARD_STAT_LIMITS[c.stage];if(!cap||!HEROES.has(c.hero)||c.id!==`${c.hero}:${c.stage}`||!validSkillForCard(c.id,c.skillId,c.stage)||!Number.isInteger(c.attack)||c.attack<1||c.attack>cap.attack[1]||!Number.isInteger(c.crit)||c.crit<0||c.crit>cap.crit[1])throw Error('Invalid verified card');}
   this.team=team;this.matchId=matchId;this.round=round;this.cards=structuredClone(cards);this.startedAt=now;this.lastNow=now;
   this.sequences=[0,0];this.buckets=[{at:now,n:0},{at:now,n:0}];this.events=[];
-  this.engine=new (team?TeamBattle:RealtimeDuel)(cards.map(c=>({hero:c.hero,skill:c.skillId,hp:[0,240,340,430][c.stage],attack:c.attack,crit:c.crit})),{cpu:false,duration:team?120:60,...(team?{officialTeam:true,autoDamage:1,autoInterval:4,initialCharge:2}:{})},timings??cards.map(cardTiming));
+  this.engine=new (team?TeamBattle:RealtimeDuel)(cards.map(c=>({hero:c.hero,skill:c.skillId,hp:[0,240,340,430][c.stage],attack:c.attack,crit:c.crit})),{cpu:false,duration:team?120:60,...(team?{officialTeam:true,starter,autoDamage:1,autoInterval:4,initialCharge:2}:{})},timings??cards.map(cardTiming));
   this.engine.random=random;
   this.roundLog=[];this.contributions=cards.map(()=>({damage:0,received:0,healing:0,absorbed:0,criticals:0,skills:0,kills:0}));this.lastHit={};
   // The D20 winner opens. Both sides retain defensive control from the first tick.

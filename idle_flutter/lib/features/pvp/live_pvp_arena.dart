@@ -457,6 +457,7 @@ class LivePvpArena extends StatefulWidget {
     required this.onPlay,
     required this.onReady,
     this.audio,
+    this.onDraftSound,
     this.playerName = 'Runebearer',
     this.playerAvatar = 'player',
     this.onSurrender,
@@ -466,6 +467,7 @@ class LivePvpArena extends StatefulWidget {
   final ValueChanged<String> onPlay;
   final VoidCallback onReady;
   final FlameBattleAudio? audio;
+  final ValueChanged<String>? onDraftSound;
   final String playerName, playerAvatar;
   final VoidCallback? onSurrender;
   final VoidCallback? onComplete;
@@ -678,7 +680,13 @@ class _LivePvpArenaState extends State<LivePvpArena> {
     }
     if(c.hand?.draft!=null && !c.matchFinished){
       final h=c.hand!,d=h.draft!,teams=d['teams'] as List,own=d['selfIndex'] as int;
-      Widget squad(int side,double height)=>Column(children:[
+      Widget squad(int side,double height)=>Container(
+        padding:const EdgeInsets.only(top:4),
+        decoration:BoxDecoration(
+          gradient:LinearGradient(colors:[side==own?const Color(0xbb113c66):const Color(0xbb652335),const Color(0x99101a2b)],begin:Alignment.topCenter,end:Alignment.bottomCenter),
+          borderRadius:BorderRadius.circular(14),
+          border:Border.all(color:side==own?Colors.lightBlueAccent:Colors.redAccent)),
+        child:Column(children:[
         Text(side==own?h.playerName??widget.playerName:h.opponent,maxLines:1,overflow:TextOverflow.ellipsis,
           style:TextStyle(color:side==own?Colors.lightBlueAccent:Colors.redAccent,fontWeight:FontWeight.bold)),
         Expanded(child:Row(mainAxisAlignment:MainAxisAlignment.spaceEvenly,children:List.generate(3,(i){
@@ -688,24 +696,31 @@ class _LivePvpArenaState extends State<LivePvpArena> {
             child:i<picked.length?FittedBox(key:ValueKey(picked[i]['id']),child:_BattleCard(card:PvpCard.fromJson(Map<String,dynamic>.from(picked[i] as Map)),selected:false,width:88,height:132)):
               Container(key:ValueKey('empty-$side-$i'),width:88,height:height,decoration:BoxDecoration(color:const Color(0x88102135),borderRadius:BorderRadius.circular(9),border:Border.all(color:side==own?Colors.lightBlueAccent:Colors.redAccent)),child:Center(child:Text('${i+1}',style:const TextStyle(color:Colors.white54,fontSize:24)))))));
         }))),
-      ]);
+      ]));
       return Material(color:const Color(0xff091225),child:SafeArea(child:Container(
-        decoration:const BoxDecoration(image:DecorationImage(image:AssetImage('assets/idle/arena/background_fight_idlearena.webp'),fit:BoxFit.cover)),
+        decoration:const BoxDecoration(image:DecorationImage(image:AssetImage('assets/idle/arena/background_fight_idlearena.webp'),fit:BoxFit.cover,colorFilter:ColorFilter.mode(Color(0x66031222),BlendMode.darken))),
         padding:const EdgeInsets.symmetric(horizontal:10,vertical:6),child:LayoutBuilder(builder:(context,bounds)=>Column(children:[
           Expanded(flex:3,child:squad(1-own,bounds.maxHeight*.22)),
           Padding(padding:const EdgeInsets.symmetric(vertical:6),child:Container(padding:const EdgeInsets.all(8),
             decoration:BoxDecoration(color:const Color(0xdd101e35),border:Border.all(color:Colors.amber),borderRadius:BorderRadius.circular(10)),
             child:Row(children:[Expanded(child:Text(d['activeSide']==own?h.playerName??widget.playerName:h.opponent,maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(color:d['activeSide']==own?Colors.lightBlueAccent:Colors.redAccent))),
-              const Text('3 vs 3',style:TextStyle(color:Colors.amber)),const SizedBox(width:16),Text('${c.seconds.clamp(0,10)}s',style:const TextStyle(color:Colors.white,fontSize:24))]))),
+              Text('${(d['turn'] as int)+1} / 6',style:const TextStyle(color:Colors.amber,fontWeight:FontWeight.bold)),const SizedBox(width:16),Text('${c.seconds.clamp(0,10)}s',style:const TextStyle(color:Colors.white,fontSize:24))]))),
           TweenAnimationBuilder<double>(key:ValueKey(d['turn']),tween:Tween(begin:(((h.deadline-DateTime.now().millisecondsSinceEpoch))/10000).clamp(0.0,1.0),end:0),duration:Duration(milliseconds:(h.deadline-DateTime.now().millisecondsSinceEpoch).clamp(0,10000)),builder:(context,value,child)=>LinearProgressIndicator(value:value,minHeight:6,backgroundColor:Colors.white12,color:value<=.3?Colors.redAccent:value<.5?Colors.orange:Colors.amber)),
-          if(d['activeSide']!=own)Padding(padding:const EdgeInsets.only(top:6),child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[const SizedBox(width:14,height:14,child:CircularProgressIndicator(strokeWidth:2)),const SizedBox(width:8),Flexible(child:Text(context.tr('Waiting for opponent...'),style:const TextStyle(color:Colors.amber)))])),
+          if(d['activeSide']==own)Padding(padding:const EdgeInsets.symmetric(vertical:4),child:Text(context.tr('CHOOSE YOUR CARD'),style:const TextStyle(color:Color(0xffffde91),fontWeight:FontWeight.bold))) else Padding(padding:const EdgeInsets.only(top:6),child:Row(mainAxisAlignment:MainAxisAlignment.center,children:[const SizedBox(width:14,height:14,child:CircularProgressIndicator(strokeWidth:2)),const SizedBox(width:8),Flexible(child:Text(context.tr('Waiting for opponent...'),style:const TextStyle(color:Colors.amber)))])),
           Expanded(flex:3,child:squad(own,bounds.maxHeight*.22)),
-          Expanded(flex:4,child:Row(children:[for(final card in h.hand)Expanded(child:Padding(padding:const EdgeInsets.all(4),child:Column(children:[
-            Expanded(child:GestureDetector(onTap:()=>widget.onPlay(card.id),child:FittedBox(child:_BattleCard(card:card,selected:false,width:100,height:148)))),
+          Expanded(flex:4,child:ClipRect(child:Row(children:[
+            if(h.hand.isEmpty)for(int i=0;i<3;i++)Expanded(child:Center(child:AspectRatio(aspectRatio:.71,child:Container(
+              margin:const EdgeInsets.all(6),alignment:Alignment.center,
+              decoration:BoxDecoration(color:const Color(0xd9112039),borderRadius:BorderRadius.circular(9),border:Border.all(color:const Color(0xaaefc67d))),
+              child:const Text('KR',style:TextStyle(fontFamily:'Georgia',color:Color(0xffffda8b),fontSize:25)))))),
+            for(final (index,card) in h.hand.indexed)Expanded(child:_DraftDeal(
+              key:ValueKey('${h.matchId}/${d['turn']}/${card.id}'),index:index,onSound:widget.onDraftSound,
+              child:Padding(padding:const EdgeInsets.all(4),child:Column(children:[
+            Expanded(child:GestureDetector(onTap:(){widget.onDraftSound?.call('button_click');widget.onPlay(card.id);},child:FittedBox(child:_BattleCard(card:card,selected:false,width:100,height:148)))),
             Text(card.hero.toUpperCase(),maxLines:1,style:const TextStyle(color:Colors.amber,fontSize:12)),
-            TextButton(onPressed:(){final skill=SkillCatalog.byId(card.skillId)?.localized(context);if(skill!=null)showDialog<void>(context:context,builder:(ctx)=>AlertDialog(title:Text(skill.name),content:Text(skill.description),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:Text(context.tr('CLOSE')))]));},
+            TextButton(onPressed:(){widget.onDraftSound?.call('button_click_2');final skill=SkillCatalog.byId(card.skillId)?.localized(context);if(skill!=null)showDialog<void>(context:context,builder:(ctx)=>AlertDialog(title:Text(skill.name),content:Text(skill.description),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:Text(context.tr('CLOSE')))]));},
               child:Text(SkillCatalog.byId(card.skillId)?.localized(context).name??'INFO',maxLines:2,textAlign:TextAlign.center,style:const TextStyle(fontSize:11))),
-          ])))])),
+          ]))))]))),
           if(widget.onSurrender!=null)TextButton(onPressed:widget.onSurrender,child:Text(context.tr('SURRENDER'))),
         ])),
       )));
@@ -2014,4 +2029,41 @@ class OlympusBattleNotice extends StatelessWidget {
    decoration:BoxDecoration(color:const Color(0xdd211b35),border:Border.all(color:const Color(0xffffd16a)),borderRadius:BorderRadius.circular(8)),
    child:Column(mainAxisSize:MainAxisSize.min,children:rows));
  }
+}
+
+class _DraftDeal extends StatefulWidget {
+  const _DraftDeal({super.key,required this.index,required this.child,this.onSound});
+  final int index;
+  final Widget child;
+  final ValueChanged<String>? onSound;
+  @override
+  State<_DraftDeal> createState()=>_DraftDealState();
+}
+
+class _DraftDealState extends State<_DraftDeal> {
+  Timer? sound;
+  @override
+  void initState(){
+    super.initState();
+    sound=Timer(Duration(milliseconds:widget.index*115),(){
+      if(mounted && (!MediaQuery.disableAnimationsOf(context)||widget.index==0)){
+        widget.onSound?.call('card_swipe');
+      }
+    });
+  }
+  @override
+  void dispose(){sound?.cancel();super.dispose();}
+  @override
+  Widget build(BuildContext context){
+    if(MediaQuery.disableAnimationsOf(context))return widget.child;
+    return TweenAnimationBuilder<double>(
+      tween:Tween(begin:0,end:1),duration:const Duration(milliseconds:640),
+      child:RepaintBoundary(child:widget.child),
+      builder:(context,value,child){
+        final start=widget.index*115/640;
+        final t=Curves.easeOutCubic.transform(((value-start)/.64).clamp(0.0,1.0));
+        return FractionalTranslation(translation:Offset((2-widget.index+.6)*(1-t),.9*(1-t)),
+          child:Transform.rotate(angle:.34*(1-t),child:Transform.scale(scale:.48+.52*t,child:Opacity(opacity:t,child:child))));
+      });
+  }
 }

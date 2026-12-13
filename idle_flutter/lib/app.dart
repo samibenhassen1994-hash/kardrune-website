@@ -741,6 +741,7 @@ class _IdleShellState extends State<IdleShell> {
                 child: LivePvpArena(
                   controller: _pvp!.arena,
                   audio: _flameAudio,
+                  onDraftSound: _gameAudio.effect,
                   playerName: name,
                   playerAvatar: avatar,
                   onPlay: _pvp!.play,

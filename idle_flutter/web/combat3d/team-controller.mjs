@@ -1,3 +1,4 @@
+import {matchFeed} from './match-feed.mjs';
 import {battleTargets} from './battle-targets.mjs';
 import {battleLabels} from './battle-labels.mjs';
 import {attachOptions} from './arena-footer.mjs?v=20261213d';
@@ -12,7 +13,7 @@ import {resolveProfile,parseProfiles} from './skill-profiles.mjs';
 import {retargetMotion,createMotionLibrary} from './motion-library.mjs?v=20261208c';
 import {prepareBasicMotions} from './basic-motions.mjs';
 import {selectPresentationClip} from './presentation-config.mjs';
-import {createRealtimePresentation} from './realtime-presentation.mjs?v=20261208c';
+import {createRealtimePresentation} from './realtime-presentation.mjs?v=20261213e';
 export async function mountRealtime(context){
  const {online,fighters,ids,stage,frameCamera,beginIntro,inIntro,cancelIntro,teamSelection,adventure=false}=context;
  const $=id=>document.getElementById(id);
@@ -62,6 +63,22 @@ export async function mountRealtime(context){
   });
  }
  const presentation=await createRealtimePresentation({...context,registry,heroes,configs,slots});
+ const feed=online?matchFeed(stage,online.snapshot,heroes,registry,t):null;
+ const gestures=new AbortController();
+ if(online){
+  let origin,lastSwipe=-Infinity;
+  const opts={signal:gestures.signal,passive:true};
+  const canvas=context.renderer.domElement;
+  canvas.addEventListener('pointerdown',e=>{origin=e.isPrimary?[e.clientX,e.clientY]:null;},opts);
+  canvas.addEventListener('pointermove',e=>{
+   if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>32){
+    origin=null;
+    if(performance.now()-lastSwipe>450){lastSwipe=performance.now();presentation.cue('card_swipe',.25,.28);}
+   }
+  },opts);
+  for(const name of ['pointerup','pointercancel'])canvas.addEventListener(name,()=>origin=null,opts);
+  document.addEventListener('click',e=>{if(e.target.closest?.('button,[role=button]'))presentation.cue('button_click',.35,.2);},opts);
+ }
  void presentation.unlock().catch(()=>{});
  const engine=online?new OnlineReplica({...online.snapshot,team:true,onInput:online.send}):adventure?createAdventure(teamSelection.cards,timings):new TeamBattle(heroes.map(h=>({hero:h.id,skill:h.skill})),{duration:120},timings);
  let resultView=null;
@@ -69,11 +86,11 @@ export async function mountRealtime(context){
  if(adventure){const speedButton=document.createElement('button');speedButton.textContent='×1';speedButton.setAttribute('aria-label','Battle speed');speedButton.onclick=()=>{speed=speed%3+1;speedButton.textContent='×'+speed;};toolbar.append(speedButton);}
  function death(i){visuals[i]=null;const f=fighters[slots[i]];f.companionVisible=false;if(adventure&&i>=3&&!f.actions.Defeat){f.mixer.stopAllAction();f.model.rotation.z=-Math.PI/2;}else play(i,heroes[i].id==='neris'&&f.actions.Electrocuted_Fall?'Electrocuted_Fall':'Defeat',1.75);}
  function consume(){for(const e of engine.drain()){
-  const i=e.actor,j=e.target;
+  const i=e.actor,j=e.target;feed?.push(e);
   if(e.type==='action'){const c=configs[i],clip=e.presentationSkill?c.clip:e.critical?c.basic.critical:c.basic.attack,rate=e.presentationSkill?c.rate:e.critical?c.criticalRate:c.attackRate;play(i,clip,rate);visuals[i]={clip,rate,start:e.time,end:e.endAt};if(e.presentationSkill)presentation.start(i,e.time,{target:j});else presentation.attack();}
   else if(e.type==='action_end'&&!engine.players[i].action&&engine.players[i].hp>0){visuals[i]=null;idle(i);}
   else if(e.type==='skill'&&!e.manual)presentation.start(i,e.time,{passive:true,target:j});
-  else if(e.type==='damage'){health[j].animate([{filter:'brightness(2)',borderColor:'#ff6565'},{filter:'brightness(1)',borderColor:'#56718c'}],{duration:420});presentation.number(j,(e.critical?t.crit+' ':'')+'−'+e.amount,e.time);presentation.impact(j,e.time);if(engine.players[j].hp>0&&!engine.players[j].action){const clip=configs[j].basic.hit;play(j,clip,1.75);visuals[j]={clip,rate:1.75,start:e.time,end:e.time+fighters[slots[j]].actions[clip].getClip().duration/1.75};}}
+  else if(e.type==='damage'){health[j].animate([{filter:'brightness(2)',borderColor:'#ff6565'},{filter:'brightness(1)',borderColor:'#56718c'}],{duration:420});presentation.number(j,(e.critical?t.crit+' ':'')+'−'+e.amount,e.time,e.critical?'#ffe481':'#fff0c4',online&&e.critical);presentation.impact(j,e.time);if(engine.players[j].hp>0&&!engine.players[j].action){const clip=configs[j].basic.hit;play(j,clip,1.75);visuals[j]={clip,rate:1.75,start:e.time,end:e.time+fighters[slots[j]].actions[clip].getClip().duration/1.75};}}
   else if(e.type==='heal')presentation.number(i,'+'+e.amount,e.time,'#8fffc7');
   else if(e.type==='miss')presentation.number(j,t.dodge,e.time,'#a0efff');
   else if(e.type==='block')presentation.number(i,t.barrier,e.time,'#a0efff');
@@ -111,5 +128,8 @@ export async function mountRealtime(context){
     }}if(v&&f.actions[v.clip]){f.actions[v.clip].time=Math.min(f.actions[v.clip].getClip().duration,Math.max(0,visualTime-v.start)*v.rate);f.mixer.update(0);if(visualTime>=v.end&&!p.action&&p.hp>0){visuals[i]=null;idle(i);}}}presentation.draw(visualTime);if(!online)positionHealth();else targets.update(engine.players,selected);}
  function visibility(){last=performance.now();}document.addEventListener('visibilitychange',visibility);
  window.realtimeReview={snapshot:()=>({state:engine.state,time:engine.time,winner:engine.winner,players:engine.players.map(p=>({hero:p.hero,team:p.team,hp:p.hp,action:p.action?.kind,target:p.action?.target,cooldowns:{...p.cooldowns}}))})};
- if(adventure){toolbar.querySelector('[data-action=team]').remove();}if(online){toolbar.querySelector('[data-action=reset]').remove();toolbar.querySelector('[data-action=team]').remove();buttons.forEach(b=>b.disabled=true);}else reset();return {draw,acceptSnapshot(s){if(online&&engine.accept(s)){consume();if(engine.state==='finished'&&engine.summary&&!resultView){targets?.dispose();targets=null;hud.hidden=true;skillbar.hidden=true;toolbar.hidden=true;$('announcement').textContent='';resultView=showTeamResults({...context,summary:engine.summary,heroes,slots,play});}}},dispose(){disposed=true;resultView?.dispose();clearInterval(timer);document.removeEventListener('visibilitychange',visibility);presentation.dispose();library.clear();targets?.dispose();targets=null;toolbar.remove();hud.remove();skillbar.remove();delete window.realtimeReview;}};
+ if(adventure){toolbar.querySelector('[data-action=team]').remove();}if(online){toolbar.querySelector('[data-action=reset]').remove();toolbar.querySelector('[data-action=team]').remove();buttons.forEach(b=>b.disabled=true);}else reset();return {draw,entrance(){
+  presentation.cue('arena_gate',.59,1.43);
+  presentation.cue('arena_crowd',.54,4.3,.65);
+ },acceptSnapshot(s){if(online&&engine.accept(s)){consume();if(engine.state==='finished'&&engine.summary&&!resultView){feed?.dispose();gestures.abort();targets?.dispose();targets=null;hud.hidden=true;skillbar.hidden=true;toolbar.hidden=true;$('announcement').textContent='';resultView=showTeamResults({...context,summary:engine.summary,heroes,slots,play});}}},dispose(){disposed=true;feed?.dispose();gestures.abort();resultView?.dispose();clearInterval(timer);document.removeEventListener('visibilitychange',visibility);presentation.dispose();library.clear();targets?.dispose();targets=null;toolbar.remove();hud.remove();skillbar.remove();delete window.realtimeReview;}};
 }
