@@ -25,7 +25,7 @@ void main() {
    await tester.pump();
    await tester.pump(const Duration(milliseconds:700));
    if(turn==0){
-    expect(sounds.where((s)=>s=='card_swipe').length,3);
+    expect(sounds.where((s)=>s=='quick_swipe').length,3);
     await tester.tapAt(tester.getCenter(find.text('SAM'))-const Offset(0,30));
     expect(picks,['sam:1']);
    }else{expect(find.text('KR'),findsNWidgets(3));}

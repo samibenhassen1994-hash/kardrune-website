@@ -4,7 +4,7 @@ import {createLabAudio} from './lab-audio.mjs?v=20261208b';
 import {sequenceCues} from './presentation-config.mjs';
 import {createCutinQueue} from './cutin-queue.mjs';
 export async function createRealtimePresentation({online,scene,camera,renderer,stage,fighters,registry,heroes,configs,slots=['hero','zeus'],quality=()=>null}){
- const extra=online?.snapshot?.team?['arena_gate','arena_crowd','button_click','card_swipe']:[];
+ const extra=online?.snapshot?.team?['iron_gate','button_click','quick_swipe']:[];
  for(const id of extra)registry.catalog.audio.push({id,bundled:true,url:'../assets/assets/audio/sfx/'+id+'.mp3'});
  const audio=createLabAudio(registry),plane=new T.PlaneGeometry(1,1),cache=new Map(),runs=[],numbers=[];
  const cutins=createCutinQueue();let cutin=null,muted=false;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -13,7 +13,7 @@ class GameAudio extends ChangeNotifier {
   static const effects = <String>{
     'button_click','button_click_2','card_reveal','chest_reward','defeat','dice_roll',
     'evolution_audio','level_up','pop_up_notification','rune_absorb','rune_altar_spin',
-    'rune_altar_victory','select_amount','victory','card_swipe',
+    'rune_altar_victory','select_amount','victory','quick_swipe',
   };
   static const _prefix = 'idle-audio-v1-';
   bool musicEnabled = true, sfxEnabled = true;
@@ -112,7 +112,7 @@ class GameAudio extends ChangeNotifier {
         _connect(player,true); player.load(); return player;
       });
     }
-    for (final effect in ['victory','defeat','chest_reward','dice_roll','card_swipe']) {
+    for (final effect in ['victory','defeat','chest_reward','dice_roll','quick_swipe']) {
       if (!_clickBuffers.containsKey(effect)) unawaited(_prepareClick(effect));
     }
   }

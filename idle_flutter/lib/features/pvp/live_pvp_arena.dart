@@ -2047,7 +2047,7 @@ class _DraftDealState extends State<_DraftDeal> {
     super.initState();
     sound=Timer(Duration(milliseconds:widget.index*115),(){
       if(mounted && (!MediaQuery.disableAnimationsOf(context)||widget.index==0)){
-        widget.onSound?.call('card_swipe');
+        widget.onSound?.call('quick_swipe');
       }
     });
   }
