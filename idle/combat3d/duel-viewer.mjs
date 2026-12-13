@@ -1,5 +1,5 @@
 import {sceneStart} from './scene-sync.mjs';
-import {mountArenaFooter} from './arena-footer.mjs?v=20261213a';
+import {mountArenaFooter} from './arena-footer.mjs?v=20261213b';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213a';
 import {createArenaOrbit} from './arena-orbit.mjs?v=20261213a';
 import {createOfficialRenderer} from './official-renderer.mjs?v=20261213a';
@@ -75,9 +75,9 @@ export async function mount({mode}={}){
  const graphics=official?createGraphicsControls(stage,renderer,q=>art.setQuality(q),()=>resize()):null;
  const diagnostics=official?createArenaDiagnostics(stage,renderer,params.get('diagnostics')==='1'):null;
  if(!art){
- scene.add(new T.HemisphereLight(0xcedfff,0x44405c,2));
+ scene.add(new T.HemisphereLight(official&&onlineMode?0xbddaff:0xcedfff,official&&onlineMode?0x593960:0x44405c,official&&onlineMode?1.8:2));
 
- for(const [pos,color,power] of [[[0,7,5],0xffe6c6,3],[[-5,4,1],0x95baff,2],[[3,5,-4],0x4fa5ff,4]]){const l=new T.DirectionalLight(color,power);l.position.set(...pos);scene.add(l);}
+ for(const [pos,color,power] of [[[0,7,5],0xffe6c6,3],[[-5,4,1],0x95baff,2],[[3,5,-4],0x4fa5ff,4]]){const l=new T.DirectionalLight(official&&onlineMode&&pos[0]===0?0xffd49f:color,power);l.position.set(...pos);scene.add(l);}
 
  }
 
@@ -376,7 +376,7 @@ export async function mount({mode}={}){
   }
 
   if(!online)await Promise.all([cinematic?.preload('DivineJudgment'),sfx.preload()]);
-  if(realtimeMode){const {mountRealtime}=await import(teamMode?(adventure?'./team-controller.mjs?v=adventure-speed-1':'./team-controller.mjs?v=20261213a'):'./realtime-controller.mjs');realtime=await mountRealtime({online,adventure,teamSelection:onlineTeam||teamSelection,quality:()=>graphics?.quality,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
+  if(realtimeMode){const {mountRealtime}=await import(teamMode?(adventure?'./team-controller.mjs?v=adventure-speed-1':'./team-controller.mjs?v=20261213b'):'./realtime-controller.mjs');realtime=await mountRealtime({online,adventure,teamSelection:onlineTeam||teamSelection,quality:()=>graphics?.quality,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
   if(disposed)return;
   updateCompanions(0);resize();if(official&&renderer.compileAsync)await renderer.compileAsync(scene,camera);diagnostics?.loaded();
   if(official){

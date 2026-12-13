@@ -5,7 +5,7 @@ export class TeamBattle extends RealtimeDuel {
  target(i){const p=this.players[i];const enemies=this.players.map((q,j)=>({q,j})).filter(({q})=>q.team!==p.team&&q.hp>0);return enemies.sort((a,b)=>Math.abs(a.q.z-p.z)-Math.abs(b.q.z-p.z)||a.j-b.j)[0]?.j??(i<3?3:0);}
  range(){return 100;}
  request(i,kind){return kind==='skill'&&super.request(i,kind);}
- start(){if(this.state!=='ready')return;this.state='running';this.emit('start',null,null);for(let i=0;i<6;i++)if(['C3','C5','D3','R1'].includes(this.players[i].skill))this.activate(i,i);}
+ start(){if(this.state!=='ready')return;this.state='running';this.emit('start',null,null);if(this.config.officialTeam)return;for(let i=0;i<6;i++)if(['C3','C5','D3','R1'].includes(this.players[i].skill))this.activate(i,i);}
  cpu(){for(let i=3;i<6;i++){const p=this.players[i];if(p.hp<=0||this.time<p.reactAt)continue;p.reactAt=this.time+1.5+this.random();if(this.random()>.4)this.request(i,'skill');}}
  step(){if(this.state!=='running')return;this.time=++this.tick/60;if(this.time>=this.config.duration){this.finish('timeout');return;}
   for(let i=0;i<6;i++){const p=this.players[i];if(p.hp<=0)continue;if(p.action&&this.time>=p.action.endAt){this.emit('action_end',i,p.action.target,{actionId:p.action.id});p.action=null;}if(p.queued&&this.available(i,p.queued)){const kind=p.queued;p.queued=null;this.input(i,kind);}}
