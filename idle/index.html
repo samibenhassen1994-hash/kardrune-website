@@ -86,7 +86,7 @@ body.pvp-fullscreen #idle-game-frame{width:100vw;max-width:none;height:100dvh;fl
     <img src="arena_loading.webp" alt="KardRune Arena" fetchpriority="high">
     <div id="kr-loading-status"><progress id="kr-load-progress" max="100" value="5"></progress><span id="kr-loading-percent">5%</span> <span id="kr-loading-text">Loading...</span><button id="kr-retry" hidden>Retry</button></div>
   </div>
-  <script src="boot-loading.js?v=f219cbb"></script>
+  <script src="boot-loading.js?v=132138e"></script>
   <div id="idle-side-art" aria-hidden="true"></div>
   <div id="idle-game-frame" aria-label="Idle KardRune"></div>
 
@@ -135,14 +135,14 @@ body.pvp-fullscreen #idle-game-frame{width:100vw;max-width:none;height:100dvh;fl
     if(old && old!==uid) await window.kardrunePushUnsubscribe();
   };
 </script>
-  <script src="flutter_bootstrap.js?v=f219cbb" onerror="window.kardruneLoadingError?.()" async></script>
+  <script src="flutter_bootstrap.js?v=132138e" onerror="window.kardruneLoadingError?.()" async></script>
   <script>
     // A version endpoint lets iOS home-screen PWAs detect deploys even without
     // a service-worker updatefound event. Keep all game data in local storage.
     (() => {
       const releaseUrl = new URL('release-id.json', document.baseURI);
       // CI replaces this marker before Flutter builds its service-worker manifest.
-      const bundledRelease = 'f219cbb';
+      const bundledRelease = '132138e';
       let checking = false, needsUpdate = false, pendingRelease = null;
       let registration = null, requested = false;
       function workerUrl(release) {
