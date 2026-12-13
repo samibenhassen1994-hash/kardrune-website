@@ -150,7 +150,7 @@ class LiveMatchCoordinator extends ChangeNotifier {
             arena.prepareCombat(event.json);
           }
         }
-        if(event.json['type']=='combat_state'){arena.combatStates.add(event.json);return;}
+        if(event.json['type']=='scene_clock'||event.json['type']=='combat_state'){arena.combatStates.add(event.json);return;}
         if(event.json['type']=='combat_ack')return;
       case RoundResultEvent():
         if(event.json['protocol']==2){

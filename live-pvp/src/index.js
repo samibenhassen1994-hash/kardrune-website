@@ -88,6 +88,7 @@ export class PvpLobby {
     if(typeof event.data!=='string'||event.data.length>500)return;
     const data=JSON.parse(event.data);
     if(data?.type==='play'&&typeof data.id==='string')this.play(player,data.id);
+    else if(data?.type==='scene_ready')this.sceneReady(player,data);
     else if(data?.type==='combat_ready'){
      if(player.match?.combat && player.match.id===data.matchId && player.match.round===data.round)this.syncCombat(player);
      else this.combatReady(player,data);
@@ -337,17 +338,34 @@ export class PvpLobby {
   send(player.ws,{type:'combat_ack',matchId:match.id,round:match.round,seq:data.seq,accepted});
  }
  prepareCombat(match,blessings){
-  match.combat=null;match.combatLoading=new Set(match.players.filter(p=>!p.isBot).map(p=>p.uid));match.combatBlessings=blessings;
-  match.players.forEach((p,i)=>send(p.ws,p.lastPrepare={type:'combat_prepare',protocol:2,phase:match.phase,team:!!match.team,matchId:match.id,round:match.round,selfIndex:i,attempts:match.phase==='initiative'?match.initiative.attempts:match.team?[]:match.round===1?match.initiative.attempts:[],starter:starterForRound(match.initiative.starter,match.round),cards:match.team?match.players.flatMap(q=>q.teamCards||[]):match.players.map(q=>q.chosen)}));
+  match.sceneStart=null;match.sceneReady=[];match.combat=null;match.combatLoading=new Set(match.players.filter(p=>!p.isBot).map(p=>p.uid));match.combatBlessings=blessings;
+  match.players.forEach((p,i)=>send(p.ws,p.lastPrepare={type:'combat_prepare',protocol:2,syncScene:!!match.team,phase:match.phase,team:!!match.team,matchId:match.id,round:match.round,selfIndex:i,attempts:match.phase==='initiative'?match.initiative.attempts:match.team?[]:match.round===1?match.initiative.attempts:[],starter:starterForRound(match.initiative.starter,match.round),cards:match.team?match.players.flatMap(q=>q.teamCards||[]):match.players.map(q=>q.chosen)}));
   // Failed asset loads must not charge a loss or award a farming reward.
   match.loadDeadline=Date.now()+90000;saveMatch(this,match);this.armLoading(match);
  }
  armLoading(match){
   match.combatLoadTimer=setTimeout(()=>{if(this.matches.has(match.id)&&match.combatLoading?.size)this.finish(match,'combat_loading_timeout');},Math.max(1,match.loadDeadline-Date.now()));
  }
+ sceneReady(player,data){
+  const m=player.match;
+  if(!m?.team||m.id!==data.matchId||m.round!==data.round||!Number.isFinite(data.sent)||!this.matches.has(m.id))return;
+  const now=Date.now();
+  if(!m.combatLoading&&!m.combat)return;
+  m.sceneReady??=[];
+  if(!m.sceneReady.includes(player.uid)){
+   m.sceneReady.push(player.uid);
+   saveMatch(this,m);
+  }
+  if(!m.sceneStart&&m.combatLoading&&[...m.combatLoading].every(uid=>m.sceneReady.includes(uid))){
+   m.sceneStart=now+1200;
+   saveMatch(this,m);
+  }
+  send(player.ws,{type:'scene_clock',matchId:m.id,round:m.round,sent:data.sent,serverTime:now,startAt:m.sceneStart??(m.combat?now-10000:null)});
+ }
  combatReady(player,data){
   const match=player.match;
   if(!match||!this.matches.has(match.id)||match.protocol!==2||data.matchId!==match.id||data.round!==match.round||!match.combatLoading?.has(player.uid))return;
+  if(match.sceneReady?.includes(player.uid)&&(!match.sceneStart||Date.now()<match.sceneStart))return;
   match.combatLoading.delete(player.uid);saveMatch(this,match);
   if(match.combatLoading.size===0){clearTimeout(match.combatLoadTimer);match.combatLoadTimer=null;match.combatLoading=null;if(match.phase==='initiative'){match.phase='draft';match.round=1;match.draft.deadline=Date.now()+DRAFT_CHOICE_MS;for(const p of match.players)p.lastPrepare=null;this.publishDraft(match);}else this.startCombat(match,match.combatBlessings);match.combatBlessings=null;}
  }

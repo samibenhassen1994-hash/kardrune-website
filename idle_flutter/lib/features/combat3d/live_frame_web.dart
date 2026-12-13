@@ -6,7 +6,7 @@ import 'package:web/web.dart' as web;
 
 Future<Map<String, dynamic>>? _assetManifest;
 Future<Map<String, dynamic>> _manifest() => _assetManifest ??= () async {
-  final url=Uri.parse(web.document.baseURI).resolve('combat3d/optimized/manifest.json?v=20261212b');
+  final url=Uri.parse(web.document.baseURI).resolve('combat3d/optimized/manifest.json?v=20261213a');
   final response=await web.window.fetch(url.toString().toJS).toDart;
   if(!response.ok)throw StateError('Asset manifest unavailable');
   return jsonDecode((await response.text().toDart).toDart) as Map<String,dynamic>;
@@ -56,7 +56,7 @@ class _FrameState extends State<_Frame> {
    if(data['type']=='arena_ui_ready'){_sendUi();return;}
    if(data['type']=='arena_continue'&&widget.ui?['finished']==true){widget.onComplete?.call();return;}
    if(data['type']=='arena_surrender'&&widget.ui?['finished']!=true){widget.onSurrender?.call();return;}
-   if(data['type']=='combat_ready'||data['type']=='combat_input')widget.send(Map<String,dynamic>.from(data));
+   if(data['type']=='scene_ready'||data['type']=='combat_ready'||data['type']=='combat_input')widget.send(Map<String,dynamic>.from(data));
   }).toJS;
   web.window.addEventListener('message',listener);
   subscription=widget.states.listen((s)=>frame?.contentWindow?.postMessage(s.jsify(),web.window.location.origin.toJS));
@@ -67,8 +67,9 @@ class _FrameState extends State<_Frame> {
   final f=frame=e as web.HTMLIFrameElement;
   f.title='KardRune PvP 3D';
   f.setAttribute('allow','autoplay');
+  f.style.background='#101b30 url(arena_loading.webp) center/cover no-repeat';
   f.style..width='100%'..height='100%'..border='0';
-  final base=Uri.parse(web.document.baseURI).resolve(widget.prepare['phase']=='initiative'?'combat3d/initiative.html?v=20261212b':'combat3d/duel.html?mode=online&embedded=1&v=20261212b${Uri.base.queryParameters['pvpDiagnostics']=='1'?'&diagnostics=1':''}');
+  final base=Uri.parse(web.document.baseURI).resolve(widget.prepare['phase']=='initiative'?'combat3d/initiative.html?v=20261213a':'combat3d/duel.html?mode=online&embedded=1&v=20261213a${Uri.base.queryParameters['pvpDiagnostics']=='1'?'&diagnostics=1':''}');
   f.src='$base#${Uri.encodeComponent(jsonEncode(widget.prepare))}';
  });
  @override void dispose(){

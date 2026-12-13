@@ -71,6 +71,7 @@ sealed class PvpEvent {
       case 'opponent_locked':
         return const OpponentLockedEvent();
       case 'combat_prepare':
+      case 'scene_clock':
       case 'combat_state':
       case 'combat_ack':
         return CombatEvent(j);

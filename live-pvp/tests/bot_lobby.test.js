@@ -176,3 +176,25 @@ test('mixed client versions share human matchmaking with legacy round negotiatio
  lobby.play(a,buildHand(a.deck,a.used)[0].id);lobby.play(b,buildHand(b.deck,b.used)[0].id);
  assert.ok(a.ws.messages.some(e=>e.type==='round_result'));assert.equal(a.match.combat,null);
 });
+
+for(const round of [0,1])test('3v3 synchronized start waits for both devices, round '+round,t=>{
+ const {lobby,a,human}=setup(t),b=human('b');
+ const m={id:'sync',team:true,protocol:2,players:[a,b],round,combatLoading:new Set(['a','b'])};
+ a.match=b.match=m;lobby.matches.set(m.id,m);
+ const ping={matchId:m.id,round,sent:42};
+ lobby.sceneReady(a,ping);lobby.combatReady(a,ping);
+ assert.equal(m.combatLoading.size,2);
+ lobby.sceneReady(b,{...ping,round:round+1});
+ lobby.sceneReady(a,ping);assert.equal(a.ws.messages.at(-1).startAt,null);
+ lobby.sceneReady(b,ping);const clock=b.ws.messages.at(-1);
+ assert.equal(clock.startAt-clock.serverTime,1200);
+ lobby.sceneReady(a,ping);assert.equal(a.ws.messages.at(-1).startAt,clock.startAt);
+ assert.deepEqual(m.sceneReady,['a','b']);
+});
+test('CPU needs no scene signal',t=>{
+ const {lobby,a}=setup(t);
+ a.match={id:'cpu',team:true,round:0,combatLoading:new Set(['a'])};
+ lobby.matches.set('cpu',a.match);
+ lobby.sceneReady(a,{matchId:'cpu',round:0,sent:1});
+ assert.ok(a.ws.messages.at(-1).startAt);
+});
