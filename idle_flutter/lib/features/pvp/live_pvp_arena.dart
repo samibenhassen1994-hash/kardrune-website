@@ -645,8 +645,16 @@ class _LivePvpArenaState extends State<LivePvpArena> {
     final c = widget.controller;
     if(c.prepare3d!=null && c.sendCombat!=null){
       final current=c.hand;
+      final ui=<String,dynamic>{'nativeResult':true,'finished':c.matchFinished,'enabled':c.matchFinished?widget.onComplete!=null:widget.onSurrender!=null,'button':context.tr(c.matchFinished?'CONTINUE':'SURRENDER'),'points':c.rankDelta==null?'':'${c.rankDelta!>=0?'+':''}${c.rankDelta} ${context.tr('Points')}','reward':c.rewardStatus=='credited'?'+100 Shards':context.tr(c.rewardStatus=='pending'?'REWARD PENDING':c.rewardStatus=='limit'?'PvP daily reward limit reached (10/24h).':'No PvP reward for this match.')};
       return Material(color:const Color(0xff091225),child:Stack(children:[
-        Positioned.fill(child:onlineArena(c.prepare3d!,c.combatStates.stream,c.sendCombat!,onComplete:widget.onComplete,onSurrender:widget.onSurrender,ui:{'finished':c.matchFinished,'enabled':c.matchFinished?widget.onComplete!=null:widget.onSurrender!=null,'button':context.tr(c.matchFinished?'CONTINUE':'SURRENDER'),'points':c.rankDelta==null?'':'${c.rankDelta!>=0?'+':''}${c.rankDelta} ${context.tr('Points')}','reward':c.rewardStatus=='credited'?'+100 Shards':context.tr(c.rewardStatus=='pending'?'REWARD PENDING':c.rewardStatus=='limit'?'PvP daily reward limit reached (10/24h).':'No PvP reward for this match.')})),
+        Positioned.fill(bottom:c.matchFinished?90+MediaQuery.paddingOf(context).bottom:0,child:onlineArena(c.prepare3d!,c.combatStates.stream,c.sendCombat!,onComplete:widget.onComplete,onSurrender:widget.onSurrender,ui:ui)),
+        if(c.matchFinished) Positioned(left:0,right:0,bottom:0,child:SafeArea(top:false,child:SizedBox(height:90,child:Padding(padding:const EdgeInsets.symmetric(horizontal:10),child:Row(children:[
+          Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text(ui['points'] as String,style:const TextStyle(color:Colors.amber,fontWeight:FontWeight.bold)),
+            Flexible(child:Text(ui['reward'] as String,maxLines:3,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.white,fontSize:12))),
+          ])),
+          TextButton(onPressed:widget.onComplete,child:Text(context.tr('CONTINUE'),style:const TextStyle(color:Colors.amber))),
+        ]))))),
         SafeArea(child:Column(children:[
         Padding(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),child:Row(children:[
           Expanded(child:Text(current?.playerName??widget.playerName,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.lightBlueAccent))),

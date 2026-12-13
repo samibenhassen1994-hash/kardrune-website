@@ -36,7 +36,7 @@ test('official automatic attacks use card ATK and exact CRIT threshold',()=>{
 
 test('authoritative contribution totals survive restore and include support',()=>{
  const d=make();d.engine.damage(0,3,40,{critical:true});d.engine.heal(3,10);
- d.engine.emit('block',4,0,{amount:18});d.engine.activate(4,4);
+ d.engine.emit('block',4,0,{amount:18});d.engine.activate(4,4,{manual:true});
  d.collect();const s=d.summary();assert.equal(s.players[0].damage,40);
  assert.equal(s.players[3].received,40);assert.equal(s.players[3].healing,10);
  assert.equal(s.players[4].absorbed,18);assert.equal(s.players[4].skills,1);
@@ -45,4 +45,25 @@ test('authoritative contribution totals survive restore and include support',()=
  d.engine.damage(0,3,999);d.engine.emit('death',3,3);d.collect();
  assert.equal(d.summary().players[0].kills,1);
  const same=d.summary();d.collect();assert.deepEqual(d.summary(),same);
+});
+
+test('no automatic passive or bonus, manual activation once after initial attacks',()=>{
+ const d=make();d.advance(2200);
+ assert.equal(d.events.filter(e=>e.type==='skill').length,0);
+ assert.equal(d.events.find(e=>e.type==='damage').amount,25);
+ const msg={matchId:'team',round:1,seq:1,actor:0,action:'skill'};
+ assert.ok(d.input(0,msg,2200));d.advance(6000);
+ assert.equal(d.summary().players[0].skills,1);
+ assert.ok(d.events.some(e=>e.type==='damage'&&e.actor===0&&e.amount===33));
+ assert.equal(d.input(0,{...msg,seq:2},17000),false);
+});
+test('opponents are remapped for both views and change after KO',async()=>{
+ const {OnlineReplica}=await import('../../idle_flutter/web/combat3d/online-replica.mjs');
+ const d=make();d.engine.players[4].hp=0;
+ for(const selfIndex of [0,1]){
+  const view=new OnlineReplica({matchId:'team',round:1,selfIndex,team:true});
+  assert.ok(view.accept(d.snapshot(selfIndex)));
+  assert.equal(view.target(selfIndex?4:1),selfIndex?0:3);
+  assert.equal(view.target(2),5);
+ }
 });

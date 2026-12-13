@@ -1,5 +1,5 @@
 import {showTeamResults} from './team-results.mjs?v=20261212b';
-import {OnlineReplica} from './online-replica.mjs';
+import {OnlineReplica} from './online-replica.mjs?v=20261213b';
 import * as T from './vendor/three.module.js';
 import {TeamBattle} from './team-engine.mjs';
 import {createAdventure} from './adventure-engine.mjs';
@@ -34,6 +34,15 @@ export async function mountRealtime(context){
   const card=document.createElement('article');card.innerHTML='<strong></strong><meter min="0" max="700" value="700"></meter><span></span>';card.querySelector('strong').textContent=h.name;card.className=i<3?'ally':'enemy';card.setAttribute('aria-label','Vita di '+h.name);hud.append(card);health.push(card);
   if(i<3){const box=document.createElement('div');box.className='team-skill';const b=document.createElement('button');const name=registry.skills.find(s=>s.id===h.skill).name;b.setAttribute('aria-label',h.name+' · '+name);b.title=name;const img=new Image();img.src=h.cutin;img.alt=h.name;b.append(img,document.createElement('b'));const label=document.createElement('small');label.textContent=name;box.append(b,label);skillbar.append(box);buttons.push(b);}
  }
+ if(online){
+  hud.classList.add('duel-rings');
+  health.forEach((card,i)=>{
+   const face=new Image();face.src=heroes[i].cutin;face.alt=heroes[i].name;
+   card.prepend(face);card.append(document.createElement('small'));
+   card.style.order=String(i%3*3+(i<3?0:2));
+   if(i<3){const vs=document.createElement('b');vs.textContent='VS';vs.style.order=String(i*3+1);hud.append(vs);}
+  });
+ }
  const presentation=await createRealtimePresentation({...context,registry,heroes,configs,slots});
  void presentation.unlock().catch(()=>{});
  const engine=online?new OnlineReplica({...online.snapshot,team:true,onInput:online.send}):adventure?createAdventure(teamSelection.cards,timings):new TeamBattle(heroes.map(h=>({hero:h.id,skill:h.skill})),{duration:120},timings);
@@ -53,14 +62,25 @@ export async function mountRealtime(context){
   else if(e.type==='death')death(i);
   else if(e.type==='finish'){presentation.stop();for(let n=0;n<6;n++){visuals[n]=null;if(engine.players[n].hp<=0)continue;if(e.winner==='draw')idle(n);else play(n,engine.players[n].team===e.winner?'Victory':'Defeat',1.75);}$('announcement').textContent=adventure?(engine.previewReward()?'VITTORIA · +25 SHARDS (TEST)':'NESSUNA RICOMPENSA'):e.winner==='draw'?'PAREGGIO':e.winner===0?'VITTORIA DELLA TUA SQUADRA':'VITTORIA AVVERSARIA';}
  }ui();}
- function ui(){if(engine.players.length!==6)return;toolbar.querySelector('span').textContent=armed?'INGRESSO':Math.max(0,Math.ceil(engine.config.duration-engine.time))+' s';for(let i=0;i<6;i++){const p=engine.players[i],card=health[i];card.style.opacity=p.hp>0?'1':'.4';card.querySelector('meter').max=p.maxHp;card.querySelector('meter').value=p.hp;card.querySelector('span').textContent=p.hp>0?`${Math.ceil(p.hp)} / ${p.maxHp}`:'KO';if(i<3){const b=buttons[i],remaining=Math.max(0,p.cooldowns.skill-engine.time),used=SINGLE_USE.has(p.skill)&&p.used.manualSkill,passive=!ACTIVE.has(p.skill);b.disabled=armed||!engine.canQueue(i,'skill')&&!engine.available(i,'skill')||!!p.queued;b.classList.toggle('skill-ready',!b.disabled&&!passive&&!used&&remaining===0);b.querySelector('b').textContent=p.hp<=0?'KO':passive?'Auto':used?'Usata':p.queued?'In coda':remaining>0?Math.ceil(remaining)+'s':'PRONTA';b.style.setProperty('--cooldown',Math.min(1,remaining/(p.skillCooldown??engine.config.skillCooldown))*360+'deg');}}document.body.dataset.rtState=engine.state;}
- buttons.forEach((b,i)=>b.onclick=async()=>{await presentation.unlock();engine.request(i,'skill');consume();});
+ function ui(){if(engine.players.length!==6)return;toolbar.querySelector('span').textContent=armed?'INGRESSO':Math.max(0,Math.ceil(engine.config.duration-engine.time))+' s';for(let i=0;i<6;i++){const p=engine.players[i],card=health[i];if(online){
+   const foe=engine.players[engine.target(i)];
+   const label=p.hp>0&&foe?.hp>0?'→ '+heroes[engine.target(i)].name:'';
+   const key=p.hp+'/'+p.maxHp+label;
+   if(card.dataset.status!==key){
+    card.dataset.status=key;
+    card.style.setProperty('--life',p.hp/p.maxHp*360+'deg');
+    card.style.opacity=p.hp>0?'1':'.45';
+    card.querySelector('span').textContent=p.hp>0?Math.ceil(p.hp):'KO';
+    card.querySelector('small').textContent=label;
+   }
+  }else{card.style.opacity=p.hp>0?'1':'.4';card.querySelector('meter').max=p.maxHp;card.querySelector('meter').value=p.hp;card.querySelector('span').textContent=p.hp>0?`${Math.ceil(p.hp)} / ${p.maxHp}`:'KO';}if(i<3){const b=buttons[i],remaining=Math.max(0,p.cooldowns.skill-engine.time),used=p.used.armed||SINGLE_USE.has(p.skill)&&p.used.manualSkill,passive=!online&&!ACTIVE.has(p.skill);b.disabled=armed||!engine.canQueue(i,'skill')&&!engine.available(i,'skill')||!!p.queued;b.classList.toggle('skill-ready',!b.disabled&&!passive&&!used&&remaining===0);b.querySelector('b').textContent=p.hp<=0?'KO':passive?'Auto':used?'Usata':p.queued?'In coda':remaining>0?Math.ceil(remaining)+'s':'PRONTA';b.style.setProperty('--cooldown',Math.min(1,remaining/(p.skillCooldown??engine.config.skillCooldown))*360+'deg');}}document.body.dataset.rtState=engine.state;}
+ buttons.forEach((b,i)=>b.onclick=async()=>{void presentation.unlock().catch(()=>{});engine.request(i,'skill');consume();});
  function reset(){cancelIntro();presentation.stop();engine.reset();visuals.fill(null);accumulator=0;last=performance.now();$('announcement').textContent='';for(let i=0;i<6;i++){const f=fighters[slots[i]],p=engine.players[i];f.model.position.x=p.x;f.model.position.z=p.z;f.model.rotation.y=f.baseYaw;f.model.rotation.z=0;f.companionVisible=true;idle(i);}frameCamera();beginIntro();armed=true;ui();}
  toolbar.querySelector('[data-action="reset"]').onclick=async()=>{await presentation.unlock();reset();};toolbar.querySelector('[data-action="team"]').onclick=()=>location.reload();toolbar.querySelector('[data-action="audio"]').onclick=async e=>{await presentation.unlock();muted=!muted;presentation.mute(muted);e.target.textContent=muted?'♪ Muto':'♪ Audio';};
  const timer=online?null:setInterval(()=>{const now=performance.now(),elapsed=(now-last)/1000;last=now;if(disposed||document.hidden)return;if(armed&&!inIntro()){armed=false;engine.start();accumulator=0;consume();}if(engine.state==='running'){accumulator+=elapsed*(adventure?speed:1);while(accumulator>=1/60&&engine.state==='running'){engine.step();consume();accumulator-=1/60;}}},16);
  const healthPoint=new T.Vector3();
  function positionHealth(){context.camera.updateMatrixWorld();for(let i=0;i<6;i++){const f=fighters[slots[i]],card=health[i];healthPoint.set(f.model.position.x,heroes[i].height+.28,f.model.position.z).project(context.camera);card.hidden=healthPoint.z<-1||healthPoint.z>1;card.style.left=(healthPoint.x*.5+.5)*100+'%';card.style.top=(-healthPoint.y*.5+.5)*100+'%';}}
- function draw(){if(engine.players.length!==6)return;if(resultView){resultView.draw();return;}hud.hidden=inIntro();if(inIntro())return;const visualTime=online?engine.presentationTime:engine.time;frameCamera();for(let i=0;i<6;i++){const p=engine.players[i],f=fighters[slots[i]],v=visuals[i];f.companionVisible=p.hp>0;f.model.position.x=p.x;f.model.position.z=p.z;if(p.hp>0&&engine.state==='running'){const q=engine.players[p.action?.target??engine.target(i)];f.model.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);}if(v&&f.actions[v.clip]){f.actions[v.clip].time=Math.min(f.actions[v.clip].getClip().duration,Math.max(0,visualTime-v.start)*v.rate);f.mixer.update(0);if(visualTime>=v.end&&!p.action&&p.hp>0){visuals[i]=null;idle(i);}}}presentation.draw(visualTime);positionHealth();}
+ function draw(){if(engine.players.length!==6)return;if(resultView){resultView.draw();return;}hud.hidden=inIntro();if(inIntro())return;const visualTime=online?engine.presentationTime:engine.time;frameCamera();for(let i=0;i<6;i++){const p=engine.players[i],f=fighters[slots[i]],v=visuals[i];f.companionVisible=p.hp>0;f.model.position.x=p.x;f.model.position.z=p.z;if(p.hp>0&&engine.state==='running'){const q=engine.players[p.action?.target??engine.target(i)];f.model.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);}if(v&&f.actions[v.clip]){f.actions[v.clip].time=Math.min(f.actions[v.clip].getClip().duration,Math.max(0,visualTime-v.start)*v.rate);f.mixer.update(0);if(visualTime>=v.end&&!p.action&&p.hp>0){visuals[i]=null;idle(i);}}}presentation.draw(visualTime);if(!online)positionHealth();}
  function visibility(){last=performance.now();}document.addEventListener('visibilitychange',visibility);
  window.realtimeReview={snapshot:()=>({state:engine.state,time:engine.time,winner:engine.winner,players:engine.players.map(p=>({hero:p.hero,team:p.team,hp:p.hp,action:p.action?.kind,target:p.action?.target,cooldowns:{...p.cooldowns}}))})};
  if(adventure){toolbar.querySelector('[data-action=team]').remove();}if(online){toolbar.querySelector('[data-action=reset]').remove();toolbar.querySelector('[data-action=team]').remove();buttons.forEach(b=>b.disabled=true);}else reset();return {draw,acceptSnapshot(s){if(online&&engine.accept(s)){consume();if(engine.state==='finished'&&engine.summary&&!resultView){hud.hidden=true;skillbar.hidden=true;toolbar.hidden=true;$('announcement').textContent='';resultView=showTeamResults({...context,summary:engine.summary,heroes,slots,play});}}},dispose(){disposed=true;resultView?.dispose();clearInterval(timer);document.removeEventListener('visibilitychange',visibility);presentation.dispose();library.clear();toolbar.remove();hud.remove();skillbar.remove();delete window.realtimeReview;}};

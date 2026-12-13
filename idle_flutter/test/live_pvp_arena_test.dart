@@ -10,6 +10,24 @@ const cards = [
   PvpCard(id: 'dren:1', hero: 'dren', stage: 1, attack: 65, crit: 7),
 ];
 void main() {
+ testWidgets('MVP continue exits independently of the 3D iframe', (tester) async {
+  tester.view.physicalSize=const Size(320,568);
+  tester.view.devicePixelRatio=1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  final c=ArenaViewController()..sendCombat=(_){};
+  var exits=0;
+  c.prepareCombat({'phase':'combat','team':true});
+  await tester.pumpWidget(MaterialApp(home:LivePvpArena(controller:c,onPlay:(_){},onReady:(){},onComplete:()=>exits++)));
+  c.finish('you',[1,0],reward:100);
+  await tester.pump();
+  await tester.tap(find.byType(TextButton));
+  await tester.pump();
+  expect(exits,1);
+  expect(tester.takeException(),isNull);
+  await tester.pumpWidget(const SizedBox.shrink());
+  c.dispose();
+ });
  testWidgets('Olympus notice shows server blessing and both sides at 320px',(tester) async {
   tester.view.physicalSize=const Size(320,568);tester.view.devicePixelRatio=1;
   addTearDown(tester.view.resetPhysicalSize);addTearDown(tester.view.resetDevicePixelRatio);
