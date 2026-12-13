@@ -1,0 +1,69 @@
+import {RealtimeDuel} from './realtime-engine.mjs';
+import {LEVEL} from './adventure-engine.mjs';
+
+export const radius=3.6;
+export class Territory extends RealtimeDuel {
+ constructor(map,card){
+  const goblin={hero:'goblin',skill:'C1',hp:LEVEL.hp,attack:LEVEL.attack,crit:LEVEL.crit};
+  super([{...card,skill:card.skillId},goblin],{officialTeam:true,cpu:false,autoInterval:4,autoDamage:1,initialCharge:0,seed:Math.floor(Math.random()*4294967296)});
+  const [hero,enemy]=this.players;
+  this.players=[hero,...map.enemySpawnCandidates.map(()=>structuredClone(enemy))];
+  [map.playerSpawn,...map.enemySpawnCandidates].forEach(({position:[x,,z]},i)=>Object.assign(this.players[i],{x,z}));
+  this.boxes=map.collisionBoxes.map(({center:[x,,z],size:[w,,h]})=>[x-w/2,x+w/2,z-h/2,z+h/2]);
+  this.config.duration=Infinity;
+  this.state='running';
+ }
+ free(x,z){return !this.boxes.some(([l,r,b,t])=>(x-Math.max(l,Math.min(x,r)))**2+(z-Math.max(b,Math.min(z,t)))**2<.31**2);}
+ move(x,z,dt){
+  const p=this.players[0],scale=dt*3.6/Math.max(1,Math.hypot(x,z));
+  if(!p.hp)return;
+  if(this.free(p.x+x*scale,p.z))p.x+=x*scale;
+  if(this.free(p.x,p.z+z*scale))p.z+=z*scale;
+ }
+ reachable(i){
+  const p=this.players[0],q=this.players[i];
+  if(!i||!q?.hp||!p.hp)return false;
+  const dx=q.x-p.x,dz=q.z-p.z;
+  if(dx*dx+dz*dz>radius*radius)return false;
+  return !this.boxes.some(([l,r,b,t])=>{
+   const a=(l-p.x)/(dx||1e-9),c=(r-p.x)/(dx||1e-9),d=(b-p.z)/(dz||1e-9),e=(t-p.z)/(dz||1e-9);
+   return Math.max(0,Math.min(a,c),Math.min(d,e))<=Math.min(1,Math.max(a,c),Math.max(d,e));
+  });
+ }
+ target(i){
+  if(i)return 0;
+  let best=Infinity,index=0;
+  const p=this.players[0];
+  this.players.forEach((q,j)=>{
+   const d=(q.x-p.x)**2+(q.z-p.z)**2;
+   if(d<best&&this.reachable(j)){best=d;index=j;}
+  });
+  return index;
+ }
+ range(){return radius;}
+ useSkill(){
+  if(!this.target(0)||!this.canQueue(0,'skill'))return;
+  this.request(0,'skill');
+ }
+ advance(dt){
+  this.elapsed=(this.elapsed||0)+dt;
+  super.advance(this.elapsed-this.time);
+ }
+ step(){
+  this.time=++this.tick/60;
+  for(const [i,p] of this.players.entries()){
+   if(!p.hp)continue;
+   const a=p.action;
+   if(a&&!a.done&&this.time>=a.impactAt){
+    a.done=true;
+    if(this.reachable(i||a.target))this.hit(i,a);
+   }
+   if(a&&this.time>=a.endAt)p.action=null;
+   if(!this.reachable(i||this.target(i))){p.queued=null;continue;}
+   if(p.action)continue;
+   if(p.queued&&this.available(i,'skill')){p.queued=null;this.input(i,'skill');}
+   else if(this.time>=p.nextAuto)this.begin(i,'auto');
+  }
+  if(!this.players[0].hp)this.state='finished';
+ }
+}
