@@ -1,14 +1,16 @@
+import {adventureAudio} from './adventure-audio.mjs';
+import {chestRewards} from './chest-rewards.mjs';
 import {diagnostics} from './territory-net.mjs';
 import {crowd,connect} from './territory-live.mjs?v=8';
-import {exitPoint} from './territory-session.mjs?v=7';
+import {exitPoint} from './territory-session.mjs?v=8';
 import {clone} from './vendor/SkeletonUtils.js';
-import {nearby,interact} from './territory-session.mjs?v=7';
+import {nearby,interact} from './territory-session.mjs?v=8';
 import {territoryEffects,mage} from './territory-fx.mjs?v=7';
 import * as T from './vendor/three.module.js';
 import {createOptimizedLoader} from './optimized-loader.mjs';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
-import {Territory,radius} from './territory-engine.mjs?v=7';
+import {Territory,radius} from './territory-engine.mjs?v=8';
 
 const $=id=>document.getElementById(id);
 const loading=createLoadingScreen();
@@ -169,8 +171,16 @@ async function run(){
   return {mixer,clip};
  });
  const open=$('open'),xp=$('xp'),reward=$('reward');
- open.onclick=()=>link?link.command("open"):interact(game);
+
  const lang=(card.language||navigator.language||'en').split('-')[0];
+ const words=({it:['Estrazione','Prova · nessun accredito','Bottino perso','Bottino accreditato','Connessione o accredito da verificare'],es:['Extracción','Práctica · sin premio','Botín perdido','Botín recibido','Verifica la conexión y el saldo'],de:['Ausgang','Übung · ohne Gewinn','Beute verloren','Beute erhalten','Verbindung und Guthaben prüfen'],ja:['脱出','練習・報酬なし','戦利品を失った','報酬獲得','接続と残高を確認'],ko:['탈출','연습 · 보상 없음','전리품 손실','보상 획득','연결 및 잔액 확인'],zh:['撤离','练习 · 无奖励','战利品丢失','已领取','检查连接和余额']})[lang]||['Extract','Practice · no payout','Loot lost','Loot received','Check connection and balance'];
+ const audio=adventureAudio();
+ const rewards=chestRewards(lang,card.live?.ticket?null:words[1],audio);
+ open.onclick=()=>{
+  if(game.opening)return;
+  audio.prepareChest();
+  if(link)link.command('open');else interact(game);
+ };
  const names=({it:['Lupo','Melma','Scheletro','Goblin','Apri'],es:['Lobo','Limo','Esqueleto','Goblin','Abrir'],de:['Wolf','Schleim','Skelett','Goblin','Öffnen'],ja:['狼','スライム','骸骨','ゴブリン','開く'],ko:['늑대','슬라임','해골','고블린','열기'],zh:['狼','史莱姆','骷髅','哥布林','打开']})[lang]||['Wolf','Slime','Skeleton','Goblin','Open'];
  const motions=[null],heights=[1.15,.85,1.75,1.25];
  for(const enemy of game.players.slice(1)){
@@ -204,7 +214,6 @@ async function run(){
  const beacon=new T.Mesh(new T.CylinderGeometry(1.48,1.48,3,32,1,true),new T.MeshBasicMaterial({transparent:true,opacity:.18,color:0x58ffbc,depthWrite:false,side:T.DoubleSide}));
  beacon.position.set(exitPoint.x,1.5,exitPoint.z);scene.add(beacon);
  $('exit').style.left=(exitPoint.x+30)/.6+'%';$('exit').style.top=(30-exitPoint.z)/.6+'%';
- const words=({it:['Estrazione','Prova · nessun accredito','Bottino perso','Bottino accreditato','Connessione o accredito da verificare'],es:['Extracción','Práctica · sin premio','Botín perdido','Botín recibido','Verifica la conexión y el saldo'],de:['Ausgang','Übung · ohne Gewinn','Beute verloren','Beute erhalten','Verbindung und Guthaben prüfen'],ja:['脱出','練習・報酬なし','戦利品を失った','報酬獲得','接続と残高を確認'],ko:['탈출','연습 · 보상 없음','전리품 손실','보상 획득','연결 및 잔액 확인'],zh:['撤离','练习 · 无奖励','战利品丢失','已领取','检查连接和余额']})[lang]||['Extract','Practice · no payout','Loot lost','Loot received','Check connection and balance'];
  $('signal').textContent='⇧ '+words[0]+' · '+(card.live?.ticket?'LIVE':words[1]);
  const castSkill=()=>link?link.command('skill'):game.useSkill();
  skill.onclick=castSkill;
@@ -239,6 +248,7 @@ async function run(){
   }
   play(!hero.hp?clips.Defeat||clips.Dead:hero.action?(hero.action.kind==='skill'?cast:attack):moving?runClip:idle,!hero.action&&hero.hp>0);
   mixer.update(dt);
+  audio.combat(!!target||!!hero.action,now);
   if(hero.action&&!(mage(card.hero)&&hero.action.kind==='auto')){
    const t=(game.time-hero.action.time)/(hero.action.impactAt-hero.action.time);
    const shift=t<.55?-.14*t/.55:t<1?-.14+.53*(t-.55)/.45:.39*Math.max(0,1-(game.time-hero.action.impactAt)/.32);
@@ -253,7 +263,11 @@ async function run(){
   dot.style.transform='translate(-50%,-50%) rotate('+yaw+'rad)';
   for(const event of game.drain()){
    fx?.event(event);
-   if(event.type==='chest')boxes[event.index].clip.play();
+   if(event.type==='chest'){
+    boxes[event.index].clip.play();
+    rewards.show(event);
+   }
+   if(event.type==='damage'&&event.target===0)rewards.close();
    if(event.type==='xp'||event.type==='level'){
     reward.textContent=event.type==='level'?'✦ LV '+game.level+' ✦':'+'+event.amount+' XP';
     reward.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.72},{opacity:0}],1450);
@@ -283,6 +297,7 @@ async function run(){
   circle.material.color.setHex(target?0xff3345:0x278aff);
   for(let i=1;i<actors.length;i++){
    const q=game.players[i],obj=actors[i],label=labels[i];
+   audio.observe(i,q,now);
    projected.set(q.x,1,q.z).project(camera);
    const visible=q.hp>0&&projected.z<1&&projected.z> -1&&Math.abs(projected.x)<1.55&&Math.abs(projected.y)<1.6&&(camera.position.x-q.x)**2+(camera.position.z-q.z)**2<32**2;
    if(visible!==obj.visible){
@@ -314,12 +329,15 @@ async function run(){
   renderer.render(scene,camera);
   stats.render(performance.now(),!!link);
   if(game.state!=='running'){
+   audio.stop();
+   rewards.close();
    $('result').hidden=false;
    $('result').textContent=game.state==='error'?words[4]:!hero.hp?words[2]:(game.paid?words[3]:words[1])+'\n'+balance;
    $('restart').hidden=!!link;open.hidden=skill.hidden=pad.hidden=true;return;
   }
   raf=requestAnimationFrame(frame);
  }
+ audio.start();
  if(card.live?.ticket)link=connect(card,game,others,stats);
  loading.set(95);frame(performance.now());await loading.finish();
 }

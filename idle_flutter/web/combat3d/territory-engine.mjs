@@ -1,4 +1,4 @@
-import {initSession,sessionTick,exitPoint,emptyLoot} from './territory-session.mjs?v=7';
+import {combatSpeed,initSession,sessionTick,exitPoint,emptyLoot} from './territory-session.mjs?v=8';
 import {RealtimeDuel} from './realtime-engine.mjs';
 import {LEVEL} from './adventure-engine.mjs';
 
@@ -17,7 +17,7 @@ export class Territory extends RealtimeDuel {
  }
  free(x,z){return !this.boxes.some(([l,r,b,t])=>(x-Math.max(l,Math.min(x,r)))**2+(z-Math.max(b,Math.min(z,t)))**2<.31**2);}
  move(x,z,dt){
-  const p=this.players[0],scale=dt*3.6/Math.max(1,Math.hypot(x,z));
+  const p=this.players[0],scale=dt*combatSpeed/Math.max(1,Math.hypot(x,z));
   if(!p.hp)return;
   if(this.free(p.x+x*scale,p.z))p.x+=x*scale;
   if(this.free(p.x,p.z+z*scale))p.z+=z*scale;
@@ -83,7 +83,7 @@ export class Territory extends RealtimeDuel {
    if(p.queued&&this.available(i,'skill')){p.queued=null;this.input(i,'skill');}
    else if(this.time>=p.nextAuto){
     this.begin(i,'auto');
-    if(i)p.nextAuto=this.time+(this.chests?2.45:3);
+    if(i&&!this.chests)p.nextAuto=this.time+3;
    }
   }
   const hero=this.players[0];

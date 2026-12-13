@@ -17,6 +17,7 @@ void openAdventure(
   BuildContext context,
   List<PvpCard> cards, {
   Future<Map<String, dynamic>> Function()? ticket,
+  ValueChanged<bool>? onWorldActive,
   VoidCallback? onReturn,
 }) {
   final lang = context.krLanguage.code;
@@ -77,53 +78,58 @@ void openAdventure(
                           return;
                         }
                         if (!menu.mounted) return;
-                        await Navigator.of(menu).push(
-                          MaterialPageRoute<void>(
-                            builder: (world) => Scaffold(
-                              backgroundColor: const Color(0xff0a1724),
-                              body: SafeArea(
-                                child: Column(
-                                  children: [
-                                    SizedBox(
-                                      height: 40,
-                                      child: Row(
-                                        children: [
-                                          BackButton(
-                                            onPressed: () =>
-                                                Navigator.pop(world),
-                                          ),
-                                          Expanded(
-                                            child: Text(
-                                              card.hero.toUpperCase(),
-                                              style: const TextStyle(
-                                                color: Color(0xffffda8b),
+                        onWorldActive?.call(true);
+                        try {
+                          await Navigator.of(menu).push(
+                            MaterialPageRoute<void>(
+                              builder: (world) => Scaffold(
+                                backgroundColor: const Color(0xff0a1724),
+                                body: SafeArea(
+                                  child: Column(
+                                    children: [
+                                      SizedBox(
+                                        height: 40,
+                                        child: Row(
+                                          children: [
+                                            BackButton(
+                                              onPressed: () =>
+                                                  Navigator.pop(world),
+                                            ),
+                                            Expanded(
+                                              child: Text(
+                                                card.hero.toUpperCase(),
+                                                style: const TextStyle(
+                                                  color: Color(0xffffda8b),
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                          Text(
-                                            'ATK ${card.attack}    CRIT ${card.crit}%    ',
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              color: Colors.white,
+                                            Text(
+                                              'ATK ${card.attack}    CRIT ${card.crit}%    ',
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.white,
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                    Expanded(
-                                      child: _Adventure(
-                                        team: [card],
-                                        skill: skill,
-                                        connection: connection,
-                                        language: lang,
+                                      Expanded(
+                                        child: _Adventure(
+                                          team: [card],
+                                          skill: skill,
+                                          connection: connection,
+                                          language: lang,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        );
+                          );
+                        } finally {
+                          onWorldActive?.call(false);
+                        }
                         if (connection?['ticket'] != null) onReturn?.call();
                       },
                       child: Column(
@@ -229,7 +235,7 @@ class _AdventureState extends State<_Adventure> {
           .toList();
       if (widget.skill != null) {
         final url = Uri.parse(web.document.baseURI)
-            .resolve('combat3d/territory.html?v=5');
+            .resolve('combat3d/territory.html?v=11');
         final data = {
           ...cards.single,
           'hp': CombatRules.hpForStage(widget.team.single.stage),

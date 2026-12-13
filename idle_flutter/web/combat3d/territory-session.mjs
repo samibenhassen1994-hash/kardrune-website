@@ -1,4 +1,5 @@
 // Only transient state. A new Territory always starts from the supplied card.
+export const combatSpeed=3.6;
 export const exitPoint={x:0,z:22,radius:1.55};
 export function emptyLoot(){return {shards:0,green:0,blue:0,red:0};}
 export const camps=[
@@ -59,9 +60,10 @@ export function sessionTick(g){
   else if(g.time-a.start>=2.5){
    a.chest.opened=true;
    const gold=a.chest.gold,roll=g.random();
-   g.loot.shards+=gold?35:15;
-   g.loot[gold?(roll<.2?'red':'blue'):(roll<.15?'blue':'green')]++;g.opening=null;
-   g.emit('chest',0,0,{index:g.chests.indexOf(a.chest)});
+   const shards=gold?35:15,key=gold?(roll<.2?'red':'blue'):(roll<.15?'blue':'green');
+   g.loot.shards+=shards;
+   g.loot[key]++;g.opening=null;
+   g.emit('chest',0,0,{index:g.chests.indexOf(a.chest),shards,key});
    award(g,a.chest.gold?70:35);
   }
  }
@@ -116,7 +118,7 @@ export function monstersTick(g,party=[g]){
   let goal,speed;
   if(q.state==='hunt'){
    if(d<1.38){q.heading=Math.atan2(p.x-q.x,p.z-q.z);continue;}
-   goal=p;speed=q.type===0?3.05:2.6;
+   goal=p;speed=combatSpeed;
   }else if(q.state==='return'){
    // Retrace clear waypoints rather than cutting through walls on the way home.
    if(clear(g,q,q.home))q.trail.length=0;

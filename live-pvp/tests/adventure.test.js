@@ -124,3 +124,21 @@ test('late join inherits injured monsters and a disconnect transfers aggro witho
  assert.notEqual(d.game.loot,b.game.loot);
  assert.notEqual(d.game.chests,b.game.chests);
 });
+
+test('chest event exposes only this opening and matches the awarded key',()=>{
+ const game=loot();
+ const events=snapshot(game).events.filter(e=>e.type==='chest');
+ assert.equal(events.length,1);
+ assert.equal(events[0].shards,15);
+ assert.equal(game.loot[events[0].key],1);
+ assert.equal(snapshot(game).events.length,0);
+});
+test('hunting enemy and player share the same attack recovery',()=>{
+ const game=new Territory(map,card);
+ Object.assign(game.players[0],{x:0,z:-17});
+ Object.assign(game.players[4],{x:0,z:-16,state:'hunt',nextAuto:0});
+ game.step();
+ assert.equal(game.players[4].action.kind,'auto');
+ assert.equal(game.players[0].action.kind,'auto');
+ assert.equal(game.players[4].nextAuto,game.players[0].nextAuto);
+});
