@@ -1,0 +1,107 @@
+// Only transient state. A new Territory always starts from the supplied card.
+export const camps=[
+ // x, z, species (wolf, slime, skeleton, goblin), level
+ [-5,0,0,3],[5,-5,1,2],[0,13,2,6],[0,-16,3,1],
+ [11,-17,0,2],[-12,-17,1,1],[-19,-1,3,3],[-15,7,2,5],[15,6,0,5],[19,-5,3,4]
+];
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const factor=level=>1+.18*(level-1);
+export function initSession(g,map){
+ const [p,enemy]=g.players;
+ g.level=1;g.xp=0;g.required=60;g.opening=null;
+ g.base={hp:p.maxHp,attack:p.attack,crit:p.crit};
+ g.chests=map.chestSpawnCandidates.map(({position:[x,,z]},i)=>({x,z,gold:i===1||i===2||i===3,opened:false}));
+ for(const {x,z} of g.chests)g.boxes.push([x-.48,x+.48,z-.35,z+.35]);
+ g.spawn=i=>{
+  const [x,z,type,level]=camps[i-1],k=factor(level);
+  const hp=Math.round([166,135,205,148][type]*k);
+  return {...structuredClone(enemy),hp,maxHp:hp,attack:Math.round([13,10,16,11][type]*k),crit:Math.round(4*k),
+   x,z,type,level,home:{x,z},state:'patrol',trail:[],heading:0,walking:false,nextAuto:g.time+.6};
+ };
+ g.players=[p,...camps.map((_,i)=>g.spawn(i+1))];
+}
+function award(g,xp){
+ const p=g.players[0];
+ g.xp+=xp;g.emit('xp',0,0,{amount:xp});
+ while(g.xp>=g.required){
+  g.xp-=g.required;g.level++;g.required+=25;
+  const k=factor(g.level),hp=Math.round(g.base.hp*k);
+  p.hp=Math.min(hp,p.hp+hp-Math.round(g.base.hp*factor(g.level-1))+Math.round(hp*.22));
+  p.maxHp+=hp-Math.round(g.base.hp*factor(g.level-1));
+  p.attack=Math.round(g.base.attack*k);p.crit=Math.min(25,Math.round(g.base.crit*k));
+  g.emit('level',0,0,{level:g.level});
+ }
+}
+export function nearby(g){
+ const p=g.players[0];
+ return g.chests.find(c=>!c.opened&&dist(p,c)<=2.15&&clear(g,p,c,0,c));
+}
+function clear(g,a,b,r=.36,ignore=null){
+ const dx=b.x-a.x||1e-10,dz=b.z-a.z||1e-10;
+ return !g.boxes.some(([l,h,s,t])=>{
+  if(ignore&&ignore.x>=l&&ignore.x<=h&&ignore.z>=s&&ignore.z<=t)return false;
+  const x=(l-r-a.x)/dx,y=(h+r-a.x)/dx,u=(s-r-a.z)/dz,v=(t+r-a.z)/dz;
+  return Math.max(0,Math.min(x,y),Math.min(u,v))<=Math.min(1,Math.max(x,y),Math.max(u,v));
+ });
+}
+export function interact(g){
+ const p=g.players[0],chest=nearby(g);
+ if(!p.hp||g.opening||!chest||g.target(0))return;
+ g.opening={chest,x:p.x,z:p.z,start:g.time};
+}
+export function sessionTick(g){
+ const p=g.players[0],a=g.opening;
+ if(a){
+  if(dist(p,a)>.18||g.target(0)||!p.hp)g.opening=null;
+  else if(g.time-a.start>=2.5){
+   a.chest.opened=true;g.opening=null;
+   g.emit('chest',0,0,{index:g.chests.indexOf(a.chest)});
+   award(g,a.chest.gold?70:35);
+  }
+ }
+ for(let i=1;i<g.players.length;i++){
+  const q=g.players[i];
+  if(!q.hp){
+   if(!q.respawn){q.respawn=g.time+35;q.action=null;if(p.hp)award(g,45+10*q.level);}
+   if(g.time>=q.respawn&&dist(p,q.home)>5)g.players[i]=g.spawn(i);
+   continue;
+  }
+  if(g.tick%3)continue;
+  const d=dist(q,p);
+  q.walking=false;
+  if(q.state==='patrol'&&d<5.4&&clear(g,q,p,0))q.state='hunt';
+  if(q.state==='hunt'&&(d>7.5||dist(q.home,p)>9||!clear(g,q,p,0))){
+   q.state='return';q.action=null;
+  }
+  if(q.action)continue;
+  let goal,speed;
+  if(q.state==='hunt'){
+   if(d<1.38){q.heading=Math.atan2(p.x-q.x,p.z-q.z);continue;}
+   goal=p;speed=q.type===0?2.75:2.25;
+  }else if(q.state==='return'){
+   // Retrace clear waypoints rather than cutting through walls on the way home.
+   if(clear(g,q,q.home))q.trail.length=0;
+   goal=q.trail.at(-1)||q.home;speed=2.55;
+   if(dist(q,goal)<.02){
+    if(q.trail.length)q.trail.pop();
+    else {q.state='patrol';q.goal=null;q.hp=q.maxHp;}
+    continue;
+   }
+  }else{
+   if(!q.goal||dist(q,q.goal)<.05){
+    const angle=(q.phase=(q.phase??i)+2.4);
+    q.goal={x:q.home.x+1.6*Math.cos(angle),z:q.home.z+1.6*Math.sin(angle)};
+    if(!clear(g,q,q.goal)||!clear(g,q.home,q.goal)){q.goal=null;continue;}
+   }
+   goal=q.goal;speed=.76;
+  }
+  const step=Math.min(1,speed*.05/dist(q,goal));
+  const next={x:q.x+(goal.x-q.x)*step,z:q.z+(goal.z-q.z)*step};
+  if(!clear(g,q,next)){
+   q.state='return';continue;
+  }
+  if(q.state==='hunt'&&!clear(g,q.trail.at(-1)||q.home,next))q.trail.push({x:q.x,z:q.z});
+  q.heading=Math.atan2(goal.x-q.x,goal.z-q.z);
+  q.x=next.x;q.z=next.z;q.walking=true;
+ }
+}

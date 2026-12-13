@@ -1,3 +1,4 @@
+import {initSession,sessionTick} from './territory-session.mjs';
 import {RealtimeDuel} from './realtime-engine.mjs';
 import {LEVEL} from './adventure-engine.mjs';
 
@@ -12,6 +13,7 @@ export class Territory extends RealtimeDuel {
   this.boxes=map.collisionBoxes.map(({center:[x,,z],size:[w,,h]})=>[x-w/2,x+w/2,z-h/2,z+h/2]);
   this.config.duration=Infinity;
   this.state='running';
+  if(map.version===2)initSession(this,map);
  }
  free(x,z){return !this.boxes.some(([l,r,b,t])=>(x-Math.max(l,Math.min(x,r)))**2+(z-Math.max(b,Math.min(z,t)))**2<.31**2);}
  move(x,z,dt){
@@ -51,8 +53,9 @@ export class Territory extends RealtimeDuel {
  }
  step(){
   this.time=++this.tick/60;
+  if(this.chests)sessionTick(this);
   for(const [i,p] of this.players.entries()){
-   if(!p.hp)continue;
+   if(!p.hp||i&&this.chests&&p.state!=='hunt')continue;
    const a=p.action;
    if(a&&!a.done&&this.time>=a.impactAt){
     a.done=true;
