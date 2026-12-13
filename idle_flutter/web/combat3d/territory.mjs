@@ -27,9 +27,11 @@ function resize(){
  renderer.setSize(innerWidth,innerHeight,false);
 }
 resize();addEventListener('resize',resize);
-scene.background=new T.Color(0x779393);scene.fog=new T.Fog(0x779393,16,36);
-scene.add(new T.HemisphereLight(0xfff6df,0x8992ad,1.65));
-const sun=new T.DirectionalLight(0xffe6bd,2.1);sun.position.set(-6,10,5);scene.add(sun);
+renderer.toneMapping=T.NeutralToneMapping;
+renderer.toneMappingExposure=1.28;
+scene.background=new T.Color(0x95dfff);scene.fog=new T.Fog(0x95dfff,21,49);
+scene.add(new T.HemisphereLight(0xe1f6ff,0xa9b8ff,2.25));
+const sun=new T.DirectionalLight(0xfff1e7,2.35);sun.position.set(-6,10,5);scene.add(sun);
 const keys=new Set(),pad=$('pad'),skill=$('skill');
 let pointer=null,x=0,z=0;
 function reset(){keys.clear();pointer=null;x=z=0;$('stick').style.transform='none';}
@@ -52,7 +54,26 @@ function ring(r,color){
  const o=new T.Mesh(new T.RingGeometry(r-.055,r,80),new T.MeshBasicMaterial({color,transparent:true,opacity:.87,depthWrite:false,side:T.DoubleSide}));
  o.rotation.x=-Math.PI/2;o.position.y=.065;scene.add(o);return o;
 }
-function place(body,height){
+// One shared diffuse ramp, no outline mesh or extra render pass.
+const ramp=new T.DataTexture(new Uint8Array([42,102,200,200]),4,1,T.RedFormat);
+ramp.needsUpdate=true;
+const toonCache=new WeakMap();
+function toon(m){
+ if(!m.isMeshStandardMaterial||m.transparent||m.emissiveMap)return m;
+ if(!toonCache.has(m)){
+  const mat=new T.MeshToonMaterial({
+   map:m.map,color:m.color.clone().multiplyScalar(1.30),gradientMap:ramp,
+   alphaTest:m.alphaTest,alphaMap:m.alphaMap,side:m.side,vertexColors:m.vertexColors,
+   normalMap:m.normalMap,normalScale:m.normalScale,emissive:m.emissive,emissiveIntensity:m.emissiveIntensity
+  });
+  toonCache.set(m,mat);
+ }
+ return toonCache.get(m);
+}
+function place(body,height,character=true){
+ if(character)body.traverse(o=>{
+  if(o.isMesh)o.material=Array.isArray(o.material)?o.material.map(toon):toon(o.material);
+ });
  const box=new T.Box3().setFromObject(body,true),group=new T.Group();
  const s=height/(box.max.y-box.min.y);
  group.scale.setScalar(s);group.add(body);group.position.y=-box.min.y*s;
@@ -99,12 +120,20 @@ async function run(){
  loading.set(26);
  const [world,asset,wolf,slime,skeleton,foe,...treasure]=await Promise.all([loader.load(map.asset),loader.load(manifest.heroes[id].url),loader.load('enemy_wolf_with_animation.glb'),loader.load('melma-runica-animata.glb'),loader.load('scheletro-guardiano-rig.glb'),loader.load('territory-raider.glb'),...map.chestAssets.map(a=>loader.load(a.file))]);
  loading.set(72);
- world.scene.traverse(o=>{if(o.isMesh){if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();o.material.side=T.DoubleSide;o.material.roughness=1;o.material.metalness=0;}});
+ // Linear RGB tints keep baked texture detail and vertex shadows.
+ const palette={Suolo:[.60,1.76,1.45],Sentieri:[.95,1.02,2.52],Bosco:[.52,1.55,1.98],
+  Sottobosco:[.57,1.69,1.82],Rovine:[.94,1.21,1.86],Rocce:[.82,1.13,1.78],Pietra_piana:[.9,1.16,1.92]};
+ world.scene.traverse(o=>{
+  if(!o.isMesh)return;
+  if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();
+  const mat=o.material=o.material.clone();
+  mat.side=T.DoubleSide;mat.roughness=1;mat.metalness=0;
+  if(palette[o.name])mat.color.multiply(new T.Color(...palette[o.name]));
+ });
  // Cut a sight line only through scenery between camera and champion.
  const focusDepth={value:8};
  world.scene.traverse(o=>{
   if(!o.isMesh||!['Bosco','Rovine','Rocce'].includes(o.name))return;
-  o.material=o.material.clone();
   o.material.onBeforeCompile=shader=>{
    shader.uniforms.focusDepth=focusDepth;
    shader.fragmentShader='uniform float focusDepth;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
@@ -132,7 +161,7 @@ async function run(){
  const actors=[root],labels=[null],markers=[ring(.43,0x65edff)];
  const models=[wolf,slime,skeleton,foe];
  const boxes=game.chests.map(c=>{
-  const model=treasure[Number(c.gold)],body=clone(model.scene),obj=place(body,.82);
+  const model=treasure[Number(c.gold)],body=clone(model.scene),obj=place(body,.82,false);
   obj.rotation.y=Math.PI;obj.position.x=c.x;obj.position.z=c.z;
   const mixer=new T.AnimationMixer(body);
   const clip=mixer.clipAction(T.AnimationClip.findByName(model.animations,'Apri'));
@@ -295,4 +324,4 @@ async function run(){
  loading.set(95);frame(performance.now());await loading.finish();
 }
 run().catch(e=>{console.error(e);loading.error();});
-addEventListener('pagehide',()=>{cancelAnimationFrame(raf);abort.abort();loader.dispose();renderer.dispose();renderer.forceContextLoss();},{once:true});
+addEventListener('pagehide',()=>{cancelAnimationFrame(raf);abort.abort();ramp.dispose();loader.dispose();renderer.dispose();renderer.forceContextLoss();},{once:true});
