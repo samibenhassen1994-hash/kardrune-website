@@ -1,4 +1,4 @@
-import './ricompense.mjs';
+import './ricompense.mjs?v=13';
 
 const labels={
  en:['Chest loot','Forge key','Extract to keep your loot','Close'],
@@ -9,9 +9,10 @@ const labels={
  ko:['보물 상자','대장간 열쇠','탈출하면 전리품을 획득합니다','닫기'],
  zh:['宝箱战利品','锻造钥匙','撤离后才能保留战利品','关闭']
 };
-export function chestRewards(language,practice,audio){
+export function chestRewards(language,practice,audio,reduced=false){
  const [title,keyLabel,hint,closeLabel]=labels[language]||labels.en;
  const panel=document.createElement('kardrune-rewards');
+ panel.toggleAttribute('reduced-motion',reduced);
  const closeButton=panel.shadowRoot.querySelector('.close');
  closeButton.setAttribute('aria-label',closeLabel);
  panel.shadowRoot.querySelector('.panel').setAttribute('aria-label',title);
@@ -35,21 +36,32 @@ export function chestRewards(language,practice,audio){
  key.value.textContent='+1';
  slot('footer',practice||hint).style.fontSize='12px';
  document.body.append(panel);
- let reveal,expiry;
+ let cancelReveal,expiry;
  function close(){
   if(!expiry)return;
-  clearTimeout(reveal);clearTimeout(expiry);expiry=null;panel.hide();
+  cancelReveal?.();clearTimeout(expiry);expiry=null;panel.hide();
  }
  closeButton.onclick=close;
  addEventListener('keydown',e=>{if(e.code==='Escape')close();});
  addEventListener('pagehide',close,{once:true});
- return {close,show(event){
+ return {close,show(event,mixer){
   if(!['red','green','blue'].includes(event.key)||!Number.isFinite(event.shards))return;
   close();
   shards.value.textContent='+'+event.shards;
   key.img.src='../assets/assets/idle/forge/key_'+event.key+'.webp';
-  expiry=setTimeout(close,5500);
+  // Wait for the actual lid animation, including on slower devices.
+  function reveal(){
+   cancelReveal?.();
+   clearTimeout(expiry);
+   if(document.hidden){close();return;}
+   expiry=setTimeout(close,5000);
+   panel.show({slots:2});
+   audio.play('chest-reveal',1,()=>!!expiry);
+  }
+  cancelReveal=()=>{mixer.removeEventListener('finished',reveal);cancelReveal=null;};
+  mixer.addEventListener('finished',reveal);
+  expiry=setTimeout(reveal,3500);
   audio.play('chest-open',1,()=>!!expiry);
-  reveal=setTimeout(()=>{panel.show({slots:2});audio.play('chest-reveal',1,()=>!!expiry);},530);
+
  }};
 }
