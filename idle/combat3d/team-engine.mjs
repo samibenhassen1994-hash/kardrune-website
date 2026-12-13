@@ -1,8 +1,8 @@
 import {RealtimeDuel} from './realtime-engine.mjs';
 export class TeamBattle extends RealtimeDuel {
  constructor(roster,settings={},timings=[]){if(roster.length!==6)throw Error('Servono tre avatar per squadra');super(roster,settings,timings);}
- reset(){super.reset();this.players.forEach((p,i)=>{p.team=i<3?0:1;p.x=i<3?-2.2:2.2;p.z=(i%3-1)*3.6;p.nextAuto=[.1,.6,1.1,.25,.5,1.05][i];});}
- target(i){const p=this.players[i];const enemies=this.players.map((q,j)=>({q,j})).filter(({q})=>q.team!==p.team&&q.hp>0);return enemies.sort((a,b)=>Math.abs(a.q.z-p.z)-Math.abs(b.q.z-p.z)||a.j-b.j)[0]?.j??(i<3?3:0);}
+ reset(){super.reset();this.players.forEach((p,i)=>{p.team=i<3?0:1;p.x=i<3?-2.2:2.2;p.z=(i%3-1)*3.6;p.nextAuto=this.config.officialTeam?.1+(i%3)*this.config.autoInterval/3+(i>=3?.15:0):[.1,.6,1.1,.25,.5,1.05][i];});}
+ target(i){const p=this.players[i];if(this.config.officialTeam&&this.players[p.focus]?.hp>0)return p.focus;const enemies=this.players.map((q,j)=>({q,j})).filter(({q})=>q.team!==p.team&&q.hp>0);return enemies.sort((a,b)=>Math.abs(a.q.z-p.z)-Math.abs(b.q.z-p.z)||a.j-b.j)[0]?.j??(i<3?3:0);}
  range(){return 100;}
  request(i,kind){return kind==='skill'&&super.request(i,kind);}
  start(){if(this.state!=='ready')return;this.state='running';this.emit('start',null,null);if(this.config.officialTeam)return;for(let i=0;i<6;i++)if(['C3','C5','D3','R1'].includes(this.players[i].skill))this.activate(i,i);}

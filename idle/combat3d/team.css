@@ -12,3 +12,9 @@
 .duel-rings small:empty{display:none}
 .duel-rings b{color:#ffe09b;text-shadow:0 1px 3px #000,0 0 5px #361a04;font:bold 11px Georgia;line-height:var(--size)}
 body:has(.duel-rings) .team-skill button.skill-ready{animation:none;box-shadow:0 0 12px #ffc94b88}
+
+.duel-rings article{pointer-events:auto;cursor:pointer;touch-action:manipulation;--ring:#38baff;outline:1px solid #255bac}
+.duel-rings article.enemy{outline-color:#a42934;--ring:#ff514d}
+.duel-rings .aim-selected{outline:2px solid #ffe484;box-shadow:0 0 9px #46baff}
+.duel-rings .aim-target{outline:2px dashed #ffe484;outline-offset:2px}
+.duel-rings small{max-width:15vw;overflow:hidden;text-overflow:ellipsis}
