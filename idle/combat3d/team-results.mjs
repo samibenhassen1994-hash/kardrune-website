@@ -1,7 +1,7 @@
 import * as T from './vendor/three.module.js';
 
 // Presentation only: all counters and the MVP index come from the Worker.
-export function showTeamResults({summary,scene,camera,stage,fighters,slots,heroes,play}){
+export function showTeamResults({summary,scene,camera,stage,fighters,slots,heroes,play,online}){
  const index=summary.mvp,hero=heroes[index],model=fighters[slots[index]].model;
  const panel=document.createElement('section');panel.className='team-results';
  const style=document.createElement('style');style.textContent=`
@@ -16,8 +16,8 @@ export function showTeamResults({summary,scene,camera,stage,fighters,slots,heroe
  const portrait=new Image();portrait.src=hero.cutin;portrait.alt=hero.name;title.append(portrait,document.createTextNode(hero.name));panel.append(title);
  const grid=document.createElement('div');grid.className='team-stats';panel.append(grid);
  const fields=[['damage','Damage dealt'],['received','Damage taken'],['healing','Healing'],['absorbed','Absorbed'],['criticals','Criticals'],['skills','Skills'],['kills','Eliminations'],['hp','HP']];
- const language=(localStorage.getItem('idle-language-v1')||navigator.language).split('-')[0];
- const labels={it:['Danni inflitti','Danni ricevuti','Cure','Assorbiti','Critici','Abilita','Eliminazioni','HP'],es:['Dano infligido','Dano recibido','Curacion','Absorbido','Criticos','Habilidades','Eliminaciones','HP'],de:['Schaden','Erlittener Schaden','Heilung','Absorbiert','Kritisch','Fertigkeiten','Eliminierungen','HP'],ja:['\u4e0e\u30c0\u30e1\u30fc\u30b8','\u88ab\u30c0\u30e1\u30fc\u30b8','\u56de\u5fa9','\u5438\u53ce','\u30af\u30ea\u30c6\u30a3\u30ab\u30eb','\u30b9\u30ad\u30eb','\u6483\u7834','HP'],ko:['\uc900 \ud53c\ud574','\ubc1b\uc740 \ud53c\ud574','\uce58\uc720','\ud761\uc218','\uce58\uba85\ud0c0','\uc2a4\ud0ac','\ucc98\uce58','HP'],zh:['\u9020\u6210\u4f24\u5bb3','\u627f\u53d7\u4f24\u5bb3','\u6cbb\u7597','\u5438\u6536','\u66b4\u51fb','\u6280\u80fd','\u51fb\u6740','HP']}[language];
+ const language=(online?.snapshot?.language||localStorage.getItem('idle-language-v1')||navigator.language).split('-')[0];
+ const labels={it:['Danni inflitti','Danni ricevuti','Cure','Assorbiti','Critici','Abilità','Eliminazioni','HP'],es:['Daño infligido','Daño recibido','Curación','Absorbido','Críticos','Habilidades','Eliminaciones','HP'],de:['Schaden','Erlittener Schaden','Heilung','Absorbiert','Kritisch','Fertigkeiten','Eliminierungen','HP'],ja:['\u4e0e\u30c0\u30e1\u30fc\u30b8','\u88ab\u30c0\u30e1\u30fc\u30b8','\u56de\u5fa9','\u5438\u53ce','\u30af\u30ea\u30c6\u30a3\u30ab\u30eb','\u30b9\u30ad\u30eb','\u6483\u7834','HP'],ko:['\uc900 \ud53c\ud574','\ubc1b\uc740 \ud53c\ud574','\uce58\uc720','\ud761\uc218','\uce58\uba85\ud0c0','\uc2a4\ud0ac','\ucc98\uce58','HP'],zh:['\u9020\u6210\u4f24\u5bb3','\u627f\u53d7\u4f24\u5bb3','\u6cbb\u7597','\u5438\u6536','\u66b4\u51fb','\u6280\u80fd','\u51fb\u6740','HP']}[language];
  for(const i of [0,3,1,4,2,5]){
   const row=summary.players[i],card=document.createElement('article');if(i>=3)card.className='enemy';
   const name=document.createElement('strong');name.textContent=(i===index?'★ ':'')+heroes[i].name;card.append(name);

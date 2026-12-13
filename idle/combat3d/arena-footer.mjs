@@ -1,8 +1,36 @@
+import {battleLabels} from './battle-labels.mjs';
 export function mountArenaFooter(prepare){
- const footer=document.createElement('aside');footer.hidden=true;footer.style.cssText='position:fixed;bottom:0;left:0;right:0;z-index:90;padding:10px 12px max(10px,env(safe-area-inset-bottom));background:#0b1528f0;border-top:1px solid #ad8b45;color:#ffe1a0;display:flex;align-items:center;gap:12px;box-sizing:border-box;font:14px system-ui';
- const info=document.createElement('div');info.style.cssText='flex:1;min-width:0;display:grid;gap:5px';const points=document.createElement('strong'),reward=document.createElement('span'),button=document.createElement('button');reward.style.cssText='font-size:12px;overflow-wrap:anywhere';button.style.cssText='padding:12px;color:#ffe1a0;border:1px solid #ad8b45;border-radius:8px;background:#243047;cursor:pointer';info.append(points,reward);footer.append(info,button);document.body.append(footer);let finished=false;
- const receive=e=>{const d=e.data;if(e.source!==parent||e.origin!==location.origin||d?.type!=='arena_ui'||d.matchId!==prepare.matchId||d.round!==prepare.round)return;finished=d.finished===true;if(finished&&d.nativeResult){footer.style.display='none';return;}footer.hidden=false;info.hidden=!finished;points.textContent=d.points||'';reward.textContent=d.reward||'';button.textContent=d.button||'';button.disabled=!d.enabled;footer.style.justifyContent=finished?'space-between':'center';document.body.classList.toggle('has-result-footer',finished);};
- button.onclick=()=>parent.postMessage({type:finished?'arena_continue':'arena_surrender',matchId:prepare.matchId,round:prepare.round},location.origin);
- window.addEventListener('message',receive);parent.postMessage({type:'arena_ui_ready',matchId:prepare.matchId,round:prepare.round},location.origin);
- return {dispose(){window.removeEventListener('message',receive);footer.remove();document.body.classList.remove('has-result-footer');}};
+ const t=battleLabels(prepare.language),gear=document.createElement('button'),panel=document.createElement('dialog');
+ gear.className='battle-gear';gear.setAttribute('aria-label',t.settings);gear.textContent='⚙';
+ panel.className='battle-options';panel.setAttribute('aria-label',t.settings);
+ panel.innerHTML='<header><strong></strong><button>×</button></header><label></label><div></div><p></p><button class="give-up"></button>';
+ panel.querySelector('strong').textContent=t.settings;
+ panel.querySelector('label').textContent=t.quality;
+ panel.querySelector('p').textContent=t.help;
+ const close=panel.querySelector('header button'),giveUp=panel.querySelector('.give-up');
+ close.setAttribute('aria-label',t.close);close.onclick=()=>panel.close();
+ giveUp.disabled=true;giveUp.textContent=t.surrender;
+ giveUp.onclick=()=>{panel.close();parent.postMessage({type:'arena_surrender',matchId:prepare.matchId,round:prepare.round},location.origin);};
+ gear.onclick=()=>panel.showModal();
+ panel.onclick=e=>{if(e.target===panel){const b=panel.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close();}};
+ document.body.append(gear,panel);
+ const receive=e=>{
+  const d=e.data;
+  if(e.source!==parent||e.origin!==location.origin||d?.type!=='arena_ui'||d.matchId!==prepare.matchId||d.round!==prepare.round)return;
+  if(d.finished){panel.close();gear.hidden=true;giveUp.disabled=true;return;}
+  giveUp.disabled=!d.enabled;
+ };
+ window.addEventListener('message',receive);
+ parent.postMessage({type:'arena_ui_ready',matchId:prepare.matchId,round:prepare.round},location.origin);
+ return {dispose(){window.removeEventListener('message',receive);gear.remove();panel.remove();}};
+}
+export function attachOptions(stage,audio,t){
+ const panel=document.querySelector('.battle-options'),select=stage.querySelector('select[aria-label="Graphics quality"]');
+ if(!panel)return;
+ if(select){
+  select.removeAttribute('style');select.setAttribute('aria-label',t.quality);
+  Array.from(select.options).forEach((o,i)=>o.textContent=[t.auto,t.ultra,t.low,t.medium,t.high][i]);
+  panel.querySelector('label').append(select);
+ }
+ panel.querySelector('div').append(audio);
 }
