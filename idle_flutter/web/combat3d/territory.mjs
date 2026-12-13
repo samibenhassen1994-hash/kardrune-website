@@ -1,13 +1,13 @@
-import {crowd,connect} from './territory-live.mjs?v=6';
-import {exitPoint} from './territory-session.mjs?v=6';
+import {crowd,connect} from './territory-live.mjs?v=7';
+import {exitPoint} from './territory-session.mjs?v=7';
 import {clone} from './vendor/SkeletonUtils.js';
-import {nearby,interact} from './territory-session.mjs?v=6';
-import {territoryEffects} from './territory-fx.mjs?v=6';
+import {nearby,interact} from './territory-session.mjs?v=7';
+import {territoryEffects,mage} from './territory-fx.mjs?v=7';
 import * as T from './vendor/three.module.js';
 import {createOptimizedLoader} from './optimized-loader.mjs';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
-import {Territory,radius} from './territory-engine.mjs?v=6';
+import {Territory,radius} from './territory-engine.mjs?v=7';
 
 const $=id=>document.getElementById(id);
 const loading=createLoadingScreen();
@@ -37,7 +37,8 @@ function drag(e){
  const b=pad.getBoundingClientRect(),r=b.width*.3;
  const dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2;
  const length=Math.max(r,Math.hypot(dx,dy));
- x=-dx/length;z=-dy/length;
+ const centered=Math.hypot(dx,dy)<r*.09;
+ x=centered?0:-dx/length;z=centered?0:-dy/length;
  $('stick').style.transform='translate('+(-x*r)+'px,'+(-z*r)+'px)';
 }
 pad.onpointerdown=e=>{if(pointer!==null)return;pointer=e.pointerId;pad.setPointerCapture(pointer);drag(e);};
@@ -204,7 +205,8 @@ async function run(){
   const bag=game.loot;
   const balance='◆ '+bag.shards+'   🔑 🟢 '+bag.green+'  🔵 '+bag.blue+'  🔴 '+bag.red;
   if($('loot').textContent!==balance)$('loot').textContent=balance;
-  const moving=oldX!==hero.x||oldZ!==hero.z;
+  // Network interpolation can continue correcting a stopped player.
+  const moving=(dx!==0||dz!==0)&&Math.hypot(hero.x-oldX,hero.z-oldZ)>.0001;
   root.position.set(hero.x,0,hero.z);
   for(const mark of [circle,markers[0]]){mark.position.x=hero.x;mark.position.z=hero.z;}
   const target=game.target(0),victim=game.players[hero.action?.target||target];
@@ -214,7 +216,7 @@ async function run(){
   }
   play(!hero.hp?clips.Defeat||clips.Dead:hero.action?(hero.action.kind==='skill'?cast:attack):moving?runClip:idle,!hero.action&&hero.hp>0);
   mixer.update(dt);
-  if(hero.action){
+  if(hero.action&&!(mage(card.hero)&&hero.action.kind==='auto')){
    const t=(game.time-hero.action.time)/(hero.action.impactAt-hero.action.time);
    const shift=t<.55?-.14*t/.55:t<1?-.14+.53*(t-.55)/.45:.39*Math.max(0,1-(game.time-hero.action.impactAt)/.32);
    root.position.x+=Math.sin(root.rotation.y)*shift;root.position.z+=Math.cos(root.rotation.y)*shift;

@@ -8,6 +8,7 @@ export const camps=[
 ];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const factor=level=>1+.18*(level-1);
+const heroHP=(base,level)=>Math.round(base*(1+.75*(level-1)));
 export function initSession(g,map){
  const [p,enemy]=g.players;
  g.loot=emptyLoot();p.skillCooldown=60;g.level=1;g.xp=0;g.required=60;g.opening=null;
@@ -27,10 +28,10 @@ function award(g,xp){
  g.xp+=xp;g.emit('xp',0,0,{amount:xp});
  while(g.xp>=g.required){
   g.xp-=g.required;g.level++;g.required+=25;
-  const k=factor(g.level),hp=Math.round(g.base.hp*k);
-  p.hp=Math.min(hp,p.hp+hp-Math.round(g.base.hp*factor(g.level-1))+Math.round(hp*.22));
-  p.maxHp+=hp-Math.round(g.base.hp*factor(g.level-1));
-  p.attack=Math.round(g.base.attack*k);p.crit=Math.min(25,Math.round(g.base.crit*k));
+  const hp=heroHP(g.base.hp,g.level),gain=hp-heroHP(g.base.hp,g.level-1);
+  p.maxHp+=gain;
+  p.hp=Math.min(p.maxHp,p.hp+gain+Math.round(hp*.22));
+  p.attack=Math.round(g.base.attack*(1+.5*(g.level-1)));p.crit=Math.min(25,Math.round(g.base.crit*factor(g.level)));
   g.emit('level',0,0,{level:g.level});
  }
 }

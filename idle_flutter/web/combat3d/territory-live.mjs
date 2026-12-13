@@ -1,4 +1,4 @@
-import {territoryEffects} from './territory-fx.mjs?v=6';
+import {territoryEffects} from './territory-fx.mjs?v=7';
 import * as T from './vendor/three.module.js';
 import {clone} from './vendor/SkeletonUtils.js';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
@@ -27,7 +27,7 @@ export function crowd({loader,manifest,place,scene,runData,camera,ring,asset,id,
   p.obj=place(body,1.7);p.obj.position.set(p.x,0,p.z);p.mixer=mixer;p.mark=ring(.39,0x71ffd4);
   const config=registry.skills.find(s=>s.id===p.skill)?.presentation;
   if(config){
-   const fx=await territoryEffects(scene,camera,renderer,config,[p.obj,...actors.slice(1)]);
+   const fx=await territoryEffects(scene,camera,renderer,config,[p.obj,...actors.slice(1)],null,{hero});
    if(peers.get(key)!==p)fx.dispose();
    else {p.fx=fx;if(p.attack)fx.event(p.attack);}
   }
@@ -48,6 +48,7 @@ export function crowd({loader,manifest,place,scene,runData,camera,ring,asset,id,
     if(p.tag.textContent!==label)p.tag.textContent=label;
     if(info?.action&&info.action.id!==p.attack?.id)p.fx?.event(info.action);
     p.attack=info?.action;
+    p.running=Math.hypot(x-p.x,z-p.z)>.008;
     p.x=x;p.z=z;p.pin.style.left=(x+30)/.6+'%';p.pin.style.top=(30-z)/.6+'%';
    }
    for(const [key,p] of peers)if(!keep.has(key)){remove(p);peers.delete(key);}
@@ -63,7 +64,7 @@ export function crowd({loader,manifest,place,scene,runData,camera,ring,asset,id,
     p.fx?.draw(time);
     if(!p.obj.visible)continue;
     p.mark.position.set(pos.x,.07,pos.z);
-    const moving=dx*dx+dz*dz>.002;
+    const moving=p.running&&dx*dx+dz*dz>.0001;
     const a=p.attack,goal=actors[a?.target];
     if(a&&goal){
      p.obj.rotation.y=Math.atan2(goal.position.x-pos.x,goal.position.z-pos.z);
@@ -123,13 +124,15 @@ export function connect(card,game,others){
   command:type=>send({type}),
   step(dx,dz,dt,now){
    if(!frame||ended)return;
-   if(now-last>=95||((dx!==prevX||dz!==prevZ)&&now-last>45)){
+   const edge=!!(dx||dz)!==!!(prevX||prevZ);
+   if(edge||now-last>=95||((dx!==prevX||dz!==prevZ)&&now-last>45)){
     send({type:'move',x:T.MathUtils.clamp(dx,-1,1),z:T.MathUtils.clamp(dz,-1,1)});
     last=now;prevX=dx;prevZ=dz;
    }
    clock=Math.min(.1,clock+dt);game.time=frame.time+clock;
    frame.players.forEach(([x,z],i)=>{
-    const p=game.players[i],k=1-Math.exp(-20*dt);
+    const p=game.players[i],k=1-Math.exp(-(i?20:32)*dt);
+    if(Math.hypot(x-p.x,z-p.z)<.004){p.x=x;p.z=z;return;}
     p.x+=(x-p.x)*k;p.z+=(z-p.z)*k;
    });
   }
