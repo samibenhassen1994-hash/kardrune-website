@@ -64,18 +64,51 @@ export function sessionTick(g){
    award(g,a.chest.gold?70:35);
   }
  }
+ if(!g.partyId)monstersTick(g);
+}
+
+// One AI pass per room tick. Keep a committed attack on its original victim.
+export function monstersTick(g,party=[g]){
  for(let i=1;i<g.players.length;i++){
   const q=g.players[i];
   if(!q.hp){
-   if(!q.respawn){q.respawn=g.time+35;q.action=null;if(p.hp)award(g,45+10*q.level);}
-   if(g.time>=q.respawn&&dist(p,q.home)>5)g.players[i]=g.spawn(i);
+   if(!q.respawn){q.respawn=g.time+35;q.action=null;
+    for(const member of party){
+     if(member.players[0].hp&&(!member.partyId||q.contributors?.has(member.partyId)))award(member,45+10*q.level);
+    }
+   }
+   if(g.time>=q.respawn&&party.every(m=>dist(m.players[0],q.home)>5)){
+    const fresh=g.spawn(i);
+    for(const m of party)m.players[i]=fresh;
+   }
    continue;
   }
   if(g.tick%3)continue;
+  let p=g.players[0];
+  if(g.partyId){
+   const current=party.find(m=>m.partyId===q.focus);
+   let next=current;
+   if(!current||(!q.action&&(dist(q,current.players[0])>7.5||dist(q.home,current.players[0])>9||!clear(g,q,current.players[0],0)))){
+    next=null;
+    let nearest=6;
+    for(const member of party){
+     const hero=member.players[0],distance=dist(hero,q);
+     if(distance<nearest&&dist(hero,q.home)<=9&&clear(g,q,hero,0)){
+      nearest=distance;next=member;
+     }
+    }
+   }
+   if(!current&&q.action)q.action=null;
+   q.focus=next?.partyId;
+   if(next){
+    p=next.players[0];
+    q.state='hunt';
+   }else if(q.state==='hunt')q.state='return';
+  }
   const d=dist(q,p);
   q.walking=false;
-  if(q.state==='patrol'&&d<6&&clear(g,q,p,0))q.state='hunt';
-  if(q.state==='hunt'&&(d>7.5||dist(q.home,p)>9||!clear(g,q,p,0))){
+  if(!g.partyId&&q.state==='patrol'&&d<6&&clear(g,q,p,0))q.state='hunt';
+  if(!g.partyId&&q.state==='hunt'&&(d>7.5||dist(q.home,p)>9||!clear(g,q,p,0))){
    q.state='return';q.action=null;
   }
   if(q.action)continue;
@@ -89,7 +122,7 @@ export function sessionTick(g){
    goal=q.trail.at(-1)||q.home;speed=2.55;
    if(dist(q,goal)<.02){
     if(q.trail.length)q.trail.pop();
-    else {q.state='patrol';q.goal=null;q.hp=q.maxHp;}
+    else {q.state='patrol';q.goal=null;q.hp=q.maxHp;q.contributors?.clear();q.dots=[];}
     continue;
    }
   }else{
