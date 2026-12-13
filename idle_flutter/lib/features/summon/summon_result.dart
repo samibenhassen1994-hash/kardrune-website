@@ -1,7 +1,9 @@
 import 'dart:math' as math;
+
 import 'summon_video.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../cards/card_stat_badges.dart';
 import '../../game/skill_catalog.dart';
@@ -21,9 +23,11 @@ class SummonResult extends StatefulWidget {
     required this.onReplace,
     required this.onContinue,
     this.onVideoComplete,
+    this.onEffect,
     this.freeDuplicate = false,
     this.eventHero = false,
     this.allowVideoWithReducedMotion = false,
+    this.reducedMotion = false,
     this.oldAttack,
     this.oldCrit,
     this.oldSkillId,
@@ -31,83 +35,119 @@ class SummonResult extends StatefulWidget {
   });
   final bool freeDuplicate;
   final bool eventHero;
-  final bool allowVideoWithReducedMotion;
+  final bool allowVideoWithReducedMotion, reducedMotion;
   final String heroName, asset;
   final int stage, hp, newAttack, newCrit;
   final int? oldAttack, oldCrit;
   final String? oldSkillId, newSkillId;
   final VoidCallback onKeep, onReplace, onContinue;
   final VoidCallback? onVideoComplete;
+  final ValueChanged<String>? onEffect;
   bool get duplicate => oldAttack != null && oldCrit != null;
   @override
   State<SummonResult> createState() => _SummonResultState();
 }
 
-class _SummonResultState extends State<SummonResult>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController animation = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1050),
-  );
+enum _Phase { video, reveal, result }
+
+class _SummonResultState extends State<SummonResult> {
+  _Phase phase = _Phase.video;
   bool started = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!started) {
-      started = true;
-      if (MediaQuery.of(context).disableAnimations && !widget.allowVideoWithReducedMotion) {
-        animation.value = 1;
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) widget.onVideoComplete?.call();
-        });
-      } else {
-        // The original video completes or is skipped before showing the card.
-      }
+    if (started) return;
+    started = true;
+    if (widget.reducedMotion || (MediaQuery.disableAnimationsOf(context) &&
+        !widget.allowVideoWithReducedMotion)) {
+      phase = _Phase.result;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onVideoComplete?.call();
+      });
     }
   }
 
-  @override
-  void dispose() {
-    animation.dispose();
-    super.dispose();
+  void finishVideo() {
+    if (!mounted || phase != _Phase.video) return;
+    final reveal =
+        kIsWeb &&
+        (!MediaQuery.disableAnimationsOf(context) ||
+            widget.allowVideoWithReducedMotion);
+    setState(() => phase = reveal ? _Phase.reveal : _Phase.result);
+    widget.onVideoComplete?.call();
+    widget.onEffect?.call(reveal ? 'quick_swipe' : 'card_reveal');
   }
 
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: false,
-    child: AnimatedBuilder(
-      animation: animation,
-      builder: (context, child) => animation.value < .99
-          ? SizedBox.expand(child: ColoredBox(color: Colors.black,
-              child: SummonVideo(onComplete: () {
-                if (!mounted) return;
-                animation.value = 1;
-                widget.onVideoComplete?.call();
-              })))
-          : Dialog(
-              insetPadding: const EdgeInsets.all(10),
-              backgroundColor: const Color(0xff101c32),
-              child: SizedBox(width: 430,
-                height: math.min(630, MediaQuery.sizeOf(context).height * .9),
-                child: _result()),
+    child: switch (phase) {
+      _Phase.video => SizedBox.expand(
+        child: ColoredBox(
+          color: Colors.black,
+          child: SummonVideo(onComplete: finishVideo),
+        ),
+      ),
+      _Phase.reveal => SizedBox.expand(
+        child: SummonReveal(
+          asset: widget.asset,
+          onReveal: () => widget.onEffect?.call('card_reveal'),
+          onEnd: () {
+            if (!mounted || phase != _Phase.reveal) return;
+            setState(() => phase = _Phase.result);
+            widget.onEffect?.call(
+              widget.duplicate ? 'pop_up_notification' : 'chest_reward',
+            );
+          },
+        ),
+      ),
+      _Phase.result => Dialog(
+        insetPadding: const EdgeInsets.all(8),
+        backgroundColor: Colors.transparent,
+        child: Container(
+          width: 510,
+          height: math.min(730, MediaQuery.sizeOf(context).height * .94),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(19),
+            border: Border.all(color: const Color(0xff8d7046)),
+            gradient: const RadialGradient(
+              center: Alignment.topCenter,
+              radius: 1,
+              colors: [Color(0xff23324d), Color(0xff131f35), Color(0xff101a2e)],
             ),
-    ),
+          ),
+          child: _result(),
+        ),
+      ),
+    },
   );
   Widget _result() => Column(
     children: [
-      const SizedBox(height: 14),
+      const SizedBox(height: 10),
+      const Text(
+        '━━   K A R D R U N E   ━━',
+        style: TextStyle(
+          color: Color(0xffc7a16a),
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+      const SizedBox(height: 4),
       Text(
         context.tr(widget.duplicate ? 'DUPLICATE CARD' : 'NEW HERO UNLOCKED'),
         style: const TextStyle(
           fontFamily: 'Georgia',
           fontSize: 20,
           fontWeight: FontWeight.bold,
-          color: Color(0xffffd88b),
+          color: Color(0xffffe1a3),
         ),
       ),
       const SizedBox(height: 4),
       Text(
-        widget.eventHero ? '${widget.heroName.toUpperCase()} · ULTRA' : '${widget.heroName.toUpperCase()} · ${context.tr('STAGE')} ${widget.stage}',
+        widget.eventHero
+            ? '${widget.heroName.toUpperCase()} · ULTRA'
+            : '${widget.heroName.toUpperCase()} · ${context.tr('STAGE')} ${widget.stage}',
         style: const TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w800,
@@ -117,9 +157,11 @@ class _SummonResultState extends State<SummonResult>
       Padding(
         padding: const EdgeInsets.all(8),
         child: Text(
-          context.tr(widget.duplicate
-              ? 'Compare both cards, then choose which one to keep.'
-              : 'A new champion joins your collection!'),
+          context.tr(
+            widget.duplicate
+                ? 'Compare both cards, then choose which one to keep.'
+                : 'A new champion joins your collection!',
+          ),
           textAlign: TextAlign.center,
           style: const TextStyle(color: Color(0xffb4c2d6), fontSize: 10),
         ),
@@ -139,7 +181,9 @@ class _SummonResultState extends State<SummonResult>
                     children: [
                       Expanded(
                         child: _button(
-                          widget.freeDuplicate ? 'KEEP CURRENT' : 'KEEP CURRENT · +100',
+                          widget.freeDuplicate
+                              ? 'KEEP CURRENT'
+                              : 'KEEP CURRENT · +100',
                           const Key('summon-keep'),
                           widget.onKeep,
                           false,
@@ -158,7 +202,11 @@ class _SummonResultState extends State<SummonResult>
                   ),
                   const SizedBox(height: 7),
                   Text(
-                    context.tr(widget.freeDuplicate ? 'REPLACE = NEW STATS' : 'KEEP = +100 SHARDS  ·  REPLACE = NEW STATS'),
+                    context.tr(
+                      widget.freeDuplicate
+                          ? 'REPLACE = NEW STATS'
+                          : 'KEEP = +100 SHARDS  ·  REPLACE = NEW STATS',
+                    ),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Color(0xffacbdd5), fontSize: 8),
                   ),
@@ -177,7 +225,7 @@ class _SummonResultState extends State<SummonResult>
   Widget _compare() => Column(
     children: [
       SizedBox(
-        height: 290,
+        height: (MediaQuery.sizeOf(context).height * .36).clamp(195.0, 290.0),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -222,76 +270,85 @@ class _SummonResultState extends State<SummonResult>
     ],
   );
 
-  Widget _card(String label, int atk, int crit, bool old) => Column(
-    children: [
-      Text(
-        context.tr(label),
-        style: TextStyle(
-          color: old ? const Color(0xffd9e3ee) : const Color(0xffffd88b),
-          fontSize: 12,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 1,
+  Widget _card(String label, int atk, int crit, bool old) {
+    final line = old ? const Color(0xff71859e) : const Color(0xffd7a85f);
+    final skill = SkillCatalog.byId(
+      old ? widget.oldSkillId : widget.newSkillId,
+    );
+    return Container(
+      key: Key(old ? 'summon-old-card' : 'summon-new-card'),
+      padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 355 ? 4 : 6),
+      decoration: BoxDecoration(
+        border: Border.all(color: line),
+        borderRadius: BorderRadius.circular(10),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            old ? const Color(0xff263852) : const Color(0xff3a354e),
+            const Color(0xff0d172b),
+          ],
         ),
       ),
-      const SizedBox(height: 7),
-      Expanded(
-        child: Container(
-          key: Key(old ? 'summon-old-card' : 'summon-new-card'),
-          decoration: BoxDecoration(
-            color: const Color(0xff080f22),
-            borderRadius: BorderRadius.circular(9),
-            border: Border.all(
-              color: old ? const Color(0xff647892) : const Color(0xffdbb369),
-              width: 1.5,
+      child: Column(
+        children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              context.tr(label),
+              style: TextStyle(
+                color: old ? const Color(0xffd6e1f0) : const Color(0xffffdda7),
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                letterSpacing: .5,
+              ),
             ),
           ),
-          clipBehavior: Clip.antiAlias,
-          child: Stack(
-            fit: StackFit.expand,
+          const SizedBox(height: 5),
+          Row(
             children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 47),
-                child: Image.asset(
-                  widget.asset,
-                  fit: BoxFit.contain,
-                  alignment: Alignment.center,
+              Expanded(
+                child: _cardStat(
+                  'ATK',
+                  '$atk',
+                  old ? null : atk - widget.oldAttack!,
                 ),
               ),
-              if (SkillCatalog.byId(old ? widget.oldSkillId : widget.newSkillId)
-                  case final skill?)
-                CardSkillOverlay(skill: skill),
-              Positioned(
-                top: 3,
-                left: 3,
-                right: 3,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _cardStat(
-                        'ATK',
-                        '$atk',
-                        old ? null : atk - widget.oldAttack!,
-                      ),
-                    ),
-                    const SizedBox(width: 3),
-                    Expanded(
-                      child: _cardStat(
-                        'CRIT',
-                        '$crit%',
-                        old ? null : crit - widget.oldCrit!,
-                      ),
-                    ),
-                    const SizedBox(width: 3),
-                    Expanded(child: _cardStat('HP', '${widget.hp}', null)),
-                  ],
+              const SizedBox(width: 3),
+              Expanded(
+                child: _cardStat(
+                  'CRIT',
+                  '$crit%',
+                  old ? null : crit - widget.oldCrit!,
                 ),
               ),
+              const SizedBox(width: 3),
+              Expanded(child: _cardStat('HP', '${widget.hp}', null)),
             ],
           ),
-        ),
+          const SizedBox(height: 5),
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border.all(color: line),
+                borderRadius: BorderRadius.circular(7),
+                gradient: const RadialGradient(
+                  colors: [Color(0xff37516e), Color(0xff172640)],
+                ),
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(widget.asset, fit: BoxFit.contain),
+                  if (skill != null) CardSkillOverlay(skill: skill),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
-    ],
-  );
+    );
+  }
 
   // Green/red feedback is displayed ON the new card, not hidden below it.
   Widget _cardStat(String label, String value, int? delta) {
@@ -364,18 +421,18 @@ class _SummonResultState extends State<SummonResult>
   Widget _stat(String label, int old, int next, {bool percent = false}) {
     final delta = next - old;
     final color = delta > 0
-        ? const Color(0xff77e6a4)
+        ? const Color(0xff81e0b4)
         : delta < 0
-        ? const Color(0xffff8989)
+        ? const Color(0xffff9b9e)
         : const Color(0xffc9d5e2);
     String fmt(int v) => percent ? '$v%' : '$v';
     return Container(
-      height: 37,
+      height: 29,
       padding: const EdgeInsets.symmetric(horizontal: 9),
       decoration: BoxDecoration(
-        color: const Color(0xff192941),
+        color: const Color(0xff22334d),
         borderRadius: BorderRadius.circular(7),
-        border: Border.all(color: const Color(0x66798da8)),
+        border: Border.all(color: const Color(0xff3a506b)),
       ),
       child: Row(
         children: [
@@ -384,7 +441,7 @@ class _SummonResultState extends State<SummonResult>
             child: Text(
               context.tr(label),
               style: const TextStyle(
-                color: Color(0xffffd88b),
+                color: Color(0xffffe1a3),
                 fontWeight: FontWeight.w900,
                 fontSize: 11,
               ),
@@ -471,7 +528,7 @@ class _SummonResultState extends State<SummonResult>
         Text(
           skill.description,
           textAlign: TextAlign.center,
-          style: const TextStyle(color: Color(0xffc9d6e5), fontSize: 9),
+          style: const TextStyle(color: Color(0xffc9d6e5), fontSize: 11),
         ),
       ],
     );
@@ -484,9 +541,18 @@ class _SummonResultState extends State<SummonResult>
     bool gold,
   ) => ElevatedButton(
     key: key,
-    onPressed: action,
+    onPressed: () {
+      widget.onEffect?.call(
+        gold && widget.duplicate ? 'rune_absorb' : 'button_click',
+      );
+      action();
+    },
     style: ElevatedButton.styleFrom(
-      backgroundColor: gold ? const Color(0xffe5bf79) : const Color(0xff29405c),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      side: BorderSide(
+        color: gold ? const Color(0xfff9d58e) : const Color(0xff4c6686),
+      ),
+      backgroundColor: gold ? const Color(0xffe5bf79) : const Color(0xff233a55),
       foregroundColor: gold ? const Color(0xff241b12) : const Color(0xffffe6ba),
       minimumSize: const Size.fromHeight(45),
       padding: const EdgeInsets.symmetric(horizontal: 4),

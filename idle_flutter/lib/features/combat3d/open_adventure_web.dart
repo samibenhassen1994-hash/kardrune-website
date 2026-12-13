@@ -21,6 +21,7 @@ void openAdventure(
   VoidCallback? onReturn,
 }) {
   final lang = context.krLanguage.code;
+  final reducedMotion = MediaQuery.disableAnimationsOf(context);
   final title =
       const {
         'it': 'Avventura · Scegli un campione',
@@ -119,6 +120,7 @@ void openAdventure(
                                           skill: skill,
                                           connection: connection,
                                           language: lang,
+                                          reducedMotion: reducedMotion,
                                         ),
                                       ),
                                     ],
@@ -204,9 +206,11 @@ class _Adventure extends StatefulWidget {
     this.skill,
     this.connection,
     this.language,
+    this.reducedMotion = false,
   });
   final Map<String, dynamic>? connection;
   final String? language;
+  final bool reducedMotion;
   final String? skill;
   final List<PvpCard> team;
   @override
@@ -235,12 +239,13 @@ class _AdventureState extends State<_Adventure> {
           .toList();
       if (widget.skill != null) {
         final url = Uri.parse(web.document.baseURI)
-            .resolve('combat3d/territory.html?v=11');
+            .resolve('combat3d/territory.html?v=13');
         final data = {
           ...cards.single,
           'hp': CombatRules.hpForStage(widget.team.single.stage),
           'skillName': widget.skill,
           'language': widget.language,
+          'reducedMotion': widget.reducedMotion,
           'live': widget.connection,
         };
         frame.src = '$url#${Uri.encodeComponent(jsonEncode(data))}';

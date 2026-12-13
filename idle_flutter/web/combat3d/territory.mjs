@@ -1,5 +1,5 @@
-import {adventureAudio} from './adventure-audio.mjs';
-import {chestRewards} from './chest-rewards.mjs';
+import {adventureAudio} from './adventure-audio.mjs?v=12';
+import {chestRewards} from './chest-rewards.mjs?v=13';
 import {diagnostics} from './territory-net.mjs';
 import {crowd,connect} from './territory-live.mjs?v=8';
 import {exitPoint} from './territory-session.mjs?v=8';
@@ -174,8 +174,9 @@ async function run(){
 
  const lang=(card.language||navigator.language||'en').split('-')[0];
  const words=({it:['Estrazione','Prova · nessun accredito','Bottino perso','Bottino accreditato','Connessione o accredito da verificare'],es:['Extracción','Práctica · sin premio','Botín perdido','Botín recibido','Verifica la conexión y el saldo'],de:['Ausgang','Übung · ohne Gewinn','Beute verloren','Beute erhalten','Verbindung und Guthaben prüfen'],ja:['脱出','練習・報酬なし','戦利品を失った','報酬獲得','接続と残高を確認'],ko:['탈출','연습 · 보상 없음','전리품 손실','보상 획득','연결 및 잔액 확인'],zh:['撤离','练习 · 无奖励','战利品丢失','已领取','检查连接和余额']})[lang]||['Extract','Practice · no payout','Loot lost','Loot received','Check connection and balance'];
- const audio=adventureAudio();
- const rewards=chestRewards(lang,card.live?.ticket?null:words[1],audio);
+ const presentation=registry.skills.find(s=>s.id===card.skillId)?.presentation;
+ const audio=adventureAudio(registry,presentation,mage(card.hero));
+ const rewards=chestRewards(lang,card.live?.ticket?null:words[1],audio,card.reducedMotion===true);
  open.onclick=()=>{
   if(game.opening)return;
   audio.prepareChest();
@@ -203,7 +204,6 @@ async function run(){
   const label=document.createElement('div');label.className='enemy';label.innerHTML='<em></em><b></b><span></span>';document.body.append(label);labels.push(label);
  }
  const champion=registry.characters.find(c=>c.id===card.hero);
- const presentation=registry.skills.find(s=>s.id===card.skillId)?.presentation;
  const fx=presentation?await territoryEffects(scene,camera,renderer,presentation,actors,champion,card).catch(console.error):null;
  skill.style.backgroundImage='url('+champion.cutin+')';
  $('portrait').style.backgroundImage=skill.style.backgroundImage;
@@ -262,10 +262,12 @@ async function run(){
   const dot=$('dot');dot.style.left=(hero.x+30)/.6+'%';dot.style.top=(30-hero.z)/.6+'%';
   dot.style.transform='translate(-50%,-50%) rotate('+yaw+'rad)';
   for(const event of game.drain()){
+   audio.event(event);
    fx?.event(event);
    if(event.type==='chest'){
-    boxes[event.index].clip.play();
-    rewards.show(event);
+    const box=boxes[event.index];
+    box.clip.reset().play();
+    rewards.show(event,box.mixer);
    }
    if(event.type==='damage'&&event.target===0)rewards.close();
    if(event.type==='xp'||event.type==='level'){
@@ -281,6 +283,7 @@ async function run(){
    }
   }
   for(const box of boxes)if(box.clip.isRunning())box.mixer.update(dt);
+  audio.tick(game.time);
   const chest=nearby(game);
   open.hidden=!chest||!!target||!hero.hp;
   if(!open.hidden){

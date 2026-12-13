@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:js_interop';
+
 import 'package:flutter/material.dart';
 import 'package:web/web.dart' as web;
+
 import '../../localization/kr_localizations.dart';
 
 class SummonVideo extends StatefulWidget {
@@ -10,6 +12,7 @@ class SummonVideo extends StatefulWidget {
   @override
   State<SummonVideo> createState() => _SummonVideoState();
 }
+
 class _SummonVideoState extends State<SummonVideo> {
   web.HTMLVideoElement? _video;
   Timer? _attachTimer;
@@ -20,6 +23,7 @@ class _SummonVideoState extends State<SummonVideo> {
     _video?.pause();
     widget.onComplete();
   }
+
   @override
   void dispose() {
     _attachTimer?.cancel();
@@ -27,20 +31,37 @@ class _SummonVideoState extends State<SummonVideo> {
     _video?.src = '';
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) => HtmlElementView.fromTagName(
-    tagName: 'div', onElementCreated: (element) {
+    tagName: 'div',
+    onElementCreated: (element) {
       final root = element as web.HTMLDivElement;
-      root.style..position = 'relative'..width = '100%'..height = '100%'..backgroundColor = 'black';
+      root.style
+        ..position = 'relative'
+        ..width = '100%'
+        ..height = '100%'
+        ..backgroundColor = 'black';
       final video = _video = web.HTMLVideoElement();
-      video..src = 'assets/assets/idle/summon/pull_animation_1.mp4'
-        ..playsInline = true..muted = false..controls = false..preload = 'auto';
+      video
+        ..src = 'assets/assets/idle/summon/pull_animation_1.mp4'
+        ..playsInline = true
+        ..muted = false
+        ..controls = false
+        ..preload = 'auto';
       video.setAttribute('playsinline', '');
       video.setAttribute('webkit-playsinline', '');
-      video.style..width = '100%'..height = '100%'..objectFit = 'contain';
+      video.style
+        ..width = '100%'
+        ..height = '100%'
+        ..objectFit = 'contain';
       final skip = web.HTMLButtonElement()..textContent = context.tr('SKIP');
-      skip.style..position = 'absolute'..top = 'max(16px, env(safe-area-inset-top))'
-        ..right = '16px'..padding = '14px 22px'..zIndex = '3';
+      skip.style
+        ..position = 'absolute'
+        ..top = 'max(16px, env(safe-area-inset-top))'
+        ..right = '16px'
+        ..padding = '14px 22px'
+        ..zIndex = '3';
       root.appendChild(video);
       root.appendChild(skip);
       Future<void> start() async {
@@ -52,24 +73,97 @@ class _SummonVideoState extends State<SummonVideo> {
           // Autoplay policies can prohibit sound after the asynchronous summon.
           // Keep the animation moving without a visible Play overlay.
           video.muted = true;
-          try { await video.play().toDart; } catch (_) {
+          try {
+            await video.play().toDart;
+          } catch (_) {
             // A native tap on the video retries; Skip always remains available.
           }
         }
       }
-      video.addEventListener('click', ((web.Event _) {
-        if (!mounted || _finished) return;
-        video.muted = false;
-        if (video.error != null) video.load();
-        unawaited(start());
-      }).toJS);
+
+      video.addEventListener(
+        'click',
+        ((web.Event _) {
+          if (!mounted || _finished) return;
+          video.muted = false;
+          if (video.error != null) video.load();
+          unawaited(start());
+        }).toJS,
+      );
       skip.addEventListener('click', ((web.Event _) => _finish()).toJS);
       video.addEventListener('ended', ((web.Event _) => _finish()).toJS);
       video.addEventListener('error', ((web.Event _) => _finish()).toJS);
       _attachTimer = Timer.periodic(const Duration(milliseconds: 50), (timer) {
-        if (!mounted || _finished) { timer.cancel(); return; }
-        if (video.isConnected) { timer.cancel(); unawaited(start()); }
+        if (!mounted || _finished) {
+          timer.cancel();
+          return;
+        }
+        if (video.isConnected) {
+          timer.cancel();
+          unawaited(start());
+        }
       });
+    },
+  );
+}
+
+class SummonReveal extends StatefulWidget {
+  const SummonReveal({
+    super.key,
+    required this.asset,
+    required this.onReveal,
+    required this.onEnd,
+  });
+  final String asset;
+  final VoidCallback onReveal, onEnd;
+  @override
+  State<SummonReveal> createState() => _SummonRevealState();
+}
+
+class _SummonRevealState extends State<SummonReveal> {
+  Timer? timeout;
+  bool ended = false;
+  void finish() {
+    if (!mounted || ended) return;
+    ended = true;
+    timeout?.cancel();
+    widget.onEnd();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // If an older cached shell lacks the component, still expose the decision.
+    timeout = Timer(const Duration(seconds: 4), finish);
+  }
+
+  @override
+  void dispose() {
+    timeout?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => HtmlElementView.fromTagName(
+    tagName: 'div',
+    onElementCreated: (element) {
+      final host = element as web.HTMLDivElement;
+      host.style
+        ..position = 'relative'
+        ..width = '100%'
+        ..height = '100%';
+      final fx = web.document.createElement('kardrune-summon');
+      fx.setAttribute('embedded', '');
+      fx.setAttribute('full-motion', '');
+      fx.setAttribute('data-art', 'assets/${widget.asset}');
+      fx.addEventListener(
+        'summon-reveal',
+        ((web.Event _) {
+          if (mounted && !ended) widget.onReveal();
+        }).toJS,
+      );
+      fx.addEventListener('summon-end', ((web.Event _) => finish()).toJS);
+      host.appendChild(fx);
     },
   );
 }

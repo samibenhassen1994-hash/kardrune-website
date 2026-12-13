@@ -1311,19 +1311,20 @@ class _IdleShellState extends State<IdleShell> {
       Navigator.of(dialogContext).pop();
     }
 
+    _gameAudio.prepareSummon();
     _gameAudio.suspendMusic(true);
     showDialog<void>(
       context: context,
       useSafeArea: false,
       barrierDismissible: false,
       builder: (dialogContext) => SummonResult(
-        // iOS accessibility must not silently discard the requested video.
-        allowVideoWithReducedMotion: Theme.of(context).platform == TargetPlatform.iOS
-            && motion != MotionPreference.reduced,
+        // The dialog route sits outside the game's MediaQuery override.
+        allowVideoWithReducedMotion: motion != MotionPreference.reduced,
+        reducedMotion: motion == MotionPreference.reduced,
         onVideoComplete: () {
           _gameAudio.suspendMusic(false);
-          _gameAudio.effect('card_reveal');
         },
+        onEffect: (name) => _gameAudio.effect(name),
         freeDuplicate: _pendingDuplicate?['free'] == true,
         heroName: hero.name,
         eventHero: KardRuneCatalog.isOlympus(hero.id),

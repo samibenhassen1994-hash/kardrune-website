@@ -116,6 +116,14 @@ class GameAudio extends ChangeNotifier {
     _resume();
   }
 
+  void prepareSummon() {
+    if (!sfxEnabled) return;
+    unlock();
+    for (final effect in ['quick_swipe','card_reveal','pop_up_notification','chest_reward','rune_absorb']) {
+      if (!_clickBuffers.containsKey(effect)) unawaited(_prepareClick(effect));
+    }
+  }
+
   void prepareBattle() {
     unlock();
     for (final track in ['battle_music','boss_battle_music','fun_moment_story_music']) {
