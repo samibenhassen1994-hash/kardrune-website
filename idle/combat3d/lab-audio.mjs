@@ -25,7 +25,7 @@ if(!concurrent)stop();const now=ctx.currentTime;const active=cues.filter(c=>buff
   const at=now+c.at,length=Math.min(c.length,buffer.duration/source.playbackRate.value),level=Math.min(.6,Math.max(0,c.gain))*(concurrent?volume:1);
   gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(level,at+.008);gain.gain.setValueAtTime(level,at+Math.max(.009,length-.08));gain.gain.linearRampToValueAtTime(0,at+length);
   source.connect(filter);filter.connect(gain);gain.connect(master);voices.add(source);
-  source.onended=()=>{voices.delete(source);source.disconnect();filter.disconnect();gain.disconnect();};source.start(at);source.stop(at+length+.01);
+  source.onended=()=>{voices.delete(source);source.disconnect();filter.disconnect();gain.disconnect();};source.start(at,c.offset??0);source.stop(at+length+(c.offset?0:.01));
  }
  return now;
  }

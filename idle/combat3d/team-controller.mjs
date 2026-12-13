@@ -13,7 +13,7 @@ import {resolveProfile,parseProfiles} from './skill-profiles.mjs';
 import {retargetMotion,createMotionLibrary} from './motion-library.mjs?v=20261208c';
 import {prepareBasicMotions} from './basic-motions.mjs';
 import {selectPresentationClip} from './presentation-config.mjs';
-import {createRealtimePresentation} from './realtime-presentation.mjs?v=20261213f';
+import {createRealtimePresentation} from './realtime-presentation.mjs?v=20261213g';
 export async function mountRealtime(context){
  const {online,fighters,ids,stage,frameCamera,beginIntro,inIntro,cancelIntro,teamSelection,adventure=false}=context;
  const $=id=>document.getElementById(id);
@@ -68,6 +68,11 @@ export async function mountRealtime(context){
  if(online){
   let origin,lastSwipe=-Infinity;
   const opts={signal:gestures.signal,passive:true};
+  // User gestures in the embedded scene do not bubble into Flutter on Safari.
+  document.addEventListener('pointerup',()=>{
+   if(parent!==window&&document.referrer&&new URL(document.referrer).origin===location.origin)
+    parent.dispatchEvent(new Event('arena-music-resume'));
+  },opts);
   const canvas=context.renderer.domElement;
   canvas.addEventListener('pointerdown',e=>{origin=e.isPrimary?[e.clientX,e.clientY]:null;},opts);
   canvas.addEventListener('pointermove',e=>{
@@ -128,7 +133,7 @@ export async function mountRealtime(context){
     }}if(v&&f.actions[v.clip]){f.actions[v.clip].time=Math.min(f.actions[v.clip].getClip().duration,Math.max(0,visualTime-v.start)*v.rate);f.mixer.update(0);if(visualTime>=v.end&&!p.action&&p.hp>0){visuals[i]=null;idle(i);}}}presentation.draw(visualTime);if(!online)positionHealth();else targets.update(engine.players,selected);}
  function visibility(){last=performance.now();}document.addEventListener('visibilitychange',visibility);
  window.realtimeReview={snapshot:()=>({state:engine.state,time:engine.time,winner:engine.winner,players:engine.players.map(p=>({hero:p.hero,team:p.team,hp:p.hp,action:p.action?.kind,target:p.action?.target,cooldowns:{...p.cooldowns}}))})};
- if(adventure){toolbar.querySelector('[data-action=team]').remove();}if(online){toolbar.querySelector('[data-action=reset]').remove();toolbar.querySelector('[data-action=team]').remove();buttons.forEach(b=>b.disabled=true);}else reset();return {draw,entrance(){
-  presentation.cue('iron_gate',.59,6.72);
+ if(adventure){toolbar.querySelector('[data-action=team]').remove();}if(online){toolbar.querySelector('[data-action=reset]').remove();toolbar.querySelector('[data-action=team]').remove();buttons.forEach(b=>b.disabled=true);}else reset();return {draw,entrance(duration,elapsed){
+  if(duration-elapsed>.09)presentation.cue('iron_gate',.59,duration-elapsed,0,.54+elapsed);
  },acceptSnapshot(s){if(online&&engine.accept(s)){consume();if(engine.state==='finished'&&engine.summary&&!resultView){feed?.dispose();gestures.abort();targets?.dispose();targets=null;hud.hidden=true;skillbar.hidden=true;toolbar.hidden=true;$('announcement').textContent='';resultView=showTeamResults({...context,summary:engine.summary,heroes,slots,play});}}},dispose(){disposed=true;feed?.dispose();gestures.abort();resultView?.dispose();clearInterval(timer);document.removeEventListener('visibilitychange',visibility);presentation.dispose();library.clear();targets?.dispose();targets=null;toolbar.remove();hud.remove();skillbar.remove();delete window.realtimeReview;}};
 }
