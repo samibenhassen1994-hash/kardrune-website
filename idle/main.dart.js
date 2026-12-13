@@ -27472,8 +27472,8 @@ _.d=null
 _.e=$
 _.c=_.a=null
 _.$ti=a},
-b4d(a,b){return new A.yK(b,B.aX,B.arQ,a,null)},
-b4e(a){return new A.yK(null,null,B.arS,a,null)},
+b4d(a,b){return new A.yK(b,B.aX,B.arR,a,null)},
+b4e(a){return new A.yK(null,null,B.arT,a,null)},
 b4f(a,b){var s,r=a.FG(t.bb)
 if(r==null)return!1
 s=A.nU(a).kb(a)
@@ -36675,7 +36675,7 @@ $2(a,b){this.a.$2(B.b.eV(a,t.m),b)},
 $S:467}
 A.aVc.prototype={
 $1(a){var s=A.e7(a,0,null)
-if(B.arO.m(0,B.b.gar(s.gAi())))return s.k(0)
+if(B.arP.m(0,B.b.gar(s.gAi())))return s.k(0)
 v.G.window.console.error("URL rejected by TrustedTypes policy flutter-engine: "+a+"(download prevented)")
 return null},
 $S:497}
@@ -40081,7 +40081,7 @@ if((q.x1&1)!==0){s=q.a.b
 if(s!==B.ae&&!q.gQb()){q=q.p4
 q===$&&A.a()
 r=s===B.ba
-q=B.arY.m(0,q)
+q=B.arZ.m(0,q)
 s=this.b.a
 if(q){s===$&&A.a()
 q=A.ag(r)
@@ -41779,7 +41779,7 @@ HC(a){var s
 if(this.b==null)return!0
 s=$.co
 if((s==null?$.co=A.eP():s).b)return!0
-if(!B.arP.m(0,a.type))return!0
+if(!B.arQ.m(0,a.type))return!0
 if(!J.c(a.target,this.b))return!0
 s=$.co;(s==null?$.co=A.eP():s).sIe(!0)
 this.l()
@@ -41819,7 +41819,7 @@ if(i.e){if($.bN().gfl()!==B.cs||J.c(a.type,"touchend")||J.c(a.type,"pointerup")|
 return!0}s=$.co
 if((s==null?$.co=A.eP():s).b)return!0
 if(++i.d>=20)return i.e=!0
-if(!B.arX.m(0,a.type))return!0
+if(!B.arY.m(0,a.type))return!0
 if(i.b!=null)return!1
 r=A.ol("activationPoint")
 switch(a.type){case"click":r.seA(new A.DP(a.offsetX,a.offsetY))
@@ -43597,7 +43597,7 @@ A.adI.prototype={
 gH(a){return this.b.length},
 akN(){var s,r,q,p,o,n,m,l=this.b,k=l.length
 B.FP.rB(l,0,k,0)
-for(--k,s=this.a,r=l.$flags|0,q=0;q<k;++q)if(B.arV.m(0,s.charCodeAt(q))){r&2&&A.aq(l)
+for(--k,s=this.a,r=l.$flags|0,q=0;q<k;++q)if(B.arW.m(0,s.charCodeAt(q))){r&2&&A.aq(l)
 l[q]=1}p=A.b8Z(s)
 for(k=p.b,s=k.length,o=0;o<s;++o){n=k[o]
 m=l[n]
@@ -63684,7 +63684,7 @@ break A}q=null}return q},
 K(a3){var s,r,q,p,o,n,m,l,k,j,i,h,g,f,e,d,c,b,a,a0,a1=this,a2=null
 a1.Bv(a3)
 s=A.X(a3)
-r=a1.gdz().a.hM(B.arU)
+r=a1.gdz().a.hM(B.arV)
 q=t.C
 p=A.ep(r,q)
 p.D(0,B.W)
@@ -77244,7 +77244,7 @@ j(a,b){var s=this
 if(b==null)return!1
 return b instanceof A.Np&&b.a===s.a&&b.b===s.b&&b.d===s.d&&J.c(b.f,s.f)&&b.c===s.c&&A.wh(b.e,s.e)},
 gA(a){var s=this,r=s.e
-return A.U(s.a,s.b,s.d,s.f,s.c,A.bh9(r==null?B.arT:r),B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a)}}
+return A.U(s.a,s.b,s.d,s.f,s.c,A.bh9(r==null?B.arU:r),B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a,B.a)}}
 A.aQX.prototype={
 gem(){var s=this.d
 return s==null?this.gcm():s},
@@ -85837,7 +85837,7 @@ $2(a,b){A.cp(new A.bg(a,b,"services library",A.b3("while sending the UndoManager
 $S:20}
 A.aAT.prototype={}
 A.amK.prototype={
-$2(a,b){return new A.yF(b,B.arR,this.a.f,null)},
+$2(a,b){return new A.yF(b,B.arS,this.a.f,null)},
 $S:447}
 A.amL.prototype={
 $1(a){return A.bfP(this.a,a)},
@@ -89851,7 +89851,7 @@ if(g.f){s=g.c.a.a
 s=B.d.am(g.e,s.length)
 $.ac.toString
 $.ba()
-r=B.arN.m(0,A.b7())
+r=B.arO.m(0,A.b7())
 if(r){q=i.y1>0?i.y2:h
 if(q!=null&&q>=0&&q<s.length){g=q+1
 s=B.d.mO(s,q,g,B.d.ad(i.a.c.a.a,q,g))}}g=i.fr
@@ -111738,7 +111738,7 @@ s.height="100%"
 s.border="0"
 s=A.e7(v.G.document.baseURI,0,null)
 if(J.c(n.a.c.h(0,"phase"),"initiative"))r="combat3d/initiative.html?v=20261213d"
-else r="combat3d/duel.html?mode=online&embedded=1&v=20261213e"+(A.a0j().gmK().h(0,"pvpDiagnostics")==="1"?"&diagnostics=1":"")
+else r="combat3d/duel.html?mode=online&embedded=1&v=20261213f"+(A.a0j().gmK().h(0,"pvpDiagnostics")==="1"?"&diagnostics=1":"")
 r=s.Z(r).k(0)
 s=A.fw(n.a.c,t.R,t.z)
 q=n.a.f.h(0,p)
@@ -115268,7 +115268,7 @@ A.aHb.prototype={
 $0(){var s=this.a,r=s.c
 if(r!=null)r=!A.bj(r,B.es,t.l).w.ax||s.a.c===0
 else r=!1
-if(r)s.a.e.$1("card_swipe")},
+if(r)s.a.e.$1("quick_swipe")},
 $S:0}
 A.aHa.prototype={
 $3(a,b,c){var s,r=this.a,q=B.fr.aq(B.e.bv((b-r.a.c*115/640)/0.64,0,1))
@@ -116345,10 +116345,10 @@ r.y9()},
 aID(){var s,r,q,p,o,n=this
 n.oc()
 for(s=["battle_music","boss_battle_music","fun_moment_story_music"],r=n.Q,q=0;q<3;++q){p=s[q]
-r.bE(p,new A.alz(n,p))}for(s=["victory","defeat","chest_reward","dice_roll","card_swipe"],r=n.z,q=0;q<5;++q){o=s[q]
+r.bE(p,new A.alz(n,p))}for(s=["victory","defeat","chest_reward","dice_roll","quick_swipe"],r=n.z,q=0;q<5;++q){o=s[q]
 if(!r.aA(o))n.oL(o)}},
 vM(a){var s,r,q=this
-if(!B.arW.m(0,a)||q.ay===a)return
+if(!B.arX.m(0,a)||q.ay===a)return
 q.ay=a
 s=new A.alx(q,a)
 if(q.gCI()){r=q.x
@@ -116375,7 +116375,7 @@ if(r!=null)r.gain.value=p.c*p.e
 try{r=t.X
 A.xK(A.c2(s.play(),r),r)}catch(q){}},
 po(a){var s,r,q,p,o,n,m=this
-if(!m.at||!m.b||!B.arZ.m(0,a))return
+if(!m.at||!m.b||!B.arN.m(0,a))return
 r=m.z
 if(!r.aA(a))if(m.gCI())q=a==="button_click"||a==="button_click_2"
 else q=!1
@@ -125093,8 +125093,8 @@ B.u=new A.VC(1,"max")
 B.Ft=new A.pD(B.j7,B.j7,t.Dx)
 B.YN=new A.Em(2)
 B.acD=new A.l([0,B.YN,1,B.jW,2,B.jW],A.ao("l<q,IR>"))
-B.akU={in:0,iw:1,ji:2,jw:3,mo:4,aam:5,adp:6,aue:7,ayx:8,bgm:9,bjd:10,ccq:11,cjr:12,cka:13,cmk:14,coy:15,cqu:16,drh:17,drw:18,gav:19,gfx:20,ggn:21,gti:22,guv:23,hrr:24,ibi:25,ilw:26,jeg:27,kgc:28,kgh:29,koj:30,krm:31,ktr:32,kvs:33,kwq:34,kxe:35,kzj:36,kzt:37,lii:38,lmm:39,meg:40,mst:41,mwj:42,myt:43,nad:44,ncp:45,nnx:46,nts:47,oun:48,pcr:49,pmc:50,pmu:51,ppa:52,ppr:53,pry:54,puz:55,sca:56,skk:57,tdu:58,thc:59,thx:60,tie:61,tkk:62,tlw:63,tmp:64,tne:65,tnf:66,tsf:67,uok:68,xba:69,xia:70,xkh:71,xsj:72,ybd:73,yma:74,ymt:75,yos:76,yuu:77}
-B.cZ=new A.aa(B.akU,["id","he","yi","jv","ro","aas","dz","ktz","nun","bcg","drl","rki","mom","cmr","xch","pij","quh","khk","prs","dev","vaj","gvr","nyc","duz","jal","opa","gal","oyb","tdf","kml","kwv","bmf","dtp","gdj","yam","tvd","dtp","dtp","raq","rmx","cir","mry","vaj","mry","xny","kdz","ngv","pij","vaj","adx","huw","phr","bfy","lcq","prt","pub","hle","oyb","dtp","tpo","oyb","ras","twm","weo","tyj","kak","prs","taj","ema","cax","acn","waw","suj","rki","lrr","mtm","zom","yug"],t.w)
+B.akV={in:0,iw:1,ji:2,jw:3,mo:4,aam:5,adp:6,aue:7,ayx:8,bgm:9,bjd:10,ccq:11,cjr:12,cka:13,cmk:14,coy:15,cqu:16,drh:17,drw:18,gav:19,gfx:20,ggn:21,gti:22,guv:23,hrr:24,ibi:25,ilw:26,jeg:27,kgc:28,kgh:29,koj:30,krm:31,ktr:32,kvs:33,kwq:34,kxe:35,kzj:36,kzt:37,lii:38,lmm:39,meg:40,mst:41,mwj:42,myt:43,nad:44,ncp:45,nnx:46,nts:47,oun:48,pcr:49,pmc:50,pmu:51,ppa:52,ppr:53,pry:54,puz:55,sca:56,skk:57,tdu:58,thc:59,thx:60,tie:61,tkk:62,tlw:63,tmp:64,tne:65,tnf:66,tsf:67,uok:68,xba:69,xia:70,xkh:71,xsj:72,ybd:73,yma:74,ymt:75,yos:76,yuu:77}
+B.cZ=new A.aa(B.akV,["id","he","yi","jv","ro","aas","dz","ktz","nun","bcg","drl","rki","mom","cmr","xch","pij","quh","khk","prs","dev","vaj","gvr","nyc","duz","jal","opa","gal","oyb","tdf","kml","kwv","bmf","dtp","gdj","yam","tvd","dtp","dtp","raq","rmx","cir","mry","vaj","mry","xny","kdz","ngv","pij","vaj","adx","huw","phr","bfy","lcq","prt","pub","hle","oyb","dtp","tpo","oyb","ras","twm","weo","tyj","kak","prs","taj","ema","cax","acn","waw","suj","rki","lrr","mtm","zom","yug"],t.w)
 B.da=new A.f(0.2,0,0,0,B.c)
 B.Oe=new A.br(-1,B.Y,B.da,B.h_,1)
 B.db=new A.f(0.1411764705882353,0,0,0,B.c)
@@ -125622,8 +125622,8 @@ B.ara=new A.fP(B.bR,B.ln)
 B.ar9=new A.fP(B.dw,B.ln)
 B.pg=new A.fP(B.cg,B.lo)
 B.ae0=new A.l([B.lB,B.PH,B.lE,B.qV,B.asC,B.qV,B.KD,B.qW,B.KE,B.r1,B.Ks,B.r3,B.hf,B.ar8,B.hg,B.ar7,B.hd,B.ara,B.he,B.ar9,B.iH,B.pg,B.iK,B.lp],t.Fp)
-B.akT={Abort:0,Again:1,AltLeft:2,AltRight:3,ArrowDown:4,ArrowLeft:5,ArrowRight:6,ArrowUp:7,AudioVolumeDown:8,AudioVolumeMute:9,AudioVolumeUp:10,Backquote:11,Backslash:12,Backspace:13,BracketLeft:14,BracketRight:15,BrightnessDown:16,BrightnessUp:17,BrowserBack:18,BrowserFavorites:19,BrowserForward:20,BrowserHome:21,BrowserRefresh:22,BrowserSearch:23,BrowserStop:24,CapsLock:25,Comma:26,ContextMenu:27,ControlLeft:28,ControlRight:29,Convert:30,Copy:31,Cut:32,Delete:33,Digit0:34,Digit1:35,Digit2:36,Digit3:37,Digit4:38,Digit5:39,Digit6:40,Digit7:41,Digit8:42,Digit9:43,DisplayToggleIntExt:44,Eject:45,End:46,Enter:47,Equal:48,Esc:49,Escape:50,F1:51,F10:52,F11:53,F12:54,F13:55,F14:56,F15:57,F16:58,F17:59,F18:60,F19:61,F2:62,F20:63,F21:64,F22:65,F23:66,F24:67,F3:68,F4:69,F5:70,F6:71,F7:72,F8:73,F9:74,Find:75,Fn:76,FnLock:77,GameButton1:78,GameButton10:79,GameButton11:80,GameButton12:81,GameButton13:82,GameButton14:83,GameButton15:84,GameButton16:85,GameButton2:86,GameButton3:87,GameButton4:88,GameButton5:89,GameButton6:90,GameButton7:91,GameButton8:92,GameButton9:93,GameButtonA:94,GameButtonB:95,GameButtonC:96,GameButtonLeft1:97,GameButtonLeft2:98,GameButtonMode:99,GameButtonRight1:100,GameButtonRight2:101,GameButtonSelect:102,GameButtonStart:103,GameButtonThumbLeft:104,GameButtonThumbRight:105,GameButtonX:106,GameButtonY:107,GameButtonZ:108,Help:109,Home:110,Hyper:111,Insert:112,IntlBackslash:113,IntlRo:114,IntlYen:115,KanaMode:116,KeyA:117,KeyB:118,KeyC:119,KeyD:120,KeyE:121,KeyF:122,KeyG:123,KeyH:124,KeyI:125,KeyJ:126,KeyK:127,KeyL:128,KeyM:129,KeyN:130,KeyO:131,KeyP:132,KeyQ:133,KeyR:134,KeyS:135,KeyT:136,KeyU:137,KeyV:138,KeyW:139,KeyX:140,KeyY:141,KeyZ:142,KeyboardLayoutSelect:143,Lang1:144,Lang2:145,Lang3:146,Lang4:147,Lang5:148,LaunchApp1:149,LaunchApp2:150,LaunchAssistant:151,LaunchControlPanel:152,LaunchMail:153,LaunchScreenSaver:154,MailForward:155,MailReply:156,MailSend:157,MediaFastForward:158,MediaPause:159,MediaPlay:160,MediaPlayPause:161,MediaRecord:162,MediaRewind:163,MediaSelect:164,MediaStop:165,MediaTrackNext:166,MediaTrackPrevious:167,MetaLeft:168,MetaRight:169,MicrophoneMuteToggle:170,Minus:171,NonConvert:172,NumLock:173,Numpad0:174,Numpad1:175,Numpad2:176,Numpad3:177,Numpad4:178,Numpad5:179,Numpad6:180,Numpad7:181,Numpad8:182,Numpad9:183,NumpadAdd:184,NumpadBackspace:185,NumpadClear:186,NumpadClearEntry:187,NumpadComma:188,NumpadDecimal:189,NumpadDivide:190,NumpadEnter:191,NumpadEqual:192,NumpadMemoryAdd:193,NumpadMemoryClear:194,NumpadMemoryRecall:195,NumpadMemoryStore:196,NumpadMemorySubtract:197,NumpadMultiply:198,NumpadParenLeft:199,NumpadParenRight:200,NumpadSubtract:201,Open:202,PageDown:203,PageUp:204,Paste:205,Pause:206,Period:207,Power:208,PrintScreen:209,PrivacyScreenToggle:210,Props:211,Quote:212,Resume:213,ScrollLock:214,Select:215,SelectTask:216,Semicolon:217,ShiftLeft:218,ShiftRight:219,ShowAllWindows:220,Slash:221,Sleep:222,Space:223,Super:224,Suspend:225,Tab:226,Turbo:227,Undo:228,WakeUp:229,ZoomToggle:230}
-B.ae1=new A.aa(B.akT,[458907,458873,458978,458982,458833,458832,458831,458834,458881,458879,458880,458805,458801,458794,458799,458800,786544,786543,786980,786986,786981,786979,786983,786977,786982,458809,458806,458853,458976,458980,458890,458876,458875,458828,458791,458782,458783,458784,458785,458786,458787,458788,458789,458790,65717,786616,458829,458792,458798,458793,458793,458810,458819,458820,458821,458856,458857,458858,458859,458860,458861,458862,458811,458863,458864,458865,458866,458867,458812,458813,458814,458815,458816,458817,458818,458878,18,19,392961,392970,392971,392972,392973,392974,392975,392976,392962,392963,392964,392965,392966,392967,392968,392969,392977,392978,392979,392980,392981,392982,392983,392984,392985,392986,392987,392988,392989,392990,392991,458869,458826,16,458825,458852,458887,458889,458888,458756,458757,458758,458759,458760,458761,458762,458763,458764,458765,458766,458767,458768,458769,458770,458771,458772,458773,458774,458775,458776,458777,458778,458779,458780,458781,787101,458896,458897,458898,458899,458900,786836,786834,786891,786847,786826,786865,787083,787081,787084,786611,786609,786608,786637,786610,786612,786819,786615,786613,786614,458979,458983,24,458797,458891,458835,458850,458841,458842,458843,458844,458845,458846,458847,458848,458849,458839,458939,458968,458969,458885,458851,458836,458840,458855,458963,458962,458961,458960,458964,458837,458934,458935,458838,458868,458830,458827,458877,458824,458807,458854,458822,23,458915,458804,21,458823,458871,786850,458803,458977,458981,787103,458808,65666,458796,17,20,458795,22,458874,65667,786994],t.eL)
+B.akU={Abort:0,Again:1,AltLeft:2,AltRight:3,ArrowDown:4,ArrowLeft:5,ArrowRight:6,ArrowUp:7,AudioVolumeDown:8,AudioVolumeMute:9,AudioVolumeUp:10,Backquote:11,Backslash:12,Backspace:13,BracketLeft:14,BracketRight:15,BrightnessDown:16,BrightnessUp:17,BrowserBack:18,BrowserFavorites:19,BrowserForward:20,BrowserHome:21,BrowserRefresh:22,BrowserSearch:23,BrowserStop:24,CapsLock:25,Comma:26,ContextMenu:27,ControlLeft:28,ControlRight:29,Convert:30,Copy:31,Cut:32,Delete:33,Digit0:34,Digit1:35,Digit2:36,Digit3:37,Digit4:38,Digit5:39,Digit6:40,Digit7:41,Digit8:42,Digit9:43,DisplayToggleIntExt:44,Eject:45,End:46,Enter:47,Equal:48,Esc:49,Escape:50,F1:51,F10:52,F11:53,F12:54,F13:55,F14:56,F15:57,F16:58,F17:59,F18:60,F19:61,F2:62,F20:63,F21:64,F22:65,F23:66,F24:67,F3:68,F4:69,F5:70,F6:71,F7:72,F8:73,F9:74,Find:75,Fn:76,FnLock:77,GameButton1:78,GameButton10:79,GameButton11:80,GameButton12:81,GameButton13:82,GameButton14:83,GameButton15:84,GameButton16:85,GameButton2:86,GameButton3:87,GameButton4:88,GameButton5:89,GameButton6:90,GameButton7:91,GameButton8:92,GameButton9:93,GameButtonA:94,GameButtonB:95,GameButtonC:96,GameButtonLeft1:97,GameButtonLeft2:98,GameButtonMode:99,GameButtonRight1:100,GameButtonRight2:101,GameButtonSelect:102,GameButtonStart:103,GameButtonThumbLeft:104,GameButtonThumbRight:105,GameButtonX:106,GameButtonY:107,GameButtonZ:108,Help:109,Home:110,Hyper:111,Insert:112,IntlBackslash:113,IntlRo:114,IntlYen:115,KanaMode:116,KeyA:117,KeyB:118,KeyC:119,KeyD:120,KeyE:121,KeyF:122,KeyG:123,KeyH:124,KeyI:125,KeyJ:126,KeyK:127,KeyL:128,KeyM:129,KeyN:130,KeyO:131,KeyP:132,KeyQ:133,KeyR:134,KeyS:135,KeyT:136,KeyU:137,KeyV:138,KeyW:139,KeyX:140,KeyY:141,KeyZ:142,KeyboardLayoutSelect:143,Lang1:144,Lang2:145,Lang3:146,Lang4:147,Lang5:148,LaunchApp1:149,LaunchApp2:150,LaunchAssistant:151,LaunchControlPanel:152,LaunchMail:153,LaunchScreenSaver:154,MailForward:155,MailReply:156,MailSend:157,MediaFastForward:158,MediaPause:159,MediaPlay:160,MediaPlayPause:161,MediaRecord:162,MediaRewind:163,MediaSelect:164,MediaStop:165,MediaTrackNext:166,MediaTrackPrevious:167,MetaLeft:168,MetaRight:169,MicrophoneMuteToggle:170,Minus:171,NonConvert:172,NumLock:173,Numpad0:174,Numpad1:175,Numpad2:176,Numpad3:177,Numpad4:178,Numpad5:179,Numpad6:180,Numpad7:181,Numpad8:182,Numpad9:183,NumpadAdd:184,NumpadBackspace:185,NumpadClear:186,NumpadClearEntry:187,NumpadComma:188,NumpadDecimal:189,NumpadDivide:190,NumpadEnter:191,NumpadEqual:192,NumpadMemoryAdd:193,NumpadMemoryClear:194,NumpadMemoryRecall:195,NumpadMemoryStore:196,NumpadMemorySubtract:197,NumpadMultiply:198,NumpadParenLeft:199,NumpadParenRight:200,NumpadSubtract:201,Open:202,PageDown:203,PageUp:204,Paste:205,Pause:206,Period:207,Power:208,PrintScreen:209,PrivacyScreenToggle:210,Props:211,Quote:212,Resume:213,ScrollLock:214,Select:215,SelectTask:216,Semicolon:217,ShiftLeft:218,ShiftRight:219,ShowAllWindows:220,Slash:221,Sleep:222,Space:223,Super:224,Suspend:225,Tab:226,Turbo:227,Undo:228,WakeUp:229,ZoomToggle:230}
+B.ae1=new A.aa(B.akU,[458907,458873,458978,458982,458833,458832,458831,458834,458881,458879,458880,458805,458801,458794,458799,458800,786544,786543,786980,786986,786981,786979,786983,786977,786982,458809,458806,458853,458976,458980,458890,458876,458875,458828,458791,458782,458783,458784,458785,458786,458787,458788,458789,458790,65717,786616,458829,458792,458798,458793,458793,458810,458819,458820,458821,458856,458857,458858,458859,458860,458861,458862,458811,458863,458864,458865,458866,458867,458812,458813,458814,458815,458816,458817,458818,458878,18,19,392961,392970,392971,392972,392973,392974,392975,392976,392962,392963,392964,392965,392966,392967,392968,392969,392977,392978,392979,392980,392981,392982,392983,392984,392985,392986,392987,392988,392989,392990,392991,458869,458826,16,458825,458852,458887,458889,458888,458756,458757,458758,458759,458760,458761,458762,458763,458764,458765,458766,458767,458768,458769,458770,458771,458772,458773,458774,458775,458776,458777,458778,458779,458780,458781,787101,458896,458897,458898,458899,458900,786836,786834,786891,786847,786826,786865,787083,787081,787084,786611,786609,786608,786637,786610,786612,786819,786615,786613,786614,458979,458983,24,458797,458891,458835,458850,458841,458842,458843,458844,458845,458846,458847,458848,458849,458839,458939,458968,458969,458885,458851,458836,458840,458855,458963,458962,458961,458960,458964,458837,458934,458935,458838,458868,458830,458827,458877,458824,458807,458854,458822,23,458915,458804,21,458823,458871,786850,458803,458977,458981,787103,458808,65666,458796,17,20,458795,22,458874,65667,786994],t.eL)
 B.al5={Points:0,Shards:1,DRAW:2,"Waiting for opponent...":3,ADMIN_TEST_RESOURCES:4,ADMIN_MIGRATION_REQUIRED:5,KEYS_EACH_COLOR:6,OLYMPUS_PITY:7,OLYMPUS_NEXT:8,OLYMPUS_ACTIVE:9,OLYMPUS_BONUS_D1:10,OLYMPUS_BONUS_D2:11,OLYMPUS_BONUS_D3:12,OLYMPUS_BONUS_D4:13,OLYMPUS_BONUS_D5:14,OLYMPUS_BONUS_D6:15,OLYMPUS_PROGRESSIVE_INFO:16,OLYMPUS_OTHER_INFO:17,OLYMPUS_RANDOM_INFO:18,"OLYMPUS PULL  \u25c6 1200":19,"Olympus: 10% total (1.67% each). Otherwise, featured-style heroes with extra Stage 3 chance.":20,"Cost: 1200 Shards. Six Olympus gods: 10% total; 1.67% each.":21,"Other heroes: 90%. Dren featured rate-up.":22,[u.i]:23,"Olympus cards: one form, Ultra fixed skills, ATK 100, CRIT 25%, HP 430.":24,"ADD NINE CARDS TO YOUR DECK":25,GRAVEYARD:26,FORGE_CURRENT_SKILL:27,FORGE_PROPOSED_SKILL:28,FORGE_ACCEPT:29,FORGE_REJECT:30,FORGE_PENDING:31,"KEEP CURRENT":32,"REPLACE = NEW STATS":33,BEFORE:34,AFTER:35,"DELETE CLAN":36,"CLAN DELETE CONFIRM":37,CLAN_FORBIDDEN:38,POWER:39,"DECK POWER":40,"REWARD PENDING":41,"DAMAGE DEALT":42,"CRITICAL HITS":43,"SKILLS USED":44,HEALING:45,REWARDS:46,FORGE:47,FORGE_SUCCESS:48,FORGE_FAILED:49,FORGE_CHANCE:50,FORGE_COST:51,FORGE_CAP:52,FORGE_KEYS:53,FORGE_CARD:54,FORGE_INVALID:55,FORGE_UNAVAILABLE:56,FORGE_CONFLICT:57,FORGE_DUPLICATE:58,FORGE_BANNED:59,FORGE_RETRY:60,FORGE_SKILL_INFO:61,ULTRA:62,"OPEN CLAN INVITE":63,"PASTE INVITE LINK":64,OPEN:65,"CLAN PWA INVITE HELP":66,CONFIRM:67,"COPY LINK":68,CLANS:69,"RUNE CLANS":70,"CREATE CLAN":71,"CLAN NAME":72,DESCRIPTION:73,"JOIN CLAN":74,"LEAVE CLAN":75,"INVITE FRIENDS":76,"LINK COPIED":77,"ALL CLANS":78,"NO CLANS YET":79,MEMBERS:80,FOUNDER:81,DRAGON:82,WOLF:83,PHOENIX:84,"RUNIC SHIELD":85,RAVEN:86,CLAN_UNAVAILABLE:87,CLAN_LOGIN:88,CLAN_ERROR:89,CLAN_INVALID:90,CLAN_NAME_TAKEN:91,CLAN_ALREADY_MEMBER:92,CLAN_CREATE_LIMIT:93,CLAN_NOT_FOUND:94,CLAN_CONFIRM:95,"CLAN LEAVE CONFIRM":96,"{name} uses {skill}":97,"{name} deals {damage} damage":98,"{name} restores {hp} HP":99,"Prepare for combat":100,"ROUND COMPLETE":101,"MATCH ENDED":102,"YOU ATTACK \u2192 RIVAL":103,"RIVAL ATTACK \u2192 YOU":104,"SKILL ACTIVATED":105,"Summon unavailable. Try again later.":106,"Login managed by the KardRune app":107,"DUPLICATE CARD":108,"NEW HERO UNLOCKED":109,[u.X]:110,"A new champion joins your collection!":111,"KEEP CURRENT \xb7 +100":112,REPLACE:113,[u.h]:114,"\u25b2 GREEN: BETTER    \u25bc RED: WORSE":115,"YOUR CARD":116,"NEW CARD":117,"ADDED TO YOUR COLLECTION":118,BETTER:119,WORSE:120,"ARENA OF THE RUNES":121,"ENTERING THE ARENA":122,"YOUR OPPONENT":123,Audio:124,"Audio settings":125,Music:126,"Sound effects":127,"Music volume":128,"Effects volume":129,"Free Summon notifications":130,"BATTLE ARENA":131,COMPLETE:132,DECK:133,USED:134,"TIME EXPIRED \u2014 RANDOM CARD SELECTED":135,SKIP:136,PLAY:137,"+100 Shards credited.":138,"PvP daily reward limit reached (10/24h).":139,[u.cC]:140,"No PvP reward for this match.":141,"Recovered PvP rewards":142,"Local deck \xb7 not synchronized":143,"LOAD CLOUD DECK":144,[u.k]:145,"Deck saved to cloud.":146,[u.g]:147,"Deck saved locally. Cloud sync failed.":148,[u._]:149,"3\u201316 characters, no spaces. No reserved or offensive names.":150,[u.cg]:151,"LEAGUE RANKING":152,"LOAD MORE":153,LOADING:154,"YOUR POSITION":155,"NO PLAYERS YET":156,"POINTS REQUIRED":157,REACHED:158,"NOT REACHED":159,BRONZE:160,SILVER:161,GOLD:162,PLATINUM:163,DIAMOND:164,LEGEND:165,"PVP LEAGUES":166,"YOUR LEAGUE":167,POINTS:168,"POINTS TO NEXT LEAGUE":169,"MAX LEAGUE":170,"GLOBAL LEADERBOARD":171,"STARTING LEAGUE":172,CLAIM:173,CLAIMED:174,WINS:175,"League reward claimed!":176,"Reward already claimed.":177,[u.b]:178,"CONFIRM NAME":179,"Sign in to choose your permanent name.":180,"Choose a valid name (3\u201320 characters).":181,"CARD STATISTICS":182,"SUMMON PORTALS":183,"ARENA BATTLES":184,"GOT IT":185,[u.M]:186,[u.m]:187,[u.a]:188,[u.cK]:189,[u.C]:190,[u.b4]:191,[u.Z]:192,[u.d]:193,[u.Y]:194,[u.G]:195,ARENA:196,CARDS:197,SUMMON:198,PROFILE:199,PLAYER:200,LANGUAGE:201,"SELECT LANGUAGE":202,"SIGN IN FROM PROFILE TO PLAY LIVE":203,"ADD THREE CARDS TO YOUR DECK":204,"EDIT DECK":205,"YOUR CARDS":206,OWNED:207,ALL:208,LOCKED:209,"ALL STAGES":210,"ALL RARITIES":211,"ALL SKILLS":212,COMMON:213,UNCOMMON:214,RARE:215,EPIC:216,LEGENDARY:217,SKILL:218,RARITY:219,SORT:220,"FILTER CARDS":221,RESET:222,APPLY:223,SAVE:224,"SAVE DECK":225,"CLEAR ALL":226,ACCOUNT:227,"DISPLAY NAME":228,"CHOOSE YOUR AVATAR":229,"GRAPHICS SETTINGS \xb7 ANIMATIONS":230,AUTOMATIC:231,"FULL ANIMATIONS":232,FULL:233,REDUCED:234,"START MATCH":235,"PvP rewards left (24h)":236,"SEARCHING FOR OPPONENT":237,CANCEL:238,CLOSE:239,CONTINUE:240,EMAIL:241,PASSWORD:242,GOOGLE:243,LOGOUT:244,"CREATE ACCOUNT":245,"FORGOT PASSWORD":246,VICTORY:247,DEFEAT:248,YOU:249,RIVAL:250,"PLAY CARD":251,"CHOOSE YOUR CARD":252,"BATTLE IN PROGRESS":253,"WAITING FOR RIVAL":254,READY:255,SURRENDER:256,"RIVAL CARD":257,"YOUR CARD SLOT":258,"DRAG A CARD HERE":259,"SKIP REPLAY":260,HAND:261,"INITIATIVE ROLL":262,INFO:263,STANDARD:264,FEATURED:265,EVENT:266,"COMING SOON":267,"STANDARD SUMMON":268,"FEATURED SUMMON":269,"EVENT SUMMON":270,"FREE SUMMON":271,"VIEW EFFECT":272,"RUNE ADVENTURER":273,"LOCAL ACCOUNT \xb7 LEVEL 1":274,RETRY:275,"UPLOAD LOCAL":276,"LOAD CLOUD":277,"RESTORE OFFLINE SAVE":278,"KARDRUNE ACCOUNT":279,"FREE PULLS":280,"NEXT CHARGE IN":281,"SKILL RARITY BY STAGE":282,[u.d9]:283,"Dren rate-up \xb7 600 Shards":284,"No event banner is active. Rates and featured heroes will appear here when an event is configured.":285,"Cost: 300 Shards, or one free charge.":286,[u.F]:287,"All 9 heroes: 11.11% each.":288,"Cost: 600 Shards. Dren is rate-up.":289,"No event is active. No event odds or cost are defined.":290,[u.H]:291,[u.o]:292,"Local save":293,[u.r]:294,"Checking cloud save\u2026":295,"Contacting Firebase\u2026":296,[u.B]:297,[u.I]:298,"Password reset email sent.":299,[u.N]:300,"No cloud backup is available.":301,[u.W]:302,[u.n]:303,[u.ci]:304,[u.aX]:305,[u.R]:306,[u.P]:307,"CARD LOCKED / DISCARDED":308,LATER:309,UPDATE:310,"A new version is ready.":311,[u.d8]:312,[u.f]:313,"PvP reward pending. It will retry automatically.":314,"STANDARD PORTAL":315,"DREN \xb7 FEATURED SUMMON":316,"SUMMON 1  \u25c6 300":317,"FEATURED PULL  \u25c6 600":318,[u.y]:319,[u.cq]:320,"Dren: 42.22%; each other hero: 7.22%.":321,"ATK HIGH \u2192 LOW":322,"CRIT HIGH \u2192 LOW":323,"SKILL RARITY":324,"STAGE HIGH \u2192 LOW":325,"NAME A\u2013Z":326,STAGE:327,"PER PULL":328,"ACTIVE CHAMPION":329,"NOT COLLECTED":330}
 B.acG=new A.l([B.l,"Punti",B.k,"Puntos",B.j,"Punkte",B.i,"\u30dd\u30a4\u30f3\u30c8",B.h,"\uc810",B.f,"\u79ef\u5206"],t.N)
 B.acH=new A.l([B.l,"Frammenti",B.k,"Fragmentos",B.j,"Splitter",B.i,"\u304b\u3051\u3089",B.h,"\uc870\uac01",B.f,"\u788e\u7247"],t.N)
@@ -126385,7 +126385,7 @@ B.a5a=s([B.ii,null,null,B.iq],t.L)
 B.a7O=s([B.ij,null,null,B.is],t.L)
 B.a2D=s([B.ec,B.ec,B.eM,null],t.L)
 B.ak6=new A.l(["*",B.a20,"+",B.a8f,"-",B.a4a,".",B.a6t,"/",B.a0I,"0",B.aa0,"1",B.a9e,"2",B.a2l,"3",B.aap,"4",B.a9c,"5",B.a2g,"6",B.a14,"7",B.a33,"8",B.a8l,"9",B.a8E,"Alt",B.a2A,"AltGraph",B.aa1,"ArrowDown",B.a55,"ArrowLeft",B.a56,"ArrowRight",B.a57,"ArrowUp",B.aab,"Clear",B.a99,"Control",B.a2B,"Delete",B.a7l,"End",B.a58,"Enter",B.a2a,"Home",B.a59,"Insert",B.a9a,"Meta",B.a2C,"PageDown",B.a5a,"PageUp",B.a7O,"Shift",B.a2D],A.ao("l<n,W<j?>>"))
-B.akR={sam:0,aria:1,rhea:2,dren:3,lira:4,tor:5,neris:6,nyra:7,kael:8}
+B.akS={sam:0,aria:1,rhea:2,dren:3,lira:4,tor:5,neris:6,nyra:7,kael:8}
 B.adD=new A.l([B.x,"Sam is a young swordsman from a quiet village in the region of Aster. Before dawn, a sealed letter announces that his father\u2014the Captain of the Guardians of Aster\u2014has died in service to the city.\n\nThere is no body and no explanation. Sam leaves home for Aster determined to discover what happened. The road north will force him to grow from a boy chasing answers into someone ready to fight for them.",B.l,"Sam \xe8 un giovane spadaccino di un tranquillo villaggio nella regione di Aster. Prima dell\u2019alba, una lettera sigillata annuncia che suo padre, Captain of the Guardians of Aster, \xe8 morto al servizio della citt\xe0.\n\nNon c'\xe8 un corpo n\xe9 una spiegazione. Sam lascia la sua casa e parte per Aster, deciso a scoprire che cosa sia successo. La strada verso nord lo costringer\xe0 a crescere: da ragazzo in cerca di risposte a qualcuno pronto a combattere per ottenerle.",B.k,"Sam es un joven espadach\xedn de una tranquila aldea en la regi\xf3n de Aster. Antes del amanecer, una carta sellada anuncia que su padre, Captain of the Guardians of Aster, ha muerto al servicio de la ciudad.\n\nNo hay cuerpo ni explicaci\xf3n. Sam deja su hogar rumbo a Aster, decidido a descubrir qu\xe9 ocurri\xf3. El camino al norte lo obligar\xe1 a madurar: de un muchacho que busca respuestas a alguien dispuesto a luchar por ellas.",B.i,"Sam \u306f Aster \u5730\u65b9\u306e\u9759\u304b\u306a\u6751\u3067\u66ae\u3089\u3059\u82e5\u304d\u5263\u58eb\u3060\u3002\u591c\u660e\u3051\u524d\u3001\u5c01\u66f8\u304c\u5c4a\u304d\u3001\u7236 Captain of the Guardians of Aster \u304c\u8857\u3078\u306e\u52d9\u3081\u306e\u4e2d\u3067\u4ea1\u304f\u306a\u3063\u305f\u3068\u544a\u3052\u308b\u3002\n\n\u907a\u4f53\u3082\u8aac\u660e\u3082\u306a\u3044\u3002Sam \u306f\u771f\u76f8\u3092\u7a81\u304d\u6b62\u3081\u308b\u3068\u6c7a\u610f\u3057\u3001\u6545\u90f7\u3092\u96e2\u308c\u3066 Aster \u3078\u5411\u304b\u3046\u3002\u5317\u3078\u306e\u9053\u306f\u3001\u7b54\u3048\u3092\u8ffd\u3046\u5c11\u5e74\u3092\u3001\u305d\u306e\u7b54\u3048\u306e\u305f\u3081\u306b\u6226\u3048\u308b\u8005\u3078\u3068\u6210\u9577\u3055\u305b\u3066\u3044\u304f\u3002",B.h,"Sam\uc740 Aster \uc9c0\uc5ed\uc758 \uc870\uc6a9\ud55c \ub9c8\uc744 \ucd9c\uc2e0\uc778 \uc80a\uc740 \uac80\uc0ac\ub2e4. \uc0c8\ubcbd\uc774 \uc624\uae30 \uc804, \ubd09\uc778\ub41c \ud3b8\uc9c0\uac00 \ub3c4\ucc29\ud574 \uc544\ubc84\uc9c0 Captain of the Guardians of Aster\uac00 \ub3c4\uc2dc\ub97c \uc9c0\ud0a4\ub2e4 \uc804\uc0ac\ud588\ub2e4\uace0 \uc54c\ub9b0\ub2e4.\n\n\uc2dc\uc2e0\ub3c4, \uc124\uba85\ub3c4 \uc5c6\ub2e4. Sam\uc740 \ubb34\uc2a8 \uc77c\uc774 \uc788\uc5c8\ub294\uc9c0 \uc54c\uc544\ub0b4\uae30\ub85c \uacb0\uc2ec\ud558\uace0 \uace0\ud5a5\uc744 \ub5a0\ub098 Aster\ub85c \ud5a5\ud55c\ub2e4. \ubd81\ucabd\uc73c\ub85c \uc774\uc5b4\uc9c0\ub294 \uae38\uc5d0\uc11c \uadf8\ub294 \ub2f5\uc744 \ucc3e\ub294 \uc18c\ub144\uc5d0\uc11c \uadf8 \ub2f5\uc744 \uc704\ud574 \uc2f8\uc6b8 \uc0ac\ub78c\uc73c\ub85c \uc131\uc7a5\ud55c\ub2e4.",B.f,"Sam \u662f\u6765\u81ea Aster \u5730\u533a\u5b81\u9759\u6751\u5e84\u7684\u5e74\u8f7b\u5251\u58eb\u3002\u9ece\u660e\u524d\uff0c\u4e00\u5c01\u5bc6\u4fe1\u544a\u77e5\u4ed6\uff0c\u7236\u4eb2 Captain of the Guardians of Aster \u5df2\u4e3a\u5b88\u62a4\u57ce\u5e02\u800c\u727a\u7272\u3002\n\n\u6ca1\u6709\u9057\u4f53\uff0c\u4e5f\u6ca1\u6709\u4efb\u4f55\u89e3\u91ca\u3002Sam \u51b3\u5fc3\u67e5\u660e\u771f\u76f8\uff0c\u79bb\u5f00\u5bb6\u4e61\u524d\u5f80 Aster\u3002\u5317\u4e0a\u7684\u9053\u8def\u5c06\u8feb\u4f7f\u4ed6\u6210\u957f\uff0c\u4ece\u8ffd\u5bfb\u7b54\u6848\u7684\u5c11\u5e74\u53d8\u6210\u613f\u610f\u4e3a\u7b54\u6848\u800c\u6218\u7684\u4eba\u3002",B.j,"Sam ist ein junger Schwertk\xe4mpfer aus einem ruhigen Dorf in der Region Aster. Vor Morgengrauen verk\xfcndet ein versiegelter Brief, dass sein Vater, Captain of the Guardians of Aster, im Dienst f\xfcr die Stadt gefallen ist.\n\nEs gibt weder einen Leichnam noch eine Erkl\xe4rung. Sam verl\xe4sst sein Zuhause und reist nach Aster, entschlossen, die Wahrheit herauszufinden. Auf dem Weg nach Norden muss er vom Jungen auf der Suche nach Antworten zu jemandem werden, der bereit ist, daf\xfcr zu k\xe4mpfen."],t.N)
 B.adN=new A.l([B.x,"No longer the boy who first left home with only a sword and a dream, Sam now stands among the defenders of Aster.",B.l,"Non \xe8 pi\xf9 il ragazzo che lasci\xf2 casa con soltanto una spada e un sogno: ora Sam \xe8 tra i difensori di Aster.",B.k,"Ya no es el muchacho que dej\xf3 su hogar con solo una espada y un sue\xf1o: Sam ahora se alza entre los defensores de Aster.",B.i,"\u5263\u3068\u5922\u3060\u3051\u3092\u643a\u3048\u3066\u6545\u90f7\u3092\u51fa\u305f\u5c11\u5e74\u3067\u306f\u306a\u3044\u3002\u4eca\u3084 Sam \u306f Aster \u3092\u5b88\u308b\u8005\u305f\u3061\u306e\u4e00\u4eba\u3060\u3002",B.h,"\uac80\uacfc \uafc8\ub9cc \ud488\uace0 \uace0\ud5a5\uc744 \ub5a0\ub0ac\ub358 \uc18c\ub144\uc740 \uc774\uc81c \uc5c6\ub2e4. Sam\uc740 \uc774\uc81c Aster\uc758 \uc218\ud638\uc790\ub4e4\uacfc \ud568\uaed8 \uc120\ub2e4.",B.f,"Sam \u5df2\u4e0d\u518d\u662f\u90a3\u4e2a\u53ea\u5e26\u7740\u4e00\u628a\u5251\u548c\u4e00\u4e2a\u68a6\u60f3\u79bb\u5bb6\u7684\u5c11\u5e74\uff0c\u5982\u4eca\u4ed6\u5df2\u8dfb\u8eab Aster \u7684\u5b88\u62a4\u8005\u4e4b\u5217\u3002",B.j,"Sam ist nicht mehr der Junge, der nur mit einem Schwert und einem Traum auszog. Nun steht er unter den Verteidigern von Aster."],t.N)
 B.adq=new A.l([B.x,"The road that began with a young swordsman ends with a guardian forged by every battle that came before.",B.l,"La strada iniziata da un giovane spadaccino termina con un guardiano forgiato da ogni battaglia affrontata.",B.k,"El camino que comenz\xf3 con un joven espadach\xedn termina con un guardi\xe1n forjado por cada batalla anterior.",B.i,"\u82e5\u304d\u5263\u58eb\u3068\u3057\u3066\u59cb\u307e\u3063\u305f\u9053\u306f\u3001\u5e7e\u591a\u306e\u6226\u3044\u306b\u935b\u3048\u3089\u308c\u305f\u5b88\u8b77\u8005\u3078\u3068\u81f3\u308b\u3002",B.h,"\uc80a\uc740 \uac80\uc0ac\ub85c \uc2dc\uc791\ud55c \uae38\uc740 \uc218\ub9ce\uc740 \uc804\ud22c\ub85c \ubcbc\ub824\uc9c4 \uc218\ud638\uc790\ub85c \ub05d\uc744 \ub9fa\ub294\ub2e4.",B.f,"\u4ece\u5e74\u8f7b\u5251\u58eb\u5f00\u59cb\u7684\u9053\u8def\uff0c\u6700\u7ec8\u9020\u5c31\u4e86\u4e00\u540d\u7ecf\u767e\u6218\u6dec\u70bc\u7684\u5b88\u62a4\u8005\u3002",B.j,"Der Weg, der mit einem jungen Schwertk\xe4mpfer begann, endet mit einem W\xe4chter, den jeder vergangene Kampf geformt hat."],t.N)
@@ -126422,7 +126422,7 @@ B.acM=new A.l([B.x,"A Seal Warden who places people before an unjust order.",B.l
 B.acP=new A.l([B.x,"Kael defends Ironveil without surrendering his judgment.",B.l,"Kael difende Ironveil senza rinunciare al proprio giudizio.",B.k,"Kael defiende Ironveil sin renunciar a su propio criterio.",B.i,"Kael \u306f\u81ea\u3089\u306e\u5224\u65ad\u3092\u624b\u653e\u3055\u305a\u306b Ironveil \u3092\u5b88\u308b\u3002",B.h,"Kael\uc740 \uc790\uc2e0\uc758 \ud310\ub2e8\uc744 \ud3ec\uae30\ud558\uc9c0 \uc54a\uace0 Ironveil\uc744 \uc9c0\ud0a8\ub2e4.",B.f,"Kael \u5b88\u62a4 Ironveil\uff0c\u540c\u65f6\u575a\u5b88\u81ea\u5df1\u7684\u5224\u65ad\u3002",B.j,"Kael verteidigt Ironveil, ohne sein eigenes Urteil aufzugeben."],t.N)
 B.acY=new A.l([B.x,"His oath survives because he chose what it truly meant.",B.l,"Il suo giuramento sopravvive perch\xe9 ha scelto il suo vero significato.",B.k,"Su juramento perdura porque eligi\xf3 lo que realmente significaba.",B.i,"\u8a93\u3044\u304c\u5b88\u3089\u308c\u305f\u306e\u306f\u3001\u5f7c\u81ea\u8eab\u304c\u305d\u306e\u771f\u306e\u610f\u5473\u3092\u9078\u3073\u53d6\u3063\u305f\u304b\u3089\u3060\u3002",B.h,"\uadf8\uac00 \ub9f9\uc138\uc758 \uc9c4\uc815\ud55c \uc758\ubbf8\ub97c \uc120\ud0dd\ud588\uae30\uc5d0 \uadf8 \ub9f9\uc138\ub294 \uc0b4\uc544\ub0a8\uc558\ub2e4.",B.f,"\u4ed6\u7684\u8a93\u8a00\u5f97\u4ee5\u5ef6\u7eed\uff0c\u56e0\u4e3a\u4ed6\u9009\u62e9\u4e86\u8a93\u8a00\u771f\u6b63\u7684\u610f\u4e49\u3002",B.j,"Sein Eid besteht fort, weil er selbst entschieden hat, was er wirklich bedeutet."],t.N)
 B.ak9=new A.l([1,B.acM,2,B.acP,3,B.acY],t.us)
-B.FE=new A.aa(B.akR,[B.akb,B.ak7,B.akc,B.aka,B.akf,B.akd,B.ake,B.ak8,B.ak9],A.ao("aa<n,aS<q,aS<ds,n>>>"))
+B.FE=new A.aa(B.akS,[B.akb,B.ak7,B.akc,B.aka,B.akf,B.akd,B.ake,B.ak8,B.ak9],A.ao("aa<n,aS<q,aS<ds,n>>>"))
 B.a2S=s([0,600,280,100,15,5],t.t)
 B.a8D=s([0,0,700,230,60,10],t.t)
 B.iu=new A.l([1,B.uH,2,B.a2S,3,B.a8D],A.ao("l<q,W<q>>"))
@@ -126440,7 +126440,7 @@ B.a1a=s(["Noto Sans KR"],t.s)
 B.xg=s(["Noto Sans SC"],t.s)
 B.aaJ=s(["Noto Sans SC","Noto Sans TC"],t.s)
 B.la=new A.aa(B.akW,[B.oj,B.oj,B.oj,B.a6E,B.a28,B.a1a,B.xg,B.xg,B.aaJ],t.VJ)
-B.akS={Abort:0,Again:1,AltLeft:2,AltRight:3,ArrowDown:4,ArrowLeft:5,ArrowRight:6,ArrowUp:7,AudioVolumeDown:8,AudioVolumeMute:9,AudioVolumeUp:10,Backquote:11,Backslash:12,Backspace:13,BracketLeft:14,BracketRight:15,BrightnessDown:16,BrightnessUp:17,BrowserBack:18,BrowserFavorites:19,BrowserForward:20,BrowserHome:21,BrowserRefresh:22,BrowserSearch:23,BrowserStop:24,CapsLock:25,Comma:26,ContextMenu:27,ControlLeft:28,ControlRight:29,Convert:30,Copy:31,Cut:32,Delete:33,Digit0:34,Digit1:35,Digit2:36,Digit3:37,Digit4:38,Digit5:39,Digit6:40,Digit7:41,Digit8:42,Digit9:43,DisplayToggleIntExt:44,Eject:45,End:46,Enter:47,Equal:48,Escape:49,Esc:50,F1:51,F10:52,F11:53,F12:54,F13:55,F14:56,F15:57,F16:58,F17:59,F18:60,F19:61,F2:62,F20:63,F21:64,F22:65,F23:66,F24:67,F3:68,F4:69,F5:70,F6:71,F7:72,F8:73,F9:74,Find:75,Fn:76,FnLock:77,GameButton1:78,GameButton10:79,GameButton11:80,GameButton12:81,GameButton13:82,GameButton14:83,GameButton15:84,GameButton16:85,GameButton2:86,GameButton3:87,GameButton4:88,GameButton5:89,GameButton6:90,GameButton7:91,GameButton8:92,GameButton9:93,GameButtonA:94,GameButtonB:95,GameButtonC:96,GameButtonLeft1:97,GameButtonLeft2:98,GameButtonMode:99,GameButtonRight1:100,GameButtonRight2:101,GameButtonSelect:102,GameButtonStart:103,GameButtonThumbLeft:104,GameButtonThumbRight:105,GameButtonX:106,GameButtonY:107,GameButtonZ:108,Help:109,Home:110,Hyper:111,Insert:112,IntlBackslash:113,IntlRo:114,IntlYen:115,KanaMode:116,KeyA:117,KeyB:118,KeyC:119,KeyD:120,KeyE:121,KeyF:122,KeyG:123,KeyH:124,KeyI:125,KeyJ:126,KeyK:127,KeyL:128,KeyM:129,KeyN:130,KeyO:131,KeyP:132,KeyQ:133,KeyR:134,KeyS:135,KeyT:136,KeyU:137,KeyV:138,KeyW:139,KeyX:140,KeyY:141,KeyZ:142,KeyboardLayoutSelect:143,Lang1:144,Lang2:145,Lang3:146,Lang4:147,Lang5:148,LaunchApp1:149,LaunchApp2:150,LaunchAssistant:151,LaunchControlPanel:152,LaunchMail:153,LaunchScreenSaver:154,MailForward:155,MailReply:156,MailSend:157,MediaFastForward:158,MediaPause:159,MediaPlay:160,MediaPlayPause:161,MediaRecord:162,MediaRewind:163,MediaSelect:164,MediaStop:165,MediaTrackNext:166,MediaTrackPrevious:167,MetaLeft:168,MetaRight:169,MicrophoneMuteToggle:170,Minus:171,NonConvert:172,NumLock:173,Numpad0:174,Numpad1:175,Numpad2:176,Numpad3:177,Numpad4:178,Numpad5:179,Numpad6:180,Numpad7:181,Numpad8:182,Numpad9:183,NumpadAdd:184,NumpadBackspace:185,NumpadClear:186,NumpadClearEntry:187,NumpadComma:188,NumpadDecimal:189,NumpadDivide:190,NumpadEnter:191,NumpadEqual:192,NumpadMemoryAdd:193,NumpadMemoryClear:194,NumpadMemoryRecall:195,NumpadMemoryStore:196,NumpadMemorySubtract:197,NumpadMultiply:198,NumpadParenLeft:199,NumpadParenRight:200,NumpadSubtract:201,Open:202,PageDown:203,PageUp:204,Paste:205,Pause:206,Period:207,Power:208,PrintScreen:209,PrivacyScreenToggle:210,Props:211,Quote:212,Resume:213,ScrollLock:214,Select:215,SelectTask:216,Semicolon:217,ShiftLeft:218,ShiftRight:219,ShowAllWindows:220,Slash:221,Sleep:222,Space:223,Super:224,Suspend:225,Tab:226,Turbo:227,Undo:228,WakeUp:229,ZoomToggle:230}
+B.akT={Abort:0,Again:1,AltLeft:2,AltRight:3,ArrowDown:4,ArrowLeft:5,ArrowRight:6,ArrowUp:7,AudioVolumeDown:8,AudioVolumeMute:9,AudioVolumeUp:10,Backquote:11,Backslash:12,Backspace:13,BracketLeft:14,BracketRight:15,BrightnessDown:16,BrightnessUp:17,BrowserBack:18,BrowserFavorites:19,BrowserForward:20,BrowserHome:21,BrowserRefresh:22,BrowserSearch:23,BrowserStop:24,CapsLock:25,Comma:26,ContextMenu:27,ControlLeft:28,ControlRight:29,Convert:30,Copy:31,Cut:32,Delete:33,Digit0:34,Digit1:35,Digit2:36,Digit3:37,Digit4:38,Digit5:39,Digit6:40,Digit7:41,Digit8:42,Digit9:43,DisplayToggleIntExt:44,Eject:45,End:46,Enter:47,Equal:48,Escape:49,Esc:50,F1:51,F10:52,F11:53,F12:54,F13:55,F14:56,F15:57,F16:58,F17:59,F18:60,F19:61,F2:62,F20:63,F21:64,F22:65,F23:66,F24:67,F3:68,F4:69,F5:70,F6:71,F7:72,F8:73,F9:74,Find:75,Fn:76,FnLock:77,GameButton1:78,GameButton10:79,GameButton11:80,GameButton12:81,GameButton13:82,GameButton14:83,GameButton15:84,GameButton16:85,GameButton2:86,GameButton3:87,GameButton4:88,GameButton5:89,GameButton6:90,GameButton7:91,GameButton8:92,GameButton9:93,GameButtonA:94,GameButtonB:95,GameButtonC:96,GameButtonLeft1:97,GameButtonLeft2:98,GameButtonMode:99,GameButtonRight1:100,GameButtonRight2:101,GameButtonSelect:102,GameButtonStart:103,GameButtonThumbLeft:104,GameButtonThumbRight:105,GameButtonX:106,GameButtonY:107,GameButtonZ:108,Help:109,Home:110,Hyper:111,Insert:112,IntlBackslash:113,IntlRo:114,IntlYen:115,KanaMode:116,KeyA:117,KeyB:118,KeyC:119,KeyD:120,KeyE:121,KeyF:122,KeyG:123,KeyH:124,KeyI:125,KeyJ:126,KeyK:127,KeyL:128,KeyM:129,KeyN:130,KeyO:131,KeyP:132,KeyQ:133,KeyR:134,KeyS:135,KeyT:136,KeyU:137,KeyV:138,KeyW:139,KeyX:140,KeyY:141,KeyZ:142,KeyboardLayoutSelect:143,Lang1:144,Lang2:145,Lang3:146,Lang4:147,Lang5:148,LaunchApp1:149,LaunchApp2:150,LaunchAssistant:151,LaunchControlPanel:152,LaunchMail:153,LaunchScreenSaver:154,MailForward:155,MailReply:156,MailSend:157,MediaFastForward:158,MediaPause:159,MediaPlay:160,MediaPlayPause:161,MediaRecord:162,MediaRewind:163,MediaSelect:164,MediaStop:165,MediaTrackNext:166,MediaTrackPrevious:167,MetaLeft:168,MetaRight:169,MicrophoneMuteToggle:170,Minus:171,NonConvert:172,NumLock:173,Numpad0:174,Numpad1:175,Numpad2:176,Numpad3:177,Numpad4:178,Numpad5:179,Numpad6:180,Numpad7:181,Numpad8:182,Numpad9:183,NumpadAdd:184,NumpadBackspace:185,NumpadClear:186,NumpadClearEntry:187,NumpadComma:188,NumpadDecimal:189,NumpadDivide:190,NumpadEnter:191,NumpadEqual:192,NumpadMemoryAdd:193,NumpadMemoryClear:194,NumpadMemoryRecall:195,NumpadMemoryStore:196,NumpadMemorySubtract:197,NumpadMultiply:198,NumpadParenLeft:199,NumpadParenRight:200,NumpadSubtract:201,Open:202,PageDown:203,PageUp:204,Paste:205,Pause:206,Period:207,Power:208,PrintScreen:209,PrivacyScreenToggle:210,Props:211,Quote:212,Resume:213,ScrollLock:214,Select:215,SelectTask:216,Semicolon:217,ShiftLeft:218,ShiftRight:219,ShowAllWindows:220,Slash:221,Sleep:222,Space:223,Super:224,Suspend:225,Tab:226,Turbo:227,Undo:228,WakeUp:229,ZoomToggle:230}
 B.IN=new A.I(458907)
 B.It=new A.I(458873)
 B.h2=new A.I(458978)
@@ -126671,7 +126671,7 @@ B.Gb=new A.I(22)
 B.Iu=new A.I(458874)
 B.J_=new A.I(65667)
 B.Js=new A.I(786994)
-B.FH=new A.aa(B.akS,[B.IN,B.It,B.h2,B.h4,B.HT,B.HS,B.HR,B.HU,B.IB,B.Iz,B.IA,B.Ht,B.Hq,B.Hj,B.Ho,B.Hp,B.J2,B.J1,B.Jn,B.Jr,B.Jo,B.Jm,B.Jq,B.Jl,B.Jp,B.eU,B.Hu,B.Ib,B.h0,B.iz,B.IG,B.Iw,B.Iv,B.HO,B.Hh,B.H8,B.H9,B.Ha,B.Hb,B.Hc,B.Hd,B.He,B.Hf,B.Hg,B.J0,B.Jb,B.HP,B.Hi,B.Hn,B.p1,B.p1,B.Hx,B.HG,B.HH,B.HI,B.Ie,B.If,B.Ig,B.Ih,B.Ii,B.Ij,B.Ik,B.Hy,B.Il,B.Im,B.In,B.Io,B.Ip,B.Hz,B.HA,B.HB,B.HC,B.HD,B.HE,B.HF,B.Iy,B.iy,B.G8,B.Ge,B.Gn,B.Go,B.Gp,B.Gq,B.Gr,B.Gs,B.Gt,B.Gf,B.Gg,B.Gh,B.Gi,B.Gj,B.Gk,B.Gl,B.Gm,B.Gu,B.Gv,B.Gw,B.Gx,B.Gy,B.Gz,B.GA,B.GB,B.GC,B.GD,B.GE,B.GF,B.GG,B.GH,B.GI,B.Ir,B.HM,B.G6,B.HL,B.Ia,B.ID,B.IF,B.IE,B.GJ,B.GK,B.GL,B.GM,B.GN,B.GO,B.GP,B.GQ,B.GR,B.GS,B.GT,B.GU,B.GV,B.GW,B.GX,B.GY,B.GZ,B.H_,B.H0,B.H1,B.H2,B.H3,B.H4,B.H5,B.H6,B.H7,B.Jw,B.II,B.IJ,B.IK,B.IL,B.IM,B.Jg,B.Jf,B.Jk,B.Jh,B.Je,B.Jj,B.Ju,B.Jt,B.Jv,B.J6,B.J4,B.J3,B.Jc,B.J5,B.J7,B.Jd,B.Ja,B.J8,B.J9,B.h3,B.iB,B.Gd,B.Hm,B.IH,B.le,B.I8,B.I_,B.I0,B.I1,B.I2,B.I3,B.I4,B.I5,B.I6,B.I7,B.HY,B.IR,B.IX,B.IY,B.IC,B.I9,B.HV,B.HZ,B.Id,B.IV,B.IU,B.IT,B.IS,B.IW,B.HW,B.IP,B.IQ,B.HX,B.Iq,B.HQ,B.HN,B.Ix,B.HK,B.Hv,B.Ic,B.HJ,B.Gc,B.IO,B.Hs,B.Ga,B.ld,B.Is,B.Ji,B.Hr,B.h1,B.iA,B.Jx,B.Hw,B.IZ,B.Hl,B.G7,B.G9,B.Hk,B.Gb,B.Iu,B.J_,B.Js],A.ao("aa<n,I>"))
+B.FH=new A.aa(B.akT,[B.IN,B.It,B.h2,B.h4,B.HT,B.HS,B.HR,B.HU,B.IB,B.Iz,B.IA,B.Ht,B.Hq,B.Hj,B.Ho,B.Hp,B.J2,B.J1,B.Jn,B.Jr,B.Jo,B.Jm,B.Jq,B.Jl,B.Jp,B.eU,B.Hu,B.Ib,B.h0,B.iz,B.IG,B.Iw,B.Iv,B.HO,B.Hh,B.H8,B.H9,B.Ha,B.Hb,B.Hc,B.Hd,B.He,B.Hf,B.Hg,B.J0,B.Jb,B.HP,B.Hi,B.Hn,B.p1,B.p1,B.Hx,B.HG,B.HH,B.HI,B.Ie,B.If,B.Ig,B.Ih,B.Ii,B.Ij,B.Ik,B.Hy,B.Il,B.Im,B.In,B.Io,B.Ip,B.Hz,B.HA,B.HB,B.HC,B.HD,B.HE,B.HF,B.Iy,B.iy,B.G8,B.Ge,B.Gn,B.Go,B.Gp,B.Gq,B.Gr,B.Gs,B.Gt,B.Gf,B.Gg,B.Gh,B.Gi,B.Gj,B.Gk,B.Gl,B.Gm,B.Gu,B.Gv,B.Gw,B.Gx,B.Gy,B.Gz,B.GA,B.GB,B.GC,B.GD,B.GE,B.GF,B.GG,B.GH,B.GI,B.Ir,B.HM,B.G6,B.HL,B.Ia,B.ID,B.IF,B.IE,B.GJ,B.GK,B.GL,B.GM,B.GN,B.GO,B.GP,B.GQ,B.GR,B.GS,B.GT,B.GU,B.GV,B.GW,B.GX,B.GY,B.GZ,B.H_,B.H0,B.H1,B.H2,B.H3,B.H4,B.H5,B.H6,B.H7,B.Jw,B.II,B.IJ,B.IK,B.IL,B.IM,B.Jg,B.Jf,B.Jk,B.Jh,B.Je,B.Jj,B.Ju,B.Jt,B.Jv,B.J6,B.J4,B.J3,B.Jc,B.J5,B.J7,B.Jd,B.Ja,B.J8,B.J9,B.h3,B.iB,B.Gd,B.Hm,B.IH,B.le,B.I8,B.I_,B.I0,B.I1,B.I2,B.I3,B.I4,B.I5,B.I6,B.I7,B.HY,B.IR,B.IX,B.IY,B.IC,B.I9,B.HV,B.HZ,B.Id,B.IV,B.IU,B.IT,B.IS,B.IW,B.HW,B.IP,B.IQ,B.HX,B.Iq,B.HQ,B.HN,B.Ix,B.HK,B.Hv,B.Ic,B.HJ,B.Gc,B.IO,B.Hs,B.Ga,B.ld,B.Is,B.Ji,B.Hr,B.h1,B.iA,B.Jx,B.Hw,B.IZ,B.Hl,B.G7,B.G9,B.Hk,B.Gb,B.Iu,B.J_,B.Js],A.ao("aa<n,I>"))
 B.al6={"deleteBackward:":0,"deleteWordBackward:":1,"deleteToBeginningOfLine:":2,"deleteForward:":3,"deleteWordForward:":4,"deleteToEndOfLine:":5,"moveLeft:":6,"moveRight:":7,"moveForward:":8,"moveBackward:":9,"moveUp:":10,"moveDown:":11,"moveLeftAndModifySelection:":12,"moveRightAndModifySelection:":13,"moveUpAndModifySelection:":14,"moveDownAndModifySelection:":15,"moveWordLeft:":16,"moveWordRight:":17,"moveToBeginningOfParagraph:":18,"moveToEndOfParagraph:":19,"moveWordLeftAndModifySelection:":20,"moveWordRightAndModifySelection:":21,"moveParagraphBackwardAndModifySelection:":22,"moveParagraphForwardAndModifySelection:":23,"moveToLeftEndOfLine:":24,"moveToRightEndOfLine:":25,"moveToBeginningOfDocument:":26,"moveToEndOfDocument:":27,"moveToLeftEndOfLineAndModifySelection:":28,"moveToRightEndOfLineAndModifySelection:":29,"moveToBeginningOfDocumentAndModifySelection:":30,"moveToEndOfDocumentAndModifySelection:":31,"transpose:":32,"scrollToBeginningOfDocument:":33,"scrollToEndOfDocument:":34,"scrollPageUp:":35,"scrollPageDown:":36,"pageUpAndModifySelection:":37,"pageDownAndModifySelection:":38,"cancelOperation:":39,"insertTab:":40,"insertBacktab:":41}
 B.JW=new A.nW(!1)
 B.JX=new A.nW(!0)
@@ -127068,32 +127068,32 @@ B.L=new A.If(0,"none")
 B.pp=new A.If(1,"valid")
 B.pq=new A.If(2,"invalid")
 B.pr=new A.fL([B.d0,B.lc,B.oY],A.ao("fL<nB>"))
-B.arN=new A.fL([B.az,B.bt,B.a3],t.MA)
+B.akR={button_click:0,button_click_2:1,card_reveal:2,chest_reward:3,defeat:4,dice_roll:5,evolution_audio:6,level_up:7,pop_up_notification:8,rune_absorb:9,rune_altar_spin:10,rune_altar_victory:11,select_amount:12,victory:13,quick_swipe:14}
+B.arN=new A.fr(B.akR,15,t.fF)
+B.arO=new A.fL([B.az,B.bt,B.a3],t.MA)
 B.akP={"canvaskit.js":0}
-B.arO=new A.fr(B.akP,1,t.fF)
+B.arP=new A.fr(B.akP,1,t.fF)
 B.Kg=new A.fL([B.dm,B.bM,B.b_,B.co,B.bZ],t.Lu)
 B.al1={click:0,keyup:1,keydown:2,mouseup:3,mousedown:4,pointerdown:5,pointerup:6}
-B.arP=new A.fr(B.al1,7,t.fF)
-B.arQ=new A.fL([B.az,B.a3,B.bt],t.MA)
-B.arR=new A.fr(B.bX,0,A.ao("fr<ajE<dd>>"))
-B.arT=new A.fr(B.bX,0,A.ao("fr<e6>"))
-B.arS=new A.fr(B.bX,0,A.ao("fr<hu>"))
+B.arQ=new A.fr(B.al1,7,t.fF)
+B.arR=new A.fL([B.az,B.a3,B.bt],t.MA)
+B.arS=new A.fr(B.bX,0,A.ao("fr<ajE<dd>>"))
+B.arU=new A.fr(B.bX,0,A.ao("fr<e6>"))
+B.arT=new A.fr(B.bX,0,A.ao("fr<hu>"))
 B.cb=new A.fr(B.bX,0,A.ao("fr<cK>"))
 B.M=new A.cK(1,"focused")
 B.K=new A.cK(0,"hovered")
 B.W=new A.cK(2,"pressed")
-B.arU=new A.fL([B.M,B.K,B.W],A.ao("fL<cK>"))
-B.arV=new A.fL([9,10,11,12,13,32,5760,8192,8193,8194,8195,8196,8197,8198,8200,8201,8202,8232,8233,8287,12288],A.ao("fL<q>"))
+B.arV=new A.fL([B.M,B.K,B.W],A.ao("fL<cK>"))
+B.arW=new A.fL([9,10,11,12,13,32,5760,8192,8193,8194,8195,8196,8197,8198,8200,8201,8202,8232,8233,8287,12288],A.ao("fL<q>"))
 B.al2={home_music:0,battle_music:1,boss_battle_music:2,journey_music:3,shop_music:4,summon_music:5,critical_story_music:6,fear_moment_story_music:7,fun_moment_story_music:8,quite_story_music:9,sad_moment_story:10,suspance_story_music:11}
-B.arW=new A.fr(B.al2,12,t.fF)
+B.arX=new A.fr(B.al2,12,t.fF)
 B.akQ={click:0,touchstart:1,touchend:2,pointerdown:3,pointermove:4,pointerup:5}
-B.arX=new A.fr(B.akQ,6,t.fF)
+B.arY=new A.fr(B.akQ,6,t.fF)
 B.arC=new A.fQ(1,"tab")
-B.arY=new A.fL([B.Kc,B.arC],A.ao("fL<fQ>"))
+B.arZ=new A.fL([B.Kc,B.arC],A.ao("fL<fQ>"))
 B.d1=new A.fr(B.FR,6,t.fF)
 B.Kh=new A.fL([B.b_,B.bM,B.dm,B.bZ,B.co],t.Lu)
-B.akV={button_click:0,button_click_2:1,card_reveal:2,chest_reward:3,defeat:4,dice_roll:5,evolution_audio:6,level_up:7,pop_up_notification:8,rune_absorb:9,rune_altar_spin:10,rune_altar_victory:11,select_amount:12,victory:13,card_swipe:14}
-B.arZ=new A.fr(B.akV,15,t.fF)
 B.UG=new A.f(0.23529411764705882,0,0,0,B.c)
 B.OK=new A.br(0.5,B.Y,B.UG,B.FU,10)
 B.a7r=s([B.OK],t.V)

@@ -13,7 +13,7 @@ import {resolveProfile,parseProfiles} from './skill-profiles.mjs';
 import {retargetMotion,createMotionLibrary} from './motion-library.mjs?v=20261208c';
 import {prepareBasicMotions} from './basic-motions.mjs';
 import {selectPresentationClip} from './presentation-config.mjs';
-import {createRealtimePresentation} from './realtime-presentation.mjs?v=20261213e';
+import {createRealtimePresentation} from './realtime-presentation.mjs?v=20261213f';
 export async function mountRealtime(context){
  const {online,fighters,ids,stage,frameCamera,beginIntro,inIntro,cancelIntro,teamSelection,adventure=false}=context;
  const $=id=>document.getElementById(id);
@@ -73,7 +73,7 @@ export async function mountRealtime(context){
   canvas.addEventListener('pointermove',e=>{
    if(origin&&Math.hypot(e.clientX-origin[0],e.clientY-origin[1])>32){
     origin=null;
-    if(performance.now()-lastSwipe>450){lastSwipe=performance.now();presentation.cue('card_swipe',.25,.28);}
+    if(performance.now()-lastSwipe>450){lastSwipe=performance.now();presentation.cue('quick_swipe',.25,1.04);}
    }
   },opts);
   for(const name of ['pointerup','pointercancel'])canvas.addEventListener(name,()=>origin=null,opts);
@@ -129,7 +129,6 @@ export async function mountRealtime(context){
  function visibility(){last=performance.now();}document.addEventListener('visibilitychange',visibility);
  window.realtimeReview={snapshot:()=>({state:engine.state,time:engine.time,winner:engine.winner,players:engine.players.map(p=>({hero:p.hero,team:p.team,hp:p.hp,action:p.action?.kind,target:p.action?.target,cooldowns:{...p.cooldowns}}))})};
  if(adventure){toolbar.querySelector('[data-action=team]').remove();}if(online){toolbar.querySelector('[data-action=reset]').remove();toolbar.querySelector('[data-action=team]').remove();buttons.forEach(b=>b.disabled=true);}else reset();return {draw,entrance(){
-  presentation.cue('arena_gate',.59,1.43);
-  presentation.cue('arena_crowd',.54,4.3,.65);
+  presentation.cue('iron_gate',.59,6.72);
  },acceptSnapshot(s){if(online&&engine.accept(s)){consume();if(engine.state==='finished'&&engine.summary&&!resultView){feed?.dispose();gestures.abort();targets?.dispose();targets=null;hud.hidden=true;skillbar.hidden=true;toolbar.hidden=true;$('announcement').textContent='';resultView=showTeamResults({...context,summary:engine.summary,heroes,slots,play});}}},dispose(){disposed=true;feed?.dispose();gestures.abort();resultView?.dispose();clearInterval(timer);document.removeEventListener('visibilitychange',visibility);presentation.dispose();library.clear();targets?.dispose();targets=null;toolbar.remove();hud.remove();skillbar.remove();delete window.realtimeReview;}};
 }
