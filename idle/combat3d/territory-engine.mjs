@@ -1,4 +1,4 @@
-import {initSession,sessionTick,exitPoint,emptyLoot} from './territory-session.mjs';
+import {initSession,sessionTick,exitPoint,emptyLoot} from './territory-session.mjs?v=7';
 import {RealtimeDuel} from './realtime-engine.mjs';
 import {LEVEL} from './adventure-engine.mjs';
 

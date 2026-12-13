@@ -1,3 +1,5 @@
+import {createRuneBolt,TIMING} from './dardo-runico.mjs';
+export const mage=id=>['aria','lira','neris'].includes(id);
 import * as T from './vendor/three.module.js';
 import {frameUV} from './skill-cinematics.mjs';
 
@@ -25,14 +27,25 @@ export async function territoryEffects(scene,camera,renderer,config,actors,hero,
   scene.add(mesh);mesh.visible=false;
   return {mesh,start:-10,target:0,hit:-10};
  });
- let start=-10,target=0;
+ const bolt=mage(card?.hero)?createRuneBolt(T,scene):null;
+ const from=new T.Vector3(),to=new T.Vector3();
+ let start=-10,target=0,shot=null;
+
  return {
   dispose(){
+   bolt?.dispose();
    for(const {mesh} of slashes){scene.remove(mesh);mesh.material.dispose();}
    scene.remove(sprite);sprite.material.dispose();map.dispose();arc.dispose();
   },
   event(e){
    if(e.type==='action'){
+    if(bolt&&e.actor===0&&e.kind==='auto'){
+     shot=e;
+     from.copy(actors[0].position);from.y+=1.14;
+     to.copy(actors[e.target].position);to.y+=.8;
+     bolt.cast({from,to});
+     return;
+    }
     const swing=slashes[e.actor];swing.start=e.impactAt-.2;swing.target=e.target;
     if(e.kind==='skill'){
      start=e.impactAt-.12;target=config.target==='self'?0:e.target;
@@ -42,6 +55,19 @@ export async function territoryEffects(scene,camera,renderer,config,actors,hero,
    if(e.type==='damage'&&e.amount)slashes[e.target].hit=e.time;
   },
   draw(time){
+   if(shot){
+    // Use the authoritative impact, including when a network frame arrives late.
+    const elapsed=(time-shot.time)*TIMING.impact/(shot.impactAt-shot.time);
+    if(elapsed>=TIMING.end){bolt.stop();shot=null;}
+    else {
+     if(elapsed<TIMING.impact){
+      to.copy(actors[shot.target].position);to.y+=.8;
+      if(elapsed<TIMING.release){from.copy(actors[0].position);from.y+=1.14;}
+      bolt.cast({from,to});
+     }
+     bolt.seek(elapsed);
+    }
+   }
    for(let i=0;i<slashes.length;i++){
     const {mesh,start,target,hit}=slashes[i],t=(time-start)/.34;
     const a=actors[i],b=actors[target];
