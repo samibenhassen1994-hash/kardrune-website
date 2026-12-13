@@ -67,3 +67,29 @@ test('opponents are remapped for both views and change after KO',async()=>{
   assert.equal(view.target(2),5);
  }
 });
+
+test('manual focus is saved, respects current swing and falls back on KO',()=>{
+ const d=make();d.advance(200);
+ const focus=(actor,target,seq)=>d.input(0,{matchId:'team',round:1,seq,actor,target,action:'target'},200);
+ assert.equal(focus(3,5,1),false);
+ assert.equal(focus(0,1,2),false);
+ assert.equal(focus(0,6,3),false);
+ assert.ok(focus(0,5,4));
+ assert.equal(d.snapshot(0).players[0].opponent,3);
+ assert.equal(d.snapshot(0).players[0].nextTarget,5);
+ const restored=OnlineDuel.restore(d.checkpoint());
+ restored.advance(4200);
+ assert.equal(restored.engine.players[0].action.target,5);
+ d.engine.players[5].hp=0;
+ assert.equal(focus(0,5,5),false);
+ assert.equal(d.engine.target(0),3);
+});
+test('second seat taps map to owned hero and opposing target',async()=>{
+ const {OnlineReplica}=await import('../../idle_flutter/web/combat3d/online-replica.mjs');
+ const d=make();let msg;
+ const view=new OnlineReplica({matchId:'team',round:1,selfIndex:1,team:true,onInput:m=>msg=m});
+ view.accept(d.snapshot(1));view.focus(1,5);
+ assert.equal(msg.actor,4);assert.equal(msg.target,2);
+ assert.ok(d.input(1,msg,0));view.accept(d.snapshot(1));
+ assert.equal(view.players[1].nextTarget,5);
+});

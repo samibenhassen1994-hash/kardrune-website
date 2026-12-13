@@ -339,7 +339,7 @@ export class PvpLobby {
  }
  prepareCombat(match,blessings){
   match.sceneStart=null;match.sceneReady=[];match.combat=null;match.combatLoading=new Set(match.players.filter(p=>!p.isBot).map(p=>p.uid));match.combatBlessings=blessings;
-  match.players.forEach((p,i)=>send(p.ws,p.lastPrepare={type:'combat_prepare',protocol:2,syncScene:!!match.team,phase:match.phase,team:!!match.team,matchId:match.id,round:match.round,selfIndex:i,attempts:match.phase==='initiative'?match.initiative.attempts:match.team?[]:match.round===1?match.initiative.attempts:[],starter:starterForRound(match.initiative.starter,match.round),cards:match.team?match.players.flatMap(q=>q.teamCards||[]):match.players.map(q=>q.chosen)}));
+  match.players.forEach((p,i)=>send(p.ws,p.lastPrepare={type:'combat_prepare',protocol:2,syncScene:!!match.team,playerName:p.name,playerAvatar:p.avatar,opponent:match.players[1-i].name,opponentAvatar:match.players[1-i].avatar,phase:match.phase,team:!!match.team,matchId:match.id,round:match.round,selfIndex:i,attempts:match.phase==='initiative'?match.initiative.attempts:match.team?[]:match.round===1?match.initiative.attempts:[],starter:starterForRound(match.initiative.starter,match.round),cards:match.team?match.players.flatMap(q=>q.teamCards||[]):match.players.map(q=>q.chosen)}));
   // Failed asset loads must not charge a loss or award a farming reward.
   match.loadDeadline=Date.now()+90000;saveMatch(this,match);this.armLoading(match);
  }

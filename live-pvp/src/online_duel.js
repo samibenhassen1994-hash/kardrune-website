@@ -83,11 +83,20 @@ export class OnlineDuel {
  input(side,message,now){
   if(side!==0&&side!==1)return false;
   const bucket=this.buckets[side];if(now-bucket.at>=1000){bucket.at=now;bucket.n=0;}if(++bucket.n>12)return false;
-  if(!message||Object.keys(message).some(k=>!['type','matchId','round','seq','action','actor'].includes(k))||message.matchId!==this.matchId||message.round!==this.round||!Number.isSafeInteger(message.seq)||message.seq<=this.sequences[side]||!['attack','skill','guard','dodge'].includes(message.action))return false;
-  if(this.team&&message.action!=='skill')return false;
+  if(!message||Object.keys(message).some(k=>!['type','matchId','round','seq','action','actor','target'].includes(k))||message.matchId!==this.matchId||message.round!==this.round||!Number.isSafeInteger(message.seq)||message.seq<=this.sequences[side]||!['attack','skill','guard','dodge',...(this.team?['target']:[])].includes(message.action))return false;
+  const targeting=this.team&&message.action==='target';
+  if(targeting){
+   if(!Number.isInteger(message.target)||message.target<0||message.target>=6||Math.floor(message.target/3)===side)return false;
+  }else if(message.target!==undefined||this.team&&message.action!=='skill')return false;
   const actor=this.team?message.actor:side;
   if(this.team&&(!Number.isInteger(actor)||actor<side*3||actor>=side*3+3))return false;
   this.sequences[side]=message.seq;this.advance(now);
+  if(targeting){
+   const p=this.engine.players[actor];
+   if(this.engine.state!=='running'||p.hp<=0||this.engine.players[message.target].hp<=0)return false;
+   p.focus=message.target;
+   return true;
+  }
   const accepted=this.engine.request(actor,message.action);this.collect();return accepted;
  }
  botAction(side,points,now){
@@ -111,6 +120,6 @@ export class OnlineDuel {
  }
  snapshot(side,after=0){return {type:'combat_state',team:this.team,protocol:ONLINE_PROTOCOL,matchId:this.matchId,round:this.round,selfIndex:side,
   ...(this.engine.state==='finished'?{summary:this.summary()}:{}),serverTime:this.lastNow,startedAt:this.startedAt,time:this.engine.time,duration:this.engine.config.duration,state:this.engine.state,winner:this.engine.winner,ack:this.sequences[side],cards:this.cards,
-  players:this.engine.players.map((p,i)=>({hero:p.hero,skill:p.skill,hp:p.hp,maxHp:p.maxHp,x:p.x,z:p.z,team:p.team,...(this.team?{opponent:p.action?.target??this.engine.target(i)}:{}),action:p.action?{...p.action}:null,cooldowns:{...p.cooldowns},guardUntil:p.guardUntil,dodgeUntil:p.dodgeUntil,ward:p.ward??0,used:{...p.used},dots:structuredClone(p.dots),silence:p.silence,weaken:p.weaken,cursed:p.cursed,sabotaged:p.sabotaged,freeze:p.freeze,ascension:p.ascension,riposteUntil:p.riposteUntil??0,queued:p.queued??null,skillCooldown:p.skillCooldown??this.engine.config.skillCooldown,range:this.engine.range(i),available:Object.fromEntries(['attack','skill','guard','dodge'].map(k=>[k,this.engine.available(i,k)])),queueable:Object.fromEntries(['attack','skill'].map(k=>[k,this.engine.canQueue(i,k)]))})),
+  players:this.engine.players.map((p,i)=>({hero:p.hero,skill:p.skill,hp:p.hp,maxHp:p.maxHp,x:p.x,z:p.z,team:p.team,...(this.team?{opponent:p.action?.target??this.engine.target(i),nextTarget:this.engine.target(i)}:{}),action:p.action?{...p.action}:null,cooldowns:{...p.cooldowns},guardUntil:p.guardUntil,dodgeUntil:p.dodgeUntil,ward:p.ward??0,used:{...p.used},dots:structuredClone(p.dots),silence:p.silence,weaken:p.weaken,cursed:p.cursed,sabotaged:p.sabotaged,freeze:p.freeze,ascension:p.ascension,riposteUntil:p.riposteUntil??0,queued:p.queued??null,skillCooldown:p.skillCooldown??this.engine.config.skillCooldown,range:this.engine.range(i),available:Object.fromEntries(['attack','skill','guard','dodge'].map(k=>[k,this.engine.available(i,k)])),queueable:Object.fromEntries(['attack','skill'].map(k=>[k,this.engine.canQueue(i,k)]))})),
   events:this.events.filter(e=>e.id>after).map(e=>({...e})),lastEventId:this.engine.serial};}
 }

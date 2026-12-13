@@ -645,6 +645,18 @@ class _LivePvpArenaState extends State<LivePvpArena> {
     final c = widget.controller;
     if(c.prepare3d!=null && c.sendCombat!=null){
       final current=c.hand;
+      Widget identity(bool rival){
+        final key=rival?'opponent':'playerName';
+        final name=c.prepare3d?[key] as String? ?? (rival?current?.opponent??'':current?.playerName??widget.playerName);
+        final id=c.prepare3d?[rival?'opponentAvatar':'playerAvatar'] ?? (rival?current?.opponentAvatar:current?.playerAvatar??widget.playerAvatar);
+        final avatar=const ['player','king','guard','vassal'].contains(id)?id:'player';
+        final color=rival?const Color(0xffff7979):const Color(0xff65cdff);
+        return Expanded(child:Row(textDirection:rival?TextDirection.rtl:TextDirection.ltr,children:[
+          CircleAvatar(radius:15,backgroundColor:color,child:CircleAvatar(radius:13,backgroundImage:AssetImage('assets/idle/avatars/avatar_$avatar.webp'))),
+          const SizedBox(width:5),
+          Flexible(child:Text(name,maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(color:color,fontWeight:FontWeight.bold))),
+        ]));
+      }
       final ui=<String,dynamic>{'nativeResult':true,'finished':c.matchFinished,'enabled':c.matchFinished?widget.onComplete!=null:widget.onSurrender!=null,'button':context.tr(c.matchFinished?'CONTINUE':'SURRENDER'),'points':c.rankDelta==null?'':'${c.rankDelta!>=0?'+':''}${c.rankDelta} ${context.tr('Points')}','reward':c.rewardStatus=='credited'?'+100 Shards':context.tr(c.rewardStatus=='pending'?'REWARD PENDING':c.rewardStatus=='limit'?'PvP daily reward limit reached (10/24h).':'No PvP reward for this match.')};
       return Material(color:const Color(0xff091225),child:Stack(children:[
         Positioned.fill(bottom:c.matchFinished?90+MediaQuery.paddingOf(context).bottom:0,child:onlineArena(c.prepare3d!,c.combatStates.stream,c.sendCombat!,onComplete:widget.onComplete,onSurrender:widget.onSurrender,ui:ui)),
@@ -656,11 +668,11 @@ class _LivePvpArenaState extends State<LivePvpArena> {
           TextButton(onPressed:widget.onComplete,child:Text(context.tr('CONTINUE'),style:const TextStyle(color:Colors.amber))),
         ]))))),
         SafeArea(child:Column(children:[
-        Padding(padding:const EdgeInsets.symmetric(horizontal:10,vertical:5),child:Row(children:[
-          Expanded(child:Text(current?.playerName??widget.playerName,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.lightBlueAccent))),
-          Text(c.matchFinished?context.tr(c.popup??'MATCH ENDED'):c.prepare3d?['phase']=='initiative'?'D20':c.prepare3d?['team']==true?'3 vs 3':'${context.tr('ROUND')} ${current?.round??1}/3',style:const TextStyle(color:Colors.white)),
-          Expanded(child:Text(current?.opponent??'',textAlign:TextAlign.end,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Colors.redAccent))),
-        ])),
+        IgnorePointer(child:Container(color:const Color(0xbb081426),padding:const EdgeInsets.symmetric(horizontal:8,vertical:4),child:Row(children:[
+          identity(false),
+          Text(c.matchFinished?context.tr(c.popup??'MATCH ENDED'):c.prepare3d?['phase']=='initiative'?'D20':'3 vs 3',style:const TextStyle(color:Colors.amberAccent,fontWeight:FontWeight.bold)),
+          identity(true),
+        ]))),
         const Spacer(),
       ])),]));
     }

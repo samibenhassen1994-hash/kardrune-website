@@ -6,7 +6,7 @@ import 'package:web/web.dart' as web;
 
 Future<Map<String, dynamic>>? _assetManifest;
 Future<Map<String, dynamic>> _manifest() => _assetManifest ??= () async {
-  final url=Uri.parse(web.document.baseURI).resolve('combat3d/optimized/manifest.json?v=20261213a');
+  final url=Uri.parse(web.document.baseURI).resolve('combat3d/optimized/manifest.json?v=20261213c');
   final response=await web.window.fetch(url.toString().toJS).toDart;
   if(!response.ok)throw StateError('Asset manifest unavailable');
   return jsonDecode((await response.text().toDart).toDart) as Map<String,dynamic>;
@@ -69,7 +69,7 @@ class _FrameState extends State<_Frame> {
   f.setAttribute('allow','autoplay');
   f.style.background='#101b30 url(arena_loading.webp) center/cover no-repeat';
   f.style..width='100%'..height='100%'..border='0';
-  final base=Uri.parse(web.document.baseURI).resolve(widget.prepare['phase']=='initiative'?'combat3d/initiative.html?v=20261213a':'combat3d/duel.html?mode=online&embedded=1&v=20261213b${Uri.base.queryParameters['pvpDiagnostics']=='1'?'&diagnostics=1':''}');
+  final base=Uri.parse(web.document.baseURI).resolve(widget.prepare['phase']=='initiative'?'combat3d/initiative.html?v=20261213c':'combat3d/duel.html?mode=online&embedded=1&v=20261213c${Uri.base.queryParameters['pvpDiagnostics']=='1'?'&diagnostics=1':''}');
   f.src='$base#${Uri.encodeComponent(jsonEncode(widget.prepare))}';
  });
  @override void dispose(){

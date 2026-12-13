@@ -51,7 +51,8 @@ export async function playInitiative(data){
   }
   const epoch=await sceneStart(data,loading);
   for(const [index,{values,frames}] of sequences.entries()){
-   let impacts=0;label.textContent='';
+   if(data.words)document.querySelectorAll('.roll-score').forEach(el=>el.textContent='…');
+   let impacts=0;label.textContent=data.words?.[index?1:0]||'';
    await new Promise(resolve=>{
     const start=epoch+index*1650;
     function frame(now){
@@ -61,14 +62,18 @@ export async function playInitiative(data){
       dice[i].traverse(n=>{if(n.isMesh&&n.material.emissive)n.material.emissive.setHex(pose.done?(values[i]===20?0xb87805:values[i]===1?0xa51212:0):0);});
      }
      if(impacts<2&&ms>=[572,836][impacts])bounce([.12,.06][impacts++]);
-     if(ms>=1100)label.textContent=values.join('  ·  ');
+     if(ms>=1100){
+      const score=values.join('   VS   ');
+      if(data.words)document.querySelectorAll('.roll-score').forEach((el,k)=>{if(el.textContent!==String(values[k]))el.textContent=String(values[k]);});
+      label.textContent=data.words?data.words[values[0]===values[1]?1:0]:score;
+     }
      renderer.render(scene,camera);
      if(ms<1650)requestAnimationFrame(frame);else resolve();
     }requestAnimationFrame(frame);
    });
   }
  }finally{
-  loading.dispose();label.textContent='';dice.forEach(d=>scene.remove(d));materials.forEach(m=>m.dispose());
+  loading.dispose();if(!data.words)label.textContent='';dice.forEach(d=>scene.remove(d));materials.forEach(m=>m.dispose());
   asset.scene.traverse(n=>{if(n.isMesh)n.geometry.dispose();});
   const textures=new Set(materials.flatMap(m=>Object.values(m).filter(v=>v?.isTexture)));textures.forEach(t=>t.dispose());
   window.removeEventListener('pointerdown',unlock);await sound?.close();

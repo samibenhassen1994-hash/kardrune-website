@@ -15,7 +15,7 @@ export class OnlineReplica {
   this.receivedAt=performance.now();this.serverTime=snapshot.serverTime;this.time=snapshot.time;this.state=snapshot.state;
   this.winner=this.localSide(snapshot.winner);this.sequence=Math.max(this.sequence,snapshot.ack||0);
   const order=this.team?(this.selfIndex===0?[0,1,2,3,4,5]:[3,4,5,0,1,2]):[this.selfIndex,1-this.selfIndex];
-  this.players=order.map(i=>{const p=structuredClone(snapshot.players[i]);if(this.selfIndex===1)p.x=-p.x;if(this.team){p.team=this.localSide(p.team);if(Number.isInteger(p.opponent))p.opponent=this.localActor(p.opponent);}if(p.action){p.action.actor=this.localActor(p.action.actor);p.action.target=this.localActor(p.action.target);}return p;});
+  this.players=order.map(i=>{const p=structuredClone(snapshot.players[i]);if(this.selfIndex===1)p.x=-p.x;if(this.team){p.team=this.localSide(p.team);if(Number.isInteger(p.nextTarget))p.nextTarget=this.localActor(p.nextTarget);if(Number.isInteger(p.opponent))p.opponent=this.localActor(p.opponent);}if(p.action){p.action.actor=this.localActor(p.action.actor);p.action.target=this.localActor(p.action.target);}return p;});
   if(snapshot.summary)this.summary={mvp:this.localActor(snapshot.summary.mvp),players:order.map(i=>structuredClone(snapshot.summary.players[i]))};
   this.cards=order.map(i=>structuredClone(snapshot.cards[i]));
   for(const event of [...snapshot.events].sort((a,b)=>a.id-b.id)){
@@ -24,6 +24,10 @@ export class OnlineReplica {
    this.lastEventId=event.id;
   }
   return true;
+ }
+ focus(actor,target){
+  if(!this.team||this.state!=='running'||![0,1,2].includes(actor)||![3,4,5].includes(target)||!this.players[actor]?.hp||!this.players[target]?.hp)return;
+  this.onInput({type:'combat_input',matchId:this.matchId,round:this.round,seq:++this.sequence,action:'target',actor:this.localActor(actor),target:this.localActor(target)});
  }
  request(side,action){
   if(this.team&&action!=='skill')return false;
