@@ -1,4 +1,4 @@
-import {initSession,sessionTick} from './territory-session.mjs';
+import {initSession,sessionTick,exitPoint,emptyLoot} from './territory-session.mjs';
 import {RealtimeDuel} from './realtime-engine.mjs';
 import {LEVEL} from './adventure-engine.mjs';
 
@@ -43,6 +43,15 @@ export class Territory extends RealtimeDuel {
   return index;
  }
  range(){return radius;}
+ canCast(p){return this.chests?!p.silence:super.canCast(p);}
+ begin(i,kind){
+  const p=this.players[i];
+  if(this.chests&&!i&&kind==='skill'&&!p.freeze){
+   if(p.skill==='C3'&&p.used.armed){p.maxHp-=15;p.hp=Math.min(p.hp,p.maxHp);}
+   p.used={};p.shield=({C2:1,R3:1,E2:2,U4:2})[p.skill]||0;
+  }
+  super.begin(i,kind);
+ }
  useSkill(){
   if(!this.target(0)||!this.canQueue(0,'skill'))return;
   this.request(0,'skill');
@@ -67,9 +76,11 @@ export class Territory extends RealtimeDuel {
    if(p.queued&&this.available(i,'skill')){p.queued=null;this.input(i,'skill');}
    else if(this.time>=p.nextAuto){
     this.begin(i,'auto');
-    if(i)p.nextAuto=this.time+3;
+    if(i)p.nextAuto=this.time+(this.chests?2.45:3);
    }
   }
-  if(!this.players[0].hp)this.state='finished';
+  const hero=this.players[0];
+  if(!hero.hp){this.state='finished';this.loot=emptyLoot();}
+  else if(this.chests&&this.loot.shards&&Math.hypot(hero.x-exitPoint.x,hero.z-exitPoint.z)<=exitPoint.radius)this.state='extracted';
  }
 }

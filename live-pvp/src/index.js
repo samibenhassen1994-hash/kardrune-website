@@ -1,3 +1,4 @@
+import {joinAdventure} from './adventure.js';
 import {TeamDraft,DRAFT_CHOICE_MS} from './team_draft.js';
 import {saveMatch,recoverMatches,removeMatch} from './match_journal.js';
 import {OnlineDuel,ONLINE_PROTOCOL} from './online_duel.js';
@@ -15,18 +16,19 @@ const secureRandom=()=>crypto.getRandomValues(new Uint32Array(1))[0]/0x100000000
 export default {
  async fetch(request,env){
   const url=new URL(request.url);
-  if(url.pathname!=='/connect'||request.headers.get('Upgrade')?.toLowerCase()!=='websocket')
+  const adventure=url.pathname==='/adventure'&&env.ADVENTURE_LIVE==='true';
+  if((!adventure&&url.pathname!=='/connect')||request.headers.get('Upgrade')?.toLowerCase()!=='websocket')
    return new Response('WebSocket required',{status:426});
   const origin=request.headers.get('Origin')||'';
   if(!['https://kardrune.com','https://www.kardrune.com'].includes(origin))return new Response('Forbidden origin',{status:403});
-  if(env.PVP_COMBAT3D_ENABLED==='true'&&url.searchParams.get('protocol')!==String(ONLINE_PROTOCOL))return new Response('Update Idle KardRune to play PvP 3D',{status:409});
-  if(env.PVP_TEAM3_ENABLED==='true'&&url.searchParams.get('format')!=='team3')return new Response('Update Idle KardRune for 3vs3',{status:409});
-  if(env.PVP_TEAM3_ENABLED==='true'&&env.PVP_TEAM_REVISION==='2'&&url.searchParams.get('rules')!=='2')return new Response('Update Idle KardRune for the sapphire initiative',{status:409});
+  if(!adventure&&env.PVP_COMBAT3D_ENABLED==='true'&&url.searchParams.get('protocol')!==String(ONLINE_PROTOCOL))return new Response('Update Idle KardRune to play PvP 3D',{status:409});
+  if(!adventure&&env.PVP_TEAM3_ENABLED==='true'&&url.searchParams.get('format')!=='team3')return new Response('Update Idle KardRune for 3vs3',{status:409});
+  if(!adventure&&env.PVP_TEAM3_ENABLED==='true'&&env.PVP_TEAM_REVISION==='2'&&url.searchParams.get('rules')!=='2')return new Response('Update Idle KardRune for the sapphire initiative',{status:409});
   const ticket=url.searchParams.get('ticket');
   if(!ticket||!/^[0-9a-f-]{36}$/i.test(ticket))return new Response('Invalid ticket',{status:401});
-  const row=await env.DB.prepare('SELECT uid FROM pvp_live_tickets WHERE ticket=? AND expires_at>?').bind(ticket,Date.now()).first();
+  const row=await env.DB.prepare(adventure?'SELECT uid FROM adventure_tickets WHERE ticket=? AND expires_at>?':'SELECT uid FROM pvp_live_tickets WHERE ticket=? AND expires_at>?').bind(ticket,Date.now()).first();
   if(!row)return new Response('Ticket expired',{status:401});
-  const result=await env.DB.prepare('DELETE FROM pvp_live_tickets WHERE uid=? AND ticket=? AND expires_at>?').bind(row.uid,ticket,Date.now()).run();
+  const result=await env.DB.prepare(adventure?'DELETE FROM adventure_tickets WHERE uid=? AND ticket=? AND expires_at>?':'DELETE FROM pvp_live_tickets WHERE uid=? AND ticket=? AND expires_at>?').bind(row.uid,ticket,Date.now()).run();
   if(result.meta?.changes!==1)return new Response('Ticket already used',{status:401});
   const deckRow=await env.DB.prepare('SELECT d.cards_json,s.save_json,p.display_name FROM pvp_decks d JOIN demo_saves s ON d.uid=s.uid JOIN players p ON p.uid=d.uid WHERE d.uid=? AND p.is_banned=0').bind(row.uid).first();
   if(!deckRow)return new Response('Deck unavailable',{status:403});
@@ -44,6 +46,12 @@ export default {
    const effective=effectiveCardStats(stage,attack,crit);
    deck.push({id,hero,stage,...effective,skillId,skillRarity:SKILL_BY_ID[skillId].rarity,skillVersion:SKILL_VERSION});
   }
+  if(adventure){
+   const card=deck.find(c=>c.id===url.searchParams.get('card'));
+   if(!card)return new Response('Card unavailable',{status:403});
+   card.hp=[0,240,340,430][card.stage];
+   return env.LOBBY.get(env.LOBBY.idFromName('adventure-v1')).fetch('https://lobby/adventure',{headers:{Upgrade:'websocket','X-Player':row.uid,'X-Name':encodeURIComponent(deckRow.display_name||card.hero),'X-Card':JSON.stringify(card)}});
+  }
   const realtime=env.PVP_COMBAT3D_ENABLED==='true'&&url.searchParams.get('protocol')===String(ONLINE_PROTOCOL);
   const id=env.LOBBY.idFromName('friendly-global-v1');
   const avatar=['player','guard','vassal','king'].includes(save.avatar)?save.avatar:'player';
@@ -58,6 +66,7 @@ export class PvpLobby {
  }
  async fetch(request){
   if(request.headers.get('Upgrade')?.toLowerCase()!=='websocket')return new Response('WebSocket required',{status:426});
+  if(new URL(request.url).pathname==='/adventure'&&this.env.ADVENTURE_LIVE==='true')return joinAdventure(this,request);
   const uid=request.headers.get('X-Player'),name=request.headers.get('X-Name'),avatar=request.headers.get('X-Avatar')||'player',deck=JSON.parse(request.headers.get('X-Deck')||'[]');
   if(!uid||deck.length!==9)return new Response('Invalid match participant',{status:400});
   // The Durable Object serializes requests to this lobby. Reject a second

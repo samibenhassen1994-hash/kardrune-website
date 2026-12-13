@@ -815,7 +815,16 @@ class _IdleShellState extends State<IdleShell> {
                                               crit: crits[id] ?? CombatRules.legacyCrit(id),
                                               skillId: skills[id]);
                                           }).toList();
-                                          openAdventure(context, cards);
+                                          final account = _cloud;
+                                          final uid = account?.identity?.uid;
+                                          openAdventure(context, cards,
+                                            ticket: uid != null && account?.state == CloudAccountState.synced
+                                              ? () => account!.api.post('/api/adventure-ticket') : null,
+                                            onReturn: () {
+                                              if(uid != null && account?.identity?.uid == uid && account?.state == CloudAccountState.synced) {
+                                                account!.loadCloud();
+                                              }
+                                            });
                                         }
                                       : null,
                                   onLeaderboard: _cloud?.identity == null ? null : () => showModalBottomSheet<void>(

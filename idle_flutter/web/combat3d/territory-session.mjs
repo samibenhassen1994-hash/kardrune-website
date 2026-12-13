@@ -1,4 +1,6 @@
 // Only transient state. A new Territory always starts from the supplied card.
+export const exitPoint={x:0,z:22,radius:1.55};
+export function emptyLoot(){return {shards:0,green:0,blue:0,red:0};}
 export const camps=[
  // x, z, species (wolf, slime, skeleton, goblin), level
  [-5,0,0,3],[5,-5,1,2],[0,13,2,6],[0,-16,3,1],
@@ -8,14 +10,14 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const factor=level=>1+.18*(level-1);
 export function initSession(g,map){
  const [p,enemy]=g.players;
- g.level=1;g.xp=0;g.required=60;g.opening=null;
+ g.loot=emptyLoot();p.skillCooldown=60;g.level=1;g.xp=0;g.required=60;g.opening=null;
  g.base={hp:p.maxHp,attack:p.attack,crit:p.crit};
  g.chests=map.chestSpawnCandidates.map(({position:[x,,z]},i)=>({x,z,gold:i===1||i===2||i===3,opened:false}));
  for(const {x,z} of g.chests)g.boxes.push([x-.48,x+.48,z-.35,z+.35]);
  g.spawn=i=>{
   const [x,z,type,level]=camps[i-1],k=factor(level);
-  const hp=Math.round([166,135,205,148][type]*k);
-  return {...structuredClone(enemy),hp,maxHp:hp,attack:Math.round([13,10,16,11][type]*k),crit:Math.round(4*k),
+  const hp=Math.round([166,135,205,148][type]*k*1.22);
+  return {...structuredClone(enemy),hp,maxHp:hp,attack:Math.round([13,10,16,11][type]*k*1.32),crit:Math.round(4*k),
    x,z,type,level,home:{x,z},state:'patrol',trail:[],heading:0,walking:false,nextAuto:g.time+.6};
  };
  g.players=[p,...camps.map((_,i)=>g.spawn(i+1))];
@@ -54,7 +56,10 @@ export function sessionTick(g){
  if(a){
   if(dist(p,a)>.18||g.target(0)||!p.hp)g.opening=null;
   else if(g.time-a.start>=2.5){
-   a.chest.opened=true;g.opening=null;
+   a.chest.opened=true;
+   const gold=a.chest.gold,roll=g.random();
+   g.loot.shards+=gold?35:15;
+   g.loot[gold?(roll<.2?'red':'blue'):(roll<.15?'blue':'green')]++;g.opening=null;
    g.emit('chest',0,0,{index:g.chests.indexOf(a.chest)});
    award(g,a.chest.gold?70:35);
   }
@@ -69,7 +74,7 @@ export function sessionTick(g){
   if(g.tick%3)continue;
   const d=dist(q,p);
   q.walking=false;
-  if(q.state==='patrol'&&d<5.4&&clear(g,q,p,0))q.state='hunt';
+  if(q.state==='patrol'&&d<6&&clear(g,q,p,0))q.state='hunt';
   if(q.state==='hunt'&&(d>7.5||dist(q.home,p)>9||!clear(g,q,p,0))){
    q.state='return';q.action=null;
   }
@@ -77,7 +82,7 @@ export function sessionTick(g){
   let goal,speed;
   if(q.state==='hunt'){
    if(d<1.38){q.heading=Math.atan2(p.x-q.x,p.z-q.z);continue;}
-   goal=p;speed=q.type===0?2.75:2.25;
+   goal=p;speed=q.type===0?3.05:2.6;
   }else if(q.state==='return'){
    // Retrace clear waypoints rather than cutting through walls on the way home.
    if(clear(g,q,q.home))q.trail.length=0;

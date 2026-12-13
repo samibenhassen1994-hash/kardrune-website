@@ -1,0 +1,69 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {input,credit,joinAdventure} from '../src/adventure.js';
+import {Territory} from '../../idle_flutter/web/combat3d/territory-engine.mjs';
+import {interact} from '../../idle_flutter/web/combat3d/territory-session.mjs';
+import map from '../../idle_flutter/web/combat3d/kardrune-territorio-hq.json' with {type:'json'};
+const card={hero:'sam',stage:1,attack:30,crit:4,hp:240,skillId:'C1'};
+function loot(){
+ const g=new Territory(map,card),p=g.players[0];
+ Object.assign(p,{x:3,z:-18.5});
+ g.players[4].hp=0;interact(g);g.advance(2.6);
+ assert.equal(g.loot.shards,15);assert.equal(g.loot.green+g.loot.blue,1);
+ return g;
+}
+test('only living players reaching the exit keep loot, ending the run',()=>{
+ const g=loot(),p=g.players[0];Object.assign(p,{x:0,z:22});g.advance(.1);
+ assert.equal(g.state,'extracted');
+ const dead=loot();Object.assign(dead.players[0],{x:0,z:22,hp:0});dead.advance(.1);
+ assert.equal(dead.state,'finished');assert.deepEqual(Object.values(dead.loot),[0,0,0,0]);
+});
+test('input does not accept positions or claims and skill becomes reusable after 60s',()=>{
+ const game=new Territory(map,card),s={ready:true,game},p=game.players[0];
+ input(s,{type:'move',x:10,z:22});input(s,{type:'extract',shards:99});assert.equal(s.x,undefined);assert.equal(game.loot.shards,0);
+ p.z=-17;input(s,{type:'skill'});assert.equal(p.cooldowns.skill,60);
+ game.advance(1);p.z=-26;game.advance(57);assert.equal(game.canQueue(0,'skill'),false);
+ game.advance(2.1);assert.ok(game.canQueue(0,'skill'));
+});
+test('atomic extraction ledger, replay, bans and save isolation',async()=>{
+ const db=new DatabaseSync(':memory:');
+ db.exec(`PRAGMA foreign_keys=ON;
+ CREATE TABLE players(uid TEXT PRIMARY KEY,is_banned INTEGER);
+ CREATE TABLE skill_wallets(uid TEXT PRIMARY KEY,shards INTEGER,updated_at INTEGER);
+ CREATE TABLE demo_saves(uid TEXT PRIMARY KEY,save_json TEXT,revision INTEGER,updated_at TEXT);
+ CREATE TABLE forge_keys(uid TEXT,color TEXT,quantity INTEGER,PRIMARY KEY(uid,color));
+ INSERT INTO players VALUES('a',0),('b',1);
+ INSERT INTO skill_wallets VALUES('a',7,0),('b',13,0);
+ INSERT INTO demo_saves VALUES('a','{"owned":["sam:1"]}',3,NULL),('b','{}',1,NULL);`);
+ db.exec(readFileSync(new URL('../../migrations/0018_adventure_extraction.sql',import.meta.url),'utf8'));
+ const mock={prepare:sql=>({bind:(...args)=>({run:()=>db.prepare(sql).run(...args)})})};
+ const bag={shards:50,green:1,red:1,blue:0};
+ for(let i=0;i<2;i++)await credit(mock,'run','a',bag);
+ await assert.rejects(credit(mock,'other','b',bag));
+ assert.equal(db.prepare('SELECT sum(quantity) n FROM forge_keys').get().n,2);
+ const save=db.prepare("SELECT * FROM demo_saves WHERE uid='a'").get();
+ assert.equal(save.revision,4);assert.deepEqual(JSON.parse(save.save_json),{owned:['sam:1'],shards:57});
+ assert.equal(db.prepare("SELECT shards FROM skill_wallets WHERE uid='b'").get().shards,13);
+ assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+ db.close();
+});
+test('two simulated WebSocket clients see each other, not private IDs or loot',async()=>{
+ const saved=[globalThis.WebSocketPair,globalThis.Response],room={};
+ class Socket extends EventTarget{accept(){}close(){}send(data){this.frame=JSON.parse(data)}}
+ globalThis.WebSocketPair=class{constructor(){this[0]=new Socket();this[1]=new Socket()}};
+ globalThis.Response=class{constructor(_,init){this.status=init.status}};
+ try{
+  for(const uid of ['private1','private2']){
+   const req={headers:new Headers({'X-Player':uid,'X-Card':JSON.stringify(card),'X-Name':'Hero'})};
+   assert.equal(joinAdventure(room,req).status,101);assert.equal(joinAdventure(room,req).status,409);
+   room.explorers.get(uid).ws.dispatchEvent(new MessageEvent('message',{data:'{"type":"ready"}'}));
+  }
+  await new Promise(r=>setTimeout(r,230));
+  for(const s of room.explorers.values()){
+   const peers=s.ws.frame.peers;assert.equal(peers.length,1);assert.equal(peers[0].length,5);
+   assert.ok(!JSON.stringify(peers).includes('private'));
+  }
+ }finally{clearInterval(room.exploreTimer);[globalThis.WebSocketPair,globalThis.Response]=saved;}
+});
