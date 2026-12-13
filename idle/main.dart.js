@@ -32804,7 +32804,7 @@ l=A.a_(l,l.$ti.i("at.E"))
 return new A.xK(s,r,A.bx(a.h(0,"deckSize")),A.bx(a.h(0,"usedCount")),A.bx(a.h(0,"durationMs")),A.bx(a.h(0,"deadline")),p,q,A.av(a.h(0,"matchId")),o,n,m,k,l)
 case"locked":return new A.y8(A.av(a.h(0,"card")),J.c(a.h(0,"automatic"),!0))
 case"opponent_locked":return B.Pv
-case"combat_prepare":case"combat_state":case"combat_ack":return new A.D4(a)
+case"combat_prepare":case"scene_clock":case"combat_state":case"combat_ack":return new A.D4(a)
 case"round_result":return new A.HF(A.e2(a,t.R,t.z))
 case"finished":s=A.av(a.h(0,"reason"))
 r=A.av(a.h(0,"winner"))
@@ -111547,7 +111547,7 @@ A.aUU.prototype={
 $0(){var s=0,r=A.z(t.a),q,p,o,n,m,l
 var $async$$0=A.v(function(a,b){if(a===1)return A.w(b,r)
 for(;;)switch(s){case 0:p=v.G
-o=A.e6(p.document.baseURI,0,null).Z("combat3d/optimized/manifest.json?v=20261212b")
+o=A.e6(p.document.baseURI,0,null).Z("combat3d/optimized/manifest.json?v=20261213a")
 s=3
 return A.p(A.c2(p.window.fetch(o.k(0)),t.m),$async$$0)
 case 3:n=b
@@ -111662,7 +111662,7 @@ if(r){o.a.r.$0()
 return}if(J.c(s.h(0,q),"arena_surrender")){r=o.a.f.h(0,p)
 r=r!==!0}else r=!1
 if(r){o.a.w.$0()
-return}if(J.c(s.h(0,q),"combat_ready")||J.c(s.h(0,q),"combat_input")){o=o.a
+return}if(J.c(s.h(0,q),"scene_ready")||J.c(s.h(0,q),"combat_ready")||J.c(s.h(0,q),"combat_input")){o=o.a
 o.toString
 o.dm(A.e2(s,t.R,t.z))}},
 $S:24}
@@ -111677,13 +111677,14 @@ $1(a){var s,r,q=this.a
 q.d=a
 a.title="KardRune PvP 3D"
 a.setAttribute("allow","autoplay")
+a.style.background="#101b30 url(arena_loading.webp) center/cover no-repeat"
 s=a.style
 s.width="100%"
 s.height="100%"
 s.border="0"
 s=A.e6(v.G.document.baseURI,0,null)
-if(J.c(q.a.c.h(0,"phase"),"initiative"))r="combat3d/initiative.html?v=20261212b"
-else r="combat3d/duel.html?mode=online&embedded=1&v=20261212b"+(A.a0f().gmK().h(0,"pvpDiagnostics")==="1"?"&diagnostics=1":"")
+if(J.c(q.a.c.h(0,"phase"),"initiative"))r="combat3d/initiative.html?v=20261213a"
+else r="combat3d/duel.html?mode=online&embedded=1&v=20261213a"+(A.a0f().gmK().h(0,"pvpDiagnostics")==="1"?"&diagnostics=1":"")
 a.src=s.Z(r).k(0)+"#"+A.Bm(2,B.Z.dH(q.a.c,null),B.aw,!1)},
 $S:39}
 A.aVV.prototype={
@@ -114053,7 +114054,7 @@ r.a.gn5().a.D(0,p)}}}else{m.at=!1
 r.b=h
 p=r.aV
 if(p!=null)p.ap()
-r.V()}}if(J.c(h.h(0,i),"combat_state")){m.c.c.D(0,h)
+r.V()}}if(J.c(h.h(0,i),"scene_clock")||J.c(h.h(0,i),"combat_state")){m.c.c.D(0,h)
 return}if(J.c(h.h(0,i),"combat_ack"))return
 break A}if(a instanceof A.HF){h=a.a
 r=m.c
