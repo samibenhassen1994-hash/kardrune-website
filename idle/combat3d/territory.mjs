@@ -1,3 +1,5 @@
+import {crowd,connect} from './territory-live.mjs';
+import {exitPoint} from './territory-session.mjs';
 import {clone} from './vendor/SkeletonUtils.js';
 import {nearby,interact} from './territory-session.mjs';
 import {territoryEffects} from './territory-fx.mjs';
@@ -5,13 +7,14 @@ import * as T from './vendor/three.module.js';
 import {createOptimizedLoader} from './optimized-loader.mjs';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
-import {Territory,radius} from './territory-engine.mjs?v=4';
+import {Territory,radius} from './territory-engine.mjs?v=5';
 
 const $=id=>document.getElementById(id);
 const loading=createLoadingScreen();
 const abort=new AbortController();
 const json=async url=>(await fetch(url,{signal:abort.signal})).json();
 const card=JSON.parse(decodeURIComponent(location.hash.slice(1)));
+if(card.live?.ticket)history.replaceState(null,'',location.pathname+location.search);
 const id=({athena:'atena',hades:'ade'})[card.hero]||card.hero;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(49,1,.1,65);
 const canvas=document.querySelector('canvas'),renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
@@ -135,8 +138,8 @@ async function run(){
   return {mixer,clip};
  });
  const open=$('open'),xp=$('xp'),reward=$('reward');
- open.onclick=()=>interact(game);
- const lang=(navigator.language||'en').split('-')[0];
+ open.onclick=()=>link?link.command("open"):interact(game);
+ const lang=(card.language||navigator.language||'en').split('-')[0];
  const names=({it:['Lupo','Melma','Scheletro','Goblin','Apri'],es:['Lobo','Limo','Esqueleto','Goblin','Abrir'],de:['Wolf','Schleim','Skelett','Goblin','Öffnen'],ja:['狼','スライム','骸骨','ゴブリン','開く'],ko:['늑대','슬라임','해골','고블린','열기'],zh:['狼','史莱姆','骷髅','哥布林','打开']})[lang]||['Wolf','Slime','Skeleton','Goblin','Open'];
  const motions=[null],heights=[1.15,.85,1.75,1.25];
  for(const enemy of game.players.slice(1)){
@@ -163,8 +166,18 @@ async function run(){
  const fx=presentation?await territoryEffects(scene,camera,renderer,presentation,actors,champion,card).catch(console.error):null;
  skill.style.backgroundImage='url('+champion.cutin+')';
  $('portrait').style.backgroundImage=skill.style.backgroundImage;
- skill.onclick=()=>game.useSkill();
- addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='Space'){e.preventDefault();if(!e.repeat)game.useSkill();}});
+ const others=crowd({loader,manifest,place,scene,runData,camera,ring,asset,id});
+ let link=null;
+ const exit=ring(exitPoint.radius,0x52ffb2);
+ exit.position.set(exitPoint.x,.12,exitPoint.z);
+ const beacon=new T.Mesh(new T.CylinderGeometry(1.48,1.48,3,32,1,true),new T.MeshBasicMaterial({transparent:true,opacity:.18,color:0x58ffbc,depthWrite:false,side:T.DoubleSide}));
+ beacon.position.set(exitPoint.x,1.5,exitPoint.z);scene.add(beacon);
+ $('exit').style.left=(exitPoint.x+30)/.6+'%';$('exit').style.top=(30-exitPoint.z)/.6+'%';
+ const words=({it:['Estrazione','Prova · nessun accredito','Bottino perso','Bottino accreditato','Connessione o accredito da verificare'],es:['Extracción','Práctica · sin premio','Botín perdido','Botín recibido','Verifica la conexión y el saldo'],de:['Ausgang','Übung · ohne Gewinn','Beute verloren','Beute erhalten','Verbindung und Guthaben prüfen'],ja:['脱出','練習・報酬なし','戦利品を失った','報酬獲得','接続と残高を確認'],ko:['탈출','연습 · 보상 없음','전리품 손실','보상 획득','연결 및 잔액 확인'],zh:['撤离','练习 · 无奖励','战利品丢失','已领取','检查连接和余额']})[lang]||['Extract','Practice · no payout','Loot lost','Loot received','Check connection and balance'];
+ $('signal').textContent='⇧ '+words[0]+' · '+(card.live?.ticket?'LIVE':words[1]);
+ const castSkill=()=>link?link.command('skill'):game.useSkill();
+ skill.onclick=castSkill;
+ addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='Space'){e.preventDefault();if(!e.repeat)castSkill();}});
  const projected=new T.Vector3();
  function project(obj,h){
   projected.copy(obj.position);projected.y+=h;projected.project(camera);
@@ -186,7 +199,11 @@ async function run(){
   const sin=Math.sin(yaw),cos=Math.cos(yaw);
   const dx=right*cos+forward*sin,dz=forward*cos-right*sin;
   const oldX=hero.x,oldZ=hero.z;
-  game.move(dx,dz,dt);game.advance(dt);
+  if(link)link.step(dx,dz,dt,now);
+  else {game.move(dx,dz,dt);game.advance(dt);}
+  const bag=game.loot;
+  const balance='◆ '+bag.shards+'   🔑 🟢 '+bag.green+'  🔵 '+bag.blue+'  🔴 '+bag.red;
+  if($('loot').textContent!==balance)$('loot').textContent=balance;
   const moving=oldX!==hero.x||oldZ!==hero.z;
   root.position.set(hero.x,0,hero.z);
   for(const mark of [circle,markers[0]]){mark.position.x=hero.x;mark.position.z=hero.z;}
@@ -251,7 +268,7 @@ async function run(){
    motions[i](q,dt);
    const thrust=q.action?Math.sin(Math.PI*(game.time-q.action.time)/(q.action.endAt-q.action.time)):0;
    obj.position.set(q.x+Math.sin(obj.rotation.y)*thrust*.41,q.type===1&&q.walking?.14*Math.abs(Math.sin(game.time*6)):0,q.z+Math.cos(obj.rotation.y)*thrust*.41);
-   const [u,v]=project(obj,heights[q.type]+.62);label.hidden=projected.z>1||projected.z< -1||v<80||v>innerHeight;label.style.transform='translate('+(u-40)+'px,'+v+'px)';
+   const [u,v]=project(obj,heights[q.type]+.62);label.hidden=projected.z>1||projected.z< -1||v<80||(v<147&&u<235)||v>innerHeight;label.style.transform='translate('+(u-40)+'px,'+v+'px)';
    if(label.dataset.level!==String(game.level)){
     label.dataset.level=game.level;
     label.firstChild.textContent=names[q.type]+' · '+q.level;
@@ -265,13 +282,18 @@ async function run(){
   const wait=Math.ceil(hero.cooldowns.skill-game.time);
   const disabled=!target||!game.canQueue(0,'skill');
   if(skill.disabled!==disabled)skill.disabled=disabled;
-  const text=hero.used.armed||hero.used.manualSkill?'✓':wait>0?wait+'s':card.skillName;
+  const text=wait>0?wait+'s':card.skillName;
   if(skill.textContent!==text)skill.textContent=text;
-  fx?.draw(game.time);
+  others.draw(dt);fx?.draw(game.time);
   renderer.render(scene,camera);
-  if(!hero.hp){$('restart').hidden=false;return;}
+  if(game.state!=='running'){
+   $('result').hidden=false;
+   $('result').textContent=game.state==='error'?words[4]:!hero.hp?words[2]:(game.paid?words[3]:words[1])+'\n'+balance;
+   $('restart').hidden=!!link;open.hidden=skill.hidden=pad.hidden=true;return;
+  }
   raf=requestAnimationFrame(frame);
  }
+ if(card.live?.ticket)link=connect(card,game,others);
  loading.set(95);frame(performance.now());await loading.finish();
 }
 run().catch(e=>{console.error(e);loading.error();});
