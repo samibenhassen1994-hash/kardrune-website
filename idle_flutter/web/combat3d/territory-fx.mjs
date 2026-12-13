@@ -13,24 +13,30 @@ export async function territoryEffects(scene,camera,renderer,config,actors,hero,
  const sprite=new T.Sprite(new T.SpriteMaterial({map,depthWrite:false,transparent:true,
   blending:meta.blend==='additive'?T.AdditiveBlending:T.NormalBlending}));
  scene.add(sprite);sprite.visible=false;
- const band=document.getElementById('cinema');
+ const band=hero?document.getElementById('cinema'):null;
+ if(band){
  band.querySelector('img').src=hero.cutin;
  band.querySelector('strong').textContent=card.skillName;
  band.querySelector('small').textContent=hero.name;
+ }
  const arc=new T.RingGeometry(.77,.86,26,1,-1.2,2.4);
- const slashes=actors.map((actor,i)=>{
+ const slashes=(hero?actors:[actors[0]]).map((actor,i)=>{
   const mesh=new T.Mesh(arc,new T.MeshBasicMaterial({color:i?0xff6340:0xffe684,side:T.DoubleSide,transparent:true,depthWrite:false}));
   scene.add(mesh);mesh.visible=false;
   return {mesh,start:-10,target:0,hit:-10};
  });
  let start=-10,target=0;
  return {
+  dispose(){
+   for(const {mesh} of slashes){scene.remove(mesh);mesh.material.dispose();}
+   scene.remove(sprite);sprite.material.dispose();map.dispose();arc.dispose();
+  },
   event(e){
    if(e.type==='action'){
     const swing=slashes[e.actor];swing.start=e.impactAt-.2;swing.target=e.target;
     if(e.kind==='skill'){
      start=e.impactAt-.12;target=config.target==='self'?0:e.target;
-     band.animate([{transform:'translateX(-105%)',opacity:0},{transform:'none',opacity:1,offset:.16},{transform:'none',opacity:1,offset:.8},{transform:'translateX(105%)',opacity:0}],740);
+     band?.animate([{transform:'translateX(-105%)',opacity:0},{transform:'none',opacity:1,offset:.16},{transform:'none',opacity:1,offset:.8},{transform:'translateX(105%)',opacity:0}],740);
     }
    }
    if(e.type==='damage'&&e.amount)slashes[e.target].hit=e.time;

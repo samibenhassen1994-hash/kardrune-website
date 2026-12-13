@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {input,credit,joinAdventure} from '../src/adventure.js';
+import {input,credit,joinAdventure,advanceRoom,snapshot} from '../src/adventure.js';
 import {Territory} from '../../idle_flutter/web/combat3d/territory-engine.mjs';
 import {interact} from '../../idle_flutter/web/combat3d/territory-session.mjs';
 import map from '../../idle_flutter/web/combat3d/kardrune-territorio-hq.json' with {type:'json'};
@@ -60,10 +60,57 @@ test('two simulated WebSocket clients see each other, not private IDs or loot',a
    assert.equal(joinAdventure(room,req).status,101);assert.equal(joinAdventure(room,req).status,409);
    room.explorers.get(uid).ws.dispatchEvent(new MessageEvent('message',{data:'{"type":"ready"}'}));
   }
-  await new Promise(r=>setTimeout(r,230));
+  const [a,b]=room.explorers.values();
+  Object.assign(a.game.players[0],{x:-.7,z:-17});
+  Object.assign(b.game.players[0],{x:.8,z:-17});
+  a.ws.dispatchEvent(new MessageEvent('message',{data:'{"type":"skill"}'}));
+  await new Promise(r=>setTimeout(r,330));
+  assert.equal(b.ws.frame.combat[0].action.kind,'skill');
+  assert.equal(a.ws.frame.combat[0].action.kind,'auto');
+  assert.deepEqual(a.ws.frame.players.slice(1),b.ws.frame.players.slice(1));
   for(const s of room.explorers.values()){
    const peers=s.ws.frame.peers;assert.equal(peers.length,1);assert.equal(peers[0].length,5);
    assert.ok(!JSON.stringify(peers).includes('private'));
   }
  }finally{clearInterval(room.exploreTimer);[globalThis.WebSocketPair,globalThis.Response]=saved;}
+});
+
+function setup(){
+ const room={},make=id=>({id,game:new Territory(map,{...card,crit:0})});
+ const a=make('a'),b=make('b'),c=make('c');
+ const party=[a,b,c];
+ Object.assign(a.game.players[0],{x:-.7,z:-17});
+ Object.assign(b.game.players[0],{x:.8,z:-17});
+ let now=0;
+ const advance=n=>{for(let i=0;i<n;i++)advanceRoom(room,party,now+=100);};
+ advance(1);
+ return {a,b,c,party,advance,make};
+}
+test('shared enemy takes both hits, attacks just once, awards contributors and respawns once',()=>{
+ const {a,b,c,advance}=setup(),mob=a.game.players[4];
+ mob.crit=0;
+ advance(13);
+ assert.equal(mob.hp,mob.maxHp-60);
+ assert.equal(a.game.players[0].hp,240-mob.attack);
+ assert.equal(b.game.players[0].hp,240);
+ assert.deepEqual(snapshot(a.game).players.slice(1),snapshot(b.game).players.slice(1));
+ advance(50);
+ assert.equal(mob.hp,0);
+ assert.deepEqual([a.game.xp,b.game.xp,c.game.xp],[55,55,0]);
+ advance(360);assert.equal(mob.hp,0);
+ for(const s of [a,b])s.game.players[0].z=-25;
+ advance(3);assert.equal(a.game.players[4],b.game.players[4]);
+ assert.equal(b.game.players[4].hp,mob.maxHp);
+ assert.equal(a.game.xp,55);
+});
+test('late join inherits injured monsters and a disconnect transfers aggro without resetting HP',()=>{
+ const {a,b,advance,party,make}=setup();
+ advance(7);
+ const hp=a.game.players[4].hp;
+ party.shift();const d=make('d');party.push(d);advance(2);
+ assert.equal(d.game.players[4].hp,hp);
+ assert.equal(b.game.players[4].focus,'b');
+ assert.equal(d.game.time,b.game.time);
+ assert.notEqual(d.game.loot,b.game.loot);
+ assert.notEqual(d.game.chests,b.game.chests);
 });

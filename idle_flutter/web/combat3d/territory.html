@@ -45,7 +45,7 @@ button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px s
 .enemy b{background:linear-gradient(#ff7163,#c52738);transition:transform .16s}
 #exit,.pin{position:absolute;transform:translate(-50%,-50%);color:#afffd3;font:bold 15px system-ui;text-shadow:0 0 4px #062;background:#073b31;border:1px solid #66ffbb;border-radius:50%;width:17px;height:17px;line-height:14px;text-align:center}
 .pin{background:#ffbc49;width:6px;height:6px;border-color:white}
-.ally{position:fixed;top:0;left:0;pointer-events:none;color:#b1fff3;background:#082339bc;border-radius:6px;font-size:10px;padding:2px 6px}
+.ally{max-width:145px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:fixed;top:0;left:0;pointer-events:none;color:#b1fff3;background:#082339bc;border-radius:6px;font-size:10px;padding:2px 6px}
 #loot,#signal,#result{position:fixed;pointer-events:none;background:#071727df;border:1px solid #b78a4d;color:#ffe4a3;border-radius:9px;padding:5px 8px;z-index:3}
 #loot{top:86px;left:12px;font-size:12px}
 #signal{top:119px;left:12px;font-size:10px;color:#8efad0}
@@ -56,4 +56,4 @@ button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px s
 <div id="portrait"></div><div id="map"><span id="exit">⇧</span><i id="dot"></i></div><div id="cinema"><img alt=""><small></small><strong></strong></div>
 <button id="resetView" aria-label="Reset camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h5l2-3h6l2 3h5v14H2z"/><circle cx="12" cy="14" r="4"/></svg></button>
 <div id="xp"><span></span><i></i></div><button hidden id="open"></button><div id="signal"></div><div id="loot"></div><div id="result" hidden></div><div id="reward"></div><div id="pad"><div id="stick"></div></div><button id="skill" disabled></button><button id="restart" hidden>↻</button>
-<script type="module" src="territory.mjs?v=5"></script></body></html>
+<script type="module" src="territory.mjs?v=6"></script></body></html>

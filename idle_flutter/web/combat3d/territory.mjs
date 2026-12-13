@@ -1,13 +1,13 @@
-import {crowd,connect} from './territory-live.mjs';
-import {exitPoint} from './territory-session.mjs';
+import {crowd,connect} from './territory-live.mjs?v=6';
+import {exitPoint} from './territory-session.mjs?v=6';
 import {clone} from './vendor/SkeletonUtils.js';
-import {nearby,interact} from './territory-session.mjs';
-import {territoryEffects} from './territory-fx.mjs';
+import {nearby,interact} from './territory-session.mjs?v=6';
+import {territoryEffects} from './territory-fx.mjs?v=6';
 import * as T from './vendor/three.module.js';
 import {createOptimizedLoader} from './optimized-loader.mjs';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
-import {Territory,radius} from './territory-engine.mjs?v=5';
+import {Territory,radius} from './territory-engine.mjs?v=6';
 
 const $=id=>document.getElementById(id);
 const loading=createLoadingScreen();
@@ -166,7 +166,7 @@ async function run(){
  const fx=presentation?await territoryEffects(scene,camera,renderer,presentation,actors,champion,card).catch(console.error):null;
  skill.style.backgroundImage='url('+champion.cutin+')';
  $('portrait').style.backgroundImage=skill.style.backgroundImage;
- const others=crowd({loader,manifest,place,scene,runData,camera,ring,asset,id});
+ const others=crowd({loader,manifest,place,scene,runData,camera,ring,asset,id,actors,registry,renderer});
  let link=null;
  const exit=ring(exitPoint.radius,0x52ffb2);
  exit.position.set(exitPoint.x,.12,exitPoint.z);
@@ -235,9 +235,9 @@ async function run(){
    }
    if(event.type==='skill')skill.animate([{transform:'scale(1.12)'},{transform:'scale(1)'}],350);
    if(event.type==='damage'||event.type==='heal'){
-    const [left,top]=project(actors[event.target],1.9);
+    const [left,top]=project(actors[event.target],event.ally?2.36:1.9);
     const el=document.createElement('div');el.className='damage';el.textContent=(event.type==='heal'?'+':'−')+event.amount;
-    el.style.cssText='left:'+left+'px;top:'+top+'px;color:'+(event.type==='heal'?'#86ffaf':event.critical?'gold':event.target?'white':'#ff8787');
+    el.style.cssText='left:'+left+'px;top:'+top+'px;color:'+(event.type==='heal'?'#86ffaf':event.critical?'gold':event.ally?'#72ffec':event.target?'white':'#ff8787');
     document.body.append(el);setTimeout(()=>el.remove(),720);
    }
   }
@@ -264,7 +264,8 @@ async function run(){
     obj.visible=markers[i].visible=visible;label.hidden=!visible;
    }
    if(!visible)continue;
-   obj.rotation.y=q.action?Math.atan2(hero.x-q.x,hero.z-q.z):q.heading;
+   const victim=q.focus?others.position(q.focus):hero;
+   obj.rotation.y=q.action&&victim?Math.atan2(victim.x-q.x,victim.z-q.z):q.heading;
    motions[i](q,dt);
    const thrust=q.action?Math.sin(Math.PI*(game.time-q.action.time)/(q.action.endAt-q.action.time)):0;
    obj.position.set(q.x+Math.sin(obj.rotation.y)*thrust*.41,q.type===1&&q.walking?.14*Math.abs(Math.sin(game.time*6)):0,q.z+Math.cos(obj.rotation.y)*thrust*.41);
@@ -284,7 +285,7 @@ async function run(){
   if(skill.disabled!==disabled)skill.disabled=disabled;
   const text=wait>0?wait+'s':card.skillName;
   if(skill.textContent!==text)skill.textContent=text;
-  others.draw(dt);fx?.draw(game.time);
+  others.draw(dt,game.time);fx?.draw(game.time);
   renderer.render(scene,camera);
   if(game.state!=='running'){
    $('result').hidden=false;

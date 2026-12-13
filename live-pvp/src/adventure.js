@@ -1,5 +1,5 @@
 import {Territory} from '../../idle_flutter/web/combat3d/territory-engine.mjs';
-import {interact} from '../../idle_flutter/web/combat3d/territory-session.mjs';
+import {interact,monstersTick} from '../../idle_flutter/web/combat3d/territory-session.mjs';
 import map from '../../idle_flutter/web/combat3d/kardrune-territorio-hq.json' with {type:'json'};
 
 export async function credit(db,id,uid,loot){
@@ -19,6 +19,35 @@ export function input(s,msg){
  }else if(msg.type==='skill')s.game.useSkill();
  else if(msg.type==='open')interact(s.game);
 }
+// The room owns the monsters and clock. Each participant owns their hero, loot and XP.
+export function advanceRoom(room,active,now){
+ if(!active.length)return;
+ const party=active.map(s=>s.game);
+ const world=room.territory??={mobs:party[0].players.slice(1),tick:0,last:now,carry:0};
+ for(const s of active){
+  const g=s.game;
+  if(!g.partyId){
+   g.partyId=s.id;g.tick=world.tick;g.time=g.tick/60;
+   g.players.splice(1,world.mobs.length,...world.mobs);
+  }
+ }
+ world.carry+=Math.max(0,Math.min(.2,(now-world.last)/1000))*60;
+ world.last=now;
+ while(world.carry>=1){
+  world.carry--;world.tick++;
+  const alive=active.filter(s=>s.game.state==='running');
+  if(!alive.length)break;
+  const leader=alive[0].game;
+  for(const s of alive){
+   if(now-s.moved<500)s.game.move(s.x,s.z,1/60);
+  }
+  if(leader.tick%3===0){
+   monstersTick(leader,alive.map(s=>s.game));
+   world.mobs=leader.players.slice(1);
+  }
+  for(const s of alive)s.game.step();
+ }
+}
 export function joinAdventure(room,request){
  const sessions=room.explorers??=new Map();
  const uid=request.headers.get('X-Player'),card=JSON.parse(request.headers.get('X-Card'));
@@ -27,7 +56,7 @@ export function joinAdventure(room,request){
  const game=new Territory(map,card);
  const s={game,ws,x:0,z:0,window:Date.now(),count:0,seen:Date.now(),id:crypto.randomUUID(),hero:card.hero,name:decodeURIComponent(request.headers.get('X-Name')).slice(0,22)};
  sessions.set(uid,s);ws.accept();
- function end(){if(sessions.get(uid)===s)sessions.delete(uid);try{ws.close(1000,'end');}catch{}}
+ function end(){if(sessions.get(uid)===s)sessions.delete(uid);if(!sessions.size)room.territory=null;try{ws.close(1000,'end');}catch{}}
  ws.addEventListener('close',end);ws.addEventListener('error',end);
  ws.addEventListener('message',e=>{
   if(typeof e.data!=='string'||e.data.length>160)return end();
@@ -43,28 +72,29 @@ export function joinAdventure(room,request){
  if(!room.exploreTimer)room.exploreTimer=setInterval(()=>{
   if(!sessions.size){clearInterval(room.exploreTimer);room.exploreTimer=null;return;}
   const now=Date.now();
+  for(const a of sessions.values())if(!a.paying&&now-a.seen>20000)a.end();
+  const active=[...sessions.values()].filter(s=>s.ready&&!s.paying);
+  try{advanceRoom(room,active,now);}
+  catch(error){console.error('Adventure room simulation',error);for(const s of active)s.end();return;}
+  const frames=new Map(active.map(s=>[s,snapshot(s.game)]));
   for(const [key,a] of sessions){
-   if(a.paying)continue;
-   if(now-a.seen>20000){a.end();continue;}
-   if(!a.ready)continue;
+   if(!frames.has(a))continue;
    try{
-    const g=a.game,dt=Math.min(.2,(now-a.last)/1000);a.last=now;
-    if(now-a.moved<500){
-     const n=Math.ceil(dt/.025);
-     for(let i=0;i<n;i++)g.move(a.x,a.z,dt/n);
-    }
-    g.advance(dt);
+    const g=a.game;
     if(g.state==='extracted'){
      a.paying=true;
-     credit(room.env.DB,a.id,key,g.loot).then(()=>a.ws.send(JSON.stringify({...snapshot(g),paid:true})))
+     credit(room.env.DB,a.id,key,g.loot).then(()=>a.ws.send(JSON.stringify({...frames.get(a),paid:true})))
       .catch(()=>{try{a.ws.send('{"state":"error"}');}catch{}}).finally(a.end);
      continue;
     }
-    const peers=[];
+    const peers=[],combat=[];
     for(const b of sessions.values())if(b!==a&&b.ready&&b.game.state==='running'){
-     const p=b.game.players[0];peers.push([b.id,b.hero,b.name,+p.x.toFixed(2),+p.z.toFixed(2)]);
+     const p=b.game.players[0];
+     const hits=frames.get(b).events.filter(e=>e.type==='damage'&&e.target>0);
+     combat.push({id:b.id,skill:p.skill,action:p.action,hits});
+     peers.push([b.id,b.hero,b.name,+p.x.toFixed(2),+p.z.toFixed(2)]);
     }
-    a.ws.send(JSON.stringify({...snapshot(g),peers}));
+    a.ws.send(JSON.stringify({...frames.get(a),peers,combat,focus:g.players.map(m=>m.focus===a.id?null:m.focus)}));
     if(g.state!=='running')a.end();
    }catch{a.end();}
   }

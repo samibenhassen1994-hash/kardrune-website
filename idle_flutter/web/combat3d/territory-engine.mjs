@@ -60,11 +60,18 @@ export class Territory extends RealtimeDuel {
   this.elapsed=(this.elapsed||0)+dt;
   super.advance(this.elapsed-this.time);
  }
+ damage(i,j,raw,detail={}){
+  const n=super.damage(i,j,raw,detail);
+  if(this.partyId&&n>0&&!i&&j&&!detail.dot){
+   (this.players[j].contributors??=new Set()).add(this.partyId);
+  }
+  return n;
+ }
  step(){
   this.time=++this.tick/60;
   if(this.chests)sessionTick(this);
   for(const [i,p] of this.players.entries()){
-   if(!p.hp||i&&this.chests&&p.state!=='hunt')continue;
+   if(!p.hp||i&&this.chests&&(p.state!=='hunt'||this.partyId&&p.focus!==this.partyId))continue;
    const a=p.action;
    if(a&&!a.done&&this.time>=a.impactAt){
     a.done=true;
