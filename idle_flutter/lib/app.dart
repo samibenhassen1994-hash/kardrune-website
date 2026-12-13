@@ -533,7 +533,11 @@ class _IdleShellState extends State<IdleShell> {
   void _pvpChanged() {
     _gameAudio.setBattleMix(_pvp?.arena.prepare3d?['phase']=='combat' && _pvp?.arena.matchFinished==false);
     if (_pvp?.state == LiveMatchState.arena) {
-      final matchId = _pvp?.arena.dice?.matchId ?? _pvp?.arena.hand?.matchId;
+      final arena = _pvp!.arena;
+      final inBattle = arena.prepare3d?['phase']=='combat' && !arena.matchFinished;
+      final matchId = inBattle ? (arena.prepare3d?['matchId'] as String?)
+          : arena.hand?.draft==null && arena.prepare3d==null && !arena.matchFinished
+              ? arena.dice?.matchId ?? arena.hand?.matchId : null;
       if (matchId != null && matchId != _battleMusicMatchId) {
         _battleMusicMatchId = matchId;
         _gameAudio.music(_nextBossMusic ? 'boss_battle_music' : 'battle_music');
@@ -552,6 +556,7 @@ class _IdleShellState extends State<IdleShell> {
     final hand = _pvp?.arena.hand;
     if (_pvp?.state == LiveMatchState.arena &&
         hand != null &&
+        hand.draft == null &&
         hand.round == 1 &&
         hand.matchId != _introMatchId) {
       _introMatchId = hand.matchId;

@@ -16,15 +16,22 @@ void main() {
   addTearDown(tester.view.resetDevicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
   final c=ArenaViewController();
+  tester.binding.platformDispatcher.accessibilityFeaturesTestValue=const FakeAccessibilityFeatures(disableAnimations:true);
+  addTearDown(tester.binding.platformDispatcher.clearAccessibilityFeaturesTestValue);
   final sounds=<String>[],picks=<String>[];
-  await tester.pumpWidget(MaterialApp(home:LivePvpArena(controller:c,onPlay:picks.add,onReady:(){},onDraftSound:sounds.add)));
+  await tester.pumpWidget(MaterialApp(home:MediaQuery(data:const MediaQueryData(size:Size(320,568),disableAnimations:false),child:LivePvpArena(controller:c,onPlay:picks.add,onReady:(){},onDraftSound:sounds.add))));
   for(final turn in [0,1]){
    c.startHand(HandEvent(draft:{'turn':turn,'teams':[[],[]],'activeSide':turn,'selfIndex':0},
      round:1,opponent:'Rival',score:[0,0],hand:turn==0?cards:[],deckSize:9,usedCount:0,durationMs:10000,
      deadline:DateTime.now().millisecondsSinceEpoch+10000,matchId:'draft'));
    await tester.pump();
-   await tester.pump(const Duration(milliseconds:700));
+   await tester.pump();
+   await tester.pump(const Duration(milliseconds:200));
    if(turn==0){
+    expect(sounds.length,2);
+    final moving=tester.getCenter(find.text('SAM'));
+    await tester.pump(const Duration(milliseconds:680));
+    expect(tester.getCenter(find.text('SAM')).dx,lessThan(moving.dx));
     expect(sounds.where((s)=>s=='quick_swipe').length,3);
     await tester.tapAt(tester.getCenter(find.text('SAM'))-const Offset(0,30));
     expect(picks,['sam:1']);

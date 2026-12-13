@@ -20,7 +20,7 @@ class GameAudio extends ChangeNotifier {
   double musicVolume = .35, sfxVolume = .70;
   double _battleMix=1;
   void setBattleMix(bool active){
-    final target=active ? 0.25 : 1.0;if(_battleMix==target)return;_battleMix=target;
+    final target=active ? 0.32 : 1.0;if(_battleMix==target)return;_battleMix=target;
     final gain=_musicGain?.gain,now=_context?.currentTime;
     if(gain!=null&&now!=null){gain.cancelScheduledValues(now);gain.setValueAtTime(gain.value,now);gain.linearRampToValueAtTime(musicVolume*_battleMix,now+.35);}
   }
@@ -75,7 +75,19 @@ class GameAudio extends ChangeNotifier {
   final Map<String, web.HTMLAudioElement> _sfx = {};
   late final web.EventListener _visibilityListener;
 
+  late final web.EventListener _retryMusic;
   GameAudio() {
+    // Safari can reject a track change that follows the network handshake.
+    _retryMusic = ((web.Event _) {
+      if (_unlocked && _music?.paused == true && !_disposed) {
+        _context?.resume().toDart.ignore();
+        _resume();
+      }
+    }).toJS;
+    if (_ios) {
+      web.window.addEventListener('pointerup',_retryMusic);
+      web.window.addEventListener('arena-music-resume',_retryMusic);
+    }
     _visibilityListener = ((web.Event _) {
       if (web.document.visibilityState == 'visible') { if (_unlocked) _context?.resume().toDart.ignore(); _resume(); } else {
         _stopClick();
@@ -209,6 +221,10 @@ class GameAudio extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    if (_ios) {
+      web.window.removeEventListener('pointerup',_retryMusic);
+      web.window.removeEventListener('arena-music-resume',_retryMusic);
+    }
     _musicSwitch?.cancel();
     _stopClick();
     for (final player in _iosMusic.values) { player.pause(); player.src = ''; }

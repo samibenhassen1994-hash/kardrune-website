@@ -1,6 +1,6 @@
 import * as T from './vendor/three.module.js';
 import {frameUV} from './skill-cinematics.mjs';
-import {createLabAudio} from './lab-audio.mjs?v=20261208b';
+import {createLabAudio} from './lab-audio.mjs?v=20261213g';
 import {sequenceCues} from './presentation-config.mjs';
 import {createCutinQueue} from './cutin-queue.mjs';
 export async function createRealtimePresentation({online,scene,camera,renderer,stage,fighters,registry,heroes,configs,slots=['hero','zeus'],quality=()=>null}){
@@ -29,5 +29,5 @@ export async function createRealtimePresentation({online,scene,camera,renderer,s
  for(let k=numbers.length-1;k>=0;k--){const n=numbers[k],age=time-n.time;if(age>1.1){n.el.remove();numbers.splice(k,1);continue;}const v=fighters[slots[n.i]].model.position.clone().add(new T.Vector3(0,2.6+age*.5,0)).project(camera);n.el.style.left=(v.x*.5+.5)*100+'%';n.el.style.top=(-v.y*.5+.5)*100+'%';n.el.style.opacity=String(Math.min(1,(1.1-age)*3));}}
  function stop(){audio.stop();runs.length=0;cutin=null;cutins.reset();band.style.visibility='hidden';band.style.opacity='0';for(const n of numbers)n.el.remove();numbers.length=0;for(const fx of cache.values())for(const l of fx.layers)l.group.visible=false;overlay.style.visibility='hidden';light.intensity=0;}
  function dispose(){stop();audio.dispose();overlay.remove();scene.remove(light);for(const fx of cache.values()){fx.map.dispose();for(const l of fx.layers){scene.remove(l.group);l.texture.dispose();l.material.dispose();}}plane.dispose();}
- return {cue(sound,gain,length,at=0){if(!muted)audio.play([{sound,gain,length,at}],1,{concurrent:true});},start,draw,number,impact,stop,dispose,unlock:audio.unlock,mute:value=>{muted=value;if(value)audio.stop();},attack:()=>{if(!muted)audio.play([{at:0,sound:'sword_swing_02',gain:.3,length:.3}],.8,{concurrent:true});}};
+ return {cue(sound,gain,length,at=0,offset=0){if(!muted)audio.play([{sound,gain,length,at,offset}],1,{concurrent:true});},start,draw,number,impact,stop,dispose,unlock:audio.unlock,mute:value=>{muted=value;if(value)audio.stop();},attack:()=>{if(!muted)audio.play([{at:0,sound:'sword_swing_02',gain:.3,length:.3}],.8,{concurrent:true});}};
 }

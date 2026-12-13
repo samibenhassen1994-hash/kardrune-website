@@ -2040,28 +2040,42 @@ class _DraftDeal extends StatefulWidget {
   State<_DraftDeal> createState()=>_DraftDealState();
 }
 
-class _DraftDealState extends State<_DraftDeal> {
-  Timer? sound;
+class _DraftDealState extends State<_DraftDeal> with SingleTickerProviderStateMixin {
+  late final AnimationController deal;
+  bool sounded=false;
   @override
   void initState(){
     super.initState();
-    sound=Timer(Duration(milliseconds:widget.index*115),(){
-      if(mounted && (!MediaQuery.disableAnimationsOf(context)||widget.index==0)){
-        widget.onSound?.call('quick_swipe');
+    deal=AnimationController(vsync:this,animationBehavior:AnimationBehavior.preserve,
+      duration:const Duration(milliseconds:820));
+    WidgetsBinding.instance.addPostFrameCallback((_){
+      if(!mounted)return;
+      if(MediaQuery.disableAnimationsOf(context)){
+        if(widget.index==0)widget.onSound?.call('quick_swipe');
+        deal.value=1;
+        return;
       }
+      deal.addListener(_playSound);
+      deal.forward();
     });
   }
+  void _playSound(){
+    if(!sounded&&deal.value>=widget.index*140/820){
+      sounded=true;
+      widget.onSound?.call('quick_swipe');
+    }
+  }
   @override
-  void dispose(){sound?.cancel();super.dispose();}
+  void dispose(){deal.dispose();super.dispose();}
   @override
   Widget build(BuildContext context){
     if(MediaQuery.disableAnimationsOf(context))return widget.child;
-    return TweenAnimationBuilder<double>(
-      tween:Tween(begin:0,end:1),duration:const Duration(milliseconds:640),
+    return AnimatedBuilder(
+      animation:deal,
       child:RepaintBoundary(child:widget.child),
-      builder:(context,value,child){
-        final start=widget.index*115/640;
-        final t=Curves.easeOutCubic.transform(((value-start)/.64).clamp(0.0,1.0));
+      builder:(context,child){
+        final progress=((deal.value*820-widget.index*140)/540).clamp(0.0,1.0);
+        final t=Curves.easeOutCubic.transform(progress);
         return FractionalTranslation(translation:Offset((2-widget.index+.6)*(1-t),.9*(1-t)),
           child:Transform.rotate(angle:.34*(1-t),child:Transform.scale(scale:.48+.52*t,child:Opacity(opacity:t,child:child))));
       });
