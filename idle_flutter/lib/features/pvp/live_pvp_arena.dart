@@ -657,9 +657,9 @@ class _LivePvpArenaState extends State<LivePvpArena> {
           Flexible(child:Text(name,maxLines:1,overflow:TextOverflow.ellipsis,style:TextStyle(color:color,fontWeight:FontWeight.bold))),
         ]));
       }
-      final ui=<String,dynamic>{'nativeResult':true,'finished':c.matchFinished,'enabled':c.matchFinished?widget.onComplete!=null:widget.onSurrender!=null,'button':context.tr(c.matchFinished?'CONTINUE':'SURRENDER'),'points':c.rankDelta==null?'':'${c.rankDelta!>=0?'+':''}${c.rankDelta} ${context.tr('Points')}','reward':c.rewardStatus=='credited'?'+100 Shards':context.tr(c.rewardStatus=='pending'?'REWARD PENDING':c.rewardStatus=='limit'?'PvP daily reward limit reached (10/24h).':'No PvP reward for this match.')};
+      final ui=<String,dynamic>{'language':context.krLanguage.code,'skillNames':{for(final skill in SkillCatalog.skills)skill.id:skill.localized(context).name},'nativeResult':true,'finished':c.matchFinished,'enabled':c.matchFinished?widget.onComplete!=null:widget.onSurrender!=null,'button':context.tr(c.matchFinished?'CONTINUE':'SURRENDER'),'points':c.rankDelta==null?'':'${c.rankDelta!>=0?'+':''}${c.rankDelta} ${context.tr('Points')}','reward':c.rewardStatus=='credited'?'+100 ${context.tr('Shards')}':context.tr(c.rewardStatus=='pending'?'REWARD PENDING':c.rewardStatus=='limit'?'PvP daily reward limit reached (10/24h).':'No PvP reward for this match.')};
       return Material(color:const Color(0xff091225),child:Stack(children:[
-        Positioned.fill(bottom:c.matchFinished?90+MediaQuery.paddingOf(context).bottom:0,child:onlineArena(c.prepare3d!,c.combatStates.stream,c.sendCombat!,onComplete:widget.onComplete,onSurrender:widget.onSurrender,ui:ui)),
+        Positioned.fill(top:38+MediaQuery.paddingOf(context).top,bottom:c.matchFinished?90+MediaQuery.paddingOf(context).bottom:0,child:onlineArena(c.prepare3d!,c.combatStates.stream,c.sendCombat!,onComplete:widget.onComplete,onSurrender:widget.onSurrender,ui:ui)),
         if(c.matchFinished) Positioned(left:0,right:0,bottom:0,child:SafeArea(top:false,child:SizedBox(height:90,child:Padding(padding:const EdgeInsets.symmetric(horizontal:10),child:Row(children:[
           Expanded(child:Column(mainAxisAlignment:MainAxisAlignment.center,crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text(ui['points'] as String,style:const TextStyle(color:Colors.amber,fontWeight:FontWeight.bold)),
@@ -1091,7 +1091,7 @@ class _LivePvpArenaState extends State<LivePvpArena> {
                                     decoration:BoxDecoration(color:const Color(0xff20354a),border:Border.all(color:const Color(0xffffd98a)),borderRadius:BorderRadius.circular(12)),
                                     child:Column(children:[
                                       Text(context.tr('REWARDS'),style:const TextStyle(color:Color(0xffffd98a),fontWeight:FontWeight.bold)),
-                                      Text(c.rewardStatus=='credited'?'+100 Shards':c.rewardStatus=='pending'?context.tr('REWARD PENDING'):c.rewardStatus=='limit'?context.tr('PvP daily reward limit reached (10/24h).'):context.tr('No PvP reward for this match.'),textAlign:TextAlign.center,style:TextStyle(color:c.rewardStatus=='credited'?const Color(0xff79ffae):Colors.white,fontSize:20,fontWeight:FontWeight.bold)),
+                                      Text(c.rewardStatus=='credited'?'+100 ${context.tr('Shards')}':c.rewardStatus=='pending'?context.tr('REWARD PENDING'):c.rewardStatus=='limit'?context.tr('PvP daily reward limit reached (10/24h).'):context.tr('No PvP reward for this match.'),textAlign:TextAlign.center,style:TextStyle(color:c.rewardStatus=='credited'?const Color(0xff79ffae):Colors.white,fontSize:20,fontWeight:FontWeight.bold)),
                                     ]),
                                   ),
                                   const SizedBox(height:8),

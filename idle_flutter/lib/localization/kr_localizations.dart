@@ -66,6 +66,9 @@ abstract final class KrTranslations {
   };
 
   static const _catalog = <String, Map<KrLanguage, String>>{
+    'Points': {KrLanguage.italian:'Punti', KrLanguage.spanish:'Puntos', KrLanguage.german:'Punkte', KrLanguage.japanese:'ポイント', KrLanguage.korean:'점', KrLanguage.chinese:'积分'},
+    'Shards': {KrLanguage.italian:'Frammenti', KrLanguage.spanish:'Fragmentos', KrLanguage.german:'Splitter', KrLanguage.japanese:'かけら', KrLanguage.korean:'조각', KrLanguage.chinese:'碎片'},
+    'DRAW': {KrLanguage.italian:'PAREGGIO', KrLanguage.spanish:'EMPATE', KrLanguage.german:'UNENTSCHIEDEN', KrLanguage.japanese:'引き分け', KrLanguage.korean:'무승부', KrLanguage.chinese:'平局'},
     'Waiting for opponent...': {KrLanguage.italian: "Attesa dell'avversario...", KrLanguage.spanish: 'Esperando al oponente...', KrLanguage.german: 'Warten auf den Gegner...', KrLanguage.japanese: '\u5bfe\u6226\u76f8\u624b\u3092\u5f85\u3063\u3066\u3044\u307e\u3059...', KrLanguage.korean: '\uc0c1\ub300\ub97c \uae30\ub2e4\ub9ac\ub294 \uc911...', KrLanguage.chinese: '\u7b49\u5f85\u5bf9\u624b...'},
 
     "ADMIN_TEST_RESOURCES": {KrLanguage.english:"Admin test resources",KrLanguage.italian:"Risorse test admin",KrLanguage.spanish:"Recursos de prueba admin",KrLanguage.japanese:"管理者テスト資源",KrLanguage.korean:"관리자 테스트 자원",KrLanguage.chinese:"管理员测试资源",KrLanguage.german:"Admin-Testressourcen"},

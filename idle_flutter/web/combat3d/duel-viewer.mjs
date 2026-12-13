@@ -1,7 +1,7 @@
 import {sceneStart} from './scene-sync.mjs';
-import {mountArenaFooter} from './arena-footer.mjs?v=20261213c';
-import {createLoadingScreen} from './loading-screen.mjs?v=20261213a';
-import {createArenaOrbit} from './arena-orbit.mjs?v=20261213a';
+import {mountArenaFooter} from './arena-footer.mjs?v=20261213d';
+import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
+import {createArenaOrbit} from './arena-orbit.mjs?v=20261213d';
 import {createOfficialRenderer} from './official-renderer.mjs?v=20261213a';
 import {resolveQuality,loadQuality} from './rendering-quality.mjs';
 import {createGraphicsControls} from './graphics-controls.mjs';
@@ -68,10 +68,10 @@ export async function mount({mode}={}){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
 
  const art=official?createOfficialRenderer(renderer,scene,{quality:resolveQuality(loadQuality(),navigator)}):params.get('style')==='original'?null:createStylizedRenderer(renderer,scene);
- const orbit=official?createArenaOrbit(renderer.domElement,camera,T):null;
- const resultFooter=official?mountArenaFooter(prepare):null;
+ const orbit=official?createArenaOrbit(renderer.domElement,camera,T,onlineMode):null;
+ const resultFooter=official&&onlineMode?mountArenaFooter(prepare):null;
  if(!official)document.getElementById('scene-cover')?.remove();
- const loadScreen=official?createLoadingScreen():null;loadScreen?.set(5);
+ const loadScreen=official?createLoadingScreen(prepare?.language):null;loadScreen?.set(5);
  const graphics=official?createGraphicsControls(stage,renderer,q=>art.setQuality(q),()=>resize()):null;
  const diagnostics=official?createArenaDiagnostics(stage,renderer,params.get('diagnostics')==='1'):null;
  if(!art){
@@ -327,7 +327,10 @@ export async function mount({mode}={}){
   walkData=walk;loadScreen?.set(20);
   if(official){arena.scene.scale.setScalar(optimizedManifest.arena.scale);arena.scene.position.y=optimizedManifest.arena.y;}
   scene.add(arena.scene);art?.arena(arena.scene);
-  if(official){arena.scene.rotation.y-=.72;const env=(await import('./base-environment/ambiente-pwa.mjs')).creaAmbientePWA(T,scene,{quota:-.12,maxDistanzaCamera:45,latoTexture:8});camera.far=Math.max(camera.far,env.minCameraFar);camera.updateProjectionMatrix();disposeTeamEnvironment=()=>env.rimuovi();}else if(teamMode)disposeTeamEnvironment=(await import('./team-environment.mjs')).addTeamEnvironment(scene,arena.scene);
+  if(official){
+   // RoyalArena's circular floor is offset from the GLB origin after rotation.
+   if(onlineMode){arena.scene.position.x+=2.15;arena.scene.position.z-=2.29;}
+   arena.scene.rotation.y-=.72;const env=(await import('./base-environment/ambiente-pwa.mjs')).creaAmbientePWA(T,scene,{quota:-.12,maxDistanzaCamera:45,latoTexture:8});camera.far=Math.max(camera.far,env.minCameraFar);camera.updateProjectionMatrix();disposeTeamEnvironment=()=>env.rimuovi();}else if(teamMode)disposeTeamEnvironment=(await import('./team-environment.mjs')).addTeamEnvironment(scene,arena.scene);
   $('focus').textContent='OSSERVA '+label('zeus');
   const placements=teamMode?Object.keys(ids).map((id,i)=>[id,i<3?-2.2:2.2,i<3?Math.PI/2:-Math.PI/2,(i%3-1)*3.6]):[['hero',realtimeMode?-2.2:-1.55,Math.PI/2,0],['zeus',realtimeMode?2.2:1.4,-Math.PI/2,0]];
   let goblinAsset;
@@ -362,7 +365,7 @@ export async function mount({mode}={}){
    model.traverse(b=>{if(!b.isBone)return;const key=b.name.toLowerCase().replace('mixamorig','').replace(/^[:_]+/,'');const aliases={body:'spine2',arml:'leftarm',armr:'rightarm',wristl:'leftforearm',wristr:'rightforearm',legl:'leftupleg',legr:'rightupleg'};
     walkBones.push({bone:b,key:aliases[key]||key,local:b.quaternion.clone(),rest:rootQ.clone().multiply(b.getWorldQuaternion(new T.Quaternion()))});});
    loadScreen?.set(20+Object.keys(fighters).length*9);
-   fighters[id]={embeddedOnly:official&&ids[id]==='poseidon',model,mixer,actions,hands,walkBones,rig,baseX:x,baseZ:z,baseYaw:rotation};play(id,'Idle');
+   fighters[id]={height,embeddedOnly:official&&ids[id]==='poseidon',model,mixer,actions,hands,walkBones,rig,baseX:x,baseZ:z,baseYaw:rotation};play(id,'Idle');
    if(ids[id]==='neris'){
     const spiritAsset=await new GLTFLoader().loadAsync('NerisSpirit.glb');
     if(disposed){free(spiritAsset.scene);return;}
@@ -376,7 +379,7 @@ export async function mount({mode}={}){
   }
 
   if(!online)await Promise.all([cinematic?.preload('DivineJudgment'),sfx.preload()]);
-  if(realtimeMode){const {mountRealtime}=await import(teamMode?(adventure?'./team-controller.mjs?v=adventure-speed-1':'./team-controller.mjs?v=20261213c'):'./realtime-controller.mjs');realtime=await mountRealtime({online,adventure,teamSelection:onlineTeam||teamSelection,quality:()=>graphics?.quality,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
+  if(realtimeMode){const {mountRealtime}=await import(teamMode?(adventure?'./team-controller.mjs?v=adventure-speed-1':'./team-controller.mjs?v=20261213d'):'./realtime-controller.mjs');realtime=await mountRealtime({online,adventure,teamSelection:onlineTeam||teamSelection,quality:()=>graphics?.quality,scene,camera,renderer,stage,fighters,ids,frameCamera,beginIntro,inIntro:()=>!!intro,cancelIntro:()=>{intro=null;}});}
   if(disposed)return;
   updateCompanions(0);resize();if(official&&renderer.compileAsync)await renderer.compileAsync(scene,camera);diagnostics?.loaded();
   if(official){
@@ -403,7 +406,7 @@ export async function mount({mode}={}){
     window.arenaReview={groundHits:new T.Raycaster(new T.Vector3(-1.55,5,0),new T.Vector3(0,-1,0)).intersectObject(arena.scene,true).map(h=>h.point.y).slice(0,5),triangles:meshes.reduce((sum,o)=>sum+(o.geometry.index?.count??o.geometry.attributes.position.count)/3,0),calls:renderer.info.render.calls,renderTriangles:renderer.info.render.triangles,programs:renderer.info.programs.length,characterMaterials:Object.fromEntries(Object.entries(fighters).map(([id,f])=>{const types=new Set();f.model.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))types.add(m.type);});return[id,[...types]];}))};
   }else{if(!realtimeMode)beginIntro();ui();raf=requestAnimationFrame(tick);}
 
- }catch(e){loadScreen?.error();if(disposed)return;$('loading').hidden=false;$('loading').textContent='Impossibile caricare i personaggi. Ricarica la pagina.';console.error(e);dispose();}
+ }catch(e){if(disposed)return;$('loading').hidden=false;$('loading').textContent='Impossibile caricare i personaggi. Ricarica la pagina.';console.error(e);dispose();if(official)createLoadingScreen(prepare?.language).error();}
 
 }
 

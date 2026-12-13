@@ -18,3 +18,18 @@ body:has(.duel-rings) .team-skill button.skill-ready{animation:none;box-shadow:0
 .duel-rings .aim-selected{outline:2px solid #ffe484;box-shadow:0 0 9px #46baff}
 .duel-rings .aim-target{outline:2px dashed #ffe484;outline-offset:2px}
 .duel-rings small{max-width:15vw;overflow:hidden;text-overflow:ellipsis}
+
+body.official-fullscreen:has(.battle-gear) .team-toolbar{top:7px}
+body.official-fullscreen:has(.battle-gear) .team-skills{bottom:max(15px,env(safe-area-inset-bottom))}
+body.official-fullscreen:has(.battle-gear) .duel-rings{top:39px}
+.battle-gear{position:fixed;top:3px;right:5px;width:36px;height:36px;font:24px/1 system-ui;padding:0;border:1px solid #dcb771;border-radius:50%;color:#ffe7ab;background:#101b30e6;z-index:90}
+.battle-options{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(286px,90vw);max-height:90dvh;overflow:auto;background:linear-gradient(145deg,#192b47,#091324);border:1px solid #dbb66a;border-radius:16px;padding:14px;color:#ffe4a8;font:14px system-ui}
+.battle-options::backdrop{background:#050a1680}
+.battle-options header,.battle-options label{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 12px}
+.battle-options header strong{font:700 18px Georgia}
+.battle-options button,.battle-options select{padding:10px;font-size:14px;min-height:40px}
+.battle-options div button,.battle-options .give-up{width:100%}
+.battle-options p{font-size:13px;color:#d9eaff;line-height:1.35;margin:12px 0}
+.battle-options .give-up{color:#ffbdbd;border-color:#a35b64;background:#422038}
+body.official-fullscreen .team-results{padding-top:12px}
+body.official-fullscreen .team-skill b{font-size:10px}

@@ -7,8 +7,9 @@ renderer.setClearColor(0x000000,0);renderer.shadowMap.enabled=true;renderer.shad
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));fitTable();
 scene.add(new T.HemisphereLight(0xd3b5ff,0x382333,2.4));const light=new T.DirectionalLight(0xffd787,3.5);light.position.set(3,6,3);light.castShadow=true;light.shadow.mapSize.set(512,512);scene.add(light);const floor=new T.Mesh(new T.PlaneGeometry(10,10),new T.ShadowMaterial({opacity:.2}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
 const button=document.querySelector('button'),label=document.querySelector('#announcement');let running=false;
-const lang=(localStorage.getItem('idle-language-v1')||navigator.language).split('-')[0];
+const lang=(data.language||localStorage.getItem('idle-language-v1')||navigator.language).split('-')[0];
 const words=({it:['Chi sceglie per primo?','Pareggio · rilancio','Scegli per primo','Sceglie prima il rivale'],es:['¿Quién elige primero?','Empate · otra tirada','Eliges primero','El rival elige primero'],de:['Wer wählt zuerst?','Gleichstand · erneut würfeln','Du wählst zuerst','Gegner wählt zuerst'],ja:['先に選ぶのは？','同点・振り直し','あなたが先攻','相手が先攻'],ko:['누가 먼저 선택할까요?','무승부 · 다시 굴리기','먼저 선택하세요','상대가 먼저 선택합니다'],zh:['谁先选牌？','平局 · 重掷','你先选牌','对手先选牌']})[lang]||['Who picks first?','Tie · rolling again','You choose first','Opponent chooses first'];
+button.textContent=({it:'Riprova',es:'Reintentar',de:'Erneut versuchen',ja:'再試行',ko:'다시 시도',zh:'重试'})[lang]||'Retry';
 const scores=document.createElement('div');
 scores.style.cssText='position:absolute;top:24%;left:5%;right:5%;display:flex;justify-content:space-around;pointer-events:none';
 for(const side of ['player','opponent']){
