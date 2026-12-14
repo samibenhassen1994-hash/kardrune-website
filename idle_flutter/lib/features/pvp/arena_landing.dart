@@ -286,7 +286,7 @@ final quotaHeight = renderedArtHeight * .034;
                     top: imageTop + imageHeight * .415,
                     left: artWidth * .018,
                     child: Tooltip(
-                      message: 'Adventure',
+                      message: context.tr('Adventure'),
                       child: Material(
                         color: const Color(0xe8171830),
                         elevation: 8,

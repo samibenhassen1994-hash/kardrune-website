@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14283a">
+  <title>Adventure — Character selection</title>
+  <link rel="stylesheet" href="champion.css?v=22">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+  <style>html { min-height: 100%; background: #0e1c2e; } body { margin: 0; background: #0b192a; }</style>
+</head>
+<body>
+
+  <main hidden class="adventure-screen" aria-label="Adventure character selection">
+    <header class="screen-header">
+      <button class="back-button" type="button" aria-label="Back" data-action="back"><span aria-hidden="true">‹</span></button>
+      <div class="heading">
+        <h1>Adventure</h1>
+        <p>Forest Ruins</p>
+      </div>
+      <div class="header-rule" aria-hidden="true"><span></span></div>
+    </header>
+
+    <section class="rewards" aria-label="Rewarded extractions">
+      <div class="rewards-main"><span class="rewards-diamond" aria-hidden="true">◇</span> <span>Rewarded extractions</span></div>
+      <div class="rewards-count" data-field="reward-count">…</div>
+      <div class="rewards-reset">Reset in <span data-field="reward-reset">—</span></div>
+      <div class="rewards-status" data-field="reward-status"></div>
+    </section>
+
+    <section class="champion" aria-label="Selected champion">
+      <div class="champion-details">
+        <p class="eyebrow">Selected champion</p>
+        <h2 data-field="champion-name"></h2>
+        <div class="stars"  data-field="champion-stars"></div>
+        <p class="champion-title" data-field="champion-title"></p>
+        <dl class="stats">
+          <div><dt>ATK</dt><dd data-field="champion-atk">—</dd></div>
+          <div><dt>CRIT</dt><dd data-field="champion-crit">—</dd></div>
+          <div><dt>HP</dt><dd data-field="champion-hp">—</dd></div>
+        </dl>
+      </div>
+      <div class="preview-column">
+
+        <div class="model-slot" data-slot="champion-3d" aria-label="Space for the selected champion's 3D preview"></div>
+        <div class="preview-ring" aria-hidden="true"></div>
+        <p class="preview-label"></p>
+      </div>
+    </section>
+
+    <section class="roster" aria-labelledby="roster-title">
+      <div class="roster-heading"><h2 id="roster-title">Your champions</h2><button class="sort" type="button" data-action="sort" aria-label="Sort champions by attack">ATK <span aria-hidden="true">↓</span></button></div>
+      <div class="cards" aria-label="Champion list">
+      </div>
+      <div class="swipe-hint"><button id="prev">‹</button><span></span><button id="next">›</button></div>
+    </section>
+
+    <footer class="adventure-footer">
+      <div class="adventure-info" data-field="adventure-info">Forest Ruins <span aria-hidden="true">·</span> 10 min <span aria-hidden="true">·</span> 12 players</div>
+      <button class="enter-button" type="button" data-action="enter-adventure"><span>Enter adventure</span></button>
+      <p class="selected-caption" role="status"></p>
+    </footer>
+  </main>
+<script type="module" src="champion.mjs?v=22"></script></body>
+</html>

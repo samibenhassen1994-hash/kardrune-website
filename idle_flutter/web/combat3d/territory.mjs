@@ -1,10 +1,12 @@
-import './zone.mjs?v=20';
-import {roomUI} from './territory-social.mjs?v=20';
-import {extractionUI} from './extraction.mjs?v=20';
+import {adventureLanguage} from './adventure-language.mjs?v=22';
+import {explorationMap} from './exploration-map.mjs?v=22';
+import './zone.mjs?v=22';
+import {roomUI} from './territory-social.mjs?v=22';
+import {extractionUI} from './extraction.mjs?v=22';
 
-import {chestRewards} from './chest-rewards.mjs?v=15';
+import {chestRewards} from './chest-rewards.mjs?v=22';
 import {diagnostics} from './territory-net.mjs';
-import {crowd,connect} from './territory-live.mjs?v=18';
+import {crowd,connect} from './territory-live.mjs?v=22';
 import {exitPoint} from './territory-session.mjs?v=18';
 import {clone} from './vendor/SkeletonUtils.js';
 import {nearby,interact} from './territory-session.mjs?v=18';
@@ -16,11 +18,17 @@ import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
 import {Territory,radius} from './territory-engine.mjs?v=18';
 
 const $=id=>document.getElementById(id);
-const loading=createLoadingScreen();
+const card=JSON.parse(decodeURIComponent(location.hash.slice(1)));
+const lang=(card.language||navigator.language||'en').split('-')[0];
+const t=adventureLanguage(lang);
+document.documentElement.lang=lang;
+document.title='KardRune · '+t.hero(card.hero);
+$('resetView').setAttribute('aria-label',t.camera);
+const loading=createLoadingScreen(lang);
 const audio=window.territoryAudio;
 const abort=new AbortController();
 const json=async url=>(await fetch(url,{signal:abort.signal})).json();
-const card=JSON.parse(decodeURIComponent(location.hash.slice(1)));
+
 if(card.live?.ticket)history.replaceState(null,'',location.pathname+location.search);
 const id=({athena:'atena',hades:'ade'})[card.hero]||card.hero;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(49,1,.1,65);
@@ -179,7 +187,7 @@ async function run(){
  });
  const open=$('open'),xp=$('xp'),reward=$('reward');
 
- const lang=(card.language||navigator.language||'en').split('-')[0];
+
  const words=({it:['Estrazione','Prova · nessun accredito','Bottino perso','Bottino accreditato','Connessione o accredito da verificare'],es:['Extracción','Práctica · sin premio','Botín perdido','Botín recibido','Verifica la conexión y el saldo'],de:['Ausgang','Übung · ohne Gewinn','Beute verloren','Beute erhalten','Verbindung und Guthaben prüfen'],ja:['脱出','練習・報酬なし','戦利品を失った','報酬獲得','接続と残高を確認'],ko:['탈출','연습 · 보상 없음','전리품 손실','보상 획득','연결 및 잔액 확인'],zh:['撤离','练习 · 无奖励','战利品丢失','已领取','检查连接和余额']})[lang]||['Extract','Practice · no payout','Loot lost','Loot received','Check connection and balance'];
 
  const rewards=chestRewards(lang,card.live?.ticket?null:words[1],audio,card.reducedMotion===true);
@@ -210,12 +218,12 @@ async function run(){
   const label=document.createElement('div');label.className='enemy';label.innerHTML='<em></em><b></b><span></span>';document.body.append(label);labels.push(label);
  }
  const champion=registry.characters.find(c=>c.id===card.hero);
- const fx=presentation?await territoryEffects(scene,camera,renderer,presentation,actors,champion,card).catch(console.error):null;
+ const fx=presentation?await territoryEffects(scene,camera,renderer,presentation,actors,{...champion,name:t.hero(card.hero)},card).catch(console.error):null;
  skill.style.backgroundImage='url('+champion.cutin+')';
  $('portrait').style.backgroundImage=skill.style.backgroundImage;
  const ui=roomUI(lang,!!card.live?.ticket,keys);
  ui.portrait=hero=>registry.characters.find(c=>c.id===hero)?.cutin;
- ui.skill=id=>registry.skills.find(s=>s.id===id)?.name;
+ ui.skill=id=>card.skillNames?.[id]||registry.skills.find(s=>s.id===id)?.name;
  const aim=new T.Object3D();actors.push(aim);
  if(card.live?.ticket){ring(10,0xff4754);$('map').classList.add('pvp');}
  const others=crowd({ui,loader,manifest,place,scene,runData,camera,ring,asset,id,actors,registry,renderer});
@@ -225,7 +233,8 @@ async function run(){
  const beacon=new T.Mesh(new T.CylinderGeometry(1.48,1.48,3,32,1,true),new T.MeshBasicMaterial({transparent:true,opacity:.18,color:0x58ffbc,depthWrite:false,side:T.DoubleSide}));
  beacon.position.set(exitPoint.x,1.5,exitPoint.z);scene.add(beacon);
  $('exit').style.left=(exitPoint.x+30)/.6+'%';$('exit').style.top=(30-exitPoint.z)/.6+'%';
- $('signal').textContent='⇧ '+words[0]+' · '+(card.live?.ticket?'LIVE':words[1]);
+ $('signal').textContent='⇧ '+words[0]+' · '+(card.live?.ticket?t.live:words[1]);
+ const atlas=explorationMap(game,lang);
  const castSkill=()=>link?link.command('skill'):game.useSkill();
  skill.onclick=castSkill;
  addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='Space'){e.preventDefault();if(!e.repeat)castSkill();}});
@@ -262,7 +271,7 @@ async function run(){
   raf=requestAnimationFrame(pose);
  }
  let last=0;
- $('champName').textContent=card.hero.toUpperCase();
+ $('champName').textContent=t.hero(card.hero).toUpperCase();
  $('network').hidden=new URLSearchParams(location.search).get('diagnostics')!=='1';
  const banner=document.createElement('kardrune-zone');
  document.body.append(banner);
@@ -277,7 +286,7 @@ async function run(){
   const oldX=hero.x,oldZ=hero.z;
   if(link)link.step(dx,dz,dt,now);
   else {game.move(dx,dz,dt);game.advance(dt);}
-  extraction.update(!!link);
+  extraction.update(!!link);atlas.update();
   const bag=game.loot;
   const balance='◆ '+bag.shards+'   🔑 🟢 '+bag.green+'  🔵 '+bag.blue+'  🔴 '+bag.red;
 
@@ -332,7 +341,7 @@ async function run(){
    if(event.type==='damage'&&event.target===0)rewards.close();
    if(event.type==='level'){extraction.levelUp(event);continue;}
    if(event.type==='xp'){
-    reward.textContent='+'+event.amount+' XP';
+    reward.textContent='+'+event.amount+' '+t.xp;
     reward.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.72},{opacity:0}],1450);
    }
    if(event.type==='skill')skill.animate([{transform:'scale(1.12)'},{transform:'scale(1)'}],350);
@@ -350,17 +359,17 @@ async function run(){
   if(!open.hidden){
    const progress=game.opening?(game.time-game.opening.start)/2.5:0;
    open.style.setProperty('--progress',progress*100+'%');
-   const prompt=game.opening?Math.max(0,2.5-progress*2.5).toFixed(1)+' s':names[4]+' · 2.5 s';
+   const prompt=game.opening?t.decimal(Math.max(0,2.5-progress*2.5))+' '+t.second:names[4]+' · '+t.decimal(2.5)+' '+t.second;
    if(open.textContent!==prompt)open.textContent=prompt;
   }
   if(xp.dataset.val!==String(game.xp)+'/'+game.level){
    xp.dataset.val=game.xp+'/'+game.level;
    const atk=1+.5*(game.level-1),crit=1+.18*(game.level-1);
-   ui.stats.textContent='ATK ×'+atk.toFixed(1)+' · '+Math.round(game.base.attack*atk)+'\nCRIT ×'+crit.toFixed(2)+' · '+Math.min(25,Math.round(game.base.crit*crit))+'%';
-   $('champLevel').textContent='Lv. '+game.level;
-   $('atk').textContent='ATK '+Math.round(game.base.attack*atk)+' ×'+atk.toFixed(1);
-   $('crit').textContent='CRIT '+Math.min(25,Math.round(game.base.crit*crit))+'% ×'+crit.toFixed(2);
-   xp.firstChild.textContent=game.level>=10?'MAX':'EXP  '+game.xp+' / '+game.required;
+   ui.stats.textContent=t.atk+' ×'+t.decimal(atk)+' · '+Math.round(game.base.attack*atk)+'\n'+t.crit+' ×'+t.decimal(crit,2)+' · '+Math.min(25,Math.round(game.base.crit*crit))+'%';
+   $('champLevel').textContent=t.level+' '+game.level;
+   $('atk').textContent=t.atk+' '+Math.round(game.base.attack*atk)+' ×'+t.decimal(atk);
+   $('crit').textContent=t.crit+' '+Math.min(25,Math.round(game.base.crit*crit))+'% ×'+t.decimal(crit,2);
+   xp.firstChild.textContent=game.level>=10?t.max:t.xp+'  '+game.xp+' / '+game.required;
    xp.lastChild.style.width=game.level>=10?'100%':100*game.xp/game.required+'%';
   }
   circle.material.color.setHex(target?0xff3345:0x278aff);
@@ -387,18 +396,18 @@ async function run(){
    if(label.dataset.life!==String(q.hp)){label.dataset.life=q.hp;label.lastChild.textContent=q.hp;label.children[1].style.transform='scaleX('+q.hp/q.maxHp+')';}
   }
   if($('value').dataset.life!==String(hero.hp)){
-   $('value').dataset.life=hero.hp;$('value').textContent=hero.hp+' / '+hero.maxHp+' HP';$('life').style.transform='scaleX('+hero.hp/hero.maxHp+')';
+   $('value').dataset.life=hero.hp;$('value').textContent=hero.hp+' / '+hero.maxHp+' '+t.hp;$('life').style.transform='scaleX('+hero.hp/hero.maxHp+')';
   }
   const wait=Math.ceil(hero.cooldowns.skill-game.time);
   const disabled=!target||!game.canQueue(0,'skill');
   if(skill.disabled!==disabled)skill.disabled=disabled;
-  const text=wait>0?wait+'s':card.skillName;
+  const text=wait>0?wait+t.second:card.skillName;
   if(skill.textContent!==text)skill.textContent=text;
   others.draw(dt,game.time);fx?.draw(game.time);
   renderer.render(scene,camera);
   stats.render(performance.now(),!!link);
   if(game.state!=='running'){
-   banner.hide({instant:true});
+   atlas.close();banner.hide({instant:true});
    $('bag').hidden=$('loot').hidden=true;
    rewards.close();
    if(game.state==='extracted'||game.state==='quota'){

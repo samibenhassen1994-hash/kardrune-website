@@ -1,3 +1,4 @@
+import {adventureLanguage} from './adventure-language.mjs?v=22';
 import './ricompense.mjs?v=15';
 
 const labels={
@@ -31,7 +32,7 @@ export function chestRewards(language,practice,audio,reduced=false){
   node.append(img,value,label);
   return {img,value};
  }
- const shards=item('item-1','Shards'),key=item('item-2',keyLabel);
+ const shards=item('item-1',adventureLanguage(language).shards),key=item('item-2',keyLabel);
  shards.img.src='../assets/assets/idle/arena/shard.webp';
  key.value.textContent='+1';
  slot('footer',practice||hint).style.fontSize='12px';
@@ -48,6 +49,7 @@ export function chestRewards(language,practice,audio,reduced=false){
   if(!['red','green','blue'].includes(event.key)||!Number.isFinite(event.shards))return;
   close();
   shards.value.textContent='+'+event.shards;
+  key.img.alt=adventureLanguage(language)[event.key];
   key.img.src='../assets/assets/idle/forge/key_'+event.key+'.webp';
   // Wait for the actual lid animation, including on slower devices.
   function reveal(){

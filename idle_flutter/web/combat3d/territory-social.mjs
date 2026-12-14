@@ -1,5 +1,6 @@
+import {adventureLanguage} from './adventure-language.mjs?v=22';
 const strings={
- it:['Chat','Scrivi…','Invita nel party','Accetta','Esci dal party','Invito da','Inviato','Nessun giocatore','Sconfitta','Party','Premio già ottenuto'],
+ it:['Chat','Scrivi…','Invita nel gruppo','Accetta','Esci dal gruppo','Invito da','Inviato','Nessun giocatore','Sconfitta','Gruppo','Premio già ottenuto'],
  en:['Chat','Message…','Invite to party','Accept','Leave party','Invite from','Sent','No other players','Defeat','Party','Already rewarded'],
  es:['Chat','Mensaje…','Invitar al grupo','Aceptar','Salir del grupo','Invitación de','Enviado','Sin jugadores','Derrota','Grupo','Ya obtenido'],
  de:['Chat','Nachricht…','Einladen','Annehmen','Verlassen','Einladung von','Gesendet','Keine Spieler','Niederlage','Gruppe','Schon erhalten'],
@@ -8,11 +9,12 @@ const strings={
  zh:['聊天','消息…','邀请','接受','离队','邀请来自','已发送','暂无其他玩家','失败','队伍','已领取']
 };
 export function roomUI(lang,live,keys){
+ const t=adventureLanguage(lang);
  const [chat,placeholder,invite,accept,leave,from,sent,empty,defeat,party,already]=strings[lang]||strings.en;
  const el=(parent,tag,text='',cls='')=>{
   const n=document.createElement(tag);n.className=cls;n.textContent=text;parent.append(n);return n;
  };
- const button=(parent,text,click)=>{const b=el(parent,'button',text);b.type='button';b.onclick=click;return b;};
+ const button=(parent,text,click)=>{const b=el(parent,'button',text);b.type='button';if(text==='×')b.setAttribute('aria-label',t.close);b.onclick=click;return b;};
  const root=el(document.body,'aside','','social');
  const toast=el(root,'div','','notice'),zone=el(root,'b','⚔ PvP','zone');
  toast.hidden=zone.hidden=true;
@@ -80,8 +82,8 @@ export function roomUI(lang,live,keys){
    const img=el(detail,'img');img.src=portrait;img.alt=row.hero;
    img.style.cssText='float:left;margin-right:8px;width:50px;height:50px;object-fit:cover;object-position:25% center;border-radius:50%;border:1px solid #ffdb86';
   }
-  el(detail,'strong',row.name+' · '+row.hero.toUpperCase()+' · LV '+lv);
-  el(detail,'p','HP '+hp+'/'+max+' · ATK '+atk+' · CRIT '+crit+'% · ✦ '+(ui.skill?.(row.skill)||row.skill));
+  el(detail,'strong',row.name+' · '+t.hero(row.hero).toUpperCase()+' · '+t.level+' '+lv);
+  el(detail,'p',t.hp+' '+hp+'/'+max+' · '+t.atk+' '+atk+' · '+t.crit+' '+crit+'% · ✦ '+(ui.skill?.(row.skill)||row.skill));
   if(!inGroup)button(detail,invite,()=>{send({type:'invite',id});close();notify(sent);});
   else el(detail,'b',(friendly?'✓ ':'')+party);
  }
@@ -91,7 +93,7 @@ export function roomUI(lang,live,keys){
   members.replaceChildren();
   if(group)button(members,leave,()=>{send({type:'leave'});close();});
   if(!players.length)el(members,'p',empty);
-  for(const p of players)button(members,(p.profile[5]?'✓ ':'')+p.name+' · '+p.hero,()=>profile(p.id));
+  for(const p of players)button(members,(p.profile[5]?'✓ ':'')+p.name+' · '+t.hero(p.hero),()=>profile(p.id));
  }
  input.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){close();}};
  form.onsubmit=e=>{
@@ -132,6 +134,6 @@ export function roomUI(lang,live,keys){
    button(request,'×',close);
    clearTimeout(request.timer);request.timer=setTimeout(()=>{if(mode==='invite')close();},20000);
   }
-  if(m.type==='prize')notify(m.error?'⚠ Shards':m.amount?'+50 Shards':already);
+  if(m.type==='prize')notify(m.error?'⚠ '+t.shards:m.amount?'+50 '+t.shards:already);
  }});
 }
