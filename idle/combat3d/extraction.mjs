@@ -43,7 +43,7 @@ export function extractionUI(lang,words,card,game,prepareHero){
    (live?'  ·  '+words[0]+' '+Math.min(2,game.daily||0)+'/2':'');
   if(text!==previous){
    previous=text;clock.textContent=text;clock.style.color=seconds<=60?'#ff8989':'';
-   if(live&&game.daily>=2)document.getElementById('signal').textContent=quota;
+   if(live)document.getElementById('signal').textContent=game.daily>=2?quota:'⇧ '+words[0]+' · LIVE';
   }
   if(ticks===lastTicks&&game.state==='running')return;
   lastTicks=ticks;
@@ -54,6 +54,12 @@ export function extractionUI(lang,words,card,game,prepareHero){
   notice.style.setProperty('--progress',Math.min(100,ticks/1.81)+'%');
  },success(){
   prepare();
+  if(game.state==='quota'||game.paid===false){
+   panel.shadowRoot.querySelector('.items').hidden=true;
+   panel.querySelector('[slot=footer]').textContent=quota+' · '+({it:'Nessun accredito',es:'Sin recompensa',de:'Keine Belohnung',ja:'報酬なし',ko:'보상 없음',zh:'无奖励'}[lang]||'No rewards');
+   panel.show({slots:1});
+   return;
+  }
   const bag=game.loot;
   const items=panel.querySelectorAll('b');
   ['shards','green','blue','red'].forEach((key,i)=>items[i].textContent='+'+bag[key]);

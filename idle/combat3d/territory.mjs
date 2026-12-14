@@ -1,17 +1,17 @@
-import {extractionUI} from './extraction.mjs?v=15';
+import {extractionUI} from './extraction.mjs?v=16';
 import {adventureAudio} from './adventure-audio.mjs?v=12';
 import {chestRewards} from './chest-rewards.mjs?v=15';
 import {diagnostics} from './territory-net.mjs';
 import {crowd,connect} from './territory-live.mjs?v=15';
-import {exitPoint} from './territory-session.mjs?v=8';
+import {exitPoint} from './territory-session.mjs?v=16';
 import {clone} from './vendor/SkeletonUtils.js';
-import {nearby,interact} from './territory-session.mjs?v=8';
+import {nearby,interact} from './territory-session.mjs?v=16';
 import {territoryEffects,mage} from './territory-fx.mjs?v=7';
 import * as T from './vendor/three.module.js';
 import {createOptimizedLoader} from './optimized-loader.mjs';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
-import {Territory,radius} from './territory-engine.mjs?v=15';
+import {Territory,radius} from './territory-engine.mjs?v=16';
 
 const $=id=>document.getElementById(id);
 const loading=createLoadingScreen();
@@ -364,12 +364,12 @@ async function run(){
   if(game.state!=='running'){
    audio.stop();
    rewards.close();
-   if(game.state==='extracted'&&(!link||game.paid)){
+   if(game.state==='extracted'||game.state==='quota'){
     $('restart').hidden=!!link;
     extraction.success();celebrate();return;
    }
    $('result').hidden=false;
-   $('result').textContent=game.state==='expired'?extraction.expired:game.state==='quota'?extraction.quota:game.state==='error'?words[4]:!hero.hp?words[2]:(game.paid?words[3]:words[1])+'\n'+balance;
+   $('result').textContent=game.state==='expired'?extraction.expired:game.state==='error'?words[4]:!hero.hp?words[2]:(game.paid?words[3]:words[1])+'\n'+balance;
    $('restart').hidden=!!link;open.hidden=skill.hidden=pad.hidden=true;return;
   }
   raf=requestAnimationFrame(frame);

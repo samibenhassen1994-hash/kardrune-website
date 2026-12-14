@@ -12,7 +12,7 @@ const factor=level=>1+.18*(level-1);
 const heroHP=(base,level)=>Math.round(base*(1+.75*(level-1)));
 export function initSession(g,map){
  const [p,enemy]=g.players;
- g.loot=emptyLoot();p.skillCooldown=60;g.level=1;g.xp=0;g.required=60;g.opening=null;
+ g.loot=emptyLoot();p.skillCooldown=60;g.level=1;g.xp=0;g.required=75;g.opening=null;
  g.base={hp:p.maxHp,attack:p.attack,crit:p.crit};
  g.chests=map.chestSpawnCandidates.map(({position:[x,,z]},i)=>({x,z,gold:i===1||i===2||i===3,opened:false}));
  for(const {x,z} of g.chests)g.boxes.push([x-.48,x+.48,z-.35,z+.35]);
@@ -28,7 +28,7 @@ function award(g,xp){
  const p=g.players[0];
  g.xp+=xp;g.emit('xp',0,0,{amount:xp});
  while(g.xp>=g.required){
-  g.xp-=g.required;g.level++;g.required+=25;
+  g.xp-=g.required;g.level++;g.required+=30;
   const hp=heroHP(g.base.hp,g.level),gain=hp-heroHP(g.base.hp,g.level-1);
   p.maxHp+=gain;
   p.hp=Math.min(p.maxHp,p.hp+gain+Math.round(hp*.22));
