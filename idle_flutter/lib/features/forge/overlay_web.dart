@@ -73,7 +73,7 @@ class _PanelState extends State<_Panel> {
         ..width = '100%'
         ..height = '100%';
       f.src = Uri.parse(web.document.baseURI)
-          .resolve('forge.html?v=2')
+          .resolve('forge.html?v=3')
           .toString();
     },
   );
