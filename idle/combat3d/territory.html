@@ -1,6 +1,17 @@
 <!doctype html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="preload" as="image" href="../arena_loading.webp?v=20261213a">
 <style>
+#scene-cover{position:fixed;inset:0;z-index:10000;background:#101b30 url('../arena_loading.webp?v=20261213a') center/cover no-repeat}
+#bag{position:fixed;left:12px;top:82px;z-index:6;border:1px solid #e8c477;border-radius:12px;background:#081727ed;color:#ffe1a0;width:38px;height:38px;display:grid;place-items:center}
+#bag[hidden]{display:none}
+#bag[aria-expanded=true]{background:#68472a}
+#loot:not([hidden]){top:124px;z-index:9;width:min(248px,80vw);padding:12px;box-shadow:0 6px 16px #0006;white-space:pre-line;line-height:1.55}
+#loot section{display:flex;justify-content:space-between;margin:9px 0;color:white}
+#loot img{width:26px;height:26px;object-fit:contain;display:block;margin:auto}
+#loot span{text-align:center}
+#loot small{color:#ffdc94;font-size:11px}
+
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}
 body{margin:0;overflow:hidden;background:#0a1922;color:#fff4d5;font:600 13px system-ui}
 canvas{display:block;width:100vw;height:100dvh}
@@ -48,7 +59,7 @@ button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px s
 .ally{max-width:145px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:fixed;top:0;left:0;pointer-events:none;color:#b1fff3;background:#082339bc;border-radius:6px;font-size:10px;padding:2px 6px}
 #loot,#signal,#result{position:fixed;pointer-events:none;background:#071727df;border:1px solid #b78a4d;color:#ffe4a3;border-radius:9px;padding:5px 8px;z-index:3}
 #loot{top:86px;left:12px;font-size:12px}
-#signal{top:119px;left:12px;font-size:10px;color:#8efad0}
+#signal{top:124px;left:12px;font-size:10px;color:#8efad0}
 #result{top:35%;width:min(90%,410px);left:50%;transform:translateX(-50%);text-align:center;white-space:pre-line;font-size:16px;padding:22px;line-height:1.75}
 #restart{top:68%}
 #network{position:fixed;top:calc(16px + clamp(86px,26vw,152px));right:10px;z-index:4;white-space:pre-line;font:600 10px/1.6 system-ui;font-variant-numeric:tabular-nums;padding:5px 7px;border-radius:8px;color:#a8ffe1;border:1px solid #ba975a;background:#071727df}
@@ -59,8 +70,14 @@ button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px s
 body.won> :not(canvas):not(kardrune-rewards):not(#restart){display:none!important}
 body.won #restart{top:8%;left:90%;z-index:60;padding:9px}
 </style><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
-<body><div id="clock"></div><div id="extract" hidden></div><canvas></canvas><div id="hp"><div id="life"></div><span id="value"></span></div>
+<body><div id="scene-cover"></div>
+<button id="bag" aria-controls="loot" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 5V4a3 2 0 0 1 6 0v1M4 13H2v6h2m16-6h2v6h-2"/><rect x="4" y="5" width="16" height="17" rx="5"/><path d="M8 10h8M7 20v-6h10v6m-3-6v3"/></svg></button><div id="clock"></div><div id="extract" hidden></div><canvas></canvas><div id="hp"><div id="life"></div><span id="value"></span></div>
 <div id="portrait"></div><div id="map"><span id="exit">⇧</span><i id="dot"></i></div><div id="cinema"><img alt=""><small></small><strong></strong></div>
 <button id="resetView" aria-label="Reset camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h5l2-3h6l2 3h5v14H2z"/><circle cx="12" cy="14" r="4"/></svg></button>
-<div id="xp"><span></span><i></i></div><button hidden id="open"></button><button id="network" aria-label="FPS, ping, jitter" aria-expanded="false">— FPS · — ms</button><div id="signal"></div><div id="loot"></div><div id="result" hidden></div><div id="reward"></div><div id="pad"><div id="stick"></div></div><button id="skill" disabled></button><button id="restart" hidden>↻</button>
-<script type="module" src="territory.mjs?v=16"></script></body></html>
+<div id="xp"><span></span><i></i></div><button hidden id="open"></button><button id="network" aria-label="FPS, ping, jitter" aria-expanded="false">— FPS · — ms</button><div id="signal"></div><div id="loot" hidden></div><div id="result" hidden></div><div id="reward"></div><div id="pad"><div id="stick"></div></div><button id="skill" disabled></button><button id="restart" hidden>↻</button>
+<script type="module">
+import {adventureAudio} from './adventure-audio.mjs?v=17';
+window.territoryAudio=adventureAudio();
+window.territoryAudio.start();
+</script>
+<script type="module" src="territory.mjs?v=17"></script></body></html>

@@ -1,20 +1,21 @@
-import {extractionUI} from './extraction.mjs?v=16';
-import {adventureAudio} from './adventure-audio.mjs?v=12';
+import {extractionUI} from './extraction.mjs?v=17';
+
 import {chestRewards} from './chest-rewards.mjs?v=15';
 import {diagnostics} from './territory-net.mjs';
-import {crowd,connect} from './territory-live.mjs?v=15';
-import {exitPoint} from './territory-session.mjs?v=16';
+import {crowd,connect} from './territory-live.mjs?v=17';
+import {exitPoint} from './territory-session.mjs?v=17';
 import {clone} from './vendor/SkeletonUtils.js';
-import {nearby,interact} from './territory-session.mjs?v=16';
+import {nearby,interact} from './territory-session.mjs?v=17';
 import {territoryEffects,mage} from './territory-fx.mjs?v=7';
 import * as T from './vendor/three.module.js';
 import {createOptimizedLoader} from './optimized-loader.mjs';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
-import {Territory,radius} from './territory-engine.mjs?v=16';
+import {Territory,radius} from './territory-engine.mjs?v=17';
 
 const $=id=>document.getElementById(id);
 const loading=createLoadingScreen();
+const audio=window.territoryAudio;
 const abort=new AbortController();
 const json=async url=>(await fetch(url,{signal:abort.signal})).json();
 const card=JSON.parse(decodeURIComponent(location.hash.slice(1)));
@@ -117,6 +118,8 @@ function enemyMotion(model,clips){
 async function run(){
  loading.set(8);
  const [map,manifest,registry,runData,strike]=await Promise.all(['kardrune-territorio-hq.json','optimized/manifest.json','skill-registry.json','motions/motion_79ff04ba971e2027ae71.json','motions/motion_79ff71d728086adeca5d.json'].map(json));
+ const presentation=registry.skills.find(s=>s.id===card.skillId)?.presentation;
+ audio.configure(registry,presentation,mage(card.hero));
  const profile=navigator.deviceMemory<=3||navigator.hardwareConcurrency<=2?2:matchMedia('(pointer:coarse)').matches?1:0;
  map.asset=map.mapRendering.lods[profile].file;
  const game=new Territory(map,card),hero=game.players[0];
@@ -176,8 +179,7 @@ async function run(){
 
  const lang=(card.language||navigator.language||'en').split('-')[0];
  const words=({it:['Estrazione','Prova · nessun accredito','Bottino perso','Bottino accreditato','Connessione o accredito da verificare'],es:['Extracción','Práctica · sin premio','Botín perdido','Botín recibido','Verifica la conexión y el saldo'],de:['Ausgang','Übung · ohne Gewinn','Beute verloren','Beute erhalten','Verbindung und Guthaben prüfen'],ja:['脱出','練習・報酬なし','戦利品を失った','報酬獲得','接続と残高を確認'],ko:['탈출','연습 · 보상 없음','전리품 손실','보상 획득','연결 및 잔액 확인'],zh:['撤离','练习 · 无奖励','战利品丢失','已领取','检查连接和余额']})[lang]||['Extract','Practice · no payout','Loot lost','Loot received','Check connection and balance'];
- const presentation=registry.skills.find(s=>s.id===card.skillId)?.presentation;
- const audio=adventureAudio(registry,presentation,mage(card.hero));
+
  const rewards=chestRewards(lang,card.live?.ticket?null:words[1],audio,card.reducedMotion===true);
  open.onclick=()=>{
   if(game.opening)return;
@@ -266,7 +268,7 @@ async function run(){
   extraction.update(!!link);
   const bag=game.loot;
   const balance='◆ '+bag.shards+'   🔑 🟢 '+bag.green+'  🔵 '+bag.blue+'  🔴 '+bag.red;
-  if($('loot').textContent!==balance)$('loot').textContent=balance;
+
   // Network interpolation can continue correcting a stopped player.
   const moving=(dx!==0||dz!==0)&&Math.hypot(hero.x-oldX,hero.z-oldZ)>.0001;
   root.position.set(hero.x,0,hero.z);
@@ -362,13 +364,13 @@ async function run(){
   renderer.render(scene,camera);
   stats.render(performance.now(),!!link);
   if(game.state!=='running'){
-   audio.stop();
+   $('bag').hidden=$('loot').hidden=true;
    rewards.close();
    if(game.state==='extracted'||game.state==='quota'){
     $('restart').hidden=!!link;
-    extraction.success();celebrate();return;
+    audio.victory();extraction.success();celebrate();return;
    }
-   $('result').hidden=false;
+   audio.stop();$('result').hidden=false;
    $('result').textContent=game.state==='expired'?extraction.expired:game.state==='error'?words[4]:!hero.hp?words[2]:(game.paid?words[3]:words[1])+'\n'+balance;
    $('restart').hidden=!!link;open.hidden=skill.hidden=pad.hidden=true;return;
   }
@@ -378,5 +380,5 @@ async function run(){
  if(card.live?.ticket)link=connect(card,game,others,stats);
  loading.set(95);frame(performance.now());await loading.finish();
 }
-run().catch(e=>{console.error(e);loading.error();});
+run().catch(e=>{console.error(e);audio.stop();loading.error();});
 addEventListener('pagehide',()=>{cancelAnimationFrame(raf);abort.abort();ramp.dispose();loader.dispose();renderer.dispose();renderer.forceContextLoss();},{once:true});

@@ -1,10 +1,16 @@
 // Match all three tracks to -28.7 LUFS before applying the profile volume.
 export const musicMix={a:.176,b:.137,battle:.105};
-export function adventureAudio(registry,presentation,isMage){
- const cast=presentation?.castSound||'wind_cast',impact=presentation?.impactSound||'wind_impact';
- const swing=isMage?'wind_cast':'sword_swing_02';
- const arena=new Map(registry.catalog.audio.filter(a=>a.bundled).map(a=>[a.id,a.url]));
- const cues=new Set([cast,impact,swing,'sword_swing_02','punch_01','sword_hit_shield_01']);
+export function adventureAudio(){
+ let cast,impact,swing,won=false;
+ const arena=new Map(),cues=new Set();
+ function configure(registry,presentation,isMage){
+  cast=presentation?.castSound||'wind_cast';
+  impact=presentation?.impactSound||'wind_impact';
+  swing=isMage?'wind_cast':'sword_swing_02';
+  for(const a of registry.catalog.audio)if(a.bundled)arena.set(a.id,a.url);
+  for(const cue of [cast,impact,swing,'sword_swing_02','punch_01','sword_hit_shield_01'])cues.add(cue);
+  start();
+ }
  let prepared=false,skillHit=null,lastHurt=-Infinity,lastSwing=-Infinity;
  const voices=new Set();
  const music=new Audio();
@@ -45,15 +51,15 @@ export function adventureAudio(registry,presentation,isMage){
     ctx.createMediaElementSource(music).connect(gain).connect(ctx.destination);
    }
    if(ctx.state!=='running')ctx.resume().catch(()=>{});
-   if(level('sfx',.7)&&!prepared){
+   if(level('sfx',.7)&&cues.size&&!prepared){
     prepared=true;load('goblin-spotted');
     for(const cue of cues)load(cue);
    }
    // Keep perceived loudness constant across exploration and fights.
-   const volume=level('music',.35)*(battle ? musicMix.battle : track ? musicMix.b : musicMix.a);
+   const volume=level('music',.35)*(won ? .18 : battle ? musicMix.battle : track ? musicMix.b : musicMix.a);
    if(!transition)gain.gain.setTargetAtTime(volume,ctx.currentTime,.12);
    if(!volume){music.pause();return;}
-   if(!music.src)music.src=new URL(battle?'./adventure-battle.mp3':track?'./adventure-b.mp3':'./adventure-a.mp3',import.meta.url).href;
+   if(!music.src)music.src=new URL(won?'../assets/assets/audio/music/fun_moment_story_music.mp3':battle?'./adventure-battle.mp3':track?'./adventure-b.mp3':'./adventure-a.mp3',import.meta.url).href;
    if(music.paused)music.play().catch(()=>{});
   }catch{}
  }
@@ -133,7 +139,13 @@ export function adventureAudio(registry,presentation,isMage){
    skillHit=null;
   }
  }
- return {start,stop,combat,play,event,tick,prepareChest(){
+ function victory(){
+  if(stopped||won)return;
+  won=true;
+  clearTimeout(transition);transition=null;
+  music.pause();music.removeAttribute('src');start();
+ }
+ return {configure,victory,start,stop,combat,play,event,tick,prepareChest(){
   start();
   if(ctx&&level('sfx',.7)){load('chest-open');load('chest-reveal');}
  },observe(i,q,now){

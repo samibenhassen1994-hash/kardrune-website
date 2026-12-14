@@ -112142,13 +112142,15 @@ o.d=a
 a.title="KardRune Adventure"
 s=J.i0(o.a.r,new A.aCb(),t.xE)
 r=A.a0(s,s.$ti.i("at.E"))
-if(o.a.f!=null){q=A.e_(v.G.document.baseURI,0,p).Y("combat3d/territory.html?v=16")
+if(o.a.f!=null){q=A.e_(v.G.document.baseURI,0,p).Y("combat3d/territory.html?v=17")
 s=A.fe(B.b.gc2(r),t.R,t.X)
 s.m(0,"hp",A.iT(J.adp(o.a.r).c))
 s.m(0,"skillName",o.a.f)
 s.m(0,"language",o.a.d)
 s.m(0,"reducedMotion",o.a.e)
 s.m(0,"live",o.a.c)
+a.setAttribute("allow","autoplay")
+a.style.background="center / cover no-repeat url('/idle/arena_loading.webp?v=20261213a')"
 a.src=q.k(0)+"#"+A.w3(2,B.X.dC(s,p),B.au,!1)
 s=a.style
 s.border="0"
