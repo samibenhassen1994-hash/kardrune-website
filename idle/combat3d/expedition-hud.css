@@ -84,7 +84,7 @@ body.expedition{
 .expedition kardrune-zone{top:112px}
 @media(min-width:700px){.expedition kardrune-zone{top:0}.expedition #attributes{gap:16px}}
 @media(max-height:500px){
- .expedition{--map:76px;--edge:10px}
+ body.expedition{--map:76px;--edge:10px}
  .expedition #party{top:102px}.expedition #bag{top:151px}
  .expedition #skill{height:68px;width:68px;right:68px}
  .expedition kardrune-zone{top:0;scale:.76;transform-origin:top}

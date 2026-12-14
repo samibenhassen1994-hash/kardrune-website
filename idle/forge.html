@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="forgia.css?v=1">
+<script type="module" src="forge.mjs?v=1"></script>
+</head>
+<body>
+  <main hidden class="forge" aria-label="Schermata della forgia">
+    <svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="f-key" viewBox="0 0 32 52"><path d="M16 4 23 11 16 18 9 11Z" fill="currentColor" stroke="#ffcf75" stroke-width="2"/><path d="M16 18v26m0-6h6m-6 5h5" fill="none" stroke="#e8ae5b" stroke-width="4" stroke-linecap="square"/><circle cx="16" cy="11" r="10" fill="none" stroke="#e8ae5b" stroke-width="2"/></symbol>
+      <symbol id="f-sword" viewBox="0 0 32 32"><path d="m23 3 6-1-1 6-15 15-5-5L23 3ZM5 18l9 9M9 22 4 28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="f-target" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="16" cy="16" r="6" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 1v4M27 5l-3 3" stroke="currentColor" stroke-width="3"/></symbol>
+      <symbol id="f-heart" viewBox="0 0 32 32"><path d="M16 28 4 16C-1 9 6 3 11 5c2 0 4 2 5 4 1-2 3-4 5-4 5-2 12 4 7 11Z" fill="currentColor"/></symbol>
+      <symbol id="f-spark" viewBox="0 0 32 32"><path d="M15 2c1 8 4 12 12 13-8 1-11 5-12 14C14 20 11 16 3 15 11 14 14 10 15 2ZM27 1c0 3 1 5 4 5-3 1-4 2-4 5-1-3-2-4-5-5 3 0 4-2 5-5Z" fill="currentColor"/></symbol>
+    </svg>
+
+    <header class="forge-header">
+      <button class="round-control" type="button" data-action="back" aria-label="Indietro"><span aria-hidden="true">‹</span></button>
+      <div class="logo-frame" aria-label="Spazio per logo o titolo della forgia"><span class="gem gem-logo" aria-hidden="true"></span><div class="logo-slot" data-slot="forge-logo"></div><span class="logo-underline" aria-hidden="true"></span></div>
+      <button class="round-control" type="button" data-action="refresh" aria-label="Aggiorna"><span aria-hidden="true">↻</span></button>
+    </header>
+
+    <section class="selected-layout" aria-label="Personaggio selezionato e risorse">
+      <div class="portrait-frame featured" aria-label="Carta del personaggio selezionato">
+        <div class="badges" aria-label="Spazi per tre indicatori"><span class="orb ruby" data-slot="selected-badge-1"></span><span class="orb violet" data-slot="selected-badge-2"></span><span class="orb blue" data-slot="selected-badge-3"></span></div>
+        <div class="portrait-art" data-slot="selected-character-art"></div>
+        <div class="portrait-name"><span class="text-slot short" data-slot="selected-card-caption"></span></div>
+        <span class="gem bottom-gem" aria-hidden="true"></span>
+      </div>
+      <div class="selected-panel panel">
+        <div class="identity"><span class="identity-mark" aria-hidden="true">✥</span><div class="identity-copy"><span class="text-slot name-slot" data-slot="character-name"></span><span class="text-slot subtitle-slot" data-slot="character-subtitle"></span></div></div>
+        <div class="stats-box" aria-label="Statistiche del personaggio">
+          <div class="stat-row"><svg class="icon"><use href="#f-sword"></use></svg><span class="text-slot stat-label" data-slot="stat-1-label"></span><span class="text-slot stat-value" data-slot="stat-1-value"></span></div>
+          <div class="stat-row"><svg class="icon"><use href="#f-target"></use></svg><span class="text-slot stat-label" data-slot="stat-2-label"></span><span class="text-slot stat-value" data-slot="stat-2-value"></span></div>
+          <div class="stat-row"><svg class="icon"><use href="#f-heart"></use></svg><span class="text-slot stat-label" data-slot="stat-3-label"></span><span class="text-slot stat-value" data-slot="stat-3-value"></span></div>
+        </div>
+      </div>
+      <div class="key-list" aria-label="Risorse della forgia">
+        <div role="button" tabindex="0" class="key-row selected-key"><svg class="key-icon green"><use href="#f-key"></use></svg><span class="text-slot key-value" data-slot="key-1-value"></span></div>
+        <div role="button" tabindex="0" class="key-row"><svg class="key-icon cyan"><use href="#f-key"></use></svg><span class="text-slot key-value" data-slot="key-2-value"></span></div>
+        <div role="button" tabindex="0" class="key-row"><svg class="key-icon red"><use href="#f-key"></use></svg><span class="text-slot key-value" data-slot="key-3-value"></span></div>
+      </div>
+    </section>
+
+    <nav class="upgrade-tabs" aria-label="Tipo di potenziamento">
+      <button class="forge-tab active" type="button" data-action="select-upgrade-1" aria-pressed="true" aria-label="Primo tipo di potenziamento"><svg class="icon"><use href="#f-sword"></use></svg><span class="text-slot tab-label" data-slot="upgrade-1-label"></span></button>
+      <button class="forge-tab" type="button" data-action="select-upgrade-2" aria-pressed="false" aria-label="Secondo tipo di potenziamento"><svg class="icon"><use href="#f-target"></use></svg><span class="text-slot tab-label" data-slot="upgrade-2-label"></span></button>
+      <button class="forge-tab" type="button" data-action="select-upgrade-3" aria-pressed="false" aria-label="Terzo tipo di potenziamento"><svg class="icon"><use href="#f-spark"></use></svg><span class="text-slot tab-label" data-slot="upgrade-3-label"></span></button>
+    </nav>
+
+    <section class="enhancement panel" aria-label="Anteprima del potenziamento">
+      <div class="section-ribbon"><span class="text-slot ribbon-label" data-slot="preview-title"></span></div>
+      <div class="upgrade-preview"><div class="upgrade-stat"><svg class="icon"><use href="#f-sword"></use></svg><span class="text-slot preview-label" data-slot="preview-stat-label"></span></div><span class="text-slot preview-number" data-slot="preview-current-value"></span><span class="chevrons" aria-hidden="true">»</span><span class="text-slot preview-number next" data-slot="preview-next-value"></span></div>
+      <div class="ornament-divider" aria-hidden="true"><span></span></div>
+      <div class="chance"><span class="text-slot chance-label" data-slot="chance-label"></span><span class="text-slot chance-value" data-slot="chance-value"></span></div>
+      <div class="progress-frame" role="progressbar" aria-label="Probabilità di successo: valore da collegare" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" data-slot="chance-progress"></div></div>
+      <div class="status"><span class="status-icon" aria-hidden="true">!</span><span class="text-slot status-label" data-slot="status-label"></span></div>
+    </section>
+
+    <section class="roster" aria-label="Scelta del personaggio">
+      <div class="pagination"><button type="button" class="arrow" data-action="previous-page" aria-label="Pagina precedente">‹</button><span class="text-slot page-value" data-slot="page-indicator"></span><button type="button" class="arrow" data-action="next-page" aria-label="Pagina successiva">›</button></div>
+      <div class="roster-panel panel">
+        <button type="button" class="side-arrow" data-action="previous-character" aria-label="Personaggio precedente">‹</button>
+        <div class="roster-cards">
+          <button type="button" class="portrait-frame roster-card active" data-action="select-character" data-index="1" aria-label="Seleziona il primo personaggio" aria-pressed="true"><span class="badges"><span class="orb ruby" data-slot="card-1-badge-1"></span><span class="orb violet" data-slot="card-1-badge-2"></span><span class="orb blue" data-slot="card-1-badge-3"></span></span><span class="portrait-art" data-slot="card-1-art"></span><span class="portrait-name"><span class="text-slot short" data-slot="card-1-caption"></span></span><span class="gem bottom-gem" aria-hidden="true"></span></button>
+          <button type="button" class="portrait-frame roster-card" data-action="select-character" data-index="2" aria-label="Seleziona il secondo personaggio" aria-pressed="false"><span class="badges"><span class="orb ruby" data-slot="card-2-badge-1"></span><span class="orb violet" data-slot="card-2-badge-2"></span><span class="orb blue" data-slot="card-2-badge-3"></span></span><span class="portrait-art" data-slot="card-2-art"></span><span class="portrait-name blue-banner"><span class="text-slot short" data-slot="card-2-caption"></span></span><span class="gem bottom-gem" aria-hidden="true"></span></button>
+          <button type="button" class="portrait-frame roster-card" data-action="select-character" data-index="3" aria-label="Seleziona il terzo personaggio" aria-pressed="false"><span class="badges"><span class="orb ruby" data-slot="card-3-badge-1"></span><span class="orb violet" data-slot="card-3-badge-2"></span><span class="orb blue" data-slot="card-3-badge-3"></span></span><span class="portrait-art" data-slot="card-3-art"></span><span class="portrait-name green-banner"><span class="text-slot short" data-slot="card-3-caption"></span></span><span class="gem bottom-gem" aria-hidden="true"></span></button>
+          <button type="button" class="portrait-frame roster-card" data-action="select-character" data-index="4" aria-label="Seleziona il quarto personaggio" aria-pressed="false"><span class="badges"><span class="orb ruby" data-slot="card-4-badge-1"></span><span class="orb violet" data-slot="card-4-badge-2"></span><span class="orb blue" data-slot="card-4-badge-3"></span></span><span class="portrait-art" data-slot="card-4-art"></span><span class="portrait-name"><span class="text-slot short" data-slot="card-4-caption"></span></span><span class="gem bottom-gem" aria-hidden="true"></span></button>
+        </div>
+        <button type="button" class="side-arrow" data-action="next-character" aria-label="Personaggio successivo">›</button>
+      </div>
+    </section>
+    <footer class="forge-footer">
+      <button type="button" class="enhance-button" data-action="enhance" aria-label="Esegui potenziamento"><span class="gem button-gem left-gem" aria-hidden="true"></span><span class="text-slot enhance-label" data-slot="enhance-button-label"></span><span class="cost"><svg class="key-icon green"><use href="#f-key"></use></svg><span class="text-slot cost-label" data-slot="enhance-cost"></span></span><span class="gem button-gem right-gem" aria-hidden="true"></span></button>
+      <div class="footer-note"><span class="status-icon" aria-hidden="true">i</span><span class="text-slot note-label" data-slot="footer-note"></span></div>
+    </footer>
+  </main>
+</body>
+</html>

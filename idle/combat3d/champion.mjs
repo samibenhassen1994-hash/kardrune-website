@@ -10,8 +10,8 @@ const names={
  zh:['我的英雄','进入冒险','返回','连接失败']
 };
 let t,cards,selected,labels,words,reduced,stage,serial=0,delay,timer,busy=false,sort=0;
-const slot=$('.model-slot'),art=new Image(),list=$('.cards'),enter=$('.enter-button');
-slot.append(art);
+const slot=$('.model-slot'),list=$('.cards'),enter=$('.enter-button');
+
 const artPath=c=>'../assets/'+c.art.split('/').map(encodeURIComponent).join('/');
 function dispose(){
  clearTimeout(delay);serial++;stage?.dispose();stage=null;
@@ -19,7 +19,7 @@ function dispose(){
 function display(c){
  const token=++serial;
  clearTimeout(delay);
- art.src=artPath(c);art.alt=c.name;art.hidden=false;
+ slot.setAttribute('aria-busy','true');
  slot.querySelector('canvas')?.setAttribute('hidden','');
  delay=setTimeout(async()=>{
   try{
@@ -27,8 +27,8 @@ function display(c){
    if(serial!==token)return;
    stage??=preview(slot,reduced);
    await stage.show(c.hero);
-   if(serial===token)art.hidden=true;
-  }catch(e){if(serial===token)console.warn('Preview unavailable',e);}
+
+  }catch(e){if(serial===token)console.warn('Preview unavailable',e);}finally{if(serial===token)slot.removeAttribute('aria-busy');}
  },100);
 }
 function select(c){
@@ -70,7 +70,7 @@ $('.back-button').onclick=()=>{if(!busy)send('back');};
 enter.onclick=()=>{
  if(busy||!selected)return;
  busy=true;enter.disabled=true;enter.firstElementChild.textContent='…';
- clearInterval(timer);dispose();art.hidden=false;send('enter:'+selected.id);
+ clearInterval(timer);document.body.classList.add('departing');dispose();send('enter:'+selected.id);
 };
 function quota(q){
  clearInterval(timer);
@@ -113,7 +113,7 @@ addEventListener('message',e=>{
   $('main').hidden=false;roster();
  }else if(type==='quota')quota(p);
  else if(type==='resume'||type==='offline'){
-  busy=false;enter.disabled=false;enter.firstElementChild.textContent=words[1];
+  document.body.classList.remove('departing');busy=false;enter.disabled=false;enter.firstElementChild.textContent=words[1];
   $('.selected-caption').textContent=type==='offline'?words[3]:selected.name+'  ·  '+selected.skill;
   if(type==='offline')send('quota');
   display(selected);

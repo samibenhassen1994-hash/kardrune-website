@@ -24,9 +24,28 @@ export function roomUI(lang,live,keys){
  const gear=button(document.body,'⚙',()=>toggle('settings'));gear.id='gear';gear.setAttribute('aria-label',settings);
  const box=el(root,'div','','roomBox'),request=el(root,'div','','request');
  const prefs=el(box,'div','','prefs'),stats=el(prefs,'div','','factor');
- const quit=()=>window.parent.postMessage('territory-exit',location.origin);
- button(prefs,exit,quit);
- const finish=button(document.body,exit,quit);finish.id='exitRun';
+ let lastQuit=-Infinity;
+ function quit(){
+  const now=performance.now();
+  if(now-lastQuit<400)return;
+  lastQuit=now;
+  window.parent.postMessage('territory-exit',location.origin);
+  ui.disconnect?.();
+ }
+ function exitButton(parent){
+  const b=button(parent,exit,quit);
+  b.className='leaveAdventure';
+  // WebKit can suppress the synthesized click while the live HUD is updating.
+  b.addEventListener('touchend',e=>{
+   if(e.touches.length)return;
+   const point=e.changedTouches[0];
+   if(!point||!b.contains(document.elementFromPoint(point.clientX,point.clientY)))return;
+   e.preventDefault();quit();
+  },{passive:false});
+  return b;
+ }
+ exitButton(prefs);
+ exitButton(document.body).id='exitRun';
  const bag=document.getElementById('bag'),inventory=document.getElementById('loot');
  let mode='',partyButton,input,log,members,detail;
  box.hidden=request.hidden=true;
