@@ -115,7 +115,7 @@ abstract final class KrTranslations {
 "SKILLS USED":{KrLanguage.italian:"Abilità usate",KrLanguage.spanish:"Habilidades usadas",KrLanguage.japanese:"スキル発動",KrLanguage.korean:"스킬 사용",KrLanguage.chinese:"技能次数",KrLanguage.german:"Fähigkeiten genutzt"},
 "HEALING":{KrLanguage.italian:"Cure",KrLanguage.spanish:"Curación",KrLanguage.japanese:"回復量",KrLanguage.korean:"회복량",KrLanguage.chinese:"治疗量",KrLanguage.german:"Heilung"},
 "REWARDS":{KrLanguage.italian:"RICOMPENSE",KrLanguage.spanish:"RECOMPENSAS",KrLanguage.japanese:"報酬",KrLanguage.korean:"보상",KrLanguage.chinese:"奖励",KrLanguage.german:"BELOHNUNGEN"},
-"FORGE":{KrLanguage.english:"FORGE",KrLanguage.italian:"OFFICINA",KrLanguage.spanish:"FORJA",KrLanguage.japanese:"鍛冶場",KrLanguage.korean:"대장간",KrLanguage.chinese:"锻造",KrLanguage.german:"SCHMIEDE"},
+"FORGE":{KrLanguage.english:"FORGE",KrLanguage.italian:"FORGIA",KrLanguage.spanish:"FORJA",KrLanguage.japanese:"鍛冶場",KrLanguage.korean:"대장간",KrLanguage.chinese:"锻造",KrLanguage.german:"SCHMIEDE"},
 "FORGE_SUCCESS":{KrLanguage.english:"SUCCESS",KrLanguage.italian:"SUCCESSO",KrLanguage.spanish:"ÉXITO",KrLanguage.japanese:"成功",KrLanguage.korean:"성공",KrLanguage.chinese:"成功",KrLanguage.german:"ERFOLG"},
 "FORGE_FAILED":{KrLanguage.english:"FAILED — card unchanged",KrLanguage.italian:"FALLIMENTO — carta invariata",KrLanguage.spanish:"FALLO — carta sin cambios",KrLanguage.japanese:"失敗 — カード変更なし",KrLanguage.korean:"실패 — 카드 유지",KrLanguage.chinese:"失败 — 卡牌未变",KrLanguage.german:"FEHLGESCHLAGEN — Karte unverändert"},
 "FORGE_CHANCE":{KrLanguage.english:"Success chance",KrLanguage.italian:"Probabilità di successo",KrLanguage.spanish:"Probabilidad de éxito",KrLanguage.japanese:"成功率",KrLanguage.korean:"성공 확률",KrLanguage.chinese:"成功率",KrLanguage.german:"Erfolgschance"},

@@ -2,8 +2,8 @@
 <html lang="it">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="forgia.css?v=1">
-<script type="module" src="forge.mjs?v=1"></script>
+<link rel="stylesheet" href="forgia.css?v=2">
+<script type="module" src="forge.mjs?v=2"></script>
 </head>
 <body>
   <main hidden class="forge" aria-label="Schermata della forgia">
@@ -17,7 +17,7 @@
 
     <header class="forge-header">
       <button class="round-control" type="button" data-action="back" aria-label="Indietro"><span aria-hidden="true">‹</span></button>
-      <div class="logo-frame" aria-label="Spazio per logo o titolo della forgia"><span class="gem gem-logo" aria-hidden="true"></span><div class="logo-slot" data-slot="forge-logo"></div><span class="logo-underline" aria-hidden="true"></span></div>
+      <h1 class="forge-title" data-slot="forge-logo"></h1>
       <button class="round-control" type="button" data-action="refresh" aria-label="Aggiorna"><span aria-hidden="true">↻</span></button>
     </header>
 
@@ -55,7 +55,7 @@
       <div class="ornament-divider" aria-hidden="true"><span></span></div>
       <div class="chance"><span class="text-slot chance-label" data-slot="chance-label"></span><span class="text-slot chance-value" data-slot="chance-value"></span></div>
       <div class="progress-frame" role="progressbar" aria-label="Probabilità di successo: valore da collegare" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" data-slot="chance-progress"></div></div>
-      <div class="status"><span class="status-icon" aria-hidden="true">!</span><span class="text-slot status-label" data-slot="status-label"></span></div>
+      <button type="button" class="status"><span class="status-icon" aria-hidden="true">!</span><span class="text-slot status-label" data-slot="status-label"></span></button>
     </section>
 
     <section class="roster" aria-label="Scelta del personaggio">

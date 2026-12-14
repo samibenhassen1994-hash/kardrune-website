@@ -323,28 +323,60 @@ class _ForgeState extends State<ForgeScreen> {
     ),
     child: child,
   );
-  void _odds() => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(context.tr('SKILL')),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(context.tr('FORGE_SKILL_INFO')),
-          for (var i = 0; i < 6; i++)
-            Text(
-              '${context.tr(SkillCatalog.rarities[i].toUpperCase())}: ${SkillCatalog.weights[stage]![i] / 10}%',
+  void _odds() {
+    final skill = SkillCatalog.byId(card?['skillId'] as String?);
+    final text = skill?.localized(context);
+    final language = context.krLanguage;
+    final n = stage;
+    showDialog<void>(
+      context: context,
+      builder: (route) => KrLocaleScope(
+        language: language,
+        child: Builder(builder: (c) => AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+          title: Row(children: [
+            Expanded(child: Text(c.tr('SKILL'))),
+            IconButton(
+              tooltip: c.tr('CLOSE'),
+              onPressed: () => Navigator.pop(route),
+              icon: const Icon(Icons.close),
             ),
-        ],
+          ]),
+          content: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (skill != null && text != null) ...[
+                  Text(text.name, style: TextStyle(color: skill.color,
+                      fontWeight: FontWeight.bold, fontSize: 19)),
+                  Text(c.tr(skill.rarity.toUpperCase()), style: TextStyle(color: skill.color)),
+                  const SizedBox(height: 8),
+                  Text(text.description, key: const Key('forge-skill-description')),
+                  const SizedBox(height: 6),
+                  Text('${text.trigger} · ${text.limit}'),
+                  const Divider(height: 24),
+                ],
+                if (!skillLocked) ...[
+                  Text(c.tr('FORGE_SKILL_INFO')),
+                  const SizedBox(height: 8),
+                  for (var i = 0; i < 6; i++)
+                    Text('${c.tr(SkillCatalog.rarities[i].toUpperCase())}: ${SkillCatalog.weights[n]![i] / 10}%'),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(route),
+              child: Text(c.tr('CLOSE')),
+            ),
+          ],
+        )),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(context.tr('CLOSE')),
-        ),
-      ],
-    ),
-  );
+    );
+  }
+
   void _skillInfo() {
     final language = context.krLanguage;
     final current = SkillCatalog.byId(result?['before']['skillId'] as String?);

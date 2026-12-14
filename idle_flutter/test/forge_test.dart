@@ -176,6 +176,20 @@ void main() {
       await t.pumpAndSettle();
       expect(t.getRect(find.byKey(const Key('forge-upgrade-card'))), initial);
 
+      for (final close in [find.byIcon(Icons.close), find.text('CLOSE')]) {
+        await t.tap(find.text('INFO'));
+        await t.pumpAndSettle();
+        final description = t.widget<Text>(
+          find.byKey(const Key('forge-skill-description')),
+        );
+        expect(description.data, isNotEmpty);
+        await t.tap(close);
+        await t.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+      }
+      await t.tap(find.widgetWithText(ChoiceChip, 'ATK'));
+      await t.pumpAndSettle();
+      expect(t.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'ATK')).selected, isTrue);
       expect(t.takeException(), isNull);
       expect(
         t.getBottomRight(find.byKey(const Key('forge-start'))).dy,

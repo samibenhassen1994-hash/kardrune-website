@@ -19,6 +19,16 @@ class _Panel extends StatefulWidget {
 
 class _PanelState extends State<_Panel> {
   web.HTMLIFrameElement? frame;
+  bool interactive = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A native iframe can consume taps through a Flutter dialog or video.
+    interactive = ModalRoute.isCurrentOf(context) ?? true;
+    frame?.style.pointerEvents = interactive ? 'auto' : 'none';
+  }
+
   void sync() => frame?.contentWindow?.postMessage(
     widget.data.toJS,
     web.window.location.origin.toJS,
@@ -36,7 +46,7 @@ class _PanelState extends State<_Panel> {
       sync();
       return;
     }
-    if (msg is String && ModalRoute.of(context)?.isCurrent == true) {
+    if (msg is String && interactive) {
       widget.action(msg);
     }
   }).toJS;
@@ -58,11 +68,12 @@ class _PanelState extends State<_Panel> {
     onElementCreated: (e) {
       final f = frame = e as web.HTMLIFrameElement;
       f.style
+        ..pointerEvents = interactive ? 'auto' : 'none'
         ..border = '0'
         ..width = '100%'
         ..height = '100%';
       f.src = Uri.parse(web.document.baseURI)
-          .resolve('forge.html?v=1')
+          .resolve('forge.html?v=2')
           .toString();
     },
   );

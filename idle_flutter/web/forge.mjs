@@ -72,6 +72,7 @@ function render(data){
  $('.progress-frame').setAttribute('aria-valuenow',p.chance);
  $('.progress-frame').setAttribute('aria-label',l.FORGE_CHANCE);
  put('status-label',skill?l.INFO:n<=0?l.FORGE_CAP:'+'+(n>1?'1–'+n:'1')+suffix+'  ·  '+t.max+' '+p.cap+suffix);
+ $('.status').disabled=!skill||p.locked;
  $('.status').onclick=skill?()=>send('info'):null;
  $('.status-icon').textContent=skill?'ⓘ':'↑';
  put('enhance-button-label',p.button);put('enhance-cost','× 1');
@@ -94,4 +95,20 @@ addEventListener('message',e=>{
  info.setAttribute('aria-label',data.labels.INFO);
  render(data);
 });
+// Use a single activation for a tap, even if WebKit also generates a click.
+let touch;
+function control(target){return target.closest('button,[role=button]');}
+document.addEventListener('touchstart',e=>{
+ const el=control(e.target),point=e.touches[0];
+ touch=el&&e.touches.length===1?{el,x:point.clientX,y:point.clientY}:null;
+},{passive:true});
+document.addEventListener('touchcancel',()=>{touch=null;});
+document.addEventListener('touchend',e=>{
+ const start=touch,point=e.changedTouches[0];touch=null;
+ if(!start||!point||e.touches.length||!e.cancelable)return;
+ if(Math.hypot(point.clientX-start.x,point.clientY-start.y)>14||
+    !start.el.contains(document.elementFromPoint(point.clientX,point.clientY)))return;
+ e.preventDefault();
+ if(!start.el.disabled)start.el.click();
+},{passive:false});
 send('ready');
