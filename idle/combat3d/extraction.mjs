@@ -1,3 +1,4 @@
+import './level-up.mjs?v=19';
 const labels={
  it:['Estrazione riuscita','Tempo scaduto · Bottino perso','Limite raggiunto · 2 estrazioni al giorno','Resta fermo'],
  en:['Extraction successful','Time up · Loot lost','Daily limit reached · 2 extractions','Stand still'],
@@ -67,17 +68,14 @@ export function extractionUI(lang,words,card,game,prepareHero){
  let levelBox,timeout;
  return {expired,quota,levelUp(event){
   if(!levelBox){
-   levelBox=document.createElement('kardrune-rewards');
-   levelBox.setAttribute('victory','');
-   levelBox.style.cssText='pointer-events:none;opacity:.85';
-   const style=document.createElement('style');
-   style.textContent='*{pointer-events:none!important}.veil,.insignia,.items,.divider{display:none!important}:host([victory]) .stage{align-items:start;justify-items:center;padding-top:26vh}:host([victory]) .panel{width:min(60vw,240px);background:#081b31ba}';
-   levelBox.shadowRoot.append(style);
-   const title=document.createElement('span');title.slot='title';levelBox.append(title);
+   levelBox=document.createElement('kardrune-level-up');
+   levelBox.shadowRoot.querySelector('.level-label').textContent=lv;
+   const footer=document.createElement('span');footer.slot='footer';levelBox.append(footer);
    document.body.append(levelBox);
   }
-  levelBox.firstChild.textContent='LV '+event.level+' ↑  ·  ATK '+event.attack+'  ·  CRIT '+event.crit+'%';
-  levelBox.show({slots:1});clearTimeout(timeout);timeout=setTimeout(()=>levelBox.hide(),1250);
+  levelBox.firstChild.textContent='ATK '+event.attack+'  ·  CRIT '+event.crit+'%';
+  levelBox.show({level:event.level});
+  clearTimeout(timeout);timeout=setTimeout(()=>levelBox.hide(),1450);
  },update(live){
   if(!live&&game.state==='running'&&performance.now()-started>=600000)game.state='expired';
   const ticks=live?game.serverExitTicks:game.exitTicks;
@@ -86,8 +84,13 @@ export function extractionUI(lang,words,card,game,prepareHero){
    (live?'  ·  '+words[0]+' '+Math.min(2,game.daily||0)+'/2':'');
   if(text!==previous){
    if(!inventory.hidden)refresh();
-   previous=text;clock.textContent=text;clock.style.color=seconds<=60?'#ff8989':'';
-   if(live)document.getElementById('signal').textContent=game.daily>=2?quota:'⇧ '+words[0]+' · LIVE';
+   previous=text;clock.textContent=text.slice(0,5);clock.style.color=seconds<=60?'#ff8989':'';
+   if(live){
+    const status=document.getElementById('signal');
+    status.textContent='⇧ '+words[0]+'  '+Math.max(0,2-(game.daily||0))+'/2';
+    status.classList.toggle('empty',game.daily>=2);
+    status.title=game.daily>=2?quota:hint;
+   }
   }
   if(ticks===lastTicks&&game.state==='running')return;
   lastTicks=ticks;

@@ -1,0 +1,91 @@
+/* Adventure only. Keep the scene, reward elements and dialogs independent. */
+body.expedition{
+ --ivory:#fff7dc;--gilt:#f3d9a1;--jade:#8ff6d2;--ink:#112944;
+ --map:clamp(82px,24vw,136px);--edge:clamp(12px,2.4vw,27px);
+ --start:calc(var(--edge) + 61px);--rail:min(245px,calc(100vw - var(--map) - var(--start) - var(--edge) - 18px));
+ --glass:linear-gradient(145deg,#d9faff52,#234663ba 32%,#0e243dc7 70%,#6386a588);
+ --shadow:0 1px 3px #081c37;
+}
+.expedition :is(#ribbon,#identity,#attributes,#compass){
+ position:fixed;pointer-events:none;color:var(--ivory);text-shadow:var(--shadow);z-index:2
+}
+.expedition #ribbon{
+ top:8px;left:var(--edge);width:calc(var(--rail) + 74px);height:111px;
+ background:linear-gradient(110deg,#0c294600,#112a43cc 25%,#152e4baa 70%,#213f5400);
+ clip-path:polygon(0 0,100% 0,96% 18%,100% 30%,92% 63%,100% 72%,82% 100%,0 100%);z-index:1
+}
+.expedition #identity,.expedition #hp,.expedition #xp,.expedition #attributes{
+ left:var(--start);width:var(--rail);background-color:transparent;border:none;box-shadow:none;
+ border-radius:0;padding:0;z-index:2
+}
+.expedition #identity{top:12px;display:flex;align-items:baseline;gap:6px;border-bottom:1px solid #f8dc967a}
+#champName{font:700 clamp(13px,3.8vw,18px) Georgia,serif;letter-spacing:.07em;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#champLevel{font:italic 700 13px Georgia;color:var(--gilt);white-space:nowrap}
+.expedition #portrait{
+ left:var(--edge);top:18px;height:53px;width:53px;z-index:4;
+ border:0;box-shadow:0 0 0 3px var(--ink),0 3px 8px #081a3990
+}
+.filigree{position:absolute;inset:-12%;width:124%;color:var(--gilt)}
+.expedition #gear{top:54px;left:calc(var(--edge) + 31px);width:31px;height:31px;font-size:19px}
+.expedition #hp,.expedition #xp{clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);background:linear-gradient(90deg,#0c2442ec,#13314cc7)}
+.expedition #hp{top:35px;height:17px;border-block:1px solid #fff4bfaa}
+.expedition #life{background:linear-gradient(180deg,#c3ffdf 0,#62e7b5 16%,#13bb8c 56%,#078674 100%)}
+.expedition #value{line-height:15px;padding:0;font-size:11px;color:white;text-shadow:0 1px 2px #004937}
+.expedition #xp{top:54px;height:14px;width:calc(var(--rail) - 10px);color:var(--ivory);font-size:9px;letter-spacing:.07em;text-align:center;line-height:11px}
+.expedition #xp i{background:linear-gradient(90deg,#e5ac5c,#ffebac 85%,white)}
+.expedition #attributes{top:71px;display:flex;gap:7px;white-space:nowrap;font-size:clamp(9px,2.55vw,12px);letter-spacing:-.02em}
+#attributes span{display:flex;align-items:center;gap:2px}
+#attributes svg{width:12px;height:12px;stroke:var(--gilt);fill:none;stroke-width:2}
+#attributes span+span svg{fill:var(--jade);stroke:none}
+.expedition #clock,.expedition #signal,.expedition .zone{
+ top:91px;height:22px;border:none;border-radius:0;box-shadow:none;line-height:22px;
+ background:linear-gradient(90deg,#132e49d6,#15355196);color:var(--ivory);
+ clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);padding:0 10px;
+ font-size:11px;white-space:nowrap;text-shadow:var(--shadow)
+}
+.expedition #clock{left:var(--edge);width:67px}
+.expedition #clock:before{content:'◷';margin-right:4px;color:var(--gilt)}
+.expedition #signal{left:calc(var(--edge) + 64px);color:var(--jade);max-width:calc(var(--rail) - 37px);overflow:hidden;text-overflow:ellipsis}
+.expedition #signal.empty{color:#ffb6a4}
+.expedition .zone{left:var(--edge);transform:none;top:116px;background:#822f41aa;color:#ffe8de}
+.expedition #map{width:var(--map);right:var(--edge);top:15px;border:none;border-radius:0;
+ clip-path:polygon(10% 0,90% 0,100% 10%,100% 90%,90% 100%,10% 100%,0 90%,0 10%)}
+.expedition #compass{width:calc(var(--map)*1.154);right:calc(var(--edge) - var(--map)*.077);top:calc(15px - var(--map)*.077);z-index:3}
+.expedition #dot{background:#50d9f4;width:10px;height:10px}
+.expedition #exit{color:#c3ffe8;background:#106755;border:1px solid #e8ffd1}
+.expedition #party,.expedition #bag,.expedition #gear,.expedition #resetView{
+ border-radius:50%;border:1px solid var(--ivory);background:var(--glass);color:var(--ivory);
+ box-shadow:inset 0 0 0 3px #16365391,inset 0 0 0 4px #ffdc9966,0 2px 6px #15274255
+}
+.expedition #party,.expedition #bag{
+ left:auto;right:var(--edge);width:43px;height:43px;top:calc(var(--map) + 32px);padding:0
+}
+.expedition #bag{top:calc(var(--map) + 84px)}
+.expedition #party:after,.expedition #bag:after,.expedition #skill:after{
+ content:'';position:absolute;left:50%;top:0;width:6px;height:6px;translate:-50% -50%;
+ transform:rotate(45deg);background:#78dabf;border:1px solid var(--ivory);pointer-events:none
+}
+.expedition :is(#party,#bag,#gear)[aria-expanded=true]{background-color:#279e8a;outline:1px solid var(--jade)}
+.expedition #network{top:calc(var(--map) + 35px);right:calc(var(--edge) + 52px)}
+.expedition #pad{border:1px solid #fff9d6b3;background:radial-gradient(circle,#193b5d38 40%,#21476570 68%,#fdf1cd70 70%);box-shadow:inset 0 0 0 6px #c0ecff25,0 2px 6px #0f244044}
+.expedition #pad:before{content:'';position:absolute;inset:13%;border:1px solid #fff6cf61;transform:rotate(45deg);pointer-events:none}
+.expedition #stick{border:1px solid white;background:radial-gradient(circle at 35% 20%,#fffde5df,#ffe3a994 42%,#9fb5c089);box-shadow:inset 0 0 0 3px #fff3,0 3px 8px #16244144}
+.expedition #skill{border:2px solid #fff3ce;outline:1px solid #ecc779;outline-offset:4px;box-shadow:0 0 0 4px #153451b5,inset 0 -29px 20px #0e234adc}
+.expedition #skill:disabled{filter:none;opacity:.76}
+.expedition #open{border:0;border-radius:0;clip-path:polygon(0 50%,13px 0,calc(100% - 13px) 0,100% 50%,calc(100% - 13px) 100%,13px 100%);
+ background:linear-gradient(90deg,#158067df var(--progress,0%),#142c4adb 0);color:var(--ivory);border-block:1px solid var(--gilt);padding:11px 22px}
+.expedition #open:before{content:'✧';margin-right:7px;color:var(--gilt)}
+.expedition .chatLine{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border:0;border-bottom:1px solid #ffefc977;border-radius:0;background:linear-gradient(90deg,transparent,#10315473 14%,#14355473 88%,transparent)}
+.expedition .chatLine button{background:transparent;box-shadow:none;color:var(--ivory)}
+.expedition .ally{border:0;border-radius:0;background:linear-gradient(90deg,transparent,#0b2747a6 18%,#102d48a6 82%,transparent);padding-inline:10px;box-shadow:none}
+.expedition .enemy{filter:none}
+.expedition .enemy:before{background:#142c46;border:1px solid #ffedc7b0;border-radius:0}
+.expedition .enemy b{border-radius:0}
+.expedition kardrune-zone{top:112px}
+@media(min-width:700px){.expedition kardrune-zone{top:0}.expedition #attributes{gap:16px}}
+@media(max-height:500px){
+ .expedition{--map:76px;--edge:10px}
+ .expedition #party{top:102px}.expedition #bag{top:151px}
+ .expedition #skill{height:68px;width:68px;right:68px}
+ .expedition kardrune-zone{top:0;scale:.76;transform-origin:top}
+}

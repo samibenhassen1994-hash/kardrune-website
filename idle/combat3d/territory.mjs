@@ -1,5 +1,6 @@
-import {roomUI} from './territory-social.mjs?v=18';
-import {extractionUI} from './extraction.mjs?v=18';
+import './zone.mjs?v=20';
+import {roomUI} from './territory-social.mjs?v=20';
+import {extractionUI} from './extraction.mjs?v=20';
 
 import {chestRewards} from './chest-rewards.mjs?v=15';
 import {diagnostics} from './territory-net.mjs';
@@ -261,6 +262,11 @@ async function run(){
   raf=requestAnimationFrame(pose);
  }
  let last=0;
+ $('champName').textContent=card.hero.toUpperCase();
+ $('network').hidden=new URLSearchParams(location.search).get('diagnostics')!=='1';
+ const banner=document.createElement('kardrune-zone');
+ document.body.append(banner);
+ let lastZone=false;
  const stats=diagnostics($('network'));
  function frame(now){
   const dt=last?Math.min(.06,(now-last)/1000):0;last=now;
@@ -280,7 +286,10 @@ async function run(){
   root.position.set(hero.x,0,hero.z);
   for(const mark of [circle,markers[0]]){mark.position.x=hero.x;mark.position.z=hero.z;}
   const central=!!link&&hero.x**2+hero.z**2<=100;
-  ui.zone.hidden=!central;
+  if(central!==lastZone){
+   lastZone=central;ui.zone.hidden=!central;
+   banner.show({mode:central?'pvp':'safe',duration:1800});
+  }
   const foe=central&&game.opponents?.find(([, , ,u,v])=>u*u+v*v<=100&&(u-hero.x)**2+(v-hero.z)**2<=radius**2);
   const target=foe?game.players.length:game.target(0);
   const peer=hero.action?.peer||foe?.[0];
@@ -348,7 +357,10 @@ async function run(){
    xp.dataset.val=game.xp+'/'+game.level;
    const atk=1+.5*(game.level-1),crit=1+.18*(game.level-1);
    ui.stats.textContent='ATK ×'+atk.toFixed(1)+' · '+Math.round(game.base.attack*atk)+'\nCRIT ×'+crit.toFixed(2)+' · '+Math.min(25,Math.round(game.base.crit*crit))+'%';
-   xp.firstChild.textContent=game.level>=10?'LV 10 · MAX':'LV '+game.level+'   ·   '+game.xp+'/'+game.required+' XP';
+   $('champLevel').textContent='Lv. '+game.level;
+   $('atk').textContent='ATK '+Math.round(game.base.attack*atk)+' ×'+atk.toFixed(1);
+   $('crit').textContent='CRIT '+Math.min(25,Math.round(game.base.crit*crit))+'% ×'+crit.toFixed(2);
+   xp.firstChild.textContent=game.level>=10?'MAX':'EXP  '+game.xp+' / '+game.required;
    xp.lastChild.style.width=game.level>=10?'100%':100*game.xp/game.required+'%';
   }
   circle.material.color.setHex(target?0xff3345:0x278aff);
@@ -386,6 +398,7 @@ async function run(){
   renderer.render(scene,camera);
   stats.render(performance.now(),!!link);
   if(game.state!=='running'){
+   banner.hide({instant:true});
    $('bag').hidden=$('loot').hidden=true;
    rewards.close();
    if(game.state==='extracted'||game.state==='quota'){
