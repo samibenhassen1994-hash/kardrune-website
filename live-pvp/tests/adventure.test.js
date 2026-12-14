@@ -82,11 +82,19 @@ test('two simulated WebSocket clients see each other, not private IDs or loot',a
    const peers=s.ws.frame.peers;assert.equal(peers.length,1);assert.equal(peers[0].length,5);
    assert.ok(!JSON.stringify(peers).includes('private'));
   }
+  const send=(s,m)=>s.ws.dispatchEvent(new MessageEvent('message',{data:JSON.stringify(m)}));
+  send(a,{type:'chat',text:'Hi',name:'fake'});
+  assert.equal(b.ws.frame.row.name,'Hero');
+  send(a,{type:'invite',id:b.id});
+  assert.equal(b.ws.frame.type,'invite');
+  send(b,{type:'accept',id:a.id});
+  assert.ok(a.group&&a.group===b.group);
   a.ws.dispatchEvent(new Event('close'));
+  assert.equal(b.group,null);
   assert.ok(room.exploreTimer);
   b.ws.dispatchEvent(new Event('error'));
   assert.equal(room.exploreTimer,null);
-  assert.equal(room.territory,null);
+  assert.equal(room.territory,null);assert.deepEqual(room.chat,[]);
   joinAdventure(room,{headers:new Headers({'X-Player':'private1','X-Card':JSON.stringify(card),'X-Name':'Hero'})});
   assert.ok(room.exploreTimer);
   room.explorers.get('private1').seen-=21000;
@@ -218,4 +226,80 @@ test('successful exit after daily quota sends no rewards',async()=>{
   assert.deepEqual(Object.values(s.ws.frame.loot),[0,0,0,0]);
   assert.equal(room.explorers.size,0);
  }finally{clearTimeout(room.exploreTimer);[globalThis.WebSocketPair,globalThis.Response]=saved;}
+});
+
+import {social,payDuel} from '../src/expedition.js';
+function center(){
+ const ctx=setup();
+ for(const [i,s] of ctx.party.entries()){
+  s.ready=true;s.messages=[];s.ws={send:x=>s.messages.push(JSON.parse(x))};
+  Object.assign(s.game.players[0],{x:i,z:i===2?20:0,nextAuto:0});
+ }
+ return ctx;
+}
+test('central PvP hits once and ends a defeated run with no chest loot',()=>{
+ const {a,b,advance}=center();
+ b.game.players[0].hp=12;b.game.loot.shards=35;
+ advance(10);
+ assert.equal(a.game.duels,1);assert.equal(b.killer,a);
+ assert.equal(b.game.state,'finished');assert.equal(b.game.loot.shards,0);
+ assert.equal(a.game.players.length,11);
+});
+test('both must remain inside; accepting a party cancels pending attacks',()=>{
+ for(const mode of ['leave','party']){
+  const {a,b,advance,party}=center();
+  const room={explorers:new Map(party.map(s=>[s.id,s]))};
+  // Keep the monster camp near the southern boundary out of this duel.
+  for(const mob of a.game.players.slice(1)){mob.hp=0;mob.respawn=1000;}
+  advance(2);assert.equal(a.game.players[0].action.peer,b.id);
+  if(mode==='leave'){
+   a.game.players[0].z=9.9;b.game.players[0].z=10.1;
+  }else{
+   social(room,b,{type:'accept',id:a.id},10);assert.ok(!b.group);
+   social(room,a,{type:'invite',id:b.id},20);
+   social(room,b,{type:'accept',id:a.id},21);assert.ok(a.group&&a.group===b.group);
+  }
+  advance(23);assert.equal(b.game.players[0].hp,240);assert.equal(a.game.players[0].hp,240);
+ }
+});
+test('chat bounded, throttled and attributed to the actual participant',()=>{
+ const {a,b,party}=center(),room={explorers:new Map(party.map(s=>[s.id,s]))};
+ for(let i=0;i<32;i++)social(room,a,{type:'chat',id:b.id,text:'hi '+i},i*1000);
+ social(room,a,{type:'chat',text:'spam'},31001);
+ assert.equal(room.chat.length,30);assert.equal(b.messages.length,32);
+ assert.equal(room.chat.at(-1).id,a.id);
+});
+test('duel payout is atomic, 50 once per rival and room, without overwriting saves',async()=>{
+ const db=new DatabaseSync(':memory:');
+ db.exec(`PRAGMA foreign_keys=ON;
+ CREATE TABLE players(uid TEXT PRIMARY KEY,is_banned INTEGER);
+ CREATE TABLE skill_wallets(uid TEXT PRIMARY KEY,shards INTEGER,updated_at INTEGER);
+ CREATE TABLE demo_saves(uid TEXT PRIMARY KEY,save_json TEXT,revision INTEGER,updated_at TEXT);
+ INSERT INTO players VALUES('a',0),('b',0);
+ INSERT INTO skill_wallets VALUES('a',7,0);
+ INSERT INTO demo_saves VALUES('a','{"owned":[1]}',3,NULL);`);
+ db.exec(readFileSync(new URL('../../migrations/0019_adventure_duels.sql',import.meta.url),'utf8'));
+ const mock={prepare:sql=>({bind:(...args)=>({run:()=>db.prepare(sql).run(...args)})})};
+ const pay=(id,room='x')=>payDuel(mock,room,{uid:'a'},{uid:'b',id},100);
+ assert.ok(await pay('run'));assert.equal(await pay('run'),false);assert.equal(await pay('other'),false);
+ assert.equal(db.prepare('SELECT shards FROM skill_wallets').get().shards,57);
+ assert.deepEqual(JSON.parse(db.prepare('SELECT save_json FROM demo_saves').get().save_json),{owned:[1],shards:57});
+ db.exec('UPDATE players SET is_banned=1');await assert.rejects(pay('again','y'));
+ assert.equal(db.prepare('SELECT count(*) n FROM adventure_duels').get().n,1);
+});
+test('level ten is final and never carried over',()=>{
+ const g=new Territory(map,card);
+ for(let i=0;i<60;i++){g.players[3]=g.spawn(3);g.players[3].hp=0;g.advance(.1);}
+ assert.equal(g.level,10);assert.equal(g.xp,0);assert.equal(g.players[0].crit<=25,true);
+ assert.equal(new Territory(map,card).level,1);
+});
+
+test('poison and counterattacks credit their actual source',()=>{
+ for(const counter of [false,true]){
+  const {a,b,advance}=center(),p=a.game.players[0],q=b.game.players[0];
+  p.hp=5;q.nextAuto=100;
+  if(counter){q.skill='N3';q.used.armed=true;}
+  else p.dots.push({amount:6,left:2,id:'N2',duelist:b.id});
+  advance(9);assert.equal(p.hp,0);assert.equal(a.killer,b);assert.equal(b.game.duels,1);
+ }
 });

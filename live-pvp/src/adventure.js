@@ -2,6 +2,7 @@ import {Territory,sessionSeconds} from '../../idle_flutter/web/combat3d/territor
 import {interact,monstersTick,emptyLoot} from '../../idle_flutter/web/combat3d/territory-session.mjs';
 import map from '../../idle_flutter/web/combat3d/kardrune-territorio-hq.json' with {type:'json'};
 
+import {social,duelStep,payDuel} from './expedition.js';
 const dayMs=86400000;
 export async function credit(db,id,uid,loot,now=Date.now()){
  const {shards,green,blue,red}=loot;
@@ -14,7 +15,7 @@ export async function credit(db,id,uid,loot,now=Date.now()){
  return (result.meta??result).changes>0;
 }
 export function snapshot(g){
- return {kills:g.kills,remaining:g.remaining,exitTicks:g.exitTicks,daily:g.daily,time:g.time,level:g.level,xp:g.xp,required:g.required,loot:g.loot,state:g.state,
+ return {duels:g.duels,earned:g.earned||0,kills:g.kills,remaining:g.remaining,exitTicks:g.exitTicks,daily:g.daily,time:g.time,level:g.level,xp:g.xp,required:g.required,loot:g.loot,state:g.state,
   opening:g.opening?.start??null,opened:g.chests.map(c=>c.opened),events:g.drain(),
   players:g.players.map(p=>[+p.x.toFixed(3),+p.z.toFixed(3),p.hp,p.maxHp,p.action,p.heading,p.walking,p.state]),cooldown:g.players[0].cooldowns.skill};
 }
@@ -24,7 +25,7 @@ export function input(s,msg){
   if(msg.seq!==undefined&&(!Number.isSafeInteger(msg.seq)||msg.seq<1||msg.seq<=(s.received||0)))return;
   s.received=msg.seq;
   (s.commands??=[]).push({x:msg.x,z:msg.z,moved:Date.now(),ack:msg.seq||0});
- }else if(msg.type==='skill')s.game.useSkill();
+ }else if(msg.type==='skill'){if(s.game.partyId)s.game.wantsSkill=true;else s.game.useSkill();}
  else if(msg.type==='open')interact(s.game);
 }
 // The room owns the monsters and clock. Each participant owns their hero, loot and XP.
@@ -62,7 +63,9 @@ export function advanceRoom(room,active,now){
    monstersTick(leader,alive.map(s=>s.game));
    world.mobs=leader.players.slice(1);
   }
-  for(const s of alive)s.game.step();
+  for(const s of alive)if(s.game.state==='running'){
+   duelStep(s,alive);s.game.wantsSkill=false;
+  }
  }
 }
 export function joinAdventure(room,request){
@@ -72,20 +75,22 @@ export function joinAdventure(room,request){
  const [client,ws]=Object.values(new WebSocketPair());
  const game=new Territory(map,card);
  game.daily=card.daily||0;game.day=Math.floor(Date.now()/dayMs);
- const s={game,ws,x:0,z:0,window:Date.now(),count:0,seen:Date.now(),id:crypto.randomUUID(),hero:card.hero,name:decodeURIComponent(request.headers.get('X-Name')).slice(0,22)};
+ const s={uid,game,ws,x:0,z:0,window:Date.now(),count:0,seen:Date.now(),id:crypto.randomUUID(),hero:card.hero,name:decodeURIComponent(request.headers.get('X-Name')).slice(0,22)};
  sessions.set(uid,s);ws.accept();
  function end(){
   if(sessions.get(uid)!==s)return;
   sessions.delete(uid);
+  const rest=[...sessions.values()].filter(b=>b.group&&b.group===s.group);
+  if(rest.length===1)rest[0].group=null;
   if(!sessions.size){
-   clearTimeout(room.exploreTimer);room.exploreTimer=null;room.territory=null;
+   clearTimeout(room.exploreTimer);room.exploreTimer=null;room.territory=null;room.chat=[];
   }
   try{ws.close(1000,'end');}catch{}
  }
  ws.addEventListener('close',end);ws.addEventListener('error',end);
  ws.addEventListener('message',e=>{
   if(sessions.get(uid)!==s)return;
-  if(typeof e.data!=='string'||e.data.length>160)return end();
+  if(typeof e.data!=='string'||e.data.length>768)return end();
   try{
    const msg=JSON.parse(e.data);s.seen=Date.now();
    if(s.seen-s.window>=1000){s.count=0;s.window=s.seen;}
@@ -93,7 +98,9 @@ export function joinAdventure(room,request){
    if(msg.type==='ping'&&Number.isFinite(msg.stamp)){
     ws.send(JSON.stringify({type:'pong',stamp:msg.stamp}));return;
    }
-   if(msg.type==='ready'&&!s.ready){s.ready=true;s.last=s.seen;}
+   if(msg.type==='ready'&&!s.ready){s.ready=true;s.last=s.seen;
+    ws.send(JSON.stringify({type:'room',self:s.id,log:room.chat||[]}));}
+   else if(['chat','invite','accept','leave'].includes(msg.type))social(room,s,msg,s.seen);
    else input(s,msg);
   }catch{end();}
  });
@@ -119,6 +126,14 @@ export function joinAdventure(room,request){
    if(!frames.has(a))continue;
    try{
     const g=a.game;
+    if(a.killer){
+     const winner=a.killer;a.killer=null;
+     const task=payDuel(room.env.DB,room.territory.id??=crypto.randomUUID(),winner,a,now).then(ok=>{
+      if(ok)winner.game.earned=(winner.game.earned||0)+50;
+      try{winner.ws.send(JSON.stringify({type:'prize',amount:ok?50:0}));}catch{}
+     }).catch(()=>{console.error('Adventure duel credit failed');try{winner.ws.send('{"type":"prize","error":true}');}catch{}});
+     room.state?.waitUntil?.(task);
+    }
     if(g.state==='extracted'){
      a.paying=true;
      credit(room.env.DB,a.id,key,g.loot,now).then(paid=>a.ws.send(JSON.stringify({...frames.get(a),paid,
@@ -129,11 +144,11 @@ export function joinAdventure(room,request){
     const peers=[],combat=[];
     for(const b of sessions.values())if(b!==a&&b.ready&&b.game.state==='running'){
      const p=b.game.players[0];
-     const hits=frames.get(b).events.filter(e=>e.type==='damage'&&e.target>0);
-     combat.push({id:b.id,skill:p.skill,action:p.action,hits});
+     const hits=frames.get(b).events.filter(e=>e.type==='damage'&&e.target>0&&!e.peer);
+     combat.push({id:b.id,skill:p.skill,action:p.action,profile:[p.hp,p.maxHp,b.game.level,p.attack,p.crit,!!a.group&&a.group===b.group,!!b.group],hits});
      peers.push([b.id,b.hero,b.name,+p.x.toFixed(2),+p.z.toFixed(2)]);
     }
-    a.ws.send(JSON.stringify({...frames.get(a),ack:a.ack||0,consumedMs:(a.consumed||0)*1000/60,peers,combat,focus:g.players.map(m=>m.focus===a.id?null:m.focus)}));
+    a.ws.send(JSON.stringify({...frames.get(a),group:!!a.group,ack:a.ack||0,consumedMs:(a.consumed||0)*1000/60,peers,combat,focus:g.players.map(m=>m.focus===a.id?null:m.focus)}));
     if(g.state!=='running')a.end();
    }catch{a.end();}
   }

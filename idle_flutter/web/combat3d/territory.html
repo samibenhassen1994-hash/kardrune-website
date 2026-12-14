@@ -69,6 +69,29 @@ button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px s
 #extract:after{content:'';position:absolute;bottom:0;left:0;height:4px;background:#64ffcf;width:var(--progress)}
 body.won> :not(canvas):not(kardrune-rewards):not(#restart){display:none!important}
 body.won #restart{top:8%;left:90%;z-index:60;padding:9px}
+#map.pvp:before{content:'';position:absolute;inset:33.33%;border:1px solid #ff6c71;background:#fe33552b;border-radius:50%}
+.ally{pointer-events:auto;font-size:12px;padding:5px;z-index:4}
+.social,.speech{position:fixed;inset:0;pointer-events:none;z-index:7}
+.social button,.social input,.roomBox,.request{pointer-events:auto}
+.social button,.factor,.zone,.roomBox,.request,.notice{background:#081b31e8;border:1px solid #ceac67;color:#ffe4a3;border-radius:12px;padding:7px}
+.social button{font:600 12px system-ui}
+.roomBar,.roomBox,.request,.notice,.zone{position:absolute;left:50%;transform:translateX(-50%)}
+.roomBar{bottom:42px;display:grid;gap:4px}
+.roomBox{bottom:26%;width:min(310px,95vw);padding:30px 10px 10px}
+.dismiss{position:absolute;top:0;right:0}
+.members,.log{max-height:24dvh;overflow:auto;touch-action:pan-y;overflow-wrap:anywhere;line-height:1.6}
+.members *,.log *{touch-action:pan-y}
+.members button{display:block;width:100%}
+.social form:not([hidden]){display:flex;margin-top:6px}
+.social input{font-size:16px;flex:1;min-width:0;user-select:text;touch-action:auto}
+.roomBox:focus-within{bottom:4%}
+.request,.notice{top:31%;width:max-content;max-width:90%}
+.notice{top:24%}
+.zone{top:85px;color:#ff9497}
+.factor{position:absolute;left:12px;top:182px;font-size:11px;white-space:pre-line}
+.speech{inset:0 auto auto 0;background:#fff3dc;color:#17233c;max-width:46vw;padding:6px 9px;border-radius:10px 10px 10px 0;overflow-wrap:anywhere;font-size:12px;width:max-content}
+#loot:not([hidden]){z-index:10}
+@media(max-height:460px){.factor{left:70px;top:84px}.roomBox{bottom:10%}}
 </style><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
 <body><div id="scene-cover"></div>
 <button id="bag" aria-controls="loot" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 5V4a3 2 0 0 1 6 0v1M4 13H2v6h2m16-6h2v6h-2"/><rect x="4" y="5" width="16" height="17" rx="5"/><path d="M8 10h8M7 20v-6h10v6m-3-6v3"/></svg></button><div id="clock"></div><div id="extract" hidden></div><canvas></canvas><div id="hp"><div id="life"></div><span id="value"></span></div>
@@ -76,8 +99,8 @@ body.won #restart{top:8%;left:90%;z-index:60;padding:9px}
 <button id="resetView" aria-label="Reset camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h5l2-3h6l2 3h5v14H2z"/><circle cx="12" cy="14" r="4"/></svg></button>
 <div id="xp"><span></span><i></i></div><button hidden id="open"></button><button id="network" aria-label="FPS, ping, jitter" aria-expanded="false">— FPS · — ms</button><div id="signal"></div><div id="loot" hidden></div><div id="result" hidden></div><div id="reward"></div><div id="pad"><div id="stick"></div></div><button id="skill" disabled></button><button id="restart" hidden>↻</button>
 <script type="module">
-import {adventureAudio} from './adventure-audio.mjs?v=17';
+import {adventureAudio} from './adventure-audio.mjs?v=18';
 window.territoryAudio=adventureAudio();
 window.territoryAudio.start();
 </script>
-<script type="module" src="territory.mjs?v=17"></script></body></html>
+<script type="module" src="territory.mjs?v=18"></script></body></html>
