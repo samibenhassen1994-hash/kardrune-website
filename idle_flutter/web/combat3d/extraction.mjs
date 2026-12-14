@@ -11,6 +11,34 @@ const labels={
 export function extractionUI(lang,words,card,game,prepareHero){
  const [title,expired,quota,hold]=labels[lang]||labels.en;
  const clock=document.getElementById('clock'),notice=document.getElementById('extract');
+ const [name,hint,kills,chests,lv,duration]=({
+  it:['Zaino','Bottino al sicuro solo dopo l’estrazione','Nemici sconfitti','Forzieri','Livello','Tempo'],
+  en:['Backpack','Extract to keep this loot','Enemies defeated','Chests','Level','Time'],
+  es:['Mochila','Extrae para conservar el botín','Enemigos derrotados','Cofres','Nivel','Tiempo'],
+  de:['Rucksack','Beute durch Extraktion sichern','Besiegte Gegner','Truhen','Stufe','Zeit'],
+  ja:['バッグ','脱出すると獲得できます','討伐数','宝箱','レベル','時間'],
+  ko:['가방','탈출하면 전리품을 획득합니다','처치','상자','레벨','시간'],
+  zh:['背包','成功撤离后保留战利品','击败敌人','宝箱','等级','用时']
+ })[lang]||['Backpack','Extract to keep this loot','Enemies defeated','Chests','Level','Time'];
+ const toggle=document.getElementById('bag'),inventory=document.getElementById('loot');
+ toggle.setAttribute('aria-label',name);
+ const list=document.createElement('section'),message=document.createElement('small');
+ inventory.append(name,list,message);
+ const types=['shards','green','blue','red'];
+ const icon=(key)=>'../assets/assets/idle/'+(key==='shards'?'arena/shard':'forge/key_'+key)+'.webp';
+ const counts=types.map(key=>{
+  const slot=document.createElement('span'),image=new Image(),count=document.createElement('b');
+  image.src=icon(key);image.alt=key;slot.append(image,count);list.append(slot);return count;
+ });
+ function refresh(){
+  types.forEach((key,i)=>counts[i].textContent=game.loot[key]);
+  message.textContent=!card.live?.ticket?words[1]:game.daily>=2?quota:hint;
+ }
+ toggle.onclick=()=>{
+  inventory.hidden=!inventory.hidden;
+  toggle.setAttribute('aria-expanded',String(!inventory.hidden));
+  if(!inventory.hidden)refresh();
+ };
  const started=performance.now();
  let panel,previous='',lastTicks=0;
  function prepare(){
@@ -29,10 +57,11 @@ export function extractionUI(lang,words,card,game,prepareHero){
    const el=slot('item-'+(i+1),'');
    const img=new Image();
    img.alt=type;img.style.cssText='display:block;width:clamp(24px,5vh,46px);height:clamp(24px,5vh,46px);object-fit:contain;margin:auto';
-   img.src='../assets/assets/idle/'+(i?'forge/key_'+type:'arena/shard')+'.webp';
+   img.src=icon(type);
    el.append(img,document.createElement('b'));img.decode().catch(()=>{});
   }
-  slot('footer','').style.fontSize='12px';
+  const footer=slot('footer','');
+  footer.style.cssText='display:block;font:600 12px/1.6 system-ui;white-space:pre-line;color:#ffe4ae';
   document.body.append(panel);
  }
  return {expired,quota,update(live){
@@ -42,6 +71,7 @@ export function extractionUI(lang,words,card,game,prepareHero){
   const text=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')+
    (live?'  ·  '+words[0]+' '+Math.min(2,game.daily||0)+'/2':'');
   if(text!==previous){
+   if(!inventory.hidden)refresh();
    previous=text;clock.textContent=text;clock.style.color=seconds<=60?'#ff8989':'';
    if(live)document.getElementById('signal').textContent=game.daily>=2?quota:'⇧ '+words[0]+' · LIVE';
   }
@@ -54,16 +84,20 @@ export function extractionUI(lang,words,card,game,prepareHero){
   notice.style.setProperty('--progress',Math.min(100,ticks/1.81)+'%');
  },success(){
   prepare();
+  const elapsed=Math.floor(game.time);
+  const time=Math.floor(elapsed/60)+':'+String(elapsed%60).padStart(2,'0');
+  const summary='\n'+kills+' '+(game.kills??'—')+'  ·  '+chests+' '+game.chests.filter(c=>c.opened).length+
+    '\n'+lv+' '+game.level+'  ·  '+duration+' '+time;
   if(game.state==='quota'||game.paid===false){
    panel.shadowRoot.querySelector('.items').hidden=true;
-   panel.querySelector('[slot=footer]').textContent=quota+' · '+({it:'Nessun accredito',es:'Sin recompensa',de:'Keine Belohnung',ja:'報酬なし',ko:'보상 없음',zh:'无奖励'}[lang]||'No rewards');
+   panel.querySelector('[slot=footer]').textContent=quota+' · '+({it:'Nessun accredito',es:'Sin recompensa',de:'Keine Belohnung',ja:'報酬なし',ko:'보상 없음',zh:'无奖励'}[lang]||'No rewards')+summary;
    panel.show({slots:1});
    return;
   }
   const bag=game.loot;
   const items=panel.querySelectorAll('b');
   ['shards','green','blue','red'].forEach((key,i)=>items[i].textContent='+'+bag[key]);
-  panel.querySelector('[slot=footer]').textContent=game.paid?words[3]+' · '+game.daily+'/2':words[1];
+  panel.querySelector('[slot=footer]').textContent=(game.paid?words[3]+' · '+game.daily+'/2':words[1])+summary;
   panel.show({slots:4});
  }};
 }

@@ -117,7 +117,9 @@ test('shared enemy takes both hits, attacks just once, awards contributors and r
  advance(50);
  assert.equal(mob.hp,0);
  assert.deepEqual([a.game.xp,b.game.xp,c.game.xp],[55,55,0]);
+ assert.deepEqual([a,b,c].map(s=>snapshot(s.game).kills),[1,1,0]);
  advance(360);assert.equal(mob.hp,0);
+ assert.deepEqual([a,b,c].map(s=>snapshot(s.game).kills),[1,1,0]);
  for(const s of [a,b])s.game.players[0].z=-25;
  advance(3);assert.equal(a.game.players[4],b.game.players[4]);
  assert.equal(b.game.players[4].hp,mob.maxHp);

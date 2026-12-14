@@ -12,7 +12,7 @@ const factor=level=>1+.18*(level-1);
 const heroHP=(base,level)=>Math.round(base*(1+.75*(level-1)));
 export function initSession(g,map){
  const [p,enemy]=g.players;
- g.loot=emptyLoot();p.skillCooldown=60;g.level=1;g.xp=0;g.required=75;g.opening=null;
+ g.kills=0;g.loot=emptyLoot();p.skillCooldown=60;g.level=1;g.xp=0;g.required=75;g.opening=null;
  g.base={hp:p.maxHp,attack:p.attack,crit:p.crit};
  g.chests=map.chestSpawnCandidates.map(({position:[x,,z]},i)=>({x,z,gold:i===1||i===2||i===3,opened:false}));
  for(const {x,z} of g.chests)g.boxes.push([x-.48,x+.48,z-.35,z+.35]);
@@ -77,7 +77,7 @@ export function monstersTick(g,party=[g]){
   if(!q.hp){
    if(!q.respawn){q.respawn=g.time+35;q.action=null;
     for(const member of party){
-     if(member.players[0].hp&&(!member.partyId||q.contributors?.has(member.partyId)))award(member,45+10*q.level);
+     if(member.players[0].hp&&(!member.partyId||q.contributors?.has(member.partyId))){member.kills++;award(member,45+10*q.level);}
     }
    }
    if(g.time>=q.respawn&&party.every(m=>dist(m.players[0],q.home)>5)){

@@ -14,7 +14,7 @@ export async function credit(db,id,uid,loot,now=Date.now()){
  return (result.meta??result).changes>0;
 }
 export function snapshot(g){
- return {remaining:g.remaining,exitTicks:g.exitTicks,daily:g.daily,time:g.time,level:g.level,xp:g.xp,required:g.required,loot:g.loot,state:g.state,
+ return {kills:g.kills,remaining:g.remaining,exitTicks:g.exitTicks,daily:g.daily,time:g.time,level:g.level,xp:g.xp,required:g.required,loot:g.loot,state:g.state,
   opening:g.opening?.start??null,opened:g.chests.map(c=>c.opened),events:g.drain(),
   players:g.players.map(p=>[+p.x.toFixed(3),+p.z.toFixed(3),p.hp,p.maxHp,p.action,p.heading,p.walking,p.state]),cooldown:g.players[0].cooldowns.skill};
 }

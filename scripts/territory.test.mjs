@@ -48,6 +48,7 @@ test('temporary levels scale from card, a new game resets everything',()=>{
  assert.deepEqual([p.maxHp,p.attack,p.crit],[600,50,8]);
  p.hp=0;g.advance(.1);assert.equal(g.state,'finished');
  const fresh=session(),q=fresh.players[0];
+ assert.equal(fresh.kills,0);
  assert.deepEqual([fresh.level,fresh.xp,q.maxHp,q.attack,q.crit],[1,0,240,25,6]);
  assert.ok(fresh.chests.every(c=>!c.opened));
 });

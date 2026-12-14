@@ -247,7 +247,7 @@ class _AdventureState extends State<_Adventure> {
           .toList();
       if (widget.skill != null) {
         final url = Uri.parse(web.document.baseURI)
-            .resolve('combat3d/territory.html?v=16');
+            .resolve('combat3d/territory.html?v=17');
         final data = {
           ...cards.single,
           'hp': CombatRules.hpForStage(widget.team.single.stage),
@@ -256,6 +256,8 @@ class _AdventureState extends State<_Adventure> {
           'reducedMotion': widget.reducedMotion,
           'live': widget.connection,
         };
+        frame.setAttribute('allow', 'autoplay');
+        frame.style.background = "center / cover no-repeat url('/idle/arena_loading.webp?v=20261213a')";
         frame.src = '$url#${Uri.encodeComponent(jsonEncode(data))}';
         frame.style
           ..border = '0'
