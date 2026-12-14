@@ -64,7 +64,21 @@ export function extractionUI(lang,words,card,game,prepareHero){
   footer.style.cssText='display:block;font:600 12px/1.6 system-ui;white-space:pre-line;color:#ffe4ae';
   document.body.append(panel);
  }
- return {expired,quota,update(live){
+ let levelBox,timeout;
+ return {expired,quota,levelUp(event){
+  if(!levelBox){
+   levelBox=document.createElement('kardrune-rewards');
+   levelBox.setAttribute('victory','');
+   levelBox.style.cssText='pointer-events:none;opacity:.85';
+   const style=document.createElement('style');
+   style.textContent='*{pointer-events:none!important}.veil,.insignia,.items,.divider{display:none!important}:host([victory]) .stage{align-items:start;justify-items:center;padding-top:26vh}:host([victory]) .panel{width:min(60vw,240px);background:#081b31ba}';
+   levelBox.shadowRoot.append(style);
+   const title=document.createElement('span');title.slot='title';levelBox.append(title);
+   document.body.append(levelBox);
+  }
+  levelBox.firstChild.textContent='LV '+event.level+' ↑  ·  ATK '+event.attack+'  ·  CRIT '+event.crit+'%';
+  levelBox.show({slots:1});clearTimeout(timeout);timeout=setTimeout(()=>levelBox.hide(),1250);
+ },update(live){
   if(!live&&game.state==='running'&&performance.now()-started>=600000)game.state='expired';
   const ticks=live?game.serverExitTicks:game.exitTicks;
   const seconds=Math.max(0,Math.ceil(live?(game.remaining??600):600-(performance.now()-started)/1000));
@@ -82,22 +96,31 @@ export function extractionUI(lang,words,card,game,prepareHero){
   prepare();
   notice.textContent=(live&&game.daily>=2?quota:hold)+' · '+Math.max(0,3-(ticks-1)/60).toFixed(1)+' s';
   notice.style.setProperty('--progress',Math.min(100,ticks/1.81)+'%');
- },success(){
+ },success(loss){
+  clearTimeout(timeout);levelBox?.remove();
   prepare();
   const elapsed=Math.floor(game.time);
   const time=Math.floor(elapsed/60)+':'+String(elapsed%60).padStart(2,'0');
   const summary='\n'+kills+' '+(game.kills??'—')+'  ·  '+chests+' '+game.chests.filter(c=>c.opened).length+
     '\n'+lv+' '+game.level+'  ·  '+duration+' '+time;
+  const score=summary+'\nPvP '+(game.duels||0)+'  ·  +'+(game.earned||0)+' Shards';
+  if(loss){
+   panel.querySelector('[slot=title]').textContent=loss;
+   panel.shadowRoot.querySelector('.title').style.color='#ff9990';
+   panel.shadowRoot.querySelector('.items').style.display='none';
+   panel.querySelector('[slot=footer]').textContent=words[2]+score;
+   panel.show({slots:1});return;
+  }
   if(game.state==='quota'||game.paid===false){
    panel.shadowRoot.querySelector('.items').hidden=true;
-   panel.querySelector('[slot=footer]').textContent=quota+' · '+({it:'Nessun accredito',es:'Sin recompensa',de:'Keine Belohnung',ja:'報酬なし',ko:'보상 없음',zh:'无奖励'}[lang]||'No rewards')+summary;
+   panel.querySelector('[slot=footer]').textContent=quota+' · '+({it:'Nessun accredito',es:'Sin recompensa',de:'Keine Belohnung',ja:'報酬なし',ko:'보상 없음',zh:'无奖励'}[lang]||'No rewards')+score;
    panel.show({slots:1});
    return;
   }
   const bag=game.loot;
   const items=panel.querySelectorAll('b');
   ['shards','green','blue','red'].forEach((key,i)=>items[i].textContent='+'+bag[key]);
-  panel.querySelector('[slot=footer]').textContent=(game.paid?words[3]+' · '+game.daily+'/2':words[1])+summary;
+  panel.querySelector('[slot=footer]').textContent=(game.paid?words[3]+' · '+game.daily+'/2':words[1])+score;
   panel.show({slots:4});
  }};
 }

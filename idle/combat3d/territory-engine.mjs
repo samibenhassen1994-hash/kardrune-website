@@ -1,4 +1,4 @@
-import {combatSpeed,initSession,sessionTick,exitPoint,emptyLoot} from './territory-session.mjs?v=17';
+import {combatSpeed,initSession,sessionTick,exitPoint,emptyLoot} from './territory-session.mjs?v=18';
 import {RealtimeDuel} from './realtime-engine.mjs';
 import {LEVEL} from './adventure-engine.mjs';
 
@@ -38,6 +38,7 @@ export class Territory extends RealtimeDuel {
  }
  target(i){
   if(i)return 0;
+  if(this.rival)return this.players.length-1;
   let best=Infinity,index=0;
   const p=this.players[0];
   this.players.forEach((q,j)=>{
@@ -55,6 +56,7 @@ export class Territory extends RealtimeDuel {
    p.used={};p.shield=({C2:1,R3:1,E2:2,U4:2})[p.skill]||0;
   }
   super.begin(i,kind);
+  if(!i&&this.rival&&p.action)p.action.peer=this.rival;
  }
  useSkill(){
   if(!this.target(0)||!this.canQueue(0,'skill'))return;
@@ -64,8 +66,17 @@ export class Territory extends RealtimeDuel {
   this.elapsed=(this.elapsed||0)+dt;
   super.advance(this.elapsed-this.time);
  }
+ emit(type,i,j,detail={}){
+  if(this.rival&&(i===this.players.length-1||j===this.players.length-1))detail={...detail,peer:this.rival};
+  return super.emit(type,i,j,detail);
+ }
  damage(i,j,raw,detail={}){
   const n=super.damage(i,j,raw,detail);
+  if(!j&&n&&!this.players[0].hp){
+   if(detail.dot)this.defeatedBy=this.dotSources?.shift();
+   else if(detail.counter&&this.rival&&i===this.players.length-1)this.defeatedBy=this.rival;
+  }else if(!j&&detail.dot)this.dotSources?.shift();
+  if(this.rival&&j===this.players.length-1)return n;
   if(this.partyId&&n>0&&!i&&j&&!detail.dot){
    (this.players[j].contributors??=new Set()).add(this.partyId);
   }
@@ -75,11 +86,18 @@ export class Territory extends RealtimeDuel {
   this.time=++this.tick/60;
   if(this.chests)sessionTick(this);
   for(const [i,p] of this.players.entries()){
+   if(this.rival&&i===this.players.length-1)break;
    if(!p.hp||i&&this.chests&&(p.state!=='hunt'||this.partyId&&p.focus!==this.partyId))continue;
    const a=p.action;
    if(a&&!a.done&&this.time>=a.impactAt){
     a.done=true;
-    if(this.reachable(i||a.target))this.hit(i,a);
+    if((!a.peer||a.peer===this.rival)&&this.reachable(i||a.target)){
+     const q=this.players[a.target],dots=q.dots.length;
+     if(!i&&p.dots.length)this.dotSources=p.dots.map(d=>d.duelist);
+     this.hit(i,a);
+     this.dotSources=null;
+     if(a.peer)for(const d of q.dots.slice(dots))d.duelist=this.partyId;
+    }
    }
    if(a&&this.time>=a.endAt)p.action=null;
    if(!this.reachable(i||this.target(i))){p.queued=null;continue;}

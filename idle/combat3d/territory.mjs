@@ -1,17 +1,18 @@
-import {extractionUI} from './extraction.mjs?v=17';
+import {roomUI} from './territory-social.mjs?v=18';
+import {extractionUI} from './extraction.mjs?v=18';
 
 import {chestRewards} from './chest-rewards.mjs?v=15';
 import {diagnostics} from './territory-net.mjs';
-import {crowd,connect} from './territory-live.mjs?v=17';
-import {exitPoint} from './territory-session.mjs?v=17';
+import {crowd,connect} from './territory-live.mjs?v=18';
+import {exitPoint} from './territory-session.mjs?v=18';
 import {clone} from './vendor/SkeletonUtils.js';
-import {nearby,interact} from './territory-session.mjs?v=17';
+import {nearby,interact} from './territory-session.mjs?v=18';
 import {territoryEffects,mage} from './territory-fx.mjs?v=7';
 import * as T from './vendor/three.module.js';
 import {createOptimizedLoader} from './optimized-loader.mjs';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
-import {Territory,radius} from './territory-engine.mjs?v=17';
+import {Territory,radius} from './territory-engine.mjs?v=18';
 
 const $=id=>document.getElementById(id);
 const loading=createLoadingScreen();
@@ -211,7 +212,12 @@ async function run(){
  const fx=presentation?await territoryEffects(scene,camera,renderer,presentation,actors,champion,card).catch(console.error):null;
  skill.style.backgroundImage='url('+champion.cutin+')';
  $('portrait').style.backgroundImage=skill.style.backgroundImage;
- const others=crowd({loader,manifest,place,scene,runData,camera,ring,asset,id,actors,registry,renderer});
+ const ui=roomUI(lang,!!card.live?.ticket,keys);
+ ui.portrait=hero=>registry.characters.find(c=>c.id===hero)?.cutin;
+ ui.skill=id=>registry.skills.find(s=>s.id===id)?.name;
+ const aim=new T.Object3D();actors.push(aim);
+ if(card.live?.ticket){ring(10,0xff4754);$('map').classList.add('pvp');}
+ const others=crowd({ui,loader,manifest,place,scene,runData,camera,ring,asset,id,actors,registry,renderer});
  let link=null;
  const exit=ring(exitPoint.radius,0x52ffb2);
  exit.position.set(exitPoint.x,.12,exitPoint.z);
@@ -233,11 +239,11 @@ async function run(){
  const extraction=extractionUI(lang,words,card,game,()=>{
   if(victory)mixer.clipAction(victory);
  });
- function celebrate(){
+ function celebrate(lost=false){
   document.body.classList.add('won');
   for(const child of scene.children)if(child!==root&&child!==world.scene&&!child.isLight)child.visible=false;
   root.rotation.y=0;
-  play(victory||idle,false);
+  play(lost?(clips.Defeat||clips.Dead||idle):(victory||idle),false);
   current.timeScale=1;
   const start=performance.now();
   function pose(now){
@@ -273,7 +279,20 @@ async function run(){
   const moving=(dx!==0||dz!==0)&&Math.hypot(hero.x-oldX,hero.z-oldZ)>.0001;
   root.position.set(hero.x,0,hero.z);
   for(const mark of [circle,markers[0]]){mark.position.x=hero.x;mark.position.z=hero.z;}
-  const target=game.target(0),victim=game.players[hero.action?.target||target];
+  const central=!!link&&hero.x**2+hero.z**2<=100;
+  ui.zone.hidden=!central;
+  const foe=central&&game.opponents?.find(([, , ,u,v])=>u*u+v*v<=100&&(u-hero.x)**2+(v-hero.z)**2<=radius**2);
+  const target=foe?game.players.length:game.target(0);
+  const peer=hero.action?.peer||foe?.[0];
+  if(peer){
+   const pos=others.position(peer);
+   if(pos)aim.position.copy(pos);else if(foe)aim.position.set(foe[3],0,foe[4]);
+  }
+  const victim=game.players[hero.action?.target||target]||aim.position;
+  if(ui.selfBubble&&!ui.selfBubble.hidden){
+   const [u,v]=project(root,2.1);
+   ui.selfBubble.style.transform='translate('+u+'px,'+v+'px) translate(-50%,-100%)';
+  }
   if(hero.action||moving){
    const yaw=hero.action?Math.atan2(victim.x-hero.x,victim.z-hero.z):Math.atan2(dx,dz);
    const diff=yaw-root.rotation.y;root.rotation.y+=Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-22*dt));
@@ -295,15 +314,16 @@ async function run(){
   dot.style.transform='translate(-50%,-50%) rotate('+yaw+'rad)';
   for(const event of game.drain()){
    audio.event(event);
-   fx?.event(event);
+   if(!event.peer||event.type==='action'||event.target===0)fx?.event(event);
    if(event.type==='chest'){
     const box=boxes[event.index];
     box.clip.reset().play();
     rewards.show(event,box.mixer);
    }
    if(event.type==='damage'&&event.target===0)rewards.close();
-   if(event.type==='xp'||event.type==='level'){
-    reward.textContent=event.type==='level'?'✦ LV '+game.level+' ✦':'+'+event.amount+' XP';
+   if(event.type==='level'){extraction.levelUp(event);continue;}
+   if(event.type==='xp'){
+    reward.textContent='+'+event.amount+' XP';
     reward.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.72},{opacity:0}],1450);
    }
    if(event.type==='skill')skill.animate([{transform:'scale(1.12)'},{transform:'scale(1)'}],350);
@@ -326,11 +346,13 @@ async function run(){
   }
   if(xp.dataset.val!==String(game.xp)+'/'+game.level){
    xp.dataset.val=game.xp+'/'+game.level;
-   xp.firstChild.textContent='LV '+game.level+'   ·   '+game.xp+'/'+game.required+' XP';
-   xp.lastChild.style.width=100*game.xp/game.required+'%';
+   const atk=1+.5*(game.level-1),crit=1+.18*(game.level-1);
+   ui.stats.textContent='ATK ×'+atk.toFixed(1)+' · '+Math.round(game.base.attack*atk)+'\nCRIT ×'+crit.toFixed(2)+' · '+Math.min(25,Math.round(game.base.crit*crit))+'%';
+   xp.firstChild.textContent=game.level>=10?'LV 10 · MAX':'LV '+game.level+'   ·   '+game.xp+'/'+game.required+' XP';
+   xp.lastChild.style.width=game.level>=10?'100%':100*game.xp/game.required+'%';
   }
   circle.material.color.setHex(target?0xff3345:0x278aff);
-  for(let i=1;i<actors.length;i++){
+  for(let i=1;i<game.players.length;i++){
    const q=game.players[i],obj=actors[i],label=labels[i];
    audio.observe(i,q,now);
    projected.set(q.x,1,q.z).project(camera);
@@ -370,14 +392,18 @@ async function run(){
     $('restart').hidden=!!link;
     audio.victory();extraction.success();celebrate();return;
    }
-   audio.stop();$('result').hidden=false;
+   audio.stop();if(game.state==='finished'||game.state==='expired'){
+    $('restart').hidden=!!link;
+    extraction.success(game.state==='expired'?extraction.expired:ui.defeat);celebrate(true);return;
+   }
+   $('result').hidden=false;
    $('result').textContent=game.state==='expired'?extraction.expired:game.state==='error'?words[4]:!hero.hp?words[2]:(game.paid?words[3]:words[1])+'\n'+balance;
    $('restart').hidden=!!link;open.hidden=skill.hidden=pad.hidden=true;return;
   }
   raf=requestAnimationFrame(frame);
  }
  audio.start();
- if(card.live?.ticket)link=connect(card,game,others,stats);
+ if(card.live?.ticket)link=connect(card,game,others,stats,ui);
  loading.set(95);frame(performance.now());await loading.finish();
 }
 run().catch(e=>{console.error(e);audio.stop();loading.error();});

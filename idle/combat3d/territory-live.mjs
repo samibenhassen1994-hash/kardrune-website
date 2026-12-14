@@ -4,10 +4,10 @@ import * as T from './vendor/three.module.js';
 import {clone} from './vendor/SkeletonUtils.js';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
 
-export function crowd({loader,manifest,place,scene,runData,camera,ring,asset,id,actors,registry,renderer}){
+export function crowd({ui,loader,manifest,place,scene,runData,camera,ring,asset,id,actors,registry,renderer}){
  const peers=new Map(),assets=new Map([[id,Promise.resolve(asset)]]);
  function remove(p){
-  p.fx?.dispose();p.tag.remove();p.pin.remove();
+  clearTimeout(p.bubble.timer);p.bubble.remove();p.fx?.dispose();p.tag.remove();p.pin.remove();
   if(p.obj){scene.remove(p.obj,p.mark);p.mark.geometry.dispose();p.mark.material.dispose();
    p.obj.traverse(n=>n.skeleton?.dispose());}
  }
@@ -17,7 +17,9 @@ export function crowd({loader,manifest,place,scene,runData,camera,ring,asset,id,
   const tag=document.createElement('div'),pin=document.createElement('i');
   tag.textContent=name;tag.className='ally';document.body.append(tag);
   pin.className='pin';document.getElementById('map').append(pin);
-  const p={tag,pin,x,z,model};peers.set(key,p);
+  const bubble=document.createElement('div');bubble.hidden=true;bubble.className='speech';document.body.append(bubble);
+  tag.onclick=()=>ui.profile(key);
+  const p={bubble,tag,pin,x,z,model,aim:new T.Object3D()};peers.set(key,p);
   if(!assets.has(model))assets.set(model,loader.load(manifest.heroes[model].url));
   const gltf=await assets.get(model);
   if(peers.get(key)!==p)return;
@@ -28,13 +30,17 @@ export function crowd({loader,manifest,place,scene,runData,camera,ring,asset,id,
   p.obj=place(body,1.7);p.obj.position.set(p.x,0,p.z);p.mixer=mixer;p.mark=ring(.39,0x71ffd4);
   const config=registry.skills.find(s=>s.id===p.skill)?.presentation;
   if(config){
-   const fx=await territoryEffects(scene,camera,renderer,config,[p.obj,...actors.slice(1)],null,{hero});
+   const fx=await territoryEffects(scene,camera,renderer,config,[p.obj,...actors.slice(1,-1),p.aim],null,{hero});
    if(peers.get(key)!==p)fx.dispose();
    else {p.fx=fx;if(p.attack)fx.event(p.attack);}
   }
  }
  const point=new T.Vector3();
  return {
+  speak(row){
+   const b=peers.get(row.id)?.bubble;if(!b)return;
+   b.textContent=row.text;b.hidden=false;clearTimeout(b.timer);b.timer=setTimeout(()=>b.hidden=true,4000);
+  },
   position(key){return peers.get(key)?.obj?.position;},
   update(rows,combat=[]){
    const keep=new Set();
@@ -45,7 +51,9 @@ export function crowd({loader,manifest,place,scene,runData,camera,ring,asset,id,
     const info=combat.find(c=>c.id===key);
     p.skill=info?.skill;
     const caption=info?.action?.kind==='skill'?registry.skills.find(s=>s.id===p.skill)?.name:null;
-    const label=caption?name+' ✦ '+caption:name;
+    const profile=info?.profile;
+    const label=(profile?.[5]?'✓ ':'')+name+(caption?' ✦ '+caption:'')+(profile?' ♥ '+profile[0]:'');
+    if(profile)p.tag.style.color=profile[5]?'#7dffba':'#ffce99';
     if(p.tag.textContent!==label)p.tag.textContent=label;
     if(info?.action&&info.action.id!==p.attack?.id)p.fx?.event(info.action);
     p.attack=info?.action;
@@ -68,11 +76,13 @@ export function crowd({loader,manifest,place,scene,runData,camera,ring,asset,id,
     point.set(pos.x,2,pos.z).project(camera);
     p.obj.visible=p.mark.visible=Math.abs(point.x)<1.4&&Math.abs(point.y)<1.5&&point.z<1&&point.z> -1&&camera.position.distanceToSquared(pos)<26**2;
     p.tag.hidden=!p.obj.visible;
+    if(!p.bubble.hidden)p.bubble.style.transform='translate('+((1+point.x)*innerWidth/2)+'px,'+((1-point.y)*innerHeight/2)+'px) translate(-50%,-100%)';
+    if(p.attack?.peer)p.aim.position.copy(peers.get(p.attack.peer)?.obj?.position||actors[0].position);
     p.fx?.draw(time);
     if(!p.obj.visible)continue;
     p.mark.position.set(pos.x,.07,pos.z);
     const moving=dx*dx+dz*dz>.0000001;
-    const a=p.attack,goal=actors[a?.target];
+    const a=p.attack,goal=a?.peer?p.aim:actors[a?.target];
     if(a&&goal){
      p.obj.rotation.y=Math.atan2(goal.position.x-pos.x,goal.position.z-pos.z);
      const c=p.clips;
@@ -100,7 +110,7 @@ export function crowd({loader,manifest,place,scene,runData,camera,ring,asset,id,
   }
  };
 }
-export function connect(card,game,others,stats){
+export function connect(card,game,others,stats,ui){
  const url=new URL(card.live.url);
  if(url.protocol!=='wss:'||url.pathname!=='/adventure')throw Error('Adventure URL');
  url.searchParams.set('ticket',card.live.ticket);url.searchParams.set('card',card.id);
@@ -108,6 +118,7 @@ export function connect(card,game,others,stats){
  const local=prediction(game),remote=timeline();
  let ended=false,received=false,lastPing=-Infinity;
  const send=m=>{if(socket.readyState===1){socket.send(JSON.stringify(m));stats.sent();}};
+ ui.bind(send);
  socket.onopen=()=>send({type:'ready'});
  const stopHidden=()=>{
   if(document.hidden&&!ended){
@@ -123,6 +134,7 @@ export function connect(card,game,others,stats){
   const data=JSON.parse(e.data);
   const now=performance.now();
   if(data.type==='pong'){stats.pong(now-data.stamp,now);return;}
+  if(data.type){ui.receive(data,others);return;}
   if(data.state==='error'){game.state='error';ended=true;return;}
   stats.packet(now);received=true;
   if(data.state!=='running')ended=true;
@@ -130,12 +142,14 @@ export function connect(card,game,others,stats){
   remote.push(data);
  };
  function apply(data){
-  Object.assign(game,{kills:data.kills,remaining:data.remaining,serverExitTicks:data.exitTicks,daily:data.daily,state:data.state,paid:data.paid,level:data.level,xp:data.xp,required:data.required,loot:data.loot,time:data.time,
+  Object.assign(game,{duels:data.duels,earned:data.earned,kills:data.kills,remaining:data.remaining,serverExitTicks:data.exitTicks,daily:data.daily,state:data.state,paid:data.paid,level:data.level,xp:data.xp,required:data.required,loot:data.loot,time:data.time,
    opening:data.opening===null?null:{start:data.opening}});
   game.events.push(...data.events);
   data.opened.forEach((v,i)=>game.chests[i].opened=v);
   game.players[0].cooldowns.skill=data.cooldown;
   data.players.forEach(([, ,hp,maxHp,action,heading,walking,state],i)=>Object.assign(game.players[i],{hp,maxHp,action,heading,walking,state}));
+  ui.update(data.peers||[],data.combat||[],data.group);
+  game.opponents=(data.peers||[]).filter(([id])=>!data.combat?.find(c=>c.id===id)?.profile?.[5]);
   others.update(data.peers||[],data.combat);
   for(const entry of data.combat||[]){
    for(const hit of entry.hits)game.events.push({...hit,ally:true});
