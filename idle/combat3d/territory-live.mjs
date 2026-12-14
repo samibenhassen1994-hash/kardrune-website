@@ -50,7 +50,10 @@ export function crowd({ui,loader,manifest,place,scene,runData,camera,ring,asset,
     const p=peers.get(key);if(!p)continue;
     const info=combat.find(c=>c.id===key);
     p.skill=info?.skill;
-    const caption=info?.action?.kind==='skill'?registry.skills.find(s=>s.id===p.skill)?.name:null;
+    if(p.friendly!==!!info?.profile?.[5]){
+     p.friendly=!!info?.profile?.[5];p.pin.classList.toggle('friend',p.friendly);
+    }
+    const caption=info?.action?.kind==='skill'?ui.skill(p.skill):null;
     const profile=info?.profile;
     const label=(profile?.[5]?'✓ ':'')+name+(caption?' ✦ '+caption:'')+(profile?' ♥ '+profile[0]:'');
     if(profile)p.tag.style.color=profile[5]?'#7dffba':'#ffce99';

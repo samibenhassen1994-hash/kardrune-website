@@ -89,3 +89,31 @@ body.expedition{
  .expedition #skill{height:68px;width:68px;right:68px}
  .expedition kardrune-zone{top:0;scale:.76;transform-origin:top}
 }
+
+/* Anchor the drawers to the same edge and vertical offsets as their buttons. */
+.expedition .roomBox:is([data-view=party],[data-view=profile]),.expedition #loot:not([hidden]){
+ left:auto;right:calc(var(--edge) + 48px);top:calc(var(--map) + 32px);width:min(265px,calc(100vw - var(--edge) - 60px));
+ transform:none;transform-origin:top right;border-top-right-radius:3px
+}
+.expedition #loot:not([hidden]){top:calc(var(--map) + 84px);pointer-events:auto}
+@media(max-height:460px){
+ .expedition .roomBox:is([data-view=party],[data-view=profile]){top:102px;max-height:calc(100dvh - 106px);overflow:auto;touch-action:pan-y}
+ .expedition #loot:not([hidden]){top:151px;max-height:calc(100dvh - 155px);overflow:auto;touch-action:pan-y}
+}
+.expedition #map{pointer-events:auto;cursor:zoom-in}
+#map .pin.friend{background:#45ff99;border:1px solid #eefff0;width:9px;height:9px;z-index:2}
+#map #dot{z-index:4}
+#map .cachePin{display:none}
+.atlasOpen{--atlas:min(88vw,68dvh,600px)}
+#atlas{position:fixed;inset:0;z-index:30;background:linear-gradient(150deg,#102a42ef,#071628e8);color:#fff3ce;text-align:center}
+#atlas strong,#atlas>div{position:absolute;left:50%;transform:translateX(-50%);width:95%}
+#atlas strong{bottom:calc(50% + var(--atlas)/2 + 14px);font:small-caps bold 21px Georgia;letter-spacing:.08em}
+#atlas button{position:absolute;right:10px;top:8px;width:40px;height:40px;border-radius:50%;font-size:22px}
+#atlas>div{top:calc(50% + var(--atlas)/2 + 12px);display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px;font-size:12px}
+#atlas span:first-child{color:#65deff}#atlas span:nth-child(2){color:#57ffa3}#atlas span:last-child{color:#d7ffef}
+.expedition.atlasOpen #map{z-index:31;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--atlas);clip-path:none;outline:2px solid #f3d9a1;cursor:zoom-out}
+.atlasOpen #map .pin:not(.friend){display:none}
+.atlasOpen #map .friend,.atlasOpen #map #dot{width:13px;height:13px;box-shadow:0 0 0 2px #122639}
+.atlasOpen #map #exit{width:26px;height:26px;line-height:24px;font-size:20px;z-index:3}
+.atlasOpen #map .cachePin:not([hidden]){display:block;position:absolute;transform:translate(-50%,-50%);width:19px;height:14px;background:linear-gradient(#ffdc86 36%,#674220 36% 58%,#b5762c 58%);border:1px solid #fff3bd;box-shadow:0 1px 5px #15243b;border-radius:5px 5px 2px 2px}
+.cachePin:after{content:'';position:absolute;left:6px;top:4px;width:4px;height:5px;background:#ffe69a;border:1px solid #6c4319}

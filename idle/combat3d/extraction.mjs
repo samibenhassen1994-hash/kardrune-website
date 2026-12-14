@@ -1,3 +1,4 @@
+import {adventureLanguage} from './adventure-language.mjs?v=22';
 import './level-up.mjs?v=19';
 const labels={
  it:['Estrazione riuscita','Tempo scaduto · Bottino perso','Limite raggiunto · 2 estrazioni al giorno','Resta fermo'],
@@ -10,6 +11,7 @@ const labels={
 };
 
 export function extractionUI(lang,words,card,game,prepareHero){
+ const t=adventureLanguage(lang);
  const [title,expired,quota,hold]=labels[lang]||labels.en;
  const clock=document.getElementById('clock'),notice=document.getElementById('extract');
  const [name,hint,kills,chests,lv,duration]=({
@@ -29,7 +31,7 @@ export function extractionUI(lang,words,card,game,prepareHero){
  const icon=(key)=>'../assets/assets/idle/'+(key==='shards'?'arena/shard':'forge/key_'+key)+'.webp';
  const counts=types.map(key=>{
   const slot=document.createElement('span'),image=new Image(),count=document.createElement('b');
-  image.src=icon(key);image.alt=key;slot.append(image,count);list.append(slot);return count;
+  image.src=icon(key);image.alt=t[key];slot.append(image,count);list.append(slot);return count;
  });
  function refresh(){
   types.forEach((key,i)=>counts[i].textContent=game.loot[key]);
@@ -57,7 +59,7 @@ export function extractionUI(lang,words,card,game,prepareHero){
   for(const [i,type] of ['shards','green','blue','red'].entries()){
    const el=slot('item-'+(i+1),'');
    const img=new Image();
-   img.alt=type;img.style.cssText='display:block;width:clamp(24px,5vh,46px);height:clamp(24px,5vh,46px);object-fit:contain;margin:auto';
+   img.alt=t[type];img.style.cssText='display:block;width:clamp(24px,5vh,46px);height:clamp(24px,5vh,46px);object-fit:contain;margin:auto';
    img.src=icon(type);
    el.append(img,document.createElement('b'));img.decode().catch(()=>{});
   }
@@ -70,10 +72,11 @@ export function extractionUI(lang,words,card,game,prepareHero){
   if(!levelBox){
    levelBox=document.createElement('kardrune-level-up');
    levelBox.shadowRoot.querySelector('.level-label').textContent=lv;
+   levelBox.shadowRoot.querySelector('.title').textContent=t.up;
    const footer=document.createElement('span');footer.slot='footer';levelBox.append(footer);
    document.body.append(levelBox);
   }
-  levelBox.firstChild.textContent='ATK '+event.attack+'  ·  CRIT '+event.crit+'%';
+  levelBox.firstChild.textContent=t.atk+' '+event.attack+'  ·  '+t.crit+' '+event.crit+'%';
   levelBox.show({level:event.level});
   clearTimeout(timeout);timeout=setTimeout(()=>levelBox.hide(),1450);
  },update(live){
@@ -97,7 +100,7 @@ export function extractionUI(lang,words,card,game,prepareHero){
   notice.hidden=!ticks||game.state!=='running';
   if(notice.hidden)return;
   prepare();
-  notice.textContent=(live&&game.daily>=2?quota:hold)+' · '+Math.max(0,3-(ticks-1)/60).toFixed(1)+' s';
+  notice.textContent=(live&&game.daily>=2?quota:hold)+' · '+t.decimal(Math.max(0,3-(ticks-1)/60))+' '+t.second;
   notice.style.setProperty('--progress',Math.min(100,ticks/1.81)+'%');
  },success(loss){
   clearTimeout(timeout);levelBox?.remove();
@@ -106,7 +109,7 @@ export function extractionUI(lang,words,card,game,prepareHero){
   const time=Math.floor(elapsed/60)+':'+String(elapsed%60).padStart(2,'0');
   const summary='\n'+kills+' '+(game.kills??'—')+'  ·  '+chests+' '+game.chests.filter(c=>c.opened).length+
     '\n'+lv+' '+game.level+'  ·  '+duration+' '+time;
-  const score=summary+'\nPvP '+(game.duels||0)+'  ·  +'+(game.earned||0)+' Shards';
+  const score=summary+'\nPvP '+(game.duels||0)+'  ·  +'+(game.earned||0)+' '+t.shards;
   if(loss){
    panel.querySelector('[slot=title]').textContent=loss;
    panel.shadowRoot.querySelector('.title').style.color='#ff9990';

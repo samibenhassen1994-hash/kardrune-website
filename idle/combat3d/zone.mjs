@@ -1,3 +1,4 @@
+import {adventureLanguage} from './adventure-language.mjs?v=22';
 // KardRune · avviso compatto di ingresso in zona, senza dipendenze.
 // Importa il modulo, aggiungi <kardrune-zone> e chiama:
 //   overlay.show({mode:'pvp'}) oppure overlay.show({mode:'safe'}).
@@ -35,7 +36,9 @@ export class KardRuneZone extends HTMLElement {
     if(mode!=='pvp'&&mode!=='safe')throw new TypeError("mode deve essere 'pvp' oppure 'safe'");
     clearTimeout(this.fade);clearTimeout(this.dismiss);
     this.stage.hidden=false;this.stage.classList.remove('visible','leaving','safe');this.stage.classList.toggle('safe',mode==='safe');
-    this.titleElement.textContent=mode==='safe'?'SAFE ZONE':'PVP ZONE';
+    const t=adventureLanguage(document.documentElement.lang);
+    this.shadowRoot.querySelector('.eyebrow').textContent=t.entering;
+    this.titleElement.textContent=mode==='safe'?t.safe:t.pvp;
     this.pvpSymbol.toggleAttribute('hidden',mode!=='pvp');this.safeSymbol.toggleAttribute('hidden',mode!=='safe');
     void this.stage.offsetWidth;this.stage.classList.add('visible');
     const ms=Number(duration);if(Number.isFinite(ms)&&ms>0)this.dismiss=setTimeout(()=>this.hide(),ms);
