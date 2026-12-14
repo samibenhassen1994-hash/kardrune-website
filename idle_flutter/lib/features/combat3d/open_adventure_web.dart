@@ -1,10 +1,10 @@
+import 'dart:js_interop';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:web/web.dart' as web;
 
 import '../../services/live_pvp_socket.dart';
-import 'adventure_draft.dart';
 import 'adventure_quota.dart';
 import '../../game/catalog.dart';
 import '../../game/combat_rules.dart';
@@ -195,44 +195,12 @@ void openAdventure(
                                   builder: (world) => Scaffold(
                                     backgroundColor: const Color(0xff0a1724),
                                     body: SafeArea(
-                                      child: Column(
-                                        children: [
-                                          SizedBox(
-                                            height: 40,
-                                            child: Row(
-                                              children: [
-                                                BackButton(
-                                                  onPressed: () =>
-                                                      Navigator.pop(world),
-                                                ),
-                                                Expanded(
-                                                  child: Text(
-                                                    card.hero.toUpperCase(),
-                                                    style: const TextStyle(
-                                                      color: Color(0xffffda8b),
-                                                    ),
-                                                  ),
-                                                ),
-                                                Text(
-                                                  'ATK ${card.attack}    CRIT ${card.crit}%    ',
-                                                  style: const TextStyle(
-                                                    fontSize: 12,
-                                                    color: Colors.white,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          Expanded(
-                                            child: _Adventure(
-                                              team: [card],
-                                              skill: skill,
-                                              connection: connection,
-                                              language: lang,
-                                              reducedMotion: reducedMotion,
-                                            ),
-                                          ),
-                                        ],
+                                      child: _Adventure(
+                                        team: [card],
+                                        skill: skill,
+                                        connection: connection,
+                                        language: lang,
+                                        reducedMotion: reducedMotion,
                                       ),
                                     ),
                                   ),
@@ -261,19 +229,6 @@ void openAdventure(
             ),
           ),
         ),
-        bottomNavigationBar: SafeArea(
-          child: TextButton(
-            onPressed: () => Navigator.of(menu).push(
-              MaterialPageRoute<void>(
-                builder: (_) => AdventureDraft(
-                  cards: cards,
-                  battle: (team) => _Adventure(team: team),
-                ),
-              ),
-            ),
-            child: const Text('Goblin Lootrunner · 3 vs 3'),
-          ),
-        ),
       ),
     ),
   );
@@ -282,7 +237,7 @@ void openAdventure(
 class _Adventure extends StatefulWidget {
   const _Adventure({
     required this.team,
-    this.skill,
+    required this.skill,
     this.connection,
     this.language,
     this.reducedMotion = false,
@@ -290,7 +245,7 @@ class _Adventure extends StatefulWidget {
   final Map<String, dynamic>? connection;
   final String? language;
   final bool reducedMotion;
-  final String? skill;
+  final String skill;
   final List<PvpCard> team;
   @override
   State<_Adventure> createState() => _AdventureState();
@@ -298,6 +253,25 @@ class _Adventure extends StatefulWidget {
 
 class _AdventureState extends State<_Adventure> {
   web.HTMLIFrameElement? _frame;
+  late final JSFunction _exit = ((web.Event raw) {
+    final event = raw as web.MessageEvent;
+    if (!mounted ||
+        _frame == null ||
+        event.origin != web.window.location.origin ||
+        event.source != _frame!.contentWindow ||
+        event.data.dartify() != 'territory-exit' ||
+        ModalRoute.of(context)?.isCurrent != true) {
+      return;
+    }
+    Navigator.of(context).pop();
+  }).toJS;
+
+  @override
+  void initState() {
+    super.initState();
+    web.window.addEventListener('message', _exit);
+  }
+
   @override
   Widget build(BuildContext context) => HtmlElementView.fromTagName(
     tagName: 'iframe',
@@ -316,29 +290,21 @@ class _AdventureState extends State<_Adventure> {
             },
           )
           .toList();
-      if (widget.skill != null) {
-        final url = Uri.parse(web.document.baseURI)
-            .resolve('combat3d/territory.html?v=18');
-        final data = {
-          ...cards.single,
-          'hp': CombatRules.hpForStage(widget.team.single.stage),
-          'skillName': widget.skill,
-          'language': widget.language,
-          'reducedMotion': widget.reducedMotion,
-          'live': widget.connection,
-        };
-        frame.setAttribute('allow', 'autoplay');
-        frame.style.background = "center / cover no-repeat url('/idle/arena_loading.webp?v=20261213a')";
-        frame.src = '$url#${Uri.encodeComponent(jsonEncode(data))}';
-        frame.style
-          ..border = '0'
-          ..width = '100%'
-          ..height = '100%';
-        return;
-      }
-      final base = Uri.parse(web.document.baseURI)
-          .resolve('combat3d/adventure.html?mode=adventure&embedded=1&v=3');
-      frame.src = '$base#${Uri.encodeComponent(jsonEncode(cards))}';
+
+      final url = Uri.parse(web.document.baseURI).resolve(
+        'combat3d/territory.html?v=20${Uri.base.queryParameters['diagnostics'] == '1' ? '&diagnostics=1' : ''}',
+      );
+      final data = {
+        ...cards.single,
+        'hp': CombatRules.hpForStage(widget.team.single.stage),
+        'skillName': widget.skill,
+        'language': widget.language,
+        'reducedMotion': widget.reducedMotion,
+        'live': widget.connection,
+      };
+      frame.setAttribute('allow', 'autoplay');
+      frame.style.background = "center / cover no-repeat url('/idle/arena_loading.webp?v=20261213a')";
+      frame.src = '$url#${Uri.encodeComponent(jsonEncode(data))}';
       frame.style
         ..border = '0'
         ..width = '100%'
@@ -347,6 +313,7 @@ class _AdventureState extends State<_Adventure> {
   );
   @override
   void dispose() {
+    web.window.removeEventListener('message', _exit);
     _frame?.src = 'about:blank';
     _frame = null;
     super.dispose();

@@ -1,0 +1,8 @@
+/benchmarks /idle/ 302
+/benchmarks/* /idle/ 302
+/idle/benchmarks /idle/ 302
+/idle/benchmarks/* /idle/ 302
+/idle/combat3d/adventure /idle/ 302
+/idle/combat3d/adventure.html /idle/ 302
+/idle/combat3d/lab /idle/ 302
+/idle/combat3d/lab.html /idle/ 302

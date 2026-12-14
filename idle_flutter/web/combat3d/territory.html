@@ -3,10 +3,10 @@
 <link rel="preload" as="image" href="../arena_loading.webp?v=20261213a">
 <style>
 #scene-cover{position:fixed;inset:0;z-index:10000;background:#101b30 url('../arena_loading.webp?v=20261213a') center/cover no-repeat}
-#bag{position:fixed;left:12px;top:82px;z-index:6;border:1px solid #e8c477;border-radius:12px;background:#081727ed;color:#ffe1a0;width:38px;height:38px;display:grid;place-items:center}
+#bag{position:fixed;left:12px;top:134px;z-index:6;border:1px solid #e8c477;border-radius:12px;background:#081727ed;color:#ffe1a0;width:38px;height:38px;display:grid;place-items:center}
 #bag[hidden]{display:none}
 #bag[aria-expanded=true]{background:#68472a}
-#loot:not([hidden]){top:124px;z-index:9;width:min(248px,80vw);padding:12px;box-shadow:0 6px 16px #0006;white-space:pre-line;line-height:1.55}
+#loot:not([hidden]){top:134px;left:58px;z-index:9;width:min(248px,80vw);padding:12px;box-shadow:0 6px 16px #0006;white-space:pre-line;line-height:1.55}
 #loot section{display:flex;justify-content:space-between;margin:9px 0;color:white}
 #loot img{width:26px;height:26px;object-fit:contain;display:block;margin:auto}
 #loot span{text-align:center}
@@ -67,7 +67,7 @@ button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px s
 #clock{left:12px;top:149px;padding:4px 9px;font-size:12px}
 #extract{bottom:29%;left:50%;transform:translateX(-50%);padding:10px 16px;min-width:50%;text-align:center;white-space:pre-line;overflow:hidden}
 #extract:after{content:'';position:absolute;bottom:0;left:0;height:4px;background:#64ffcf;width:var(--progress)}
-body.won> :not(canvas):not(kardrune-rewards):not(#restart){display:none!important}
+body.won> :not(canvas):not(kardrune-rewards):not(#restart):not(#exitRun){display:none!important}
 body.won #restart{top:8%;left:90%;z-index:60;padding:9px}
 #map.pvp:before{content:'';position:absolute;inset:33.33%;border:1px solid #ff6c71;background:#fe33552b;border-radius:50%}
 .ally{pointer-events:auto;font-size:12px;padding:5px;z-index:4}
@@ -75,32 +75,72 @@ body.won #restart{top:8%;left:90%;z-index:60;padding:9px}
 .social button,.social input,.roomBox,.request{pointer-events:auto}
 .social button,.factor,.zone,.roomBox,.request,.notice{background:#081b31e8;border:1px solid #ceac67;color:#ffe4a3;border-radius:12px;padding:7px}
 .social button{font:600 12px system-ui}
-.roomBar,.roomBox,.request,.notice,.zone{position:absolute;left:50%;transform:translateX(-50%)}
-.roomBar{bottom:42px;display:grid;gap:4px}
+.roomBox,.request,.notice,.zone{position:absolute;left:50%;transform:translateX(-50%)}
 .roomBox{bottom:26%;width:min(310px,95vw);padding:30px 10px 10px}
 .dismiss{position:absolute;top:0;right:0}
 .members,.log{max-height:24dvh;overflow:auto;touch-action:pan-y;overflow-wrap:anywhere;line-height:1.6}
 .members *,.log *{touch-action:pan-y}
 .members button{display:block;width:100%}
-.social form:not([hidden]){display:flex;margin-top:6px}
 .social input{font-size:16px;flex:1;min-width:0;user-select:text;touch-action:auto}
-.roomBox:focus-within{bottom:4%}
 .request,.notice{top:31%;width:max-content;max-width:90%}
 .notice{top:24%}
 .zone{top:85px;color:#ff9497}
-.factor{position:absolute;left:12px;top:182px;font-size:11px;white-space:pre-line}
 .speech{inset:0 auto auto 0;background:#fff3dc;color:#17233c;max-width:46vw;padding:6px 9px;border-radius:10px 10px 10px 0;overflow-wrap:anywhere;font-size:12px;width:max-content}
 #loot:not([hidden]){z-index:10}
-@media(max-height:460px){.factor{left:70px;top:84px}.roomBox{bottom:10%}}
-</style><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
-<body><div id="scene-cover"></div>
+#party,#gear{position:fixed;display:grid;place-items:center;z-index:8}
+#party{top:89px;left:12px;width:38px;height:38px;padding:4px}
+#gear{left:40px;top:43px;font:22px/1 system-ui;width:32px;height:32px;border-radius:50%;color:#fff3ca}
+#xp{left:73px;width:min(40%,182px)}
+#clock{left:62px;top:91px}
+#signal{left:62px;top:121px;max-width:45vw}.zone{top:90px;left:54%;font-size:11px}
+#bag,#party,#gear,#clock,#signal,#xp,#network,#resetView,#loot,#extract,#result,.social button,.zone,.roomBox,.request,.notice,.chatLine,.ally,#exitRun{
+ background:linear-gradient(148deg,#e1faff75,#44678075 36%,#21455ba6 58%,#a7d6e870);
+ border:1px solid #fff1cd99;box-shadow:inset 0 1px 1px #fff8,0 2px 6px #163c5640;
+ color:#fff6d8;text-shadow:0 1px 3px #14283e;border-radius:12px
+}
+#gear{border-radius:50%;background-color:#436379}
+#bag[aria-expanded=true],#gear[aria-expanded=true],#party[aria-expanded=true]{background-color:#357b9c;border-color:#ffe097}
+.roomBox,.request,#loot:not([hidden]),.chatLine:focus-within{background-color:#28496391;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.roomBox{left:56px;top:86px;bottom:auto;transform:none;width:min(276px,calc(100vw - 64px));padding:36px 10px 12px}
+.roomBox[data-view=settings]{top:75px}
+.roomBox[data-view=chat]{left:50%;top:auto;bottom:48px;transform:translateX(-50%);width:min(310px,95vw)}
+.roomBox .dismiss{width:34px;height:34px;font-size:19px;padding:0}
+.members button{margin-bottom:4px;min-height:36px}
+.factor{white-space:pre-line;line-height:1.55;margin-bottom:8px}
+.request{display:flex;align-items:center;gap:6px;max-width:94vw;overflow-wrap:anywhere}
+.request[hidden],.roomBox[hidden]{display:none}
+.request button{min-width:36px;min-height:36px}
+.chatLine{position:fixed;bottom:6px;left:50%;transform:translateX(-50%);width:min(68vw,290px);display:flex;align-items:center;pointer-events:auto;height:36px;overflow:hidden}
+.chatLine input{width:0;color:white;background:transparent;padding:6px 12px;border:0;outline:none;text-shadow:0 1px 3px #163347;-webkit-user-select:text}
+.chatLine input::placeholder{color:#fff}
+.chatLine button{width:40px;height:100%;border:0;border-left:1px solid #fffa;border-radius:0}
+#pad{bottom:47px}#skill{bottom:51px}#resetView{bottom:calc(58px + clamp(104px,29vw,140px))}
+#exitRun{display:none;position:fixed;top:10px;right:10px;z-index:80;padding:10px;font-weight:bold}
+
+body.won #exitRun{display:block!important;background-color:#314a67}
+body.won #restart{top:24px;left:26px}
+@media(max-height:460px){#pad{bottom:12px}#skill{bottom:16px}#resetView{bottom:120px}.chatLine{width:40vw}.roomBox{top:44px}#party,#bag{left:8px}}
+</style><link rel="stylesheet" href="expedition-hud.css?v=20"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+<body class="expedition"><div id="scene-cover"></div>
 <button id="bag" aria-controls="loot" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 5V4a3 2 0 0 1 6 0v1M4 13H2v6h2m16-6h2v6h-2"/><rect x="4" y="5" width="16" height="17" rx="5"/><path d="M8 10h8M7 20v-6h10v6m-3-6v3"/></svg></button><div id="clock"></div><div id="extract" hidden></div><canvas></canvas><div id="hp"><div id="life"></div><span id="value"></span></div>
-<div id="portrait"></div><div id="map"><span id="exit">⇧</span><i id="dot"></i></div><div id="cinema"><img alt=""><small></small><strong></strong></div>
+<div id="ribbon" aria-hidden="true"></div>
+<div id="identity"><b id="champName"></b><span id="champLevel"></span></div>
+<div id="portrait"><svg viewBox="0 0 100 100" class="filigree" fill="none" stroke="currentColor">
+<defs><path id="petal" d="M27 12 40 6 50 0 60 6 73 12 57 9 50 18 43 9Z" fill="#192d47"/><g id="facet"><use href="#petal"/><path d="M50 2 54 8 50 14 46 8Z" fill="#71edd2"/><path d="M18 22 32 14 21 24M82 22 68 14 79 24"/></g></defs>
+<circle cx="50" cy="50" r="42" stroke-width="2"/><circle cx="50" cy="50" r="46" stroke-dasharray="54 6 6 6.25"/>
+<use href="#facet"/><use href="#facet" transform="rotate(180 50 50)"/><use href="#facet" transform="rotate(90 50 50)"/><use href="#facet" transform="rotate(270 50 50)"/>
+</svg></div>
+<div id="attributes"><span><svg viewBox="0 0 24 24"><path d="M4 20 18 6M5 13l6 6M9 10 18 2h4v4l-9 9"/></svg><b id="atk"></b></span><span><svg viewBox="0 0 24 24"><path d="m12 1 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/></svg><b id="crit"></b></span></div>
+<svg id="compass" viewBox="0 0 120 120" stroke="#ffe3a7" fill="none">
+<defs><g id="needle"><path d="M10 40V18L18 10H40 M19 15H35L15 35V19Z" fill="#1e3755"/><path d="m9 9 12 5-7 7Z" fill="#fff3cd"/><path d="m48 9 12-6 12 6-12 5Z" fill="#102741"/><path d="m60 5 4 4-4 3-4-3Z" fill="#88f8d1"/></g></defs>
+<path d="M19 8H101L112 19V101L101 112H19L8 101V19Z" stroke="#142c46" stroke-width="5"/><path d="M19 8H101L112 19V101L101 112H19L8 101V19Z"/>
+<use href="#needle"/><use href="#needle" transform="rotate(90 60 60)"/><use href="#needle" transform="rotate(180 60 60)"/><use href="#needle" transform="rotate(270 60 60)"/>
+</svg><div id="map"><span id="exit">⇧</span><i id="dot"></i></div><div id="cinema"><img alt=""><small></small><strong></strong></div>
 <button id="resetView" aria-label="Reset camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h5l2-3h6l2 3h5v14H2z"/><circle cx="12" cy="14" r="4"/></svg></button>
-<div id="xp"><span></span><i></i></div><button hidden id="open"></button><button id="network" aria-label="FPS, ping, jitter" aria-expanded="false">— FPS · — ms</button><div id="signal"></div><div id="loot" hidden></div><div id="result" hidden></div><div id="reward"></div><div id="pad"><div id="stick"></div></div><button id="skill" disabled></button><button id="restart" hidden>↻</button>
+<div id="xp"><span></span><i></i></div><button hidden id="open"></button><button hidden id="network" aria-label="FPS, ping, jitter" aria-expanded="false">— FPS · — ms</button><div id="signal"></div><div id="loot" hidden></div><div id="result" hidden></div><div id="reward"></div><div id="pad"><div id="stick"></div></div><button id="skill" disabled></button><button id="restart" hidden>↻</button>
 <script type="module">
 import {adventureAudio} from './adventure-audio.mjs?v=18';
 window.territoryAudio=adventureAudio();
 window.territoryAudio.start();
 </script>
-<script type="module" src="territory.mjs?v=18"></script></body></html>
+<script type="module" src="territory.mjs?v=20"></script></body></html>
