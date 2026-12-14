@@ -505,8 +505,39 @@ class _ForgeState extends State<ForgeScreen> {
       'crit': after['crit'],
       'skillId': after['skillId'],
     };
+    const gold = Color(0xffedb665);
+    const ivory = Color(0xffffebc4);
+    final accent = success ? const Color(0xff81f4ca) : const Color(0xffff9783);
+    final primary = FilledButton.styleFrom(
+      foregroundColor: const Color(0xff422015),
+      backgroundColor: gold,
+      side: const BorderSide(color: ivory),
+      shape: const BeveledRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      minimumSize: const Size(0, 44),
+    );
+    Widget line(IconData icon, String label, String old, String next) {
+      final changed = old != next;
+      Widget cell(String value, Color color) => Expanded(
+        flex: 3,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(value, style: TextStyle(color: color, fontSize: 16, fontWeight: FontWeight.w600)),
+        ),
+      );
+      return SizedBox(height: 25, child: Row(children: [
+        Icon(icon, size: 16, color: gold),
+        const SizedBox(width: 4),
+        Expanded(flex: 2, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft,
+          child: Text(label, style: const TextStyle(color: ivory, fontSize: 12)))),
+        cell(old, ivory),
+        Icon(changed ? Icons.double_arrow : Icons.arrow_forward, size: 16,
+          color: changed ? gold : const Color(0xffb49a86)),
+        cell(next, changed ? const Color(0xff81f4ca) : ivory),
+      ]));
+    }
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Column(
         children: [
           TweenAnimationBuilder<double>(
@@ -514,50 +545,45 @@ class _ForgeState extends State<ForgeScreen> {
             duration: const Duration(milliseconds: 350),
             curve: Curves.easeOutCubic,
             builder: (context, scale, child) => Transform.scale(scale: scale, child: child),
-            child: Icon(success ? Icons.auto_awesome : Icons.shield_outlined,
-                color: success ? Colors.greenAccent : Colors.redAccent, size: 30),
+            child: SizedBox(height: 42, child: FittedBox(fit: BoxFit.scaleDown,
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(success ? Icons.auto_awesome : Icons.shield_outlined, color: accent),
+                const SizedBox(width: 8),
+                Text(context.tr(success ? 'FORGE_SUCCESS' : 'FORGE_FAILED'),
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: accent,
+                    shadows: const [Shadow(blurRadius: 6, color: Colors.black)])),
+              ]),
+            )),
           ),
-          Text(
-            context.tr(success ? 'FORGE_SUCCESS' : 'FORGE_FAILED'),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
-              color: success ? Colors.greenAccent : Colors.redAccent,
+          Expanded(child: LayoutBuilder(builder: (c, b) => DecoratedBox(
+            decoration: BoxDecoration(gradient: RadialGradient(
+              colors: [accent.withValues(alpha: .28), Colors.transparent])),
+            child: Center(child: art(displayed, max(0.0, min(b.maxHeight - 8, b.maxWidth / .75)))),
+          ))),
+          Container(
+            margin: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+                colors: [Color(0xf24a2d22), Color(0xf21e161b)]),
+              border: Border.all(color: gold),
+              borderRadius: BorderRadius.circular(7),
             ),
-          ),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (c, b) => Center(
-                child: art(displayed, min(b.maxHeight - 8, b.maxWidth / .75)),
-              ),
-            ),
-          ),
-          slot(
-            Column(
-              children: [
-                Text(
-                  '${context.tr('BEFORE')} → ${context.tr('AFTER')}',
-                  style: const TextStyle(
-                    color: Colors.amber,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Text(
-                  'ATK: ${before['attack']} → ${after['attack']}',
-                  style: const TextStyle(fontSize: 20),
-                ),
-                Text(
-                  'CRT: ${before['crit']}% → ${after['crit']}%',
-                  style: const TextStyle(fontSize: 20),
-                ),
-                if (!skillLocked) Text(
-                  '${skillName(before['skillId'])} → ${skillName(after['skillId'])}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 15),
-                ),
-              ],
-            ),
+            child: Column(children: [
+              Row(children: [
+                const Expanded(child: Divider(color: gold)),
+                const SizedBox(width: 8),
+                Flexible(flex: 4, child: FittedBox(fit: BoxFit.scaleDown,
+                  child: Text('${context.tr('BEFORE')}  ◆  ${context.tr('AFTER')}',
+                    style: const TextStyle(color: gold, fontWeight: FontWeight.bold)))),
+                const SizedBox(width: 8),
+                const Expanded(child: Divider(color: gold)),
+              ]),
+              line(Icons.flash_on, context.tr('ATK'), "${before['attack']}", "${after['attack']}"),
+              line(Icons.gps_fixed, context.tr('CRT'), "${before['crit']}%", "${after['crit']}%"),
+              if (!skillLocked) line(Icons.auto_awesome, context.tr('SKILL'),
+                skillName(before['skillId']), skillName(after['skillId'])),
+            ]),
           ),
           if (result?['pendingSkill'] == true)
             SizedBox(
@@ -576,6 +602,7 @@ class _ForgeState extends State<ForgeScreen> {
                 Expanded(
                   child: OutlinedButton(
                     key: const Key('forge-reject'),
+                    style: OutlinedButton.styleFrom(foregroundColor: ivory, backgroundColor: const Color(0xcc291c1c), side: const BorderSide(color: gold), minimumSize: const Size(0, 44)),
                     onPressed: busy ? null : () => _decideSkill(false),
                     child: Text(context.tr('FORGE_REJECT')),
                   ),
@@ -584,6 +611,7 @@ class _ForgeState extends State<ForgeScreen> {
                 Expanded(
                   child: FilledButton(
                     key: const Key('forge-accept'),
+                    style: primary,
                     onPressed: busy ? null : () => _decideSkill(true),
                     child: Text(context.tr('FORGE_ACCEPT')),
                   ),
@@ -591,10 +619,11 @@ class _ForgeState extends State<ForgeScreen> {
               ],
             )
           else
-            FilledButton(
+            SizedBox(width: double.infinity, child: FilledButton(
+              style: primary,
               onPressed: () => setState(() => result = null),
               child: Text(context.tr('CONFIRM')),
-            ),
+            )),
         ],
       ),
     );
