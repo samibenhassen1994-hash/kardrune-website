@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {input,credit,joinAdventure,advanceRoom,snapshot} from '../src/adventure.js';
+import {input,credit,matchAdventure,joinAdventure,advanceRoom,snapshot} from '../src/adventure.js';
 import {Territory} from '../../idle_flutter/web/combat3d/territory-engine.mjs';
 import {interact} from '../../idle_flutter/web/combat3d/territory-session.mjs';
 import map from '../../idle_flutter/web/combat3d/kardrune-territorio-hq.json' with {type:'json'};
@@ -301,5 +301,44 @@ test('poison and counterattacks credit their actual source',()=>{
   if(counter){q.skill='N3';q.used.armed=true;}
   else p.dots.push({amount:6,left:2,id:'N2',duelist:b.id});
   advance(9);assert.equal(p.hp,0);assert.equal(a.killer,b);assert.equal(b.game.duels,1);
+ }
+});
+
+test('Adventure fills rooms first, reuses seats, isolates parties and frees timers on quit',()=>{
+ const old=[globalThis.WebSocketPair,globalThis.Response],lobby={};
+ class Socket extends EventTarget{accept(){}close(){}send(){}}
+ globalThis.WebSocketPair=class{constructor(){this[0]=new Socket();this[1]=new Socket();}};
+ globalThis.Response=class{constructor(_,init){this.status=init.status;}};
+ const join=uid=>matchAdventure(lobby,{headers:new Headers({'X-Player':uid,'X-Card':JSON.stringify(card),'X-Name':'Hero'})}).status;
+ const quit=s=>s.ws.dispatchEvent(new MessageEvent('message',{data:'{"type":"quit"}'}));
+ try{
+  for(let i=0;i<12;i++)assert.equal(join('p'+i),101);
+  assert.equal(lobby.rooms.size,1);
+  assert.equal(join('p5'),409);
+  assert.equal(join('friend'),101);
+  const [a,b]=lobby.rooms;
+  assert.equal(a.explorers.size,12);
+  assert.equal(b.explorers.size,1);
+  assert.equal(join('friend'),409);
+  const oldSeat=a.explorers.get('p0');
+  quit(oldSeat);
+  assert.equal(join('new'),101);
+  assert.ok(a.explorers.has('new'));
+  assert.equal(lobby.rooms.size,2);
+  assert.equal(join('p0'),101);
+  assert.ok(b.explorers.has('p0'));
+  oldSeat.end();
+  assert.equal(b.explorers.size,2);
+  for(const s of a.explorers.values())quit(s);
+  assert.equal(a.exploreTimer,null);
+  assert.equal(lobby.rooms.size,1);
+  assert.equal(join('p2'),101);
+  assert.ok(b.explorers.has('p2'));
+  for(const s of b.explorers.values())quit(s);
+  assert.equal(lobby.rooms.size,0);
+  assert.equal(b.exploreTimer,null);
+ }finally{
+  for(const room of lobby.rooms||[])clearTimeout(room.exploreTimer);
+  [globalThis.WebSocketPair,globalThis.Response]=old;
  }
 });

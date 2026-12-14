@@ -216,7 +216,7 @@ class _ChampionPickerState extends State<_ChampionPicker> {
         ..width = '100%'
         ..height = '100%';
       f.src = Uri.parse(web.document.baseURI)
-          .resolve('combat3d/champion.html?v=22')
+          .resolve('combat3d/champion.html?v=23')
           .toString();
     },
   );
@@ -250,9 +250,11 @@ class _Adventure extends StatefulWidget {
 
 class _AdventureState extends State<_Adventure> {
   web.HTMLIFrameElement? _frame;
+  bool _leaving = false;
   late final JSFunction _exit = ((web.Event raw) {
     final event = raw as web.MessageEvent;
     if (!mounted ||
+        _leaving ||
         _frame == null ||
         event.origin != web.window.location.origin ||
         event.source != _frame!.contentWindow ||
@@ -260,6 +262,7 @@ class _AdventureState extends State<_Adventure> {
         ModalRoute.of(context)?.isCurrent != true) {
       return;
     }
+    _leaving = true;
     Navigator.of(context).pop();
   }).toJS;
 
@@ -289,7 +292,7 @@ class _AdventureState extends State<_Adventure> {
           .toList();
 
       final url = Uri.parse(web.document.baseURI).resolve(
-        'combat3d/territory.html?v=22${Uri.base.queryParameters['diagnostics'] == '1' ? '&diagnostics=1' : ''}',
+        'combat3d/territory.html?v=23${Uri.base.queryParameters['diagnostics'] == '1' ? '&diagnostics=1' : ''}',
       );
       final data = {
         ...cards.single,

@@ -68,10 +68,29 @@ export function advanceRoom(room,active,now){
   }
  }
 }
+const capacity=12;
+
+// One coordinator serializes admission. No await between finding and taking a seat.
+export function matchAdventure(lobby,request){
+ const rooms=lobby.rooms??=new Set();
+ const uid=request.headers.get('X-Player');
+ let available;
+ const now=Date.now();
+ for(const room of rooms){
+  if(room.explorers.has(uid))return new Response('Already playing',{status:409});
+  if(room.territory?.deadline<=now||room.explorers.size>=capacity)continue;
+  if(!available||room.explorers.size>available.explorers.size)available=room;
+ }
+ const room=available??{env:lobby.env,state:lobby.state,onEmpty:()=>rooms.delete(room)};
+ const result=joinAdventure(room,request);
+ if(result.status===101)rooms.add(room);
+ return result;
+}
+
 export function joinAdventure(room,request){
  const sessions=room.explorers??=new Map();
  const uid=request.headers.get('X-Player'),card=JSON.parse(request.headers.get('X-Card'));
- if(!uid||!card||sessions.has(uid)||sessions.size>=12)return new Response('Room unavailable',{status:409});
+ if(!uid||!card||sessions.has(uid)||sessions.size>=capacity)return new Response('Room unavailable',{status:409});
  const [client,ws]=Object.values(new WebSocketPair());
  const game=new Territory(map,card);
  game.daily=card.daily||0;game.day=Math.floor(Date.now()/dayMs);
@@ -83,7 +102,7 @@ export function joinAdventure(room,request){
   const rest=[...sessions.values()].filter(b=>b.group&&b.group===s.group);
   if(rest.length===1)rest[0].group=null;
   if(!sessions.size){
-   clearTimeout(room.exploreTimer);room.exploreTimer=null;room.territory=null;room.chat=[];
+   clearTimeout(room.exploreTimer);room.exploreTimer=null;room.territory=null;room.chat=[];room.onEmpty?.();
   }
   try{ws.close(1000,'end');}catch{}
  }
@@ -92,7 +111,9 @@ export function joinAdventure(room,request){
   if(sessions.get(uid)!==s)return;
   if(typeof e.data!=='string'||e.data.length>768)return end();
   try{
-   const msg=JSON.parse(e.data);s.seen=Date.now();
+   const msg=JSON.parse(e.data);
+   if(msg.type==='quit')return end();
+   s.seen=Date.now();
    if(s.seen-s.window>=1000){s.count=0;s.window=s.seen;}
    if(++s.count>60)return end();
    if(msg.type==='ping'&&Number.isFinite(msg.stamp)){

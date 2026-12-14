@@ -1,4 +1,4 @@
-import {joinAdventure} from './adventure.js';
+import {matchAdventure} from './adventure.js';
 import {TeamDraft,DRAFT_CHOICE_MS} from './team_draft.js';
 import {saveMatch,recoverMatches,removeMatch} from './match_journal.js';
 import {OnlineDuel,ONLINE_PROTOCOL} from './online_duel.js';
@@ -67,7 +67,7 @@ export class AdventureRoom {
  fetch(request){
   if(this.env.ADVENTURE_LIVE!=='true'||request.headers.get('Upgrade')?.toLowerCase()!=='websocket')
    return new Response('Unavailable',{status:403});
-  return joinAdventure(this,request);
+  return matchAdventure(this,request);
  }
 }
 export class PvpLobby {

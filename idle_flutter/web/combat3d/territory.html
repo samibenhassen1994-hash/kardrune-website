@@ -120,7 +120,11 @@ body.won #restart{top:8%;left:90%;z-index:60;padding:9px}
 body.won #exitRun{display:block!important;background-color:#314a67}
 body.won #restart{top:24px;left:26px}
 @media(max-height:460px){#pad{bottom:12px}#skill{bottom:16px}#resetView{bottom:120px}.chatLine{width:40vw}.roomBox{top:44px}#party,#bag{left:8px}}
-</style><link rel="stylesheet" href="expedition-hud.css?v=22"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+.social:has(.roomBox[data-view=settings]:not([hidden])){z-index:90}
+.social .leaveAdventure,#exitRun.leaveAdventure{min-height:44px;touch-action:manipulation;pointer-events:auto}
+.prefs .leaveAdventure{width:100%;margin-top:8px}
+#exitRun.leaveAdventure{z-index:2147483646;top:max(10px,env(safe-area-inset-top))}
+</style><link rel="stylesheet" href="expedition-hud.css?v=23"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
 <body class="expedition"><div id="scene-cover"></div>
 <button id="bag" aria-controls="loot" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 5V4a3 2 0 0 1 6 0v1M4 13H2v6h2m16-6h2v6h-2"/><rect x="4" y="5" width="16" height="17" rx="5"/><path d="M8 10h8M7 20v-6h10v6m-3-6v3"/></svg></button><div id="clock"></div><div id="extract" hidden></div><canvas></canvas><div id="hp"><div id="life"></div><span id="value"></span></div>
 <div id="ribbon" aria-hidden="true"></div>
@@ -143,4 +147,4 @@ import {adventureAudio} from './adventure-audio.mjs?v=18';
 window.territoryAudio=adventureAudio();
 window.territoryAudio.start();
 </script>
-<script type="module" src="territory.mjs?v=22"></script></body></html>
+<script type="module" src="territory.mjs?v=23"></script></body></html>

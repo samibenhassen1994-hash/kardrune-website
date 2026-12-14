@@ -131,7 +131,13 @@ export function connect(card,game,others,stats,ui){
  };
  document.addEventListener('visibilitychange',stopHidden);
  socket.onclose=()=>{document.removeEventListener('visibilitychange',stopHidden);if(!ended)game.state='error';};
- addEventListener('pagehide',()=>socket.close(),{once:true});
+ function disconnect(){
+  if(socket.readyState>=2)return;
+  ended=true;
+  try{send({type:'quit'});}finally{socket.close(1000,'exit');}
+ }
+ ui.disconnect=disconnect;
+ addEventListener('pagehide',disconnect,{once:true});
  socket.onmessage=e=>{
   stats.received();
   const data=JSON.parse(e.data);

@@ -13,6 +13,7 @@ import '../../localization/kr_localizations.dart';
 import '../../localization/skill_localizations.dart';
 import '../cards/card_stat_badges.dart';
 import 'forge_video.dart';
+import 'overlay_stub.dart' if (dart.library.js_interop) 'overlay_web.dart';
 
 class ForgeScreen extends StatefulWidget {
   const ForgeScreen({
@@ -567,6 +568,37 @@ class _ForgeState extends State<ForgeScreen> {
     );
   }
 
+  Map<String,dynamic> _overlayData(){
+    final items=<Map<String,dynamic>>[];
+    for(final c in cards){
+      final parts=(c['id'] as String).split(':');
+      final h=KardRuneCatalog.heroes.firstWhere((h)=>h.id==parts.first);
+      final n=int.parse(parts.last);
+      items.add({'id':c['id'],'hero':h.id,'stage':n,'art':h.cardAsset(h.stages[n-1]),
+        'attack':c['attack'],'crit':c['crit'],'hp':CombatRules.hpForStage(n),'skill':skillName(c['skillId'])});
+    }
+    return {
+      'lang':context.krLanguage.code,'cards':items,'id':cardId,'color':color,'stat':stat,
+      'keys':state?['keys'],'chance':(state?['chances'] as Map?)?[color]??0,
+      'cap':cap,'current':current,'locked':locked||loading,'fixed':skillLocked,
+      'refresh':!busy&&!loading,'start':!busy&&!loading&&result==null&&(pending!=null||
+        (card!=null&&quantity>0&&!atCap&&!(skillLocked&&stat=='SKILL'))),
+      'button':context.tr(pending!=null?'RETRY':'START'),
+      'labels':{for(final k in ['FORGE','FORGE_CHANCE','FORGE_CAP','FORGE_COST','SKILL','INFO','ATK','CRT','BEFORE','AFTER']) k:context.tr(k)},
+    };
+  }
+
+  void _overlayAction(String msg){
+    if(!widget.active||loading||busy)return;
+    if(msg=='refresh'){_load();return;}
+    if(msg=='enhance'){if(result==null)_start();return;}
+    if(locked)return;
+    if(msg=='info'){_odds();return;}
+    if(['green','blue','red'].contains(msg)){setState(()=>color=msg);return;}
+    if(['ATK','CRT',if(!skillLocked)'SKILL'].contains(msg)){setState(()=>stat=msg);return;}
+    if(cards.any((c)=>c['id']==msg))setState(()=>_selectCard(msg));
+  }
+
   @override
   Widget build(BuildContext context) => Stack(
     fit: StackFit.expand,
@@ -598,7 +630,9 @@ class _ForgeState extends State<ForgeScreen> {
                     )
                   : result != null && !animating
                   ? outcome()
-                  : LayoutBuilder(
+                  : (error == null && widget.active
+                      ? forgeOverlay(_overlayData, _overlayAction)
+                      : null) ?? LayoutBuilder(
                       builder: (context, bounds) => Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
                         child: Column(
