@@ -122,7 +122,7 @@ export function joinAdventure(room,request){
     if(g.state==='extracted'){
      a.paying=true;
      credit(room.env.DB,a.id,key,g.loot,now).then(paid=>a.ws.send(JSON.stringify({...frames.get(a),paid,
-       state:paid?'extracted':'quota',daily:paid?g.daily+1:2,loot:paid?g.loot:emptyLoot()})))
+       state:'extracted',daily:paid?g.daily+1:2,loot:paid?g.loot:emptyLoot()})))
       .catch(()=>{try{a.ws.send('{"state":"error"}');}catch{}}).finally(a.end);
      continue;
     }

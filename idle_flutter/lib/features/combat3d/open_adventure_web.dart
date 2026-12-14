@@ -5,6 +5,7 @@ import 'package:web/web.dart' as web;
 
 import '../../services/live_pvp_socket.dart';
 import 'adventure_draft.dart';
+import 'adventure_quota.dart';
 import '../../game/catalog.dart';
 import '../../game/combat_rules.dart';
 import '../../game/skill_catalog.dart';
@@ -16,11 +17,12 @@ const bool adventureAvailable = true;
 void openAdventure(
   BuildContext context,
   List<PvpCard> cards, {
-  Future<Map<String, dynamic>> Function()? ticket,
+  Future<Map<String, dynamic>> Function()? ticket, Future<Map<String,dynamic>> Function()? quota,
   bool reducedMotion = false,
   ValueChanged<bool>? onWorldActive,
   VoidCallback? onReturn,
 }) {
+  final status = GlobalKey<AdventureQuotaState>();
   final lang = context.krLanguage.code;
   final title =
       const {
@@ -45,7 +47,9 @@ void openAdventure(
           ),
         ),
         body: SafeArea(
-          child: GridView.count(
+          child: Column(children: [
+            AdventureQuota(key:status,language:lang,load:quota),
+            Expanded(child: GridView.count(
             padding: const EdgeInsets.all(12),
             crossAxisCount: 3,
             childAspectRatio: .59,
@@ -132,7 +136,10 @@ void openAdventure(
                         } finally {
                           onWorldActive?.call(false);
                         }
-                        if (connection?['ticket'] != null) onReturn?.call();
+                        if (connection?['ticket'] != null) {
+                          status.currentState?.refresh();
+                          onReturn?.call();
+                        }
                       },
                       child: Column(
                         children: [
@@ -180,7 +187,8 @@ void openAdventure(
                   },
                 ),
             ],
-          ),
+          )),
+          ]),
         ),
         bottomNavigationBar: SafeArea(
           child: TextButton(
@@ -239,7 +247,7 @@ class _AdventureState extends State<_Adventure> {
           .toList();
       if (widget.skill != null) {
         final url = Uri.parse(web.document.baseURI)
-            .resolve('combat3d/territory.html?v=14');
+            .resolve('combat3d/territory.html?v=16');
         final data = {
           ...cards.single,
           'hp': CombatRules.hpForStage(widget.team.single.stage),

@@ -195,3 +195,25 @@ test('room shutdown closes all sockets, clears the timer and starts a fresh cloc
   assert.ok(fresh.frame.remaining>599);
  }finally{clearTimeout(room.exploreTimer);[globalThis.WebSocketPair,globalThis.Response]=saved;}
 });
+
+test('successful exit after daily quota sends no rewards',async()=>{
+ const saved=[globalThis.WebSocketPair,globalThis.Response];
+ const room={env:{DB:{prepare:()=>({bind:()=>({run:async()=>({meta:{changes:0}})})})}}};
+ class Socket extends EventTarget{accept(){}close(){}send(data){this.frame=JSON.parse(data);}}
+ globalThis.WebSocketPair=class{constructor(){this[0]=new Socket();this[1]=new Socket();}};
+ globalThis.Response=class{constructor(_,init){this.status=init.status;}};
+ try{
+  joinAdventure(room,{headers:new Headers({'X-Player':'a','X-Card':JSON.stringify({...card,daily:2}),'X-Name':'Hero'})});
+  const s=room.explorers.get('a');
+  s.ws.dispatchEvent(new MessageEvent('message',{data:'{"type":"ready"}'}));
+  Object.assign(s.game.players[0],{x:0,z:22});
+  Object.assign(s.game.loot,{shards:15,blue:1});
+  s.game.exitTicks=180;
+  await new Promise(r=>setTimeout(r,220));
+  assert.equal(s.ws.frame.state,'extracted');
+  assert.equal(s.ws.frame.paid,false);
+  assert.equal(s.ws.frame.daily,2);
+  assert.deepEqual(Object.values(s.ws.frame.loot),[0,0,0,0]);
+  assert.equal(room.explorers.size,0);
+ }finally{clearTimeout(room.exploreTimer);[globalThis.WebSocketPair,globalThis.Response]=saved;}
+});

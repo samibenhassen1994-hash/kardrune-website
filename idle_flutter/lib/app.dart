@@ -820,6 +820,8 @@ class _IdleShellState extends State<IdleShell> {
                                           openAdventure(context, cards,
                                             reducedMotion: motion == MotionPreference.reduced,
                                             onWorldActive: _gameAudio.suspendMusic,
+                                            quota: uid != null && account?.state == CloudAccountState.synced
+                                              ? () => account!.api.get('/api/adventure-ticket') : null,
                                             ticket: uid != null && account?.state == CloudAccountState.synced
                                               ? () => account!.api.post('/api/adventure-ticket') : null,
                                             onReturn: () {
