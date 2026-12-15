@@ -4,7 +4,36 @@ import 'app.dart' as app;
 export 'app.dart';
 
 void main() {
-  runApp(const app.KardRuneApp());
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  binding.deferFirstFrame();
+  var started = false;
+  runApp(Builder(builder: (context) {
+    if (!started) {
+      started = true;
+      _prepareHome(context).whenComplete(binding.allowFirstFrame);
+    }
+    return const app.KardRuneApp();
+  }));
+}
+
+Future<void> _prepareHome(BuildContext context) async {
+  const arena = 'assets/idle/arena';
+  final images = <ImageProvider>[
+    ResizeImage.resizeIfNeeded(1080, null, const AssetImage('$arena/arena-senza-logo.png')),
+    for (final name in ['start', 'adventure', 'ranking', 'gilde', 'shop'])
+      AssetImage('$arena/$name.webp'),
+  ];
+  // Keep the native splash bounded even on a stalled asset request.
+  await Future.wait(images.map((image) => precacheImage(image, context)))
+      .timeout(const Duration(seconds: 5), onTimeout: () => []);
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!context.mounted) return;
+    precacheImage(const AssetImage('$arena/background_deck.webp'), context);
+    for (final path in ['forge/background', 'summon/summon_arena']) {
+      precacheImage(ResizeImage.resizeIfNeeded(1080, null,
+          AssetImage('assets/idle/$path.webp')), context);
+    }
+  });
 }
 
 class PlaceholderApp extends StatelessWidget {

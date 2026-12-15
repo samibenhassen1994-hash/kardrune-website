@@ -1,4 +1,3 @@
-import {portal} from './portal.mjs';
 import {adventureAudio} from './adventure-audio.mjs?v=19';
 import {adventureLanguage} from './adventure-language.mjs?v=22';
 const $=s=>document.querySelector(s),send=m=>parent.postMessage(m,location.origin);
@@ -69,13 +68,12 @@ $('.sort').onclick=()=>{
  $('.sort span').textContent=sort<0?'↓':'↑';roster();
 };
 $('.back-button').onclick=()=>{if(!busy)send('back');};
-enter.onclick=async()=>{
+enter.onclick=()=>{
  if(busy||!selected)return;
  busy=true;enter.disabled=true;enter.firstElementChild.textContent='…';
  parent.krAdventureSound?.stop();
  parent.krAdventureSound=adventureAudio();
  parent.krAdventureSound.start();
- await portal('entry',artPath(selected),words[1]);
  clearInterval(timer);document.body.classList.add('departing');dispose();send('enter:'+selected.id);
 };
 function quota(q){
