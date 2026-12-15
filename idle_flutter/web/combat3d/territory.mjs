@@ -44,7 +44,7 @@ function resize(){
 resize();addEventListener('resize',resize);
 renderer.toneMapping=T.NeutralToneMapping;
 renderer.toneMappingExposure=1.28;
-scene.background=new T.Color(0x95dfff);scene.fog=new T.Fog(0x95dfff,21,49);
+scene.background=new T.Color(0x95dfff);
 scene.add(new T.HemisphereLight(0xe1f6ff,0xa9b8ff,2.25));
 const sun=new T.DirectionalLight(0xfff1e7,2.35);sun.position.set(-6,10,5);scene.add(sun);
 const keys=new Set(),pad=$('pad'),skill=$('skill');
@@ -96,19 +96,35 @@ function place(body,height,character=true){
 }
 const homePitch=.37;
 let sky;
-let yaw=0,pitch=homePitch,orbit;
-$('resetView').onclick=()=>{yaw=0;pitch=homePitch;orbit=null;};
+let yaw=0,pitch=homePitch,zoom=1;
+const fingers=new Map();
+function zoomBy(factor){zoom=T.MathUtils.clamp(zoom*factor,.36,2);}
+$('resetView').onclick=()=>{yaw=0;pitch=homePitch;zoom=1;fingers.clear();};
 canvas.onpointerdown=e=>{
- if(orbit||e.button!==0)return;
- canvas.setPointerCapture(e.pointerId);orbit=e;
+ if(fingers.size>=2||e.button!==0)return;
+ canvas.setPointerCapture(e.pointerId);
+ fingers.set(e.pointerId,e);
 };
 canvas.onpointermove=e=>{
- if(orbit?.pointerId!==e.pointerId)return;
- yaw-=(e.clientX-orbit.clientX)*.008;
- pitch=T.MathUtils.clamp(pitch+(e.clientY-orbit.clientY)*.005,.1,1.35);
- orbit=e;
+ const prev=fingers.get(e.pointerId);
+ if(!prev)return;
+ if(fingers.size===2){
+  const [a,b]=fingers.values(),other=a===prev?b:a;
+  const span=p=>Math.max(12,Math.hypot(p.clientX-other.clientX,p.clientY-other.clientY));
+  zoomBy(span(prev)/span(e));
+ }else{
+  yaw-=(e.clientX-prev.clientX)*.008;
+  pitch=T.MathUtils.clamp(pitch+(e.clientY-prev.clientY)*.005,0,Math.PI/2-.01);
+ }
+ fingers.set(e.pointerId,e);
 };
-canvas.onlostpointercapture=()=>orbit=null;
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>fingers.delete(e.pointerId);
+addEventListener('blur',()=>fingers.clear());
+canvas.addEventListener('wheel',e=>{
+ e.preventDefault();
+ const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+ zoomBy(Math.exp(T.MathUtils.clamp(pixels*.0015,-.35,.35)));
+},{passive:false});
 function enemyMotion(model,clips){
  const mixer=new T.AnimationMixer(model);
  let last=null,previous=0;
@@ -135,10 +151,8 @@ async function run(){
  const profile=navigator.deviceMemory<=3||navigator.hardwareConcurrency<=2?2:matchMedia('(pointer:coarse)').matches?1:0;
  map.asset='kardrune-territorio-v2-'+profile+'.glb';
  sky=createKardruneSky(T,scene,{camera,cycleSeconds:180,cloudCount:[12,8,4][profile]});
- const dayFog=scene.fog.color.clone(),duskFog=new T.Color(0xf6b5ba);
  function renderWorld(dt){
   sky.update(dt,camera);
-  scene.fog.color.copy(dayFog).lerp(duskFog,sky.sunset);
   renderer.render(scene,camera);
  }
  const game=new Territory(map,card),hero=game.players[0];
@@ -331,7 +345,7 @@ async function run(){
    root.position.x+=Math.sin(root.rotation.y)*shift;root.position.z+=Math.cos(root.rotation.y)*shift;
   }
   const scale=Math.max(1,Math.min(1.7,.78/camera.aspect));
-  const distance=8*scale,offset=distance*Math.cos(pitch);
+  const distance=8*scale*zoom,offset=distance*Math.cos(pitch);
   focusDepth.value=distance;
   camera.position.set(hero.x-sin*offset,.6+distance*Math.sin(pitch),hero.z-cos*offset);
   camera.lookAt(hero.x,.6,hero.z);camera.updateMatrixWorld();
