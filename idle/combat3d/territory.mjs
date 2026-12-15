@@ -32,7 +32,7 @@ const json=async url=>(await fetch(url,{signal:abort.signal})).json();
 
 if(card.live?.ticket)history.replaceState(null,'',location.pathname+location.search);
 const id=({athena:'atena',hades:'ade'})[card.hero]||card.hero;
-const scene=new T.Scene(),camera=new T.PerspectiveCamera(49,1,.1,65);
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(49,1,.1,180);
 const canvas=document.querySelector('canvas'),renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
 const loader=createOptimizedLoader(renderer,abort.signal);
 let raf;
@@ -125,6 +125,60 @@ canvas.addEventListener('wheel',e=>{
  const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
  zoomBy(Math.exp(T.MathUtils.clamp(pixels*.0015,-.35,.35)));
 },{passive:false});
+// Scenery only. Mirror the baked border into a meadow, then fade into distant ridges.
+function landscape(ground){
+ const geometry=new T.BufferGeometry(),vertices=[],colors=[],indices=[];
+ const rings=[29.92,30,33,36,41,49,58,66,74,89,112,150];
+ const steps=32,stride=steps*4;
+ const grass=new T.Color(0x88af60),pine=new T.Color(0x366c61),ridge=new T.Color(0x648da2),far=new T.Color(0xb5dce2);
+ const tint=new T.Color();
+ for(const [row,r] of rings.entries()){
+  for(let k=0;k<stride;k++){
+   const u=2*(k%steps)/steps-1,side=Math.floor(k/steps);
+   const x=r*[u,1,-u,-1][side],z=r*[-1,u,1,-u][side];
+   const wave=.5+.24*Math.sin(x*.19+z*.13)+.17*Math.cos(z*.27-x*.11)+.09*Math.sin(x*.67+z*.43);
+   // Keep the entire camera orbit clear even at maximum zoom.
+   const y=[-.025,-.012,-.08,-.22,-.5,-1,-1.4,1+3*wave,1+2*wave,3+7*wave,4+10*wave,0][row];
+   vertices.push(x,y,z);
+   tint.copy(grass).lerp(pine,Math.min(1,Math.max(0,(r-36)/27))*.78+.2*wave)
+    .lerp(ridge,Math.min(1,Math.max(0,(r-64)/22))).lerp(far,Math.max(0,(r-86)/64));
+   colors.push(tint.r,tint.g,tint.b);
+   if(row){
+    const a=(row-1)*stride+k,b=(row-1)*stride+(k+1)%stride;
+    indices.push(a,b,a+stride,b,b+stride,a+stride);
+   }
+  }
+ }
+ geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+ geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+ geometry.setIndex(indices);
+ const material=new T.ShaderMaterial({
+  uniforms:{terrain:{value:ground.material.map}},vertexColors:true,toneMapped:false,
+  vertexShader:`
+   varying vec2 coord;
+   varying vec3 meadow;
+   void main(){
+    coord=position.xz;
+    meadow=color;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+   }`,
+  fragmentShader:`
+   uniform sampler2D terrain;
+   varying vec2 coord;
+   varying vec3 meadow;
+   void main(){
+    vec2 uv=coord/60.+.5;
+    uv=1.-abs(1.-abs(uv));
+    float edge=max(abs(coord.x),abs(coord.y));
+    vec3 base=texture2D(terrain,uv).rgb;
+    gl_FragColor=vec4(mix(base,meadow,smoothstep(33.,38.,edge)),1.);
+    #include <colorspace_fragment>
+   }`
+ });
+ const mesh=new T.Mesh(geometry,material);
+ mesh.name='Adventure panorama';
+ return mesh;
+}
 function enemyMotion(model,clips){
  const mixer=new T.AnimationMixer(model);
  let last=null,previous=0;
@@ -179,6 +233,15 @@ async function run(){
    `);
   };
  });
+ const ground=world.scene.getObjectByName('Suolo');
+ if(ground?.material?.map){
+  const panorama=landscape(ground);
+  world.scene.add(panorama);
+  abort.signal.addEventListener('abort',()=>{
+   panorama.geometry.dispose();
+   panorama.material.dispose();
+  },{once:true});
+ }
  scene.add(world.scene);
  const body=asset.scene,root=place(body,map.referenceCharacterHeightM);
  const mixer=new T.AnimationMixer(body);
