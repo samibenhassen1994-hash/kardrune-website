@@ -172,7 +172,7 @@ export function joinAdventure(room,request){
   try{advanceRoom(room,active,now);}
   catch(error){console.error('Adventure room simulation',error);for(const s of active)if(!s.bot)s.end();return;}
   const frames=new Map(active.map(s=>[s,s.bot?{events:s.game.drain()}:snapshot(s.game)]));
-  for(const [key,a] of sessions){
+  for(const a of sessions.values()){
    if(!frames.has(a))continue;
    try{
     const g=a.game;
@@ -191,9 +191,13 @@ export function joinAdventure(room,request){
     }
     if(g.state==='extracted'){
      a.paying=true;
-     credit(room.env.DB,a.id,key,g.loot,now).then(paid=>a.ws.send(JSON.stringify({...frames.get(a),paid,
-       state:'extracted',daily:paid?g.daily+1:2,loot:paid?g.loot:emptyLoot()})))
-      .catch(()=>{try{a.ws.send('{"state":"error"}');}catch{}}).finally(a.end);
+     // Empty runs end normally, without touching the reward ledger or daily quota.
+     const empty=g.loot.shards===0;
+     const settlement=empty?Promise.resolve(false):credit(room.env.DB,a.id,a.uid,g.loot,now);
+     const finish=settlement.then(paid=>a.ws.send(JSON.stringify({...frames.get(a),paid,
+       state:'extracted',daily:empty?g.daily:paid?g.daily+1:2,loot:paid?g.loot:emptyLoot()})))
+      .catch(()=>{console.error('Adventure extraction confirmation failed');try{a.ws.send('{"state":"error"}');}catch{}}).finally(a.end);
+     room.state?.waitUntil?.(finish);
      continue;
     }
     const peers=[],combat=[];

@@ -113,7 +113,7 @@ export class Territory extends RealtimeDuel {
   else if(this.chests){
    if(!this.partyId)this.remaining=Math.min(this.remaining,sessionSeconds-this.time);
    if(this.remaining<=0){this.state='expired';this.loot=emptyLoot();return;}
-   if(!this.movingInput&&this.loot.shards&&Math.hypot(hero.x-exitPoint.x,hero.z-exitPoint.z)<=exitPoint.radius){
+   if(!this.movingInput&&Math.hypot(hero.x-exitPoint.x,hero.z-exitPoint.z)<=exitPoint.radius){
     if(++this.exitTicks>=181)this.state='extracted';
    }else this.exitTicks=0;
    this.movingInput=false;

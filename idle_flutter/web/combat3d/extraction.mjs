@@ -117,6 +117,12 @@ export function extractionUI(lang,words,card,game,prepareHero){
    panel.querySelector('[slot=footer]').textContent=words[2]+score;
    panel.show({slots:1});return;
   }
+  if(!game.loot.shards&&game.state==='extracted'&&game.daily<2){
+   panel.shadowRoot.querySelector('.items').style.display='none';
+   const empty={it:'Zaino vuoto',es:'Mochila vacía',de:'Leerer Rucksack',ja:'バッグは空です',ko:'빈 가방',zh:'背包为空'}[lang]||'Empty backpack';
+   panel.querySelector('[slot=footer]').textContent=empty+score;
+   panel.show({slots:1});return;
+  }
   if(game.state==='quota'||game.paid===false){
    panel.shadowRoot.querySelector('.items').hidden=true;
    panel.querySelector('[slot=footer]').textContent=quota+' · '+({it:'Nessun accredito',es:'Sin recompensa',de:'Keine Belohnung',ja:'報酬なし',ko:'보상 없음',zh:'无奖励'}[lang]||'No rewards')+score;

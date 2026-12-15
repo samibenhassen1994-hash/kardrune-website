@@ -228,6 +228,29 @@ test('successful exit after daily quota sends no rewards',async()=>{
  }finally{clearTimeout(room.exploreTimer);[globalThis.WebSocketPair,globalThis.Response]=saved;}
 });
 
+test('empty extraction ends after standing still and preserves daily quota without D1',async()=>{
+ const saved=[globalThis.WebSocketPair,globalThis.Response];
+ let writes=0;
+ const room={env:{DB:{prepare(){writes++;throw Error();}}}};
+ class Socket extends EventTarget{accept(){}close(){}send(data){this.frame=JSON.parse(data);}}
+ globalThis.WebSocketPair=class{constructor(){this[0]=new Socket();this[1]=new Socket();}};
+ globalThis.Response=class{constructor(_,init){this.status=init.status;}};
+ try{
+  joinAdventure(room,{headers:new Headers({'X-Player':'a','X-Card':JSON.stringify({...card,daily:1}),'X-Name':'Hero'})});
+  const s=room.explorers.get('a');
+  s.ws.dispatchEvent(new MessageEvent('message',{data:'{"type":"ready"}'}));
+  Object.assign(s.game.players[0],{x:0,z:22});
+  assert.equal(s.game.loot.shards,0);
+  s.game.exitTicks=180;
+  await new Promise(r=>setTimeout(r,220));
+  assert.equal(s.ws.frame.state,'extracted');
+  assert.equal(s.ws.frame.paid,false);
+  assert.equal(s.ws.frame.daily,1);assert.equal(writes,0);
+  assert.deepEqual(Object.values(s.ws.frame.loot),[0,0,0,0]);
+  assert.equal(room.explorers.size,0);
+ }finally{clearTimeout(room.exploreTimer);[globalThis.WebSocketPair,globalThis.Response]=saved;}
+});
+
 import {social,payDuel} from '../src/expedition.js';
 function center(){
  const ctx=setup();
