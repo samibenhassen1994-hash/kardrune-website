@@ -3,7 +3,7 @@ import {adventureLanguage} from './adventure-language.mjs?v=22';
 import {explorationMap} from './exploration-map.mjs?v=22';
 import './zone.mjs?v=22';
 import {roomUI} from './territory-social.mjs?v=24';
-import {extractionUI} from './extraction.mjs?v=22';
+import {extractionUI} from './extraction.mjs?v=23';
 
 import {chestRewards} from './chest-rewards.mjs?v=22';
 import {diagnostics} from './territory-net.mjs';
@@ -16,7 +16,7 @@ import * as T from './vendor/three.module.js';
 import {createOptimizedLoader} from './optimized-loader.mjs';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
-import {Territory,radius} from './territory-engine.mjs?v=18';
+import {Territory,radius} from './territory-engine.mjs?v=19';
 
 const $=id=>document.getElementById(id);
 const card=JSON.parse(decodeURIComponent(location.hash.slice(1)));
