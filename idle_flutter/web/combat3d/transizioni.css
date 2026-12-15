@@ -1,0 +1,56 @@
+/* Transition component; the host must have position: relative and a height. */
+.adventure-transition {
+  --at-duration: 2s;
+  position: absolute; inset: 0; z-index: 100; overflow: hidden;
+  visibility: hidden; opacity: 0; pointer-events: none;
+  color: #f7e7c1; font-family: Georgia, 'Times New Roman', serif;
+}
+.adventure-transition, .adventure-transition * { box-sizing: border-box; }
+.adventure-transition.is-playing { visibility: visible; animation: at-overlay var(--at-duration) linear both; }
+.adventure-transition.is-extraction { --at-duration: 3s; }
+.at-backdrop { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 43%, rgba(30,71,91,.73), rgba(7,16,30,.91) 76%); }
+.at-character { position: absolute; top: 46%; left: 50%; width: 44%; height: 49%; transform: translate(-50%,-50%); display: grid; place-items: center; }
+.at-character > img, .at-character > canvas, .at-character > video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.at-particles { position: absolute; inset: 0; }
+.at-particles i { position: absolute; top: var(--y); left: var(--x); width: var(--size,5px); height: var(--size,5px); transform: rotate(45deg); background: #ffe6a4; box-shadow: 0 0 8px #ffcf73,0 0 17px #5bdeee; opacity: 0; }
+.at-particles i:nth-child(1){--x:24%;--y:62%;--size:4px;--delay:0}
+.at-particles i:nth-child(2){--x:72%;--y:34%;--size:4px;--delay:.025}
+.at-particles i:nth-child(3){--x:33%;--y:27%;--size:3px;--delay:.05}
+.at-particles i:nth-child(4){--x:77%;--y:66%;--size:4px;--delay:.075}
+.at-particles i:nth-child(5){--x:18%;--y:42%;--size:3px;--delay:.1}
+.at-particles i:nth-child(6){--x:64%;--y:73%;--size:4px;--delay:.125}
+.at-particles i:nth-child(7){--x:63%;--y:20%;--size:3px;--delay:.15}
+.at-particles i:nth-child(8){--x:37%;--y:72%;--size:4px;--delay:.175}
+.at-particles i:nth-child(9){--x:52%;--y:31%;--size:3px;--delay:.2}
+.at-particles i:nth-child(10){--x:83%;--y:48%;--size:3px;--delay:.225}
+.at-particles i:nth-child(11){--x:14%;--y:72%;--size:3px;--delay:.25}
+.at-particles i:nth-child(12){--x:43%;--y:54%;--size:4px;--delay:.275}
+.at-particles i:nth-child(13){--x:70%;--y:58%;--size:3px;--delay:.3}
+.at-particles i:nth-child(14){--x:22%;--y:30%;--size:3px;--delay:.325}
+.at-particles i:nth-child(15){--x:56%;--y:79%;--size:4px;--delay:.35}
+.at-particles i:nth-child(16){--x:79%;--y:25%;--size:3px;--delay:.375}
+.at-particles i:nth-child(17){--x:31%;--y:48%;--size:3px;--delay:.4}
+.at-particles i:nth-child(18){--x:46%;--y:19%;--size:3px;--delay:.425}
+.at-particles i:nth-child(19){--x:87%;--y:69%;--size:3px;--delay:.45}
+.at-particles i:nth-child(20){--x:19%;--y:55%;--size:4px;--delay:.475}
+.at-particles i:nth-child(21){--x:58%;--y:49%;--size:3px;--delay:.5}
+.at-particles i:nth-child(22){--x:35%;--y:82%;--size:3px;--delay:.525}
+.at-particles i:nth-child(23){--x:74%;--y:78%;--size:3px;--delay:.55}
+.at-particles i:nth-child(24){--x:11%;--y:36%;--size:3px;--delay:.575}
+.at-particles i:nth-child(25){--x:67%;--y:42%;--size:4px;--delay:.6}
+.at-particles i:nth-child(26){--x:46%;--y:68%;--size:3px;--delay:.62}
+.at-particles i:nth-child(27){--x:26%;--y:21%;--size:3px;--delay:.64}
+.at-particles i:nth-child(28){--x:85%;--y:38%;--size:3px;--delay:.66}
+.at-copy { position: absolute; left: 8%; right: 8%; bottom: 8%; display: flex; justify-content: center; align-items: center; gap: 12px; color: #f7dfae; text-align: center; text-transform: uppercase; letter-spacing: .16em; font-size: clamp(11px,2.5vw,15px); text-shadow: 0 2px 5px #091423; }
+.at-label { max-width: 75%; } .at-rule { flex: 1; max-width: 75px; height: 1px; background: linear-gradient(90deg,transparent,#d3b77c,transparent); }
+.is-playing .at-particles i { animation: at-particle var(--at-duration) linear both; animation-delay: calc(var(--at-duration) * var(--delay)); }
+.is-entry .at-character { animation: at-character-in var(--at-duration) ease-out both; }
+.is-extraction .at-character { animation: at-character-out var(--at-duration) ease-in both; }
+@keyframes at-overlay { 0%{opacity:0} 12%,80%{opacity:1} 100%{opacity:0} }
+@keyframes at-character-in { 0%,10%{opacity:0;transform:translate(-50%,-45%) scale(.68)} 55%,75%{opacity:1;transform:translate(-50%,-50%) scale(1)} 100%{opacity:1;transform:translate(-50%,-50%) scale(1)} }
+@keyframes at-character-out { 0%,30%{opacity:1;transform:translate(-50%,-50%) scale(1)} 75%,100%{opacity:0;transform:translate(-50%,-60%) scale(.25)} }
+@keyframes at-particle { 0%{opacity:0;translate:0 10px;scale:.35} 15%{opacity:1;scale:1} 100%{opacity:1;translate:0 -30px;scale:1} }
+@media (prefers-reduced-motion: reduce) {
+  .is-playing .at-character, .is-playing .at-particles i { animation: none; }
+  .is-playing .at-particles { display: none; }
+}

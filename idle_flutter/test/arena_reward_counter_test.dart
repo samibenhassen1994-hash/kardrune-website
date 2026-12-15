@@ -17,7 +17,8 @@ void main() {
           hint: '',
           searching: false,
           onStart: () {},
-          rewardRemaining: 7,
+          onAdventure: () {},
+        rewardRemaining: 7,
         )),
       )));
       final button = tester.getRect(find.byKey(const Key('find-live-match')));
@@ -54,20 +55,21 @@ void main() {
         hint: '',
         searching: false,
         onStart: () {},
+        onAdventure: () {},
         rewardRemaining: 7,
         rewardLimit: 10,
       )),
     )));
     expect(find.byKey(const Key('find-live-match')), findsOneWidget);
-    // The translated title and swords stay centered on the illustrated
-    // button, with the swords above it on mobile screens.
+    expect(find.byType(DuelingSwords), findsNothing);
+    expect(tester.widget<GestureDetector>(find.byKey(const Key('arena-shop'))).onTap, isNull);
     final button = tester.getRect(find.byKey(const Key('find-live-match')));
-    final swords = tester.getRect(find.byType(DuelingSwords));
+    final adventure = tester.getRect(find.byKey(const Key('arena-adventure')));
     final image = tester.getRect(find.byKey(const Key('arena-start-image')));
     expect((image.center.dx - button.center.dx).abs(), lessThan(1));
     expect((image.center.dy - button.center.dy).abs(), lessThan(1));
-    expect((swords.center.dx - button.center.dx).abs(), lessThan(1));
-    expect(swords.bottom, lessThan(button.top));
+    expect((adventure.center.dx - button.center.dx).abs(), lessThan(1));
+    expect(adventure.bottom, lessThan(button.top));
     expect(find.text('Ricompense PvP rimaste (24 ore): 7/10'), findsOneWidget);
     expect(find.text('INIZIA PARTITA'), findsNothing);
     expect(find.byKey(const Key('arena-start-image')), findsOneWidget);
@@ -89,10 +91,14 @@ void main() {
         searching: true,
         onStart: () => startCalls++,
         onCancel: () => cancelCalls++,
+        onAdventure: () {},
         rewardRemaining: 7,
       )),
     )));
     expect(find.byKey(const Key('arena-cancel-image')), findsOneWidget);
+    expect(find.byKey(const Key('arena-adventure')), findsNothing);
+    expect(tester.getRect(find.byType(DuelingSwords)).bottom,
+        lessThan(tester.getRect(find.byKey(const Key('find-live-match'))).top));
     expect(find.byKey(const Key('arena-start-image')), findsNothing);
     expect(find.text('INIZIA PARTITA'), findsNothing);
     final image = tester.getRect(find.byKey(const Key('arena-cancel-image')));

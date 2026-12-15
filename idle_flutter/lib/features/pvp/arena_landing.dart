@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 
 import '../../localization/kr_localizations.dart';
+import 'arena_logo_stub.dart' if (dart.library.js_interop) 'arena_logo_web.dart';
 
 /// Illustrated entrance to the existing live matchmaking flow.
 /// The artwork includes the frame; the button hit area and title are Flutter.
@@ -131,14 +132,19 @@ final quotaHeight = renderedArtHeight * .034;
                 Positioned.fill(
                   top: imageTop,
                   child: Image.asset(
-                    'assets/idle/arena/arena_background.webp',
+                    'assets/idle/arena/arena-senza-logo.png',
                     fit: BoxFit.cover,
                     alignment: Alignment.topCenter,
                     filterQuality: FilterQuality.medium,
                     cacheWidth: 1080,
                   ),
                 ),
+                Positioned(
+                  top: height * .035, left: 0, right: 0, height: height * .37,
+                  child: IgnorePointer(child: arenaLogo()),
+                ),
                 Positioned(top: 0, left: 0, right: 0, child: widget.header),
+                if (widget.searching)
                 Positioned(
                   top: imageTop + imageHeight * (small ? .455 : .49),
                   left: 0,
@@ -253,67 +259,35 @@ final quotaHeight = renderedArtHeight * .034;
                     ],
                   ),
                 ),
-                if (widget.onLeaderboard != null)
+                if (!widget.searching && widget.onAdventure != null)
                   Positioned(
-                    // Trophy in the right-hand arena banner, not under Start Match.
-                    top: imageTop + imageHeight * .415,
-                    right: artWidth * .018,
+                    bottom: height - (ctaTop - titleRise - buttonGrowth) + 2,
+                    left: artWidth * .19, right: artWidth * .19,
+                    height: height * .132,
                     child: Semantics(
-                      button: true,
-                      label: context.tr('PVP LEAGUES'),
-                      child: Material(
-                        color: const Color(0xe8171830),
-                        shape: const CircleBorder(
-                          side: BorderSide(color: Color(0xffedc27e),width: 2),
-                        ),
-                        elevation: 8,
-                        child: InkWell(
-                          key: const Key('pvp-leaderboard'),
-                          customBorder: const CircleBorder(),
-                          onTap: widget.onLeaderboard,
-                          child: const SizedBox(
-                            width: 48,height: 48,
-                            child: Icon(Icons.emoji_events_rounded,
-                              color: Color(0xffffd38a),size: 28),
-                          ),
-                        ),
+                      button: true, label: context.tr('Adventure'),
+                      child: GestureDetector(
+                        key: const Key('arena-adventure'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: widget.onAdventure,
+                        child: Center(child: AspectRatio(
+                          aspectRatio: 724 / 293,
+                          child: ClipPath(clipper: const _AdventureFrame(),
+                            child: Image.asset('assets/idle/arena/adventure.webp')),
+                        )),
                       ),
                     ),
                   ),
-
-                if (widget.onAdventure != null)
-                  Positioned(
-                    top: imageTop + imageHeight * .415,
-                    left: artWidth * .018,
-                    child: Tooltip(
-                      message: context.tr('Adventure'),
-                      child: Material(
-                        color: const Color(0xe8171830),
-                        elevation: 8,
-                        shape: const CircleBorder(side: BorderSide(color: Color(0xffedc27e), width: 2)),
-                        child: InkWell(
-                          key: const Key('arena-adventure'),
-                          customBorder: const CircleBorder(),
-                          onTap: widget.onAdventure,
-                          child: const SizedBox(
-                            width: 48, height: 48,
-                            child: Icon(Icons.explore_outlined, color: Color(0xffffd38a), size: 28),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                if (widget.onClans != null)
-                  Positioned(top: imageTop + imageHeight * .415 + 56, right: artWidth * .018,
-                    child: Tooltip(message: context.tr('CLANS'), child: Material(
-                      color: const Color(0xe8171830), elevation:8,
-                      shape: const CircleBorder(side:BorderSide(color:Color(0xffedc27e),width:2)),
-                      child: InkWell(key:const Key('arena-clans'),customBorder:const CircleBorder(),onTap:widget.onClans,
-                        child: const SizedBox(width:48,height:48,child:Icon(Icons.shield_outlined,color:Color(0xffffd38a),size:28))),
-                    )),
-                  ),
-
-
+                Positioned(
+                  right: artWidth * .016, top: height * .38,
+                  child: Column(children: [
+                    if (widget.onLeaderboard != null)
+                      _homeIcon('pvp-leaderboard', 'ranking', context.tr('PVP LEAGUES'), widget.onLeaderboard, height),
+                    if (widget.onClans != null)
+                      _homeIcon('arena-clans', 'gilde', context.tr('CLANS'), widget.onClans, height),
+                    _homeIcon('arena-shop', 'shop', 'Shop', null, height),
+                  ]),
+                ),
               ],
             ),
           ),
@@ -323,6 +297,41 @@ final quotaHeight = renderedArtHeight * .034;
   );
 }
 
+
+Widget _homeIcon(String key, String image, String label, VoidCallback? tap, double height) {
+  final size = (height * .077).clamp(40.0, 60.0);
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 5),
+    child: Semantics(label: label, button: true, enabled: tap != null,
+      child: GestureDetector(key: Key(key), onTap: tap,
+        child: SizedBox.square(dimension: size, child: Stack(children: [
+          Positioned.fill(child: ClipOval(child: Image.asset('assets/idle/arena/$image.webp'))),
+          if (tap == null) const Positioned(right: 0, bottom: 0, child: CircleAvatar(
+            radius: 11, backgroundColor: Color(0xff211d31),
+            child: Icon(Icons.lock, size: 15, color: Color(0xffffdf93)))),
+        ])),
+      )),
+  );
+}
+
+// Follow the gold outline so the source artwork's caption stays outside the button.
+class _AdventureFrame extends CustomClipper<Path> {
+  const _AdventureFrame();
+  @override
+  Path getClip(Size size) {
+    final path = Path()..moveTo(5,153)..lineTo(47,113)..lineTo(46,80)
+      ..lineTo(74,42)..lineTo(120,58)..lineTo(311,58)..lineTo(362,0)
+      ..lineTo(412,58)..lineTo(603,58)..lineTo(650,42)..lineTo(680,80)
+      ..lineTo(677,112)..lineTo(722,153)..lineTo(678,194)..lineTo(678,224)
+      ..lineTo(650,264)..lineTo(605,246)..lineTo(411,246)..lineTo(362,292)
+      ..lineTo(313,246)..lineTo(120,246)..lineTo(74,264)..lineTo(46,225)
+      ..lineTo(47,193)..close();
+    return path.transform(Matrix4.diagonal3Values(size.width/724, size.height/293, 1).storage);
+  }
+
+  @override
+  bool shouldReclip(_AdventureFrame oldClipper) => false;
+}
 
 class DuelingSwords extends StatefulWidget {
   const DuelingSwords({super.key, required this.size, required this.fighting});
