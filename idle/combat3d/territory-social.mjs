@@ -1,3 +1,4 @@
+import {portal} from './portal.mjs';
 import {adventureLanguage} from './adventure-language.mjs?v=22';
 const strings={
  it:['Chat','Scrivi…','Invita nel gruppo','Accetta','Esci dal gruppo','Invito da','Inviato','Nessun giocatore','Sconfitta','Gruppo','Premio già ottenuto'],
@@ -25,12 +26,12 @@ export function roomUI(lang,live,keys){
  const box=el(root,'div','','roomBox'),request=el(root,'div','','request');
  const prefs=el(box,'div','','prefs'),stats=el(prefs,'div','','factor');
  let lastQuit=-Infinity;
- function quit(){
+ async function quit(){
   const now=performance.now();
-  if(now-lastQuit<400)return;
+  if(lastQuit!==-Infinity)return;
   lastQuit=now;
-  window.parent.postMessage('territory-exit',location.origin);
   ui.disconnect?.();
+  try{await portal('extraction',document.querySelector('#portrait').style.backgroundImage.slice(4,-1).replaceAll(String.fromCharCode(34),''),exit);}finally{window.parent.postMessage('territory-exit',location.origin);}
  }
  function exitButton(parent){
   const b=button(parent,exit,quit);

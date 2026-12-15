@@ -2,7 +2,7 @@ import {createKardruneSky} from './kardrune-cielo.mjs?v=1';
 import {adventureLanguage} from './adventure-language.mjs?v=22';
 import {explorationMap} from './exploration-map.mjs?v=22';
 import './zone.mjs?v=22';
-import {roomUI} from './territory-social.mjs?v=24';
+import {roomUI} from './territory-social.mjs?v=25';
 import {extractionUI} from './extraction.mjs?v=23';
 
 import {chestRewards} from './chest-rewards.mjs?v=22';

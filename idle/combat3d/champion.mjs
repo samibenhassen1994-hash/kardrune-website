@@ -1,3 +1,5 @@
+import {portal} from './portal.mjs';
+import {adventureAudio} from './adventure-audio.mjs?v=19';
 import {adventureLanguage} from './adventure-language.mjs?v=22';
 const $=s=>document.querySelector(s),send=m=>parent.postMessage(m,location.origin);
 const names={
@@ -67,9 +69,13 @@ $('.sort').onclick=()=>{
  $('.sort span').textContent=sort<0?'↓':'↑';roster();
 };
 $('.back-button').onclick=()=>{if(!busy)send('back');};
-enter.onclick=()=>{
+enter.onclick=async()=>{
  if(busy||!selected)return;
  busy=true;enter.disabled=true;enter.firstElementChild.textContent='…';
+ parent.krAdventureSound?.stop();
+ parent.krAdventureSound=adventureAudio();
+ parent.krAdventureSound.start();
+ await portal('entry',artPath(selected),words[1]);
  clearInterval(timer);document.body.classList.add('departing');dispose();send('enter:'+selected.id);
 };
 function quota(q){
@@ -113,6 +119,7 @@ addEventListener('message',e=>{
   $('main').hidden=false;roster();
  }else if(type==='quota')quota(p);
  else if(type==='resume'||type==='offline'){
+  parent.krAdventureSound?.stop();parent.krAdventureSound=null;
   document.body.classList.remove('departing');busy=false;enter.disabled=false;enter.firstElementChild.textContent=words[1];
   $('.selected-caption').textContent=type==='offline'?words[3]:selected.name+'  ·  '+selected.skill;
   if(type==='offline')send('quota');
