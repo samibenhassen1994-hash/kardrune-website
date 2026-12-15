@@ -1,3 +1,4 @@
+import {createKardruneSky} from './kardrune-cielo.mjs?v=1';
 import {adventureLanguage} from './adventure-language.mjs?v=22';
 import {explorationMap} from './exploration-map.mjs?v=22';
 import './zone.mjs?v=22';
@@ -93,7 +94,8 @@ function place(body,height,character=true){
  group.scale.setScalar(s);group.add(body);group.position.y=-box.min.y*s;
  const root=new T.Group();root.add(group);scene.add(root);return root;
 }
-const homePitch=.47;
+const homePitch=.37;
+let sky;
 let yaw=0,pitch=homePitch,orbit;
 $('resetView').onclick=()=>{yaw=0;pitch=homePitch;orbit=null;};
 canvas.onpointerdown=e=>{
@@ -103,7 +105,7 @@ canvas.onpointerdown=e=>{
 canvas.onpointermove=e=>{
  if(orbit?.pointerId!==e.pointerId)return;
  yaw-=(e.clientX-orbit.clientX)*.008;
- pitch=T.MathUtils.clamp(pitch+(e.clientY-orbit.clientY)*.005,.42,1.35);
+ pitch=T.MathUtils.clamp(pitch+(e.clientY-orbit.clientY)*.005,.1,1.35);
  orbit=e;
 };
 canvas.onlostpointercapture=()=>orbit=null;
@@ -131,30 +133,35 @@ async function run(){
  const presentation=registry.skills.find(s=>s.id===card.skillId)?.presentation;
  audio.configure(registry,presentation,mage(card.hero));
  const profile=navigator.deviceMemory<=3||navigator.hardwareConcurrency<=2?2:matchMedia('(pointer:coarse)').matches?1:0;
- map.asset=map.mapRendering.lods[profile].file;
+ map.asset='kardrune-territorio-v2-'+profile+'.glb';
+ sky=createKardruneSky(T,scene,{camera,cycleSeconds:180,cloudCount:[12,8,4][profile]});
+ const dayFog=scene.fog.color.clone(),duskFog=new T.Color(0xf6b5ba);
+ function renderWorld(dt){
+  sky.update(dt,camera);
+  scene.fog.color.copy(dayFog).lerp(duskFog,sky.sunset);
+  renderer.render(scene,camera);
+ }
  const game=new Territory(map,card),hero=game.players[0];
  loading.set(26);
  const [world,asset,wolf,slime,skeleton,foe,...treasure]=await Promise.all([loader.load(map.asset),loader.load(manifest.heroes[id].url),loader.load('enemy_wolf_with_animation.glb'),loader.load('melma-runica-animata.glb'),loader.load('scheletro-guardiano-rig.glb'),loader.load('territory-raider.glb'),...map.chestAssets.map(a=>loader.load(a.file))]);
  loading.set(72);
- // Linear RGB tints keep baked texture detail and vertex shadows.
- const palette={Suolo:[.60,1.76,1.45],Sentieri:[.95,1.02,2.52],Bosco:[.52,1.55,1.98],
-  Sottobosco:[.57,1.69,1.82],Rovine:[.94,1.21,1.86],Rocce:[.82,1.13,1.78],Pietra_piana:[.9,1.16,1.92]};
+ // V2 contains baked lighting. Only the obstacles need the sight-line shader.
+ const focusDepth={value:8},obstacles=new Map();
  world.scene.traverse(o=>{
   if(!o.isMesh)return;
-  if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();
-  const mat=o.material=o.material.clone();
-  mat.side=T.DoubleSide;mat.roughness=1;mat.metalness=0;
-  if(palette[o.name])mat.color.multiply(new T.Color(...palette[o.name]));
- });
- // Cut a sight line only through scenery between camera and champion.
- const focusDepth={value:8};
- world.scene.traverse(o=>{
-  if(!o.isMesh||!['Bosco','Rovine','Rocce'].includes(o.name))return;
+  o.material.toneMapped=false;
+  if(!/^(Bosco|Rovine|Rocce)/.test(o.name))return;
+  const source=o.material;
+  if(obstacles.has(source)){o.material=obstacles.get(source);return;}
+  o.material=source.clone();
+  obstacles.set(source,o.material);
   o.material.onBeforeCompile=shader=>{
    shader.uniforms.focusDepth=focusDepth;
-   shader.fragmentShader='uniform float focusDepth;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+   const varying='varying vec3 krView;\n';
+   shader.vertexShader=varying+shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nkrView = -mvPosition.xyz;');
+   shader.fragmentShader=varying+'uniform float focusDepth;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
     #include <clipping_planes_fragment>
-    if(vViewPosition.z < focusDepth-1.0 && dot(vViewPosition.xy,vViewPosition.xy)<5.4) discard;
+    if(krView.z < focusDepth-1.0 && dot(krView.xy,krView.xy)<5.4) discard;
    `);
   };
  });
@@ -251,21 +258,21 @@ async function run(){
  });
  function celebrate(lost=false){
   document.body.classList.add('won');
-  for(const child of scene.children)if(child!==root&&child!==world.scene&&!child.isLight)child.visible=false;
+  for(const child of scene.children)if(child!==sky.root&&child!==root&&child!==world.scene&&!child.isLight)child.visible=false;
   root.rotation.y=0;
   play(lost?(clips.Defeat||clips.Dead||idle):(victory||idle),false);
   current.timeScale=1;
   const start=performance.now();
   function pose(now){
    const elapsed=(now-start)/1000;
-   mixer.update(Math.min(.06,(now-last)/1000));last=now;
+   const dt=Math.min(.06,(now-last)/1000);mixer.update(dt);last=now;
    const wide=innerHeight<=500;
    const distance=(wide?3.9:4.7)+.75*Math.exp(-elapsed*3);
    camera.position.set(root.position.x,1.65,root.position.z+distance);
    camera.lookAt(root.position.x,.9,root.position.z);
    camera.setViewOffset(innerWidth,innerHeight,wide?innerWidth*.28:0,wide?0:innerHeight*.205,innerWidth,innerHeight);
    focusDepth.value=distance;
-   renderer.render(scene,camera);
+   renderWorld(dt);
    if(elapsed<Math.max(3,victory?.duration||0))raf=requestAnimationFrame(pose);
   }
   raf=requestAnimationFrame(pose);
@@ -404,7 +411,7 @@ async function run(){
   const text=wait>0?wait+t.second:card.skillName;
   if(skill.textContent!==text)skill.textContent=text;
   others.draw(dt,game.time);fx?.draw(game.time);
-  renderer.render(scene,camera);
+  renderWorld(dt);
   stats.render(performance.now(),!!link);
   if(game.state!=='running'){
    atlas.close();banner.hide({instant:true});
@@ -429,4 +436,4 @@ async function run(){
  loading.set(95);frame(performance.now());await loading.finish();
 }
 run().catch(e=>{console.error(e);audio.stop();loading.error();});
-addEventListener('pagehide',()=>{cancelAnimationFrame(raf);abort.abort();ramp.dispose();loader.dispose();renderer.dispose();renderer.forceContextLoss();},{once:true});
+addEventListener('pagehide',()=>{cancelAnimationFrame(raf);abort.abort();sky?.dispose();ramp.dispose();loader.dispose();renderer.dispose();renderer.forceContextLoss();},{once:true});
