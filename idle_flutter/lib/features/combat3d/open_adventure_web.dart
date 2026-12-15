@@ -210,13 +210,14 @@ class _ChampionPickerState extends State<_ChampionPicker> {
     tagName: 'iframe',
     onElementCreated: (e) {
       final f = frame = e as web.HTMLIFrameElement;
+      f.setAttribute('allow','autoplay');
       f.title = widget.data['title'] as String;
       f.style
         ..border = '0'
         ..width = '100%'
         ..height = '100%';
       f.src = Uri.parse(web.document.baseURI)
-          .resolve('combat3d/champion.html?v=23')
+          .resolve('combat3d/champion.html?v=24')
           .toString();
     },
   );
@@ -292,7 +293,7 @@ class _AdventureState extends State<_Adventure> {
           .toList();
 
       final url = Uri.parse(web.document.baseURI).resolve(
-        'combat3d/territory.html?v=28${Uri.base.queryParameters['diagnostics'] == '1' ? '&diagnostics=1' : ''}',
+        'combat3d/territory.html?v=29${Uri.base.queryParameters['diagnostics'] == '1' ? '&diagnostics=1' : ''}',
       );
       final data = {
         ...cards.single,

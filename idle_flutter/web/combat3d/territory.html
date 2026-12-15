@@ -67,7 +67,7 @@ button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px s
 #clock{left:12px;top:149px;padding:4px 9px;font-size:12px}
 #extract{bottom:29%;left:50%;transform:translateX(-50%);padding:10px 16px;min-width:50%;text-align:center;white-space:pre-line;overflow:hidden}
 #extract:after{content:'';position:absolute;bottom:0;left:0;height:4px;background:#64ffcf;width:var(--progress)}
-body.won> :not(canvas):not(kardrune-rewards):not(#restart):not(#exitRun){display:none!important}
+body.won> :not(.adventure-transition):not(canvas):not(kardrune-rewards):not(#restart):not(#exitRun){display:none!important}
 body.won #restart{top:8%;left:90%;z-index:60;padding:9px}
 #map.pvp:before{content:'';position:absolute;inset:33.33%;border:1px solid #ff6c71;background:#fe33552b;border-radius:50%}
 .ally{pointer-events:auto;font-size:12px;padding:5px;z-index:4}
@@ -124,7 +124,7 @@ body.won #restart{top:24px;left:26px}
 .social .leaveAdventure,#exitRun.leaveAdventure{min-height:44px;touch-action:manipulation;pointer-events:auto}
 .prefs .leaveAdventure{width:100%;margin-top:8px}
 #exitRun.leaveAdventure{z-index:2147483646;top:max(10px,env(safe-area-inset-top))}
-</style><link rel="stylesheet" href="expedition-hud.css?v=23"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+</style><link rel="stylesheet" href="expedition-hud.css?v=23"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script><link rel="stylesheet" href="transizioni.css"></head>
 <body class="expedition"><div id="scene-cover"></div>
 <button id="bag" aria-controls="loot" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 5V4a3 2 0 0 1 6 0v1M4 13H2v6h2m16-6h2v6h-2"/><rect x="4" y="5" width="16" height="17" rx="5"/><path d="M8 10h8M7 20v-6h10v6m-3-6v3"/></svg></button><div id="clock"></div><div id="extract" hidden></div><canvas></canvas><div id="hp"><div id="life"></div><span id="value"></span></div>
 <div id="ribbon" aria-hidden="true"></div>
@@ -143,8 +143,11 @@ body.won #restart{top:24px;left:26px}
 <button id="resetView" aria-label="Reset camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h5l2-3h6l2 3h5v14H2z"/><circle cx="12" cy="14" r="4"/></svg></button>
 <div id="xp"><span></span><i></i></div><button hidden id="open"></button><button hidden id="network" aria-label="FPS, ping, jitter" aria-expanded="false">— FPS · — ms</button><div id="signal"></div><div id="loot" hidden></div><div id="result" hidden></div><div id="reward"></div><div id="pad"><div id="stick"></div></div><button id="skill" disabled></button><button id="restart" hidden>↻</button>
 <script type="module">
-import {adventureAudio} from './adventure-audio.mjs?v=18';
-window.territoryAudio=adventureAudio();
+import {adventureAudio} from './adventure-audio.mjs?v=19';
+window.territoryAudio=parent.krAdventureSound||adventureAudio();
+addEventListener("pagehide",()=>window.territoryAudio.stop(),{once:true});
 window.territoryAudio.start();
+for(const gesture of ['pointerdown','pointerup','keydown'])addEventListener(gesture,()=>window.territoryAudio.start(),{passive:true});
+
 </script>
-<script type="module" src="territory.mjs?v=28"></script></body></html>
+<script type="module" src="territory.mjs?v=29"></script></body></html>
