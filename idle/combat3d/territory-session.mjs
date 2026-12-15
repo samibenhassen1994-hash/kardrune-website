@@ -24,7 +24,7 @@ export function initSession(g,map){
  };
  g.players=[p,...camps.map((_,i)=>g.spawn(i+1))];
 }
-function award(g,xp){
+export function award(g,xp){
  const p=g.players[0];
  if(g.level>=10)return;
  g.xp+=xp;g.emit('xp',0,0,{amount:xp});
@@ -41,7 +41,7 @@ export function nearby(g){
  const p=g.players[0];
  return g.chests.find(c=>!c.opened&&dist(p,c)<=2.15&&clear(g,p,c,0,c));
 }
-function clear(g,a,b,r=.36,ignore=null){
+export function clear(g,a,b,r=.36,ignore=null){
  const dx=b.x-a.x||1e-10,dz=b.z-a.z||1e-10;
  return !g.boxes.some(([l,h,s,t])=>{
   if(ignore&&ignore.x>=l&&ignore.x<=h&&ignore.z>=s&&ignore.z<=t)return false;

@@ -78,7 +78,7 @@ export function roomUI(lang,live,keys){
   close();
  },true);
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
- const ui={defeat,stats,zone};
+ const ui={defeat,stats,zone,levelLabel:t.level};
  if(!live)return ui;
  const form=el(root,'form','','chatLine');
  log=el(box,'div','','log');input=el(form,'input');
@@ -101,18 +101,18 @@ export function roomUI(lang,live,keys){
    const img=el(detail,'img');img.src=portrait;img.alt=row.hero;
    img.style.cssText='float:left;margin-right:8px;width:50px;height:50px;object-fit:cover;object-position:25% center;border-radius:50%;border:1px solid #ffdb86';
   }
-  el(detail,'strong',row.name+' · '+t.hero(row.hero).toUpperCase()+' · '+t.level+' '+lv);
+  el(detail,'strong',(row.profile[7]?'🤖 ':'')+row.name+' · '+t.hero(row.hero).toUpperCase()+' · '+t.level+' '+lv);
   el(detail,'p',t.hp+' '+hp+'/'+max+' · '+t.atk+' '+atk+' · '+t.crit+' '+crit+'% · ✦ '+(ui.skill?.(row.skill)||row.skill));
   if(!inGroup)button(detail,invite,()=>{send({type:'invite',id});close();notify(sent);});
   else el(detail,'b',(friendly?'✓ ':'')+party);
  }
- const rosterKey=()=>String(group)+players.map(p=>p.id+p.profile[5]+p.profile[6]).join();
+ const rosterKey=()=>String(group)+players.map(p=>p.id+':'+p.profile[2]+':'+p.profile[5]+p.profile[6]).join();
  function roster(){
   members.dataset.key=rosterKey();
   members.replaceChildren();
   if(group)button(members,leave,()=>{send({type:'leave'});close();});
   if(!players.length)el(members,'p',empty);
-  for(const p of players)button(members,(p.profile[5]?'✓ ':'')+p.name+' · '+t.hero(p.hero),()=>profile(p.id));
+  for(const p of players)button(members,(p.profile[5]?'✓ ':'')+p.name+' · '+t.level+' '+p.profile[2]+' · '+t.hero(p.hero),()=>profile(p.id));
  }
  input.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){close();}};
  form.onsubmit=e=>{

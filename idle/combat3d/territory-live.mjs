@@ -55,7 +55,7 @@ export function crowd({ui,loader,manifest,place,scene,runData,camera,ring,asset,
     }
     const caption=info?.action?.kind==='skill'?ui.skill(p.skill):null;
     const profile=info?.profile;
-    const label=(profile?.[5]?'✓ ':'')+name+(caption?' ✦ '+caption:'')+(profile?' ♥ '+profile[0]:'');
+    const label=(profile?.[5]?'✓ ':'')+name+(profile?' · '+ui.levelLabel+' '+profile[2]:'')+(caption?' ✦ '+caption:'')+(profile?' ♥ '+profile[0]:'');
     if(profile)p.tag.style.color=profile[5]?'#7dffba':'#ffce99';
     if(p.tag.textContent!==label)p.tag.textContent=label;
     if(info?.action&&info.action.id!==p.attack?.id)p.fx?.event(info.action);
