@@ -1,7 +1,7 @@
 import {radius} from '../../idle_flutter/web/combat3d/territory-engine.mjs';
 import {emptyLoot} from '../../idle_flutter/web/combat3d/territory-session.mjs';
 export const active=s=>s?.ready&&!s.paying&&s.game.state==='running'&&s.game.players[0].hp>0;
-const send=(s,data)=>{try{s.ws.send(JSON.stringify(data));}catch{}};
+const send=(s,data)=>{if(s.bot)return;try{s.ws.send(JSON.stringify(data));}catch{}};
 export function social(room,s,msg,now){
  if(!active(s))return;
  const all=[...room.explorers.values()].filter(active);
@@ -12,6 +12,7 @@ export function social(room,s,msg,now){
   s.nextChat=now+1000;
   const row={id:s.id,name:s.name,text};
   const log=room.chat??=[];log.push(row);if(log.length>30)log.shift();
+  if(!s.bot)room.greeting?.(text,now);
   for(const a of all)send(a,{type:'chat',row});
   return;
  }

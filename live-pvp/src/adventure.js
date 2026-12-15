@@ -1,3 +1,5 @@
+import {config as policy} from './adventure-bot-config.js';
+import {populate,remove,think} from './adventure-bots.js';
 import {Territory,sessionSeconds} from '../../idle_flutter/web/combat3d/territory-engine.mjs';
 import {interact,monstersTick,emptyLoot} from '../../idle_flutter/web/combat3d/territory-session.mjs';
 import map from '../../idle_flutter/web/combat3d/kardrune-territorio-hq.json' with {type:'json'};
@@ -68,7 +70,21 @@ export function advanceRoom(room,active,now){
   }
  }
 }
+export async function rewardDuel(db,room,winner,victim,now){
+ if(winner.bot)return false;
+ if(!victim.bot)return payDuel(db,room,winner,victim,now);
+ if(now-victim.born<policy.minLife||now-winner.born<policy.minLife)return false;
+ const result=await db.prepare(`INSERT INTO adventure_bot_rewards(life,room,winner,created_at,amount)
+ SELECT ?,?,?,?,? WHERE
+ (SELECT count(*) FROM adventure_bot_rewards WHERE winner=? AND created_at>=?)<?
+ AND NOT EXISTS(SELECT 1 FROM adventure_bot_rewards WHERE winner=? AND created_at>?)
+ ON CONFLICT DO NOTHING`).bind(victim.id,room,winner.uid,now,policy.reward,
+ winner.uid,now-now%dayMs,policy.daily,winner.uid,now-policy.creditGap).run();
+ return (result.meta??result).changes>0;
+}
 const capacity=12;
+const humans=room=>[...room.explorers.values()].filter(s=>!s.bot).length;
+
 
 // One coordinator serializes admission. No await between finding and taking a seat.
 export function matchAdventure(lobby,request){
@@ -78,8 +94,8 @@ export function matchAdventure(lobby,request){
  const now=Date.now();
  for(const room of rooms){
   if(room.explorers.has(uid))return new Response('Already playing',{status:409});
-  if(room.territory?.deadline<=now||room.explorers.size>=capacity)continue;
-  if(!available||room.explorers.size>available.explorers.size)available=room;
+  if(room.territory?.deadline<=now||humans(room)>=capacity)continue;
+  if(!available||humans(room)>humans(available))available=room;
  }
  const room=available??{env:lobby.env,state:lobby.state,onEmpty:()=>rooms.delete(room)};
  const result=joinAdventure(room,request);
@@ -90,18 +106,22 @@ export function matchAdventure(lobby,request){
 export function joinAdventure(room,request){
  const sessions=room.explorers??=new Map();
  const uid=request.headers.get('X-Player'),card=JSON.parse(request.headers.get('X-Card'));
- if(!uid||!card||sessions.has(uid)||sessions.size>=capacity)return new Response('Room unavailable',{status:409});
+ if(!uid||!card||sessions.has(uid)||humans(room)>=capacity)return new Response('Room unavailable',{status:409});
  const [client,ws]=Object.values(new WebSocketPair());
  const game=new Territory(map,card);
  game.daily=card.daily||0;game.day=Math.floor(Date.now()/dayMs);
- const s={uid,game,ws,x:0,z:0,window:Date.now(),count:0,seen:Date.now(),id:crypto.randomUUID(),hero:card.hero,name:decodeURIComponent(request.headers.get('X-Name')).slice(0,22)};
- sessions.set(uid,s);ws.accept();
+ const s={uid,born:Date.now(),game,ws,x:0,z:0,window:Date.now(),count:0,seen:Date.now(),id:crypto.randomUUID(),hero:card.hero,name:decodeURIComponent(request.headers.get('X-Name')).slice(0,22)};
+ ws.accept();
+ const cost=b=>Number(!!b.game.opening||!!b.game.exitTicks)*8+Number(!!b.game.players[0].action||!!b.game.target(0))*4+Number(!!b.group);
+ const displaced=[...sessions.values()].filter(b=>b.bot).sort((a,b)=>cost(a)-cost(b))[0];
+ if(displaced)remove(room,displaced,s.born);
+ sessions.set(uid,s);
+ if(sessions.size===1&&(room.env?.ADVENTURE_BOTS_ENABLED==='true'||policy.enabled&&room.env?.ADVENTURE_BOTS_ENABLED!=='false'))populate(room,map,s.born);
  function end(){
   if(sessions.get(uid)!==s)return;
-  sessions.delete(uid);
-  const rest=[...sessions.values()].filter(b=>b.group&&b.group===s.group);
-  if(rest.length===1)rest[0].group=null;
-  if(!sessions.size){
+  remove(room,s,Date.now());
+  if(!humans(room)){
+   sessions.clear();room.reply=null;room.names?.clear();room.greeting=null;
    clearTimeout(room.exploreTimer);room.exploreTimer=null;room.territory=null;room.chat=[];room.onEmpty?.();
   }
   try{ws.close(1000,'end');}catch{}
@@ -134,26 +154,40 @@ export function joinAdventure(room,request){
   // Absolute deadlines avoid accumulating timer jitter. Never burst after stalls.
   due=due+50<=now?now+50:due+50;
   room.exploreTimer=setTimeout(tick,due-now);
-  for(const a of sessions.values())if(!a.paying&&now-a.seen>20000)a.end();
+  for(const a of sessions.values())if(!a.bot&&!a.paying&&now-a.seen>20000)a.end();
   for(const s of sessions.values()){
    if(s.game.day!==Math.floor(now/dayMs)){s.game.day=Math.floor(now/dayMs);s.game.daily=0;}
    if(!s.ready&&room.territory?.deadline<=now)s.end();
   }
+  if(room.greeting){
+   try{think(room,map,now);}
+   catch(error){
+    console.error('Adventure AI disabled in this room',error);
+    room.greeting=null;
+    for(const b of sessions.values())if(b.bot)remove(room,b,now);
+   }
+  }
   const active=[...sessions.values()].filter(s=>s.ready&&!s.paying);
+  if(!active.some(s=>!s.bot))return;
   try{advanceRoom(room,active,now);}
-  catch(error){console.error('Adventure room simulation',error);for(const s of active)s.end();return;}
-  const frames=new Map(active.map(s=>[s,snapshot(s.game)]));
+  catch(error){console.error('Adventure room simulation',error);for(const s of active)if(!s.bot)s.end();return;}
+  const frames=new Map(active.map(s=>[s,s.bot?{events:s.game.drain()}:snapshot(s.game)]));
   for(const [key,a] of sessions){
    if(!frames.has(a))continue;
    try{
     const g=a.game;
-    if(a.killer){
+    if(a.killer&&!a.killer.bot){
      const winner=a.killer;a.killer=null;
-     const task=payDuel(room.env.DB,room.territory.id??=crypto.randomUUID(),winner,a,now).then(ok=>{
-      if(ok)winner.game.earned=(winner.game.earned||0)+50;
-      try{winner.ws.send(JSON.stringify({type:'prize',amount:ok?50:0}));}catch{}
+     const task=rewardDuel(room.env.DB,room.territory.id??=crypto.randomUUID(),winner,a,now).then(ok=>{
+      const amount=a.bot?policy.reward:50;
+      if(ok)winner.game.earned=(winner.game.earned||0)+amount;
+      try{winner.ws.send(JSON.stringify({type:'prize',amount:ok?amount:0}));}catch{}
      }).catch(()=>{console.error('Adventure duel credit failed');try{winner.ws.send('{"type":"prize","error":true}');}catch{}});
      room.state?.waitUntil?.(task);
+    }
+    if(a.bot){
+     if(g.state!=='running')remove(room,a,now);
+     continue;
     }
     if(g.state==='extracted'){
      a.paying=true;
@@ -166,12 +200,12 @@ export function joinAdventure(room,request){
     for(const b of sessions.values())if(b!==a&&b.ready&&b.game.state==='running'){
      const p=b.game.players[0];
      const hits=frames.get(b).events.filter(e=>e.type==='damage'&&e.target>0&&!e.peer);
-     combat.push({id:b.id,skill:p.skill,action:p.action,profile:[p.hp,p.maxHp,b.game.level,p.attack,p.crit,!!a.group&&a.group===b.group,!!b.group],hits});
+     combat.push({id:b.id,skill:p.skill,action:p.action,profile:[p.hp,p.maxHp,b.game.level,p.attack,p.crit,!!a.group&&a.group===b.group,!!b.group,!!b.bot],hits});
      peers.push([b.id,b.hero,b.name,+p.x.toFixed(2),+p.z.toFixed(2)]);
     }
     a.ws.send(JSON.stringify({...frames.get(a),group:!!a.group,ack:a.ack||0,consumedMs:(a.consumed||0)*1000/60,peers,combat,focus:g.players.map(m=>m.focus===a.id?null:m.focus)}));
     if(g.state!=='running')a.end();
-   }catch{a.end();}
+   }catch{if(a.bot)remove(room,a,now);else a.end();}
   }
   }
   room.exploreTimer=setTimeout(tick,50);
