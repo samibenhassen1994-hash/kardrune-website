@@ -64,6 +64,8 @@ body.pvp-fullscreen #idle-game-frame{width:100vw;max-width:none;height:100dvh;fl
 @media(min-width:900px){body.pvp-fullscreen #idle-game-frame{width:430px;max-width:430px;flex:0 0 430px;height:min(100dvh,780px)}body.pvp-fullscreen #idle-side-art{display:block}}
 </style>
 <link rel="preload" as="image" href="arena_loading.webp">
+<link rel="preload" as="fetch" crossorigin href="assets/assets/idle/arena/arena-senza-logo.png">
+<link rel="preload" as="image" href="kardrune-arena-fiamme.png">
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -87,7 +89,7 @@ body.pvp-fullscreen #idle-game-frame{width:100vw;max-width:none;height:100dvh;fl
     <img src="arena_loading.webp" alt="KardRune Arena" fetchpriority="high">
     <div id="kr-loading-status"><progress id="kr-load-progress" max="100" value="5"></progress><span id="kr-loading-percent">5%</span> <span id="kr-loading-text">Loading...</span><button id="kr-retry" hidden>Retry</button></div>
   </div>
-  <script src="boot-loading.js?v=cfaef84"></script>
+  <script src="boot-loading.js?v=169bb92"></script>
   <div id="idle-side-art" aria-hidden="true"></div>
   <div id="idle-game-frame" aria-label="Idle KardRune"></div>
 
@@ -137,14 +139,14 @@ body.pvp-fullscreen #idle-game-frame{width:100vw;max-width:none;height:100dvh;fl
   };
 </script>
   <script type="module" src="summon-reveal.mjs?v=3"></script>
-  <script src="flutter_bootstrap.js?v=cfaef84" onerror="window.kardruneLoadingError?.()" async></script>
+  <script src="flutter_bootstrap.js?v=169bb92" onerror="window.kardruneLoadingError?.()" async></script>
   <script>
     // A version endpoint lets iOS home-screen PWAs detect deploys even without
     // a service-worker updatefound event. Keep all game data in local storage.
     (() => {
       const releaseUrl = new URL('release-id.json', document.baseURI);
       // CI replaces this marker before Flutter builds its service-worker manifest.
-      const bundledRelease = 'cfaef84';
+      const bundledRelease = '169bb92';
       let checking = false, needsUpdate = false, pendingRelease = null;
       let registration = null, requested = false;
       function workerUrl(release) {
