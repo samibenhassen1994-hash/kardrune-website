@@ -22,11 +22,11 @@ void main() {
     await tester.tap(find.text('ARENA').last);
     await tester.pumpAndSettle();
     expect(tester.state(summon), same(original));
-    expect(TickerMode.of(tester.element(summon)), isFalse);
+    expect(TickerMode.valuesOf(tester.element(summon)).enabled, isFalse);
     await tester.tap(find.text('SUMMON').last);
     await tester.pumpAndSettle();
     expect(tester.state(summon), same(original));
-    expect(TickerMode.of(tester.element(summon)), isTrue);
+    expect(TickerMode.valuesOf(tester.element(summon)).enabled, isTrue);
     expect(tester.takeException(), isNull);
   });
 }

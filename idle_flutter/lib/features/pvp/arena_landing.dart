@@ -139,7 +139,7 @@ final quotaHeight = renderedArtHeight * .034;
                     cacheWidth: 1080,
                   ),
                 ),
-                if (TickerMode.of(context))
+                if (TickerMode.valuesOf(context).enabled)
                   Positioned(
                     top: height * .035, left: 0, right: 0, height: height * .37,
                     child: IgnorePointer(child: arenaLogo()),

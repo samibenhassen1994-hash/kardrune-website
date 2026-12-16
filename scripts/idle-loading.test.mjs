@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const source=readFileSync(new URL('../idle_flutter/web/boot-loading.js',import.meta.url),'utf8');
 function boot(language='it') {
- const elements=new Map(['kr-loading','kr-loading-text','kr-retry'].map(id=>[id,{style:{},hidden:true,removed:false,remove(){this.removed=true;},addEventListener(type,fn){this[type]=fn;}}]));
+ const elements=new Map(['kr-loading','kr-loading-text','kr-retry','kr-load-progress','kr-loading-percent'].map(id=>[id,{style:{},hidden:true,removed:false,remove(){this.removed=true;},addEventListener(type,fn){this[type]=fn;}}]));
  const events={},timers=new Map();let next=0,reloads=0;
  const window={addEventListener:(type,fn)=>events[type]=fn};
  runInNewContext(source,{window,document:{getElementById:id=>elements.get(id)},navigator:{language},localStorage:{getItem:()=>language},location:{reload:()=>reloads++},setTimeout:(fn,ms)=>{timers.set(++next,{fn,ms});return next;},clearTimeout:id=>timers.delete(id)});
@@ -17,6 +17,8 @@ test('loading is localized and stays until first Flutter frame, then fades',()=>
   assert.equal(root.removed,false);
   b.events['flutter-first-frame']();
   assert.equal(root.style.opacity,'0');
+  assert.equal(b.elements.get('kr-load-progress').value,100);
+  assert.equal(b.elements.get('kr-loading-percent').textContent,'100%');
   assert.equal([...b.timers.values()].some(t=>t.ms===20000),false);
   [...b.timers.values()].find(t=>t.ms===220).fn();
   assert.equal(root.removed,true);
