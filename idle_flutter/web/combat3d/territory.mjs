@@ -302,7 +302,11 @@ async function run(){
  if(areaMarker)areaMarker.visible=false;
  const bossName=({it:'Orco guerriero',es:'Orco guerrero',de:'Orkkrieger',ja:'オーク戦士',ko:'오크 전사',zh:'兽人战士'})[lang]||'Orc Warrior';
  for(const enemy of game.players.slice(1)){
-  const index=enemy.type,model=models[index],body=clone(model.scene);
+  const index=enemy.type,model=models[index];
+  // The Orc is unique. Cloning this FBX-derived skin rebinds its 0.01-scale rig
+  // in the wrong space once place() adds another parent, inflating it 100x.
+  const body=index===orcType?model.scene:clone(model.scene);
+  if(index===orcType)body.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false;});
   const clip=n=>T.AnimationClip.findByName(model.animations,n);
   if(index===orcType){
    const mixer=new T.AnimationMixer(body);
