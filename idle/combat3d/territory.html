@@ -21,8 +21,46 @@ canvas{display:block;width:100vw;height:100dvh}
 #pad{position:fixed;bottom:26px;left:18px;width:clamp(104px,29vw,140px);aspect-ratio:1;border:2px solid #fff3cc77;background:#06142644;border-radius:50%;box-shadow:inset 0 0 20px #0005}
 #stick{position:absolute;inset:30%;border-radius:50%;background:#ffe5ad77;border:2px solid #fff5cdcc;box-shadow:0 3px 8px #0006}
 button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px solid #ffcf74}
-#skill{position:fixed;bottom:32px;right:22px;border-radius:50%;width:clamp(78px,21vw,100px);aspect-ratio:1;background-size:cover;background-position:25% center;box-shadow:0 0 18px #fbc14a88,inset 0 -35px 20px #001433df;display:flex;align-items:end;justify-content:center;padding:0 6px 12px;font-size:11px;text-shadow:0 1px 3px black;overflow-wrap:anywhere}
-#skill:disabled{filter:saturate(.4);opacity:.72}
+#combat-controls{
+ --attack-size:clamp(78px,21vw,100px);--slot-size:clamp(44px,11vw,56px);
+ --reach:max(85px,calc((var(--attack-size) + var(--slot-size)) / 2 + 25px));
+ --slot-edge:calc((var(--attack-size) - var(--slot-size)) / 2);
+ --control-ring:#fff9d6b3;--control-face:#06142644;
+ position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(51px,calc(env(safe-area-inset-bottom) + 10px));z-index:2;pointer-events:none
+}
+#combat-controls[hidden]{display:none}
+#combat-controls button{pointer-events:auto;touch-action:manipulation}
+#combat-controls button:focus-visible{outline:2px solid var(--jade);outline-offset:3px}
+#basic-controls{display:flex;align-items:end;gap:12px}
+#skill-slots{position:absolute;inset:0;pointer-events:none}
+#combat-controls :is(#attack,#skill,.instant-slot){
+ display:grid;place-items:center;aspect-ratio:1;border:1px solid var(--control-ring);border-radius:50%;
+ background-color:var(--control-face);box-shadow:inset 0 0 0 4px #c0ecff25,0 2px 6px #0f244044;
+ color:var(--ivory,#fff7dc);text-shadow:var(--shadow,0 1px 3px #081c37);padding:0;
+}
+#combat-controls #attack{position:relative;width:var(--attack-size);box-shadow:inset 0 0 0 6px #c0ecff25,0 2px 6px #0f244044;font-variant-numeric:tabular-nums}
+#attack:after{content:'';position:absolute;inset:10%;border:1px solid #fff6cf61;border-radius:inherit;pointer-events:none}
+#attack:disabled>svg{opacity:.68}
+#attack>svg{width:49%;filter:drop-shadow(0 2px 3px #081c37)}
+#attack.cooling>svg{transform:translateY(-5px)}
+.attack-timer{position:absolute;bottom:9px;font-size:12px;font-weight:800;line-height:1}
+#combat-controls #skill,#combat-controls .instant-slot{
+ position:absolute;right:var(--slot-edge);bottom:var(--slot-edge);width:var(--slot-size);height:var(--slot-size)
+}
+#combat-controls #skill{translate:0 calc(-1 * var(--reach));align-items:end;isolation:isolate}
+#combat-controls #skill:before{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--skill-art) 25% center/cover;opacity:.72;z-index:-1;pointer-events:none}
+.skill-caption{max-width:85%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:5px;font-size:10px;font-weight:800;text-shadow:0 1px 2px #081c37,0 0 5px #081c37}
+#combat-controls .instant-slot{cursor:default;border-color:#fff9d68c}
+#combat-controls .instant-slot:nth-child(1){translate:calc(-.55 * var(--reach)) calc(-.84 * var(--reach))}
+#combat-controls .instant-slot:nth-child(2){translate:calc(-.92 * var(--reach)) calc(-.405 * var(--reach))}
+.instant-slot>svg{width:42%;opacity:.70}
+#autoAttack{min-width:76px;min-height:44px;padding:4px 8px;display:grid;place-content:center;justify-items:center;gap:1px;translate:0 2px;border:1px solid var(--control-ring);border-radius:12px;background:var(--control-face);color:var(--ivory,#fff7dc);text-shadow:var(--shadow,0 1px 3px #081c37);font-size:11px;line-height:1.13}
+#autoAttack strong{font-size:12px}
+#autoAttack[aria-pressed=true]{border-color:var(--jade,#8ff6d2)}
+#autoAttack[aria-pressed=true] .auto-state{color:var(--jade,#8ff6d2)}
+@media(max-height:500px){#combat-controls{--attack-size:68px;--slot-size:44px;right:max(68px,env(safe-area-inset-right))}}
+@media(max-height:460px){#combat-controls{bottom:max(16px,calc(env(safe-area-inset-bottom) + 8px))}}
+@media(max-width:350px) and (max-height:500px){#combat-controls{right:max(22px,env(safe-area-inset-right))}}
 .enemy,.damage{position:fixed;pointer-events:none;top:0;left:0;text-shadow:0 1px 4px #000}
 .enemy{background:#300e0de0;border-radius:8px;overflow:hidden;width:62px;text-align:center;font-size:10px}
 .enemy b{position:absolute;inset:0;background:#b33d39;transform-origin:left}.enemy span{position:relative}
@@ -35,7 +73,7 @@ button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px s
 #map{right:10px;top:10px;width:clamp(86px,26vw,152px);aspect-ratio:1;border-radius:10px;background:url(kardrune-territorio-pianta.png) 8% 58.33%/186.21% auto;overflow:hidden}
 #dot{position:absolute;width:9px;height:9px;border-radius:50%;background:#009aff;border:2px solid white;box-shadow:0 0 4px black;transform:translate(-50%,-50%)}
 #dot:after{content:'';position:absolute;left:-2px;bottom:8px;border:5px solid transparent;border-bottom:7px solid white}
-#hp,#skill,#pad,#restart{z-index:1}
+#hp,#pad,#restart{z-index:1}
 
 #resetView{position:fixed;left:calc(18px + clamp(52px,14.5vw,70px));transform:translateX(-50%);bottom:calc(36px + clamp(104px,29vw,140px));width:40px;height:40px;padding:8px;border-radius:50%;background:#102639b8;z-index:2}
 #cinema{position:fixed;top:21%;left:0;width:100%;height:min(19dvh,180px);overflow:hidden;pointer-events:none;opacity:0;display:grid;align-content:center;justify-items:start;padding-left:52%;color:#fff3ca;text-shadow:0 2px 6px #000;z-index:3;background:linear-gradient(100deg,#123650,#092645cb 70%,transparent)}
@@ -114,12 +152,12 @@ body.won #restart{top:8%;left:90%;z-index:60;padding:9px}
 .chatLine input{width:0;color:white;background:transparent;padding:6px 12px;border:0;outline:none;text-shadow:0 1px 3px #163347;-webkit-user-select:text}
 .chatLine input::placeholder{color:#fff}
 .chatLine button{width:40px;height:100%;border:0;border-left:1px solid #fffa;border-radius:0}
-#pad{bottom:47px}#skill{bottom:51px}#resetView{bottom:calc(58px + clamp(104px,29vw,140px))}
+#pad{bottom:47px}#resetView{bottom:calc(58px + clamp(104px,29vw,140px))}
 #exitRun{display:none;position:fixed;top:10px;right:10px;z-index:80;padding:10px;font-weight:bold}
 
 body.won #exitRun{display:block!important;background-color:#314a67}
 body.won #restart{top:24px;left:26px}
-@media(max-height:460px){#pad{bottom:12px}#skill{bottom:16px}#resetView{bottom:120px}.chatLine{width:40vw}.roomBox{top:44px}#party,#bag{left:8px}}
+@media(max-height:460px){#pad{bottom:12px}#resetView{bottom:120px}.chatLine{width:40vw}.roomBox{top:44px}#party,#bag{left:8px}}
 .social:has(.roomBox[data-view=settings]:not([hidden])){z-index:90}
 .social .leaveAdventure,#exitRun.leaveAdventure{min-height:44px;touch-action:manipulation;pointer-events:auto}
 .prefs .leaveAdventure{width:100%;margin-top:8px}
@@ -141,7 +179,20 @@ body.won #restart{top:24px;left:26px}
 <use href="#needle"/><use href="#needle" transform="rotate(90 60 60)"/><use href="#needle" transform="rotate(180 60 60)"/><use href="#needle" transform="rotate(270 60 60)"/>
 </svg><div id="map"><span id="exit">⇧</span><i id="dot"></i></div><div id="cinema"><img alt=""><small></small><strong></strong></div>
 <button id="resetView" aria-label="Reset camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h5l2-3h6l2 3h5v14H2z"/><circle cx="12" cy="14" r="4"/></svg></button>
-<div id="xp"><span></span><i></i></div><button hidden id="open"></button><button hidden id="network" aria-label="FPS, ping, jitter" aria-expanded="false">— FPS · — ms</button><div id="signal"></div><div id="loot" hidden></div><div id="result" hidden></div><div id="reward"></div><div id="pad"><div id="stick"></div></div><button id="skill" disabled></button><button id="restart" hidden>↻</button>
+<div id="xp"><span></span><i></i></div><button hidden id="open"></button><button hidden id="network" aria-label="FPS, ping, jitter" aria-expanded="false">— FPS · — ms</button><div id="signal"></div><div id="loot" hidden></div><div id="result" hidden></div><div id="reward"></div><div id="pad"><div id="stick"></div></div><div id="combat-controls">
+ <div id="skill-slots">
+  <button class="instant-slot" type="button" aria-label="Instant skill 1" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="10" width="12" height="10" rx="2"/><path d="M9 10V7a3 3 0 0 1 6 0v3m-3 3v3"/></svg></button>
+  <button class="instant-slot" type="button" aria-label="Instant skill 2" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="10" width="12" height="10" rx="2"/><path d="M9 10V7a3 3 0 0 1 6 0v3m-3 3v3"/></svg></button>
+  <button id="skill" type="button" aria-label="Skill" disabled><span class="skill-caption"></span></button>
+ </div>
+ <div id="basic-controls">
+  <button id="autoAttack" type="button" aria-pressed="true"><strong>Auto</strong><span class="auto-state">On</span></button>
+  <button id="attack" type="button" aria-label="Attack" disabled>
+   <svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path fill="#d9a553" d="M11 20V10a3 3 0 0 1 6-.4V7a3 3 0 0 1 6 0v1a3 3 0 0 1 6 0v3a3 3 0 0 1 6 0v10c0 3-2 6-5 8v6H15v-6c-3-1-6-4-7-7L5 17a3 3 0 0 1 5-3l3 4 5-2a3 3 0 0 1 2 5l-4 3"/><path d="M17 10v5m6-7v9m6-6v7m-13 9c2-3 4-4 7-4h5m-13 7h15"/><path fill="#2b4964" d="M14 31h17v6H14z"/><path d="M18 34h9"/></svg>
+   <span class="attack-timer" aria-hidden="true"></span>
+  </button>
+ </div>
+</div><button id="restart" hidden>↻</button>
 <script type="module">
 import {adventureAudio} from './adventure-audio.mjs?v=19';
 window.territoryAudio=parent.krAdventureSound||adventureAudio();
@@ -150,4 +201,4 @@ window.territoryAudio.start();
 for(const gesture of ['pointerdown','pointerup','keydown'])addEventListener(gesture,()=>window.territoryAudio.start(),{passive:true});
 
 </script>
-<script type="module" src="territory.mjs?v=34"></script></body></html>
+<script type="module" src="territory.mjs?v=37"></script></body></html>

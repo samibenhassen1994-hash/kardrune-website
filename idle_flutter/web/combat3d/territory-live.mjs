@@ -123,7 +123,7 @@ export function connect(card,game,others,stats,ui){
  let ended=false,received=false,lastPing=-Infinity;
  const send=m=>{if(socket.readyState===1){socket.send(JSON.stringify(m));stats.sent();}};
  ui.bind(send);
- socket.onopen=()=>send({type:'ready'});
+ socket.onopen=()=>{send({type:'ready'});send({type:'autoAttack',enabled:game.autoAttack});};
  const stopHidden=()=>{
   if(document.hidden&&!ended){
    const stop=local.command(0,0,performance.now());
@@ -157,6 +157,7 @@ export function connect(card,game,others,stats,ui){
   game.events.push(...data.events);
   data.opened.forEach((v,i)=>game.chests[i].opened=v);
   game.players[0].cooldowns.skill=data.cooldown;
+  game.players[0].nextAuto=data.nextBasic??0;
   data.players.forEach(([, ,hp,maxHp,action,heading,walking,state,deadAt],i)=>{
    const q=game.players[i];
    if(q)Object.assign(q,{hp,maxHp,action,heading,walking,state,deadAt,available:true});
@@ -172,7 +173,7 @@ export function connect(card,game,others,stats,ui){
   game.players.forEach((p,i)=>{p.focus=data.focus?.[i];});
  }
  return {
-  command:type=>send({type}),
+  command:(type,detail={})=>send({type,...detail}),
   step(dx,dz,dt,now){
    if(!received)return;
    if(!ended){

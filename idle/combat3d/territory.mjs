@@ -8,7 +8,7 @@ import {extractionUI} from './extraction.mjs?v=23';
 import {captureChestFootFloor,chestMotionTime} from './chest-motion.mjs?v=32';
 import {chestRewards} from './chest-rewards.mjs?v=22';
 import {diagnostics} from './territory-net.mjs';
-import {crowd,connect} from './territory-live.mjs?v=25';
+import {crowd,connect} from './territory-live.mjs?v=26';
 import {exitPoint} from './territory-session.mjs?v=19';
 import {clone} from './vendor/SkeletonUtils.js';
 import {nearby,interact} from './territory-session.mjs?v=19';
@@ -18,7 +18,7 @@ import {createOptimizedLoader} from './optimized-loader.mjs';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
 import {orcType} from './territory-orc.mjs';
-import {Territory,radius} from './territory-engine.mjs?v=20';
+import {Territory,radius} from './territory-engine.mjs?v=21';
 
 const $=id=>document.getElementById(id);
 const card=JSON.parse(decodeURIComponent(location.hash.slice(1)));
@@ -286,6 +286,32 @@ async function run(){
   return {mixer,clip};
  });
  const open=$('open'),xp=$('xp'),reward=$('reward');
+ const controls=$('combat-controls'),attackButton=$('attack'),autoAttack=$('autoAttack');
+ const attackTimer=attackButton.querySelector('.attack-timer'),skillCaption=skill.querySelector('.skill-caption');
+ const autoState=autoAttack.querySelector('.auto-state');
+ const slotName=({it:'Abilità istantanea',es:'Habilidad instantánea',de:'Sofortfähigkeit',ja:'即時スキル',ko:'즉시 스킬',zh:'瞬发技能'})[lang]||'Instant skill';
+ controls.querySelectorAll('.instant-slot').forEach((slot,i)=>slot.setAttribute('aria-label',slotName+' '+(i+1)));
+ const attackLabel=({it:'Attacca',es:'Atacar',de:'Angriff',ja:'攻撃',ko:'공격',zh:'攻击'})[lang]||'Attack';
+ const skillLabel=({it:'Abilità',es:'Habilidad',de:'Skill',ja:'スキル',ko:'스킬',zh:'技能'})[lang]||'Skill';
+ const onOff=({it:['Attivo','Disattivo'],es:['Sí','No'],de:['An','Aus'],ja:['オン','オフ'],ko:['켜짐','꺼짐'],zh:['开','关']})[lang]||['On','Off'];
+ const autoKey='kardrune-adventure-auto-attack';
+ try{game.setAutoAttack(localStorage.getItem(autoKey)!=='off');}catch{}
+ function showAuto(){
+  autoState.textContent=onOff[game.autoAttack?0:1];
+  autoAttack.setAttribute('aria-pressed',String(game.autoAttack));
+ }
+ showAuto();
+ attackButton.setAttribute('aria-label',attackLabel);
+ attackButton.title=attackLabel;
+ skill.setAttribute('aria-label',card.skillName);
+ skill.title=card.skillName;
+ autoAttack.onclick=()=>{
+  game.setAutoAttack(!game.autoAttack);
+  try{localStorage.setItem(autoKey,game.autoAttack?'on':'off');}catch{}
+  showAuto();
+  link?.command('autoAttack',{enabled:game.autoAttack});
+ };
+ attackButton.onclick=()=>{if(link)link.command('attack');else game.manualAttack();};
 
 
  const words=({it:['Estrazione','Prova · nessun accredito','Bottino perso','Bottino accreditato','Connessione o accredito da verificare'],es:['Extracción','Práctica · sin premio','Botín perdido','Botín recibido','Verifica la conexión y el saldo'],de:['Ausgang','Übung · ohne Gewinn','Beute verloren','Beute erhalten','Verbindung und Guthaben prüfen'],ja:['脱出','練習・報酬なし','戦利品を失った','報酬獲得','接続と残高を確認'],ko:['탈출','연습 · 보상 없음','전리품 손실','보상 획득','연결 및 잔액 확인'],zh:['撤离','练习 · 无奖励','战利品丢失','已领取','检查连接和余额']})[lang]||['Extract','Practice · no payout','Loot lost','Loot received','Check connection and balance'];
@@ -349,8 +375,9 @@ async function run(){
  }
  const champion=registry.characters.find(c=>c.id===card.hero);
  const fx=presentation?await territoryEffects(scene,camera,renderer,presentation,actors,{...champion,name:t.hero(card.hero)},card).catch(console.error):null;
- skill.style.backgroundImage='url('+champion.cutin+')';
- $('portrait').style.backgroundImage=skill.style.backgroundImage;
+ const skillArt='url('+champion.cutin+')';
+ skill.style.setProperty('--skill-art',skillArt);
+ $('portrait').style.backgroundImage=skillArt;
  const ui=roomUI(lang,!!card.live?.ticket,keys);
  ui.portrait=hero=>registry.characters.find(c=>c.id===hero)?.cutin;
  ui.skill=id=>card.skillNames?.[id]||registry.skills.find(s=>s.id===id)?.name;
@@ -554,11 +581,18 @@ async function run(){
   if($('value').dataset.life!==String(hero.hp)){
    $('value').dataset.life=hero.hp;$('value').textContent=hero.hp+' / '+hero.maxHp+' '+t.hp;$('life').style.transform='scaleX('+hero.hp/hero.maxHp+')';
   }
+  const basicWait=Math.max(0,hero.nextAuto-game.time);
+  attackButton.disabled=!target||!hero.hp||!!hero.action||!!game.opening||basicWait>0||game.state!=='running';
+  const attackText=basicWait>.05?t.decimal(Math.ceil(basicWait*10)/10,1)+' s':'';
+  if(attackTimer.textContent!==attackText){
+   attackTimer.textContent=attackText;
+   attackButton.classList.toggle('cooling',!!attackText);
+  }
   const wait=Math.ceil(hero.cooldowns.skill-game.time);
   const disabled=!target||!game.canQueue(0,'skill');
   if(skill.disabled!==disabled)skill.disabled=disabled;
-  const text=wait>0?wait+t.second:card.skillName;
-  if(skill.textContent!==text)skill.textContent=text;
+  const text=wait>0?wait+t.second:skillLabel;
+  if(skillCaption.textContent!==text)skillCaption.textContent=text;
   others.draw(dt,game.time);fx?.draw(game.time);
   renderWorld(dt);
   stats.render(performance.now(),!!link);
@@ -576,7 +610,7 @@ async function run(){
    }
    $('result').hidden=false;
    $('result').textContent=game.state==='expired'?extraction.expired:game.state==='error'?words[4]:!hero.hp?words[2]:(game.paid?words[3]:words[1])+'\n'+balance;
-   $('restart').hidden=!!link;open.hidden=skill.hidden=pad.hidden=true;return;
+   $('restart').hidden=!!link;open.hidden=controls.hidden=pad.hidden=true;return;
   }
   raf=requestAnimationFrame(frame);
  }

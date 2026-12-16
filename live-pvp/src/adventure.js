@@ -11,7 +11,7 @@ const dayMs=86400000;
 export function snapshot(g){
  return {duels:g.duels,earned:g.earned||0,kills:g.kills,remaining:g.remaining,exitTicks:g.exitTicks,daily:g.daily,time:g.time,level:g.level,xp:g.xp,required:g.required,loot:g.loot,state:g.state,
   opening:g.opening?.start??null,opened:g.chests.map(c=>c.opened),events:g.drain(),
-  players:g.players.map(p=>[+p.x.toFixed(3),+p.z.toFixed(3),p.hp,p.maxHp,p.action,p.heading,p.walking,p.state,...(p.type===4?[p.deadAt??null]:[])]),cooldown:g.players[0].cooldowns.skill};
+  players:g.players.map(p=>[+p.x.toFixed(3),+p.z.toFixed(3),p.hp,p.maxHp,p.action,p.heading,p.walking,p.state,...(p.type===4?[p.deadAt??null]:[])]),cooldown:g.players[0].cooldowns.skill,nextBasic:g.players[0].nextAuto};
 }
 export function input(s,msg){
  if(!s.ready||s.game.state!=='running')return;
@@ -20,6 +20,8 @@ export function input(s,msg){
   s.received=msg.seq;
   (s.commands??=[]).push({x:msg.x,z:msg.z,moved:Date.now(),ack:msg.seq||0});
  }else if(msg.type==='skill'){if(s.game.partyId)s.game.wantsSkill=true;else s.game.useSkill();}
+ else if(msg.type==='autoAttack')s.game.setAutoAttack(msg.enabled);
+ else if(msg.type==='attack')s.wantsAttack=true;
  else if(msg.type==='open')interact(s.game);
 }
 // The room owns the monsters and clock. Each participant owns their hero, loot and XP.

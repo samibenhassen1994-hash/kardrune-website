@@ -38,7 +38,7 @@ export async function payDuel(db,room,winner,victim,now){
 }
 export function duelStep(s,all){
  const g=s.game,p=g.players[0];
- if(!p.hp){g.step();return;}
+ if(!p.hp){s.wantsAttack=false;g.step();return;}
  let best=null,dist=Infinity;
  if(p.x*p.x+p.z*p.z<=100){
   const locked=p.action?.peer;
@@ -57,6 +57,7 @@ export function duelStep(s,all){
  const first=g.events.length;
  try{
   if(g.wantsSkill)g.useSkill();
+  if(s.wantsAttack){s.wantsAttack=false;g.manualAttack();}
   g.step();
  }finally{if(best){g.players.pop();g.rival=null;}}
  if(best){

@@ -16,6 +16,7 @@ export class Territory extends RealtimeDuel {
   this.config.duration=Infinity;
   this.state='running';
   this.exitTicks=0;
+  this.autoAttack=true;
   this.remaining=sessionSeconds;
   if(map.version===2){
    initSession(this,map);
@@ -61,6 +62,14 @@ export class Territory extends RealtimeDuel {
   }
   super.begin(i,kind);
   if(!i&&this.rival&&p.action)p.action.peer=this.rival;
+ }
+ setAutoAttack(enabled){if(typeof enabled==='boolean')this.autoAttack=enabled;}
+ manualAttack(){
+  const p=this.players[0],target=this.target(0);
+  if(this.state!=='running'||!p.hp||!target||!this.reachable(target)||p.action||p.queued
+   ||this.opening||p.nextAuto>this.time||p.guardUntil>this.time||p.dodgeUntil>this.time)return false;
+  this.begin(0,'auto');
+  return true;
  }
  useSkill(){
   if(!this.target(0)||!this.canQueue(0,'skill'))return;
@@ -108,7 +117,7 @@ export class Territory extends RealtimeDuel {
    if(!this.reachable(i||this.target(i))){p.queued=null;continue;}
    if(p.action)continue;
    if(p.queued&&this.available(i,'skill')){p.queued=null;this.input(i,'skill');}
-   else if(this.time>=p.nextAuto&&this.players[this.target(i)]?.state!=='neutral'){
+   else if((i||this.autoAttack)&&this.time>=p.nextAuto&&this.players[this.target(i)]?.state!=='neutral'){
     this.begin(i,'auto');
     if(i&&!this.chests)p.nextAuto=this.time+3;
    }
