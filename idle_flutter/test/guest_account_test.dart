@@ -1,0 +1,236 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:idle_kardrune/app.dart';
+import 'package:idle_kardrune/features/profile/cloud_account_controller.dart';
+import 'package:idle_kardrune/models/player_save.dart';
+import 'package:idle_kardrune/services/api_client.dart';
+import 'package:idle_kardrune/services/local_save_service.dart';
+
+class _Storage implements KeyValueStorage {
+  final values = <String, String>{
+    'idle-language-v1': 'en',
+    'idle-tutorial-arena-v1': 'seen',
+  };
+  @override
+  String? read(String key) => values[key];
+  @override
+  void write(String key, String value) => values[key] = value;
+}
+
+class _Auth implements CloudAuthPort, GuestAuthPort {
+  final changes = StreamController<CloudIdentity?>.broadcast();
+  @override
+  CloudIdentity? currentIdentity;
+  bool rejectLink = false;
+  int guests = 0, links = 0;
+  @override
+  Stream<CloudIdentity?> get accountChanges => changes.stream;
+  @override
+  Future<String> idToken() async => 'guest-test-token';
+  @override
+  Future<void> startGuestSession() async {
+    guests++;
+    currentIdentity = const CloudIdentity(uid: 'guest-1', isAnonymous: true);
+    changes.add(currentIdentity);
+  }
+
+  @override
+  Future<void> signInGoogle() async {
+    links++;
+    if (rejectLink) throw StateError('already linked');
+    currentIdentity = const CloudIdentity(
+      uid: 'guest-1',
+      email: 'test@example.com',
+    );
+    changes.add(currentIdentity);
+  }
+
+  @override
+  Future<void> signInEmail(
+    String email,
+    String password, {
+    required bool register,
+  }) async {
+    throw StateError('must not replace guest UID');
+  }
+
+  @override
+  Future<void> sendPasswordReset(String email) async {}
+  @override
+  Future<void> signOutAccount() async {
+    currentIdentity = null;
+    changes.add(null);
+  }
+}
+
+class _Api implements ApiTransport {
+  int saves = 0;
+  List<String>? ownedCards;
+  final requests = <ApiRequest>[];
+  @override
+  Future<ApiResponse> send(ApiRequest request) async {
+    requests.add(request);
+    if (request.path == '/api/me') {
+      return const ApiResponse(
+        200,
+        '{"nameChosen":true,"player":{"display_name":"RuneGuest"}}',
+      );
+    }
+    if (request.path == '/api/save') {
+      if (request.method == 'GET') {
+        return const ApiResponse(200, '{"revision":0}');
+      }
+      saves++;
+      return ApiResponse(
+        200,
+        jsonEncode({
+          'revision': 7,
+          'save': PlayerSave.initial()
+              .copyWith(shards: 2222, owned: ownedCards)
+              .toJson(),
+        }),
+      );
+    }
+    if (request.path == '/api/pvp/deck') {
+      if (request.method == 'PUT') {
+        return ApiResponse(
+          200,
+          jsonEncode({
+            'revision': 1,
+            'cards': (jsonDecode(request.body!) as Map)['cards'],
+          }),
+        );
+      }
+      return const ApiResponse(200, '{"revision":0,"cards":[]}');
+    }
+    if (request.path == '/api/pvp/live-ticket') {
+      return const ApiResponse(
+        503,
+        '{"error":"Test transport stops before joining a real match"}',
+      );
+    }
+    return const ApiResponse(200, '{}');
+  }
+}
+
+void main() {
+  test('guest obtains a cloud identity and linking preserves data, ranking UID and revision', () async {
+    final auth = _Auth(), api = _Api(), local = LocalSaveService(_Storage());
+    final cloud = CloudAccountController(
+      auth: auth,
+      api: ApiClient(auth, api),
+      local: local,
+    );
+    addTearDown(() async {
+      cloud.dispose();
+      await auth.changes.close();
+    });
+    cloud.start();
+    await cloud.settle;
+    expect(
+      await Future.wait([cloud.startGuestSession(), cloud.startGuestSession()]),
+      everyElement(isTrue),
+    );
+    expect(auth.guests, 1);
+    expect(cloud.identity?.isAnonymous, isTrue);
+    expect(cloud.state, CloudAccountState.synced);
+    expect(cloud.revision, 7);
+    expect(api.saves, 1);
+    expect(
+      await cloud.signInEmail(
+        'test@example.com',
+        'test-password',
+        register: false,
+      ),
+      isFalse,
+    );
+    auth.rejectLink = true;
+    expect(await cloud.signInGoogle(), isFalse);
+    expect(cloud.identity?.isAnonymous, isTrue);
+    expect(cloud.state, CloudAccountState.synced);
+    auth.rejectLink = false;
+    expect(await cloud.signInGoogle(), isTrue);
+    await cloud.settle;
+    expect(cloud.identity?.uid, 'guest-1');
+    expect(cloud.identity?.isAnonymous, isFalse);
+    expect(cloud.revision, 7);
+    expect(cloud.chosenDisplayName, 'RuneGuest');
+    expect(local.load().shards, 2222);
+    expect(api.saves, 1, reason: 'linking must not create another save or UID');
+  });
+
+  testWidgets(
+    'Arena lets a new visitor continue as guest and ask for a ranked match without email',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final auth = _Auth(), api = _Api(), local = LocalSaveService(_Storage());
+      const deck = [
+        'sam:1',
+        'lira:1',
+        'rhea:1',
+        'dren:1',
+        'tor:1',
+        'aria:1',
+        'kael:1',
+        'neris:1',
+        'nyra:1',
+      ];
+      local.save(PlayerSave.initial().copyWith(owned: deck));
+      local.saveDeck(deck);
+      api.ownedCards = deck;
+      final cloud = CloudAccountController(
+        auth: auth,
+        api: ApiClient(auth, api),
+        local: local,
+      );
+      await tester.pumpWidget(
+        KardRuneApp(
+          saveService: local,
+          cloudController: cloud,
+          enableCloudBootstrap: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('find-live-match')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('start-guest-session')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('start-guest-session')));
+      await tester.pumpAndSettle();
+      expect(auth.guests, 1);
+      expect(cloud.identity?.isAnonymous, isTrue);
+      expect(find.byKey(const Key('account-section')), findsNothing);
+      expect(find.byKey(const Key('cloud-email-field')), findsNothing);
+      expect(
+        local.loadDeck(),
+        deck,
+        reason: 'existing local deck survives first guest activation',
+      );
+      await tester.tap(find.byKey(const Key('find-live-match')));
+      await tester.pumpAndSettle();
+      final requests = api.requests
+          .where((r) => r.path == '/api/pvp/live-ticket')
+          .toList();
+      expect(requests, hasLength(1));
+      expect(requests.single.method, 'POST');
+      expect(
+        requests.single.headers.values,
+        contains('Bearer guest-test-token'),
+      );
+      expect(
+        api.requests.where(
+          (r) => r.path == '/api/pvp/deck' && r.method == 'PUT',
+        ),
+        hasLength(1),
+      );
+      await tester.pumpWidget(const SizedBox());
+      cloud.dispose();
+      await auth.changes.close();
+    },
+  );
+}

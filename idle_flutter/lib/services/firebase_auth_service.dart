@@ -40,7 +40,7 @@ class FirebaseWebConfig {
   }
 }
 
-class FirebaseAuthService implements CloudAuthPort {
+class FirebaseAuthService implements CloudAuthPort, GuestAuthPort {
   FirebaseAuthService(this.auth);
   final FirebaseAuth auth;
   User? get currentUser => auth.currentUser;
@@ -49,13 +49,14 @@ class FirebaseAuthService implements CloudAuthPort {
   CloudIdentity? get currentIdentity => _identity(auth.currentUser);
   @override
   Stream<CloudIdentity?> get accountChanges =>
-      auth.authStateChanges().map(_identity);
+      auth.userChanges().map(_identity);
   static CloudIdentity? _identity(User? user) => user == null
       ? null
       : CloudIdentity(
           uid: user.uid,
           email: user.email,
           displayName: user.displayName,
+          isAnonymous: user.isAnonymous,
         );
   @override
   Future<String> idToken() async {
@@ -66,12 +67,30 @@ class FirebaseAuthService implements CloudAuthPort {
     return token;
   }
 
-  Future<UserCredential> signInWithGoogle() =>
-      auth.signInWithPopup(GoogleAuthProvider());
-  Future<UserCredential> signInWithEmail(String email, String password) =>
-      auth.signInWithEmailAndPassword(email: email, password: password);
-  Future<UserCredential> registerWithEmail(String email, String password) =>
-      auth.createUserWithEmailAndPassword(email: email, password: password);
+  @override
+  Future<void> startGuestSession() async {
+    if (auth.currentUser == null) await auth.signInAnonymously();
+  }
+
+  Future<UserCredential> signInWithGoogle() {
+    final guest = auth.currentUser;
+    final provider = GoogleAuthProvider();
+    return guest != null && guest.isAnonymous
+        ? guest.linkWithPopup(provider)
+        : auth.signInWithPopup(provider);
+  }
+  Future<UserCredential> signInWithEmail(String email, String password) {
+    if (auth.currentUser?.isAnonymous == true) {
+      throw StateError('Link the guest before switching accounts');
+    }
+    return auth.signInWithEmailAndPassword(email: email, password: password);
+  }
+  Future<UserCredential> registerWithEmail(String email, String password) {
+    final guest = auth.currentUser;
+    return guest != null && guest.isAnonymous
+        ? guest.linkWithCredential(EmailAuthProvider.credential(email: email, password: password))
+        : auth.createUserWithEmailAndPassword(email: email, password: password);
+  }
   Future<void> signOut() => auth.signOut();
   @override
   Future<void> signInGoogle() async {

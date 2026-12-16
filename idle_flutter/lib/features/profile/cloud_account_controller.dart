@@ -9,7 +9,8 @@ import '../../services/api_client.dart';
 import '../../services/local_save_service.dart';
 
 class CloudIdentity {
-  const CloudIdentity({required this.uid, this.email, this.displayName});
+  const CloudIdentity({required this.uid, this.email, this.displayName, this.isAnonymous = false});
+  final bool isAnonymous;
   final String uid;
   final String? email, displayName;
 }
@@ -25,6 +26,10 @@ abstract interface class CloudAuthPort implements AuthTokenProvider {
   });
   Future<void> sendPasswordReset(String email);
   Future<void> signOutAccount();
+}
+
+abstract interface class GuestAuthPort {
+  Future<void> startGuestSession();
 }
 
 enum CloudAccountState { signedOut, loading, synced, review, error }
@@ -51,7 +56,11 @@ class CloudAccountController extends ChangeNotifier {
   Timer? _syncTimer;
   bool _rewardRecoveryRunning = false;
   final Map<String, Future<PvpRewardClaimOutcome>> _rewardClaims = {};
-  String? _observedUid;
+  CloudIdentity? _observedAccount;
+  Future<bool>? _startingGuest;
+  bool _linkingGuest = false;
+  bool get supportsGuest => !mobileHandoff && auth is GuestAuthPort;
+  bool get isGuest => identity?.isAnonymous ?? false;
   bool _hasObservedAccount = false;
   CloudIdentity? identity;
   CloudAccountState state = CloudAccountState.signedOut;
@@ -90,10 +99,24 @@ class CloudAccountController extends ChangeNotifier {
   }
 
   void _enqueueAccount(CloudIdentity? account) {
-    final uid = account?.uid;
-    if (_hasObservedAccount && uid == _observedUid) return;
+    final previous = _observedAccount;
+    if (_hasObservedAccount && previous?.uid == account?.uid) {
+      if (account == null || (previous?.isAnonymous == account.isAnonymous &&
+          previous?.displayName == account.displayName && previous?.email == account.email)) {
+        return;
+      }
+      _observedAccount = account;
+      // Linking upgrades the same identity. Do not initialize a new save,
+      // reload a stale deck, or reset the in-memory ranked session.
+      _settle = _settle.then((_) {
+        if (identity?.uid != account.uid) return;
+        identity = account;
+        notifyListeners();
+      });
+      return;
+    }
     _hasObservedAccount = true;
-    _observedUid = uid;
+    _observedAccount = account;
     _settle = _settle.then((_) => _handleAccount(account));
   }
 
@@ -429,13 +452,63 @@ class CloudAccountController extends ChangeNotifier {
     }
   }
 
-  Future<bool> signInGoogle() => _authAction(auth.signInGoogle);
+  Future<bool> startGuestSession() {
+    if (identity != null) return Future.value(isGuest);
+    if (!supportsGuest) return Future.value(false);
+    return _startingGuest ??= _startGuest().whenComplete(() => _startingGuest = null);
+  }
+
+  Future<bool> _startGuest() async {
+    final ok = await _authAction((auth as GuestAuthPort).startGuestSession);
+    if (!ok) {
+      message = 'Guest access unavailable. Local progress is safe.';
+      notifyListeners();
+      return false;
+    }
+    // Some providers deliver their first auth event after the sign-in Future.
+    _enqueueAccount(auth.currentIdentity);
+    await settle;
+    return isGuest;
+  }
+
+  Future<bool> _linkGuest(Future<void> Function() action) async {
+    if (_linkingGuest) return false;
+    _linkingGuest = true;
+    final originalUid = identity!.uid;
+    try {
+      await action();
+      final linked = auth.currentIdentity;
+      if (linked == null || linked.uid != originalUid || linked.isAnonymous) {
+        throw StateError('Guest identity was not linked');
+      }
+      _enqueueAccount(linked);
+      await settle;
+      message = 'Account linked. Progress kept.';
+      notifyListeners();
+      return true;
+    } catch (_) {
+      // Cancelled popups or credentials already tied to another profile must
+      // not sign the visitor out or disable their current ranked session.
+      message = 'Could not link that account. Guest progress is safe.';
+      notifyListeners();
+      return false;
+    } finally {
+      _linkingGuest = false;
+    }
+  }
+
+  Future<bool> signInGoogle() => isGuest
+      ? _linkGuest(auth.signInGoogle)
+      : _authAction(auth.signInGoogle);
   Future<bool> signInEmail(
     String email,
     String password, {
     required bool register,
-  }) =>
-      _authAction(() => auth.signInEmail(email, password, register: register));
+  }) {
+    if (isGuest && !register) return Future.value(false);
+    Future<void> action() => auth.signInEmail(email, password, register: register);
+    return isGuest ? _linkGuest(action) : _authAction(action);
+  }
   Future<bool> sendPasswordReset(String email) async {
     final sent = await _authAction(() => auth.sendPasswordReset(email));
     if (sent) {

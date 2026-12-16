@@ -85,6 +85,8 @@ typedef RandomRoll = double Function();
 
 enum MotionPreference { automatic, full, reduced }
 
+enum _GuestEntry { play, account, practice }
+
 class KardRuneApp extends StatelessWidget {
   const KardRuneApp({
     super.key,
@@ -208,6 +210,8 @@ class _IdleShellState extends State<IdleShell> {
   int tab = 0, shards = 1500, page = 0;
   int _deckRevision = 0;
   String? _deckUid;
+  String? _guestDeckDraftUid;
+  List<String> _guestDeckDraft = const [];
   String? _deckLoadedUid;
   bool _deckDirty = false;
   String name = 'Runebearer', avatar = 'player';
@@ -338,6 +342,46 @@ class _IdleShellState extends State<IdleShell> {
     }
   }
 
+  Future<bool> _openGuestEntry({bool allowPractice = false}) async {
+    final cloud = _cloud;
+    if (cloud == null || !cloud.supportsGuest) {
+      if (!allowPractice) _chooseTab(3);
+      return allowPractice;
+    }
+    final choice = await showDialog<_GuestEntry>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(dialog.tr('PLAY AS GUEST')),
+        content: Text(dialog.tr('Play without email. Link an account later to recover your progress.')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: Text(dialog.tr('CANCEL')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(dialog,
+              allowPractice ? _GuestEntry.practice : _GuestEntry.account),
+            child: Text(dialog.tr(allowPractice ? 'PRACTICE ONLY' : 'KARDRUNE ACCOUNT')),
+          ),
+          FilledButton(
+            key: const Key('start-guest-session'),
+            onPressed: () => Navigator.pop(dialog, _GuestEntry.play),
+            child: Text(dialog.tr('PLAY AS GUEST')),
+          ),
+        ],
+      ),
+    );
+    if (!mounted || choice == null) return false;
+    if (choice == _GuestEntry.practice) return true;
+    if (choice == _GuestEntry.account) {
+      _chooseTab(3);
+      return false;
+    }
+    final started = await cloud.startGuestSession();
+    if (!started && mounted && _cloud == cloud) _chooseTab(3);
+    return started && mounted && _cloud == cloud;
+  }
+
   Future<void> _initializeCloud() async {
     if (_cloudInitializing || _cloud != null) return;
     setState(() {
@@ -425,6 +469,11 @@ class _IdleShellState extends State<IdleShell> {
     _maybeOpenClanInvite();
     final uid = _cloud?.identity?.uid;
     if (uid != _deckUid) {
+      final firstGuest = uid != null && _deckUid == null &&
+          _cloud?.isGuest == true &&
+          _saveService?.storage.read(CloudAccountController.lastUserKey) == null;
+      _guestDeckDraftUid = firstGuest ? uid : null;
+      _guestDeckDraft = firstGuest ? List<String>.of(deck) : const [];
       _deckUid = uid;
       _deckRevision = 0;
       _deckDirty = false;
@@ -624,13 +673,25 @@ class _IdleShellState extends State<IdleShell> {
           (_deckDirty && !discardLocal)) {
         return;
       }
+      final localDraft = uid == _guestDeckDraftUid &&
+          value.revision == 0 && value.cards.isEmpty
+          ? _guestDeckDraft.where(owned.contains).take(9).toList()
+          : const <String>[];
+      _guestDeckDraftUid = null;
+      _guestDeckDraft = const [];
       setState(() {
-        deck = value.cards.where(owned.contains).take(9).toList();
+        deck = localDraft.isNotEmpty
+            ? localDraft
+            : value.cards.where(owned.contains).take(9).toList();
         _deckRevision = value.revision;
         _deckLoadedUid = uid;
-        _deckDirty = false;
+        _deckDirty = localDraft.isNotEmpty;
       });
-      _saveService?.clearPendingDeck(uid);
+      if (_deckDirty) {
+        _saveService?.savePendingDeck(uid, deck, _deckRevision);
+      } else {
+        _saveService?.clearPendingDeck(uid);
+      }
       _saveService?.saveDeck(deck);
     } catch (_) {
       if (mounted && uid == _cloud?.identity?.uid) {
@@ -842,7 +903,7 @@ class _IdleShellState extends State<IdleShell> {
                                 ArenaLanding(
                                   onClans: _openClans,
                                   onAdventure: adventureAvailable && deck.length == 9 && deck.toSet().length == 9 && deck.every((id) => owned.contains(id) && SkillCatalog.validForCard(id, skills[id], int.tryParse(id.split(':').last) ?? 0)) && _pvp?.state != LiveMatchState.connecting && _pvp?.state != LiveMatchState.waiting
-                                      ? () {
+                                      ? () async {
                                           final cards = deck.map((id) {
                                             final parts = id.split(':');
                                             final stage = int.parse(parts.last);
@@ -851,6 +912,10 @@ class _IdleShellState extends State<IdleShell> {
                                               crit: crits[id] ?? CombatRules.legacyCrit(id),
                                               skillId: skills[id]);
                                           }).toList();
+                                          if (_cloud?.identity == null && _cloud?.supportsGuest == true) {
+                                            if (!await _openGuestEntry(allowPractice: true)) return;
+                                          }
+                                          if (!context.mounted) return;
                                           final account = _cloud;
                                           final uid = account?.identity?.uid;
                                           openAdventure(context, cards,
@@ -889,7 +954,9 @@ class _IdleShellState extends State<IdleShell> {
                                   hint: _cloud?.identity == null
                                       ? KrTranslations.translate(
                                           language,
-                                          'SIGN IN FROM PROFILE TO PLAY LIVE',
+                                          _cloud?.supportsGuest == true
+                                              ? 'PLAY AS GUEST'
+                                              : 'SIGN IN FROM PROFILE TO PLAY LIVE',
                                         )
                                       : deck.length != 9
                                       ? KrTranslations.translate(
@@ -909,9 +976,24 @@ class _IdleShellState extends State<IdleShell> {
                                           LiveMatchState.connecting ||
                                       _pvp?.state == LiveMatchState.waiting,
                                   onStart: _pvp != null && deck.length == 9
-                                      ? () { _flameAudio.unlock(); _gameAudio.prepareBattle(); _gameAudio.music('suspance_story_music'); _gameAudio.unlock(); _gameAudio.effect('button_click_2'); _pvp!.findMatch(); }
+                                      ? () async {
+                                          final pvp = _pvp;
+                                          final uid = _cloud?.identity?.uid;
+                                          _flameAudio.unlock();
+                                          _gameAudio.prepareBattle();
+                                          _gameAudio.music('suspance_story_music');
+                                          _gameAudio.unlock();
+                                          _gameAudio.effect('button_click_2');
+                                          if (_cloud?.isGuest == true && _deckDirty) {
+                                            await _saveDeck(deck);
+                                            if (!mounted || _deckDirty || _cloud?.identity?.uid != uid || _pvp != pvp) return;
+                                          }
+                                          pvp?.findMatch();
+                                        }
                                       : _cloud?.identity == null
-                                          ? () => setState(() => tab = 3)
+                                          ? (_cloud?.supportsGuest == true
+                                                ? _openGuestEntry
+                                                : () => setState(() => tab = 3))
                                           : null,
                                   onCancel: _pvp?.close,
                                 ),
@@ -2770,11 +2852,35 @@ class _Profile extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 9),
                     ),
-                    if (cloud!.identity == null && cloud!.mobileHandoff)
-                      Text(context.tr('Login managed by the KardRune app'))
-                    else if (cloud!.identity == null)
+                    if (cloud!.isGuest)
+                      Text(context.tr('GUEST · LINK AN ACCOUNT TO SAVE PROGRESS'),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 9)),
+                    if (cloud!.isGuest && cloud!.state == CloudAccountState.review)
                       Row(
                         children: [
+                          Expanded(child: TextButton(
+                            onPressed: cloud!.uploadLocal,
+                            child: Text(context.tr('UPLOAD LOCAL')),
+                          )),
+                          Expanded(child: TextButton(
+                            onPressed: cloud!.loadCloud,
+                            child: Text(context.tr('LOAD CLOUD')),
+                          )),
+                        ],
+                      ),
+                    if (cloud!.identity == null && cloud!.mobileHandoff)
+                      Text(context.tr('Login managed by the KardRune app'))
+                    else if (cloud!.identity == null || cloud!.isGuest)
+                      Row(
+                        children: [
+                          if (cloud!.identity == null && cloud!.supportsGuest)
+                            Expanded(child: TextButton(
+                              key: const Key('profile-play-as-guest'),
+                              onPressed: cloud!.state == CloudAccountState.loading
+                                  ? null : cloud!.startGuestSession,
+                              child: Text(context.tr('PLAY AS GUEST'), textAlign: TextAlign.center),
+                            )),
                           Expanded(
                             child: TextButton(
                               key: const Key('cloud-google'),
@@ -2942,7 +3048,8 @@ class _Profile extends StatelessWidget {
 
   Future<void> _emailDialog(BuildContext context) async {
     final email = TextEditingController(), password = TextEditingController();
-    var register = false;
+    final linkingGuest = cloud?.isGuest == true;
+    var register = linkingGuest;
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
@@ -2963,7 +3070,7 @@ class _Profile extends StatelessWidget {
                 obscureText: true,
                 decoration: InputDecoration(labelText: context.tr('PASSWORD')),
               ),
-              CheckboxListTile(
+              if (!linkingGuest) CheckboxListTile(
                 key: const Key('cloud-register-mode'),
                 value: register,
                 onChanged: (value) =>
@@ -2973,7 +3080,7 @@ class _Profile extends StatelessWidget {
             ],
           ),
           actions: [
-            TextButton(
+            if (!linkingGuest) TextButton(
               key: const Key('cloud-forgot-password'),
               onPressed: () async {
                 final value = email.text.trim();
