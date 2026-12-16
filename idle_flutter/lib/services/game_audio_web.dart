@@ -142,14 +142,9 @@ class GameAudio extends ChangeNotifier {
     _track = track;
     void change() {
       _music?.pause();
-      {
-        _music = _iosMusic.putIfAbsent(track, () {
-          final player = web.HTMLAudioElement()
-            ..src = 'assets/assets/audio/music/$track.mp3';
-          _connect(player, true);
-          return player;
-        });
-      }
+      // Keep just the requested track until music can actually play.
+      // Assigning src here made Chrome download the entire Home MP3 at startup.
+      _music = null;
       if (_unlocked) _resume();
     }
     if (_ios) {
@@ -162,12 +157,13 @@ class GameAudio extends ChangeNotifier {
   void _resume() {
     if (_ios && (_musicSwitch?.isActive ?? false)) return;
     if (_suspended || !_unlocked || !musicEnabled || _track == null || web.document.visibilityState != 'visible') return;
-    if (_music == null) {
-      _music = web.HTMLAudioElement();
-      _connect(_music!, true);
-    }
-    final player = _music!;
-    if (player.src.isEmpty) player.src = 'assets/assets/audio/music/$_track.mp3';
+    final track = _track!;
+    final player = _music ??= _iosMusic.putIfAbsent(track, () {
+      final audio = web.HTMLAudioElement()..preload = 'none';
+      _connect(audio, true);
+      return audio;
+    });
+    if (player.src.isEmpty) player.src = 'assets/assets/audio/music/$track.mp3';
     player.loop = true;
     player.preload = 'auto';
     _musicGain?.gain.value = musicVolume*_battleMix;

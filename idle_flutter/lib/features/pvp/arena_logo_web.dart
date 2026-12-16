@@ -11,6 +11,6 @@ Widget arenaLogo() => HtmlElementView.fromTagName(
       ..width = '100%'
       ..height = '100%';
     image.alt = 'KardRune Arena';
-    image.src = Uri.parse(web.document.baseURI).resolve('kardrune-arena-fiamme.png').toString();
+    image.src = Uri.parse(web.document.baseURI).resolve('kardrune-arena-fiamme.webp').toString();
   },
 );

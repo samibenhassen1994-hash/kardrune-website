@@ -45,6 +45,42 @@ import 'localization/skill_localizations.dart';
 import 'localization/card_lore.dart';
 import 'tutorial/first_visit_tutorial.dart';
 
+// Preserve visited screens (deck drafts, scroll position and forge state)
+// without initializing their widgets or loading their artwork on boot.
+class _VisitedMenuStack extends StatefulWidget {
+  const _VisitedMenuStack({required this.index, required this.children});
+  final int index;
+  final List<Widget> children;
+
+  @override
+  State<_VisitedMenuStack> createState() => _VisitedMenuStackState();
+}
+
+class _VisitedMenuStackState extends State<_VisitedMenuStack> {
+  late final Set<int> _visited = {widget.index};
+
+  @override
+  void didUpdateWidget(covariant _VisitedMenuStack oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _visited.add(widget.index);
+  }
+
+  @override
+  Widget build(BuildContext context) => IndexedStack(
+    index: widget.index,
+    children: [
+      for (var index = 0; index < widget.children.length; index++)
+        if (_visited.contains(index))
+          TickerMode(
+            enabled: widget.index == index,
+            child: widget.children[index],
+          )
+        else
+          const SizedBox.shrink(),
+    ],
+  );
+}
+
 typedef RandomRoll = double Function();
 
 enum MotionPreference { automatic, full, reduced }
@@ -736,6 +772,7 @@ class _IdleShellState extends State<IdleShell> {
   @override
   Widget build(BuildContext context) {
     final forgeUid=_cloud?.identity?.uid;
+    final deckPower = DeckPower.calculate(deck, owned, attacks, crits, skills);
     if (_pvp?.state == LiveMatchState.arena) {
       return _motionWrap(
         _withUpdate(
@@ -797,9 +834,9 @@ class _IdleShellState extends State<IdleShell> {
                       child: Column(
                         children: [
                           if (tab != 0 && tab != 2 && tab != 4)
-                            _Header(shards: shards, name: name, avatar: avatar,power:DeckPower.calculate(deck,owned,attacks,crits,skills)),
+                            _Header(shards: shards, name: name, avatar: avatar,power:deckPower),
                           Expanded(
-                            child: IndexedStack(
+                            child: _VisitedMenuStack(
                               index: tab,
                               children: [
                                 ArenaLanding(
@@ -843,7 +880,7 @@ class _IdleShellState extends State<IdleShell> {
                                     ),
                                   ),
                                   header: _Header(
-                                    power:DeckPower.calculate(deck,owned,attacks,crits,skills),
+                                    power:deckPower,
                                     shards: shards,
                                     name: name,
                                     avatar: avatar,
@@ -902,7 +939,7 @@ class _IdleShellState extends State<IdleShell> {
                                 ),
                                 SummonScreen(
                                   header: _Header(
-                                    power:DeckPower.calculate(deck,owned,attacks,crits,skills),
+                                    power:deckPower,
                                     shards: shards,
                                     name: name,
                                     avatar: avatar,
@@ -994,7 +1031,7 @@ class _IdleShellState extends State<IdleShell> {
                                   cloudMessage: _cloudInitializationMessage,
                                   onCloudRetry: _initializeCloud,
                                 ),
-                                ForgeScreen(onVideoActive: _gameAudio.suspendMusic,header: _Header(shards: shards, name: name, avatar: avatar, power: DeckPower.calculate(deck,owned,attacks,crits,skills), transparent: true),key:ValueKey('forge-${_cloud?.identity?.uid}'),active:tab==4,api:_cloud?.api,uid:_cloud?.identity?.uid,storage:_saveService?.storage,onLogin:()=>_chooseTab(3),accountCurrent:()=>_cloud?.identity?.uid==forgeUid,onSave:(response){if(_cloud?.identity?.uid==forgeUid)_cloud?.applyServerSave(response);}),
+                                ForgeScreen(onVideoActive: _gameAudio.suspendMusic,header: _Header(shards: shards, name: name, avatar: avatar, power: deckPower, transparent: true),key:ValueKey('forge-${_cloud?.identity?.uid}'),active:tab==4,api:_cloud?.api,uid:_cloud?.identity?.uid,storage:_saveService?.storage,onLogin:()=>_chooseTab(3),accountCurrent:()=>_cloud?.identity?.uid==forgeUid,onSave:(response){if(_cloud?.identity?.uid==forgeUid)_cloud?.applyServerSave(response);}),
                               ],
                             ),
                           ),
