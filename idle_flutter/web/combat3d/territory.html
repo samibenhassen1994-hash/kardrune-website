@@ -162,6 +162,38 @@ body.won #restart{top:24px;left:26px}
 .social .leaveAdventure,#exitRun.leaveAdventure{min-height:44px;touch-action:manipulation;pointer-events:auto}
 .prefs .leaveAdventure{width:100%;margin-top:8px}
 #exitRun.leaveAdventure{z-index:2147483646;top:max(10px,env(safe-area-inset-top))}
+/* Thumb targets: preserve the desktop layout and give phones a wider, higher arc. */
+@media(max-width:600px),(pointer:coarse) and (max-height:600px){
+ #combat-controls{
+  --attack-size:clamp(100px,28vw,126px);--slot-size:clamp(56px,16vw,72px);
+  --reach:calc((var(--attack-size) + var(--slot-size)) / 2 + 33px);
+  bottom:max(75px,calc(env(safe-area-inset-bottom) + 32px))
+ }
+ #basic-controls{gap:8px}
+ #attack>svg{width:55%}
+ .skill-caption{font-size:11px}
+ #autoAttack{min-height:50px}
+ #open{bottom:max(43%,210px)}
+}
+@media(max-width:600px){
+ #combat-controls{right:max(22px,env(safe-area-inset-right))}
+}
+@media(max-width:600px) and (max-height:460px),(pointer:coarse) and (max-height:460px){
+ #combat-controls{
+  --attack-size:94px;--slot-size:56px;
+  bottom:max(36px,calc(env(safe-area-inset-bottom) + 20px))
+ }
+ #open{bottom:42%}
+}
+@media(max-width:350px){
+ #combat-controls{right:max(16px,env(safe-area-inset-right))}
+ #basic-controls{gap:6px}
+}
+@media(max-width:310px){
+ #combat-controls{--attack-size:96px;right:max(12px,env(safe-area-inset-right))}
+ #basic-controls{gap:5px}
+ #autoAttack{min-width:70px}
+}
 </style><link rel="stylesheet" href="expedition-hud.css?v=23"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
 <body class="expedition"><div id="scene-cover"></div>
 <button id="bag" aria-controls="loot" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 5V4a3 2 0 0 1 6 0v1M4 13H2v6h2m16-6h2v6h-2"/><rect x="4" y="5" width="16" height="17" rx="5"/><path d="M8 10h8M7 20v-6h10v6m-3-6v3"/></svg></button><div id="clock"></div><div id="extract" hidden></div><canvas></canvas><div id="hp"><div id="life"></div><span id="value"></span></div>
@@ -201,4 +233,4 @@ window.territoryAudio.start();
 for(const gesture of ['pointerdown','pointerup','keydown'])addEventListener(gesture,()=>window.territoryAudio.start(),{passive:true});
 
 </script>
-<script type="module" src="territory.mjs?v=37"></script></body></html>
+<script type="module" src="territory.mjs?v=38"></script></body></html>
