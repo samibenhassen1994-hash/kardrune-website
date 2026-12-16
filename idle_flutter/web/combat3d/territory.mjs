@@ -8,16 +8,17 @@ import {extractionUI} from './extraction.mjs?v=23';
 import {captureChestFootFloor,chestMotionTime} from './chest-motion.mjs?v=32';
 import {chestRewards} from './chest-rewards.mjs?v=22';
 import {diagnostics} from './territory-net.mjs';
-import {crowd,connect} from './territory-live.mjs?v=24';
-import {exitPoint} from './territory-session.mjs?v=18';
+import {crowd,connect} from './territory-live.mjs?v=25';
+import {exitPoint} from './territory-session.mjs?v=19';
 import {clone} from './vendor/SkeletonUtils.js';
-import {nearby,interact} from './territory-session.mjs?v=18';
+import {nearby,interact} from './territory-session.mjs?v=19';
 import {territoryEffects,mage} from './territory-fx.mjs?v=7';
 import * as T from './vendor/three.module.js';
 import {createOptimizedLoader} from './optimized-loader.mjs';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
-import {Territory,radius} from './territory-engine.mjs?v=19';
+import {orcType} from './territory-orc.mjs';
+import {Territory,radius} from './territory-engine.mjs?v=20';
 
 const $=id=>document.getElementById(id);
 const card=JSON.parse(decodeURIComponent(location.hash.slice(1)));
@@ -210,9 +211,13 @@ async function run(){
   sky.update(dt,camera);
   renderer.render(scene,camera);
  }
- const game=new Territory(map,card),hero=game.players[0];
+ const orcPromise=loader.load('orc-warrior.glb').catch(()=>null);
  loading.set(26);
  const [world,asset,wolf,slime,skeleton,foe,...treasure]=await Promise.all([loader.load(map.asset),loader.load(manifest.heroes[id].url),loader.load('enemy_wolf_with_animation.glb'),loader.load('melma-runica-animata.glb'),loader.load('scheletro-guardiano-rig.glb'),loader.load('territory-raider.glb'),...map.chestAssets.map(a=>loader.load(a.file))]);
+ const orcAsset=await orcPromise;
+ const game=new Territory(map,{...card,orcBoss:!!orcAsset}),hero=game.players[0];
+ const boss=game.players.find(p=>p.type===orcType);
+ if(boss&&card.live?.ticket)boss.available=false;
  loading.set(72);
  // V2 contains baked lighting. Only the obstacles need the sight-line shader.
  const focusDepth={value:8},obstacles=new Map();
@@ -271,7 +276,7 @@ async function run(){
  }
  const circle=ring(radius,0x278aff);
  const actors=[root],labels=[null],markers=[ring(.43,0x65edff)];
- const models=[wolf,slime,skeleton,foe];
+ const models=[wolf,slime,skeleton,foe,orcAsset];
  const boxes=game.chests.map(c=>{
   const model=treasure[Number(c.gold)],body=clone(model.scene),obj=place(body,.82,false);
   obj.rotation.y=Math.PI;obj.position.x=c.x;obj.position.z=c.z;
@@ -292,21 +297,47 @@ async function run(){
   if(link)link.command('open');else interact(game);
  };
  const names=({it:['Lupo','Melma','Scheletro','Goblin','Apri'],es:['Lobo','Limo','Esqueleto','Goblin','Abrir'],de:['Wolf','Schleim','Skelett','Goblin','Öffnen'],ja:['狼','スライム','骸骨','ゴブリン','開く'],ko:['늑대','슬라임','해골','고블린','열기'],zh:['狼','史莱姆','骷髅','哥布林','打开']})[lang]||['Wolf','Slime','Skeleton','Goblin','Open'];
- const motions=[null],heights=[1.15,.85,1.75,1.25];
+ const motions=[null],heights=[1.15,.85,1.75,1.25,2.52];
+ const areaMarker=boss?ring(3.75,0xff682f):null;
+ if(areaMarker)areaMarker.visible=false;
+ const bossName=({it:'Orco guerriero',es:'Orco guerrero',de:'Orkkrieger',ja:'オーク戦士',ko:'오크 전사',zh:'兽人战士'})[lang]||'Orc Warrior';
  for(const enemy of game.players.slice(1)){
   const index=enemy.type,model=models[index],body=clone(model.scene);
   const clip=n=>T.AnimationClip.findByName(model.animations,n);
-  const rig=index===2?captureRestRig(body):null;
-  const strikes=index===0?[clip('wolf_jump_start'),clip('wolf_jump_end')]:index===1?[clip('Attacco')]:index===2?[retargetMotion(strike,rig,'Strike').clip]:[clip('Charged_Upward_Slash')];
-  const walk=index===0?clip('cat_walk'):index===2?retargetMotion(runData,rig,'Run').clip:index===3?clip('Running'):null;
-  const animate=enemyMotion(body,strikes),walker=new T.AnimationMixer(body),cycle=walk&&walker.clipAction(walk);
-  motions.push((q,dt)=>{
-   if(q.action)cycle?.stop();
-   animate(q.action,game.time);
-   if(!q.action&&cycle){
-    if(q.walking){cycle.play();walker.update(dt*(q.state==='patrol'?.46:1));}else cycle.stop();
-   }
-  });
+  if(index===orcType){
+   const mixer=new T.AnimationMixer(body);
+   let playing=null,key='';
+   motions.push((q,dt)=>{
+    const a=q.action,dead=q.deadAt!=null;
+    const name=dead?'Death':a?.kind==='orcArea'?'Area':a?.kind==='orcSingle'?'Single':q.walking?(q.state==='return'?'Walk':'Run'):'Idle';
+    const next=dead?'dead':a?name+':'+a.time:name,once=Boolean(a||dead);
+    if(key!==next){
+     key=next;playing?.fadeOut(.09);
+     playing=mixer.clipAction(clip(name)).reset().setLoop(once?T.LoopOnce:T.LoopRepeat,once?1:Infinity);
+     playing.clampWhenFinished=once;
+     if(a)playing.setDuration(a.endAt-a.time);
+     playing.fadeIn(.09).play();
+    }
+    if(once){
+     const phase=a?(game.time-a.time)/(a.endAt-a.time):(game.time-q.deadAt)/3;
+     playing.setEffectiveTimeScale(0);
+     playing.time=T.MathUtils.clamp(phase,0,.999)*playing.getClip().duration;
+    }
+    mixer.update(dt);
+   });
+  }else{
+   const rig=index===2?captureRestRig(body):null;
+   const strikes=index===0?[clip('wolf_jump_start'),clip('wolf_jump_end')]:index===1?[clip('Attacco')]:index===2?[retargetMotion(strike,rig,'Strike').clip]:[clip('Charged_Upward_Slash')];
+   const walk=index===0?clip('cat_walk'):index===2?retargetMotion(runData,rig,'Run').clip:index===3?clip('Running'):null;
+   const animate=enemyMotion(body,strikes),walker=new T.AnimationMixer(body),cycle=walk&&walker.clipAction(walk);
+   motions.push((q,dt)=>{
+    if(q.action)cycle?.stop();
+    animate(q.action,game.time);
+    if(!q.action&&cycle){
+     if(q.walking){cycle.play();walker.update(dt*(q.state==='patrol'?.46:1));}else cycle.stop();
+    }
+   });
+  }
   const obj=place(body,heights[index]);
   obj.position.set(enemy.x,0,enemy.z);actors.push(obj);
   const mark=ring(.47,0xff684e);mark.position.set(enemy.x,.06,enemy.z);markers.push(mark);
@@ -440,6 +471,10 @@ async function run(){
   for(const event of game.drain()){
    audio.event(event);
    if(!event.peer||event.type==='action'||event.target===0)fx?.event(event);
+   if(event.type==='orcLoot'){
+    reward.textContent=lang==='it'?'+100 Shard · +1 chiave rossa nello zaino':'+100 Shards · +1 red key in bag';
+    reward.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.8},{opacity:0}],2600);
+   }
    if(event.type==='chest'){
     const box=boxes[event.index];
     box.clip.reset().play();
@@ -480,24 +515,34 @@ async function run(){
    xp.lastChild.style.width=game.level>=10?'100%':100*game.xp/game.required+'%';
   }
   circle.material.color.setHex(target?0xff3345:0x278aff);
+  if(areaMarker){
+   const a=boss.action;
+   areaMarker.visible=boss.available!==false&&a?.kind==='orcArea'&&!a.done&&game.time<a.impactAt;
+   if(areaMarker.visible){
+    areaMarker.position.set(boss.x,.08,boss.z);
+    areaMarker.material.opacity=.55+.35*Math.sin(game.time*13)**2;
+   }
+  }
   for(let i=1;i<game.players.length;i++){
    const q=game.players[i],obj=actors[i],label=labels[i];
-   audio.observe(i,q,now);
+   if(q.type!==orcType)audio.observe(i,q,now);
    projected.set(q.x,1,q.z).project(camera);
-   const visible=q.hp>0&&projected.z<1&&projected.z> -1&&Math.abs(projected.x)<1.55&&Math.abs(projected.y)<1.6&&(camera.position.x-q.x)**2+(camera.position.z-q.z)**2<32**2;
+   const dying=q.type===orcType&&q.deadAt!=null&&game.time-q.deadAt<=3;
+   const visible=q.available!==false&&(q.hp>0||dying)&&projected.z<1&&projected.z> -1&&Math.abs(projected.x)<1.55&&Math.abs(projected.y)<1.6&&(camera.position.x-q.x)**2+(camera.position.z-q.z)**2<32**2;
    if(visible!==obj.visible){
-    obj.visible=markers[i].visible=visible;label.hidden=!visible;
+    obj.visible=visible;
    }
+   markers[i].visible=visible&&!dying;label.hidden=!visible||dying;
    if(!visible)continue;
    const victim=q.focus?others.position(q.focus):hero;
    obj.rotation.y=q.action&&victim?Math.atan2(victim.x-q.x,victim.z-q.z):q.heading;
    motions[i](q,dt);
-   const thrust=q.action?Math.sin(Math.PI*(game.time-q.action.time)/(q.action.endAt-q.action.time)):0;
+   const thrust=q.type!==orcType&&q.action?Math.sin(Math.PI*(game.time-q.action.time)/(q.action.endAt-q.action.time)):0;
    obj.position.set(q.x+Math.sin(obj.rotation.y)*thrust*.41,q.type===1&&q.walking?.14*Math.abs(Math.sin(game.time*6)):0,q.z+Math.cos(obj.rotation.y)*thrust*.41);
-   const [u,v]=project(obj,heights[q.type]+.62);label.hidden=projected.z>1||projected.z< -1||v<80||(v<147&&u<235)||v>innerHeight;label.style.transform='translate('+(u-40)+'px,'+v+'px)';
+   const [u,v]=project(obj,heights[q.type]+.62);label.hidden=dying||projected.z>1||projected.z< -1||v<80||(v<147&&u<235)||v>innerHeight;label.style.transform='translate('+(u-40)+'px,'+v+'px)';
    if(label.dataset.level!==String(game.level)){
     label.dataset.level=game.level;
-    label.firstChild.textContent=names[q.type]+' · '+q.level;
+    label.firstChild.textContent=(q.type===orcType?bossName:names[q.type])+' · '+q.level;
     label.firstChild.style.color=q.level<=game.level?'#77ff99':q.level===game.level+1?'#ffe367':'#ff7165';
    }
    if(label.dataset.life!==String(q.hp)){label.dataset.life=q.hp;label.lastChild.textContent=q.hp;label.children[1].style.transform='scaleX('+q.hp/q.maxHp+')';}

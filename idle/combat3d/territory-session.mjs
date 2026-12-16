@@ -1,3 +1,4 @@
+import {orcTick,orcType} from './territory-orc.mjs';
 // Only transient state. A new Territory always starts from the supplied card.
 export const combatSpeed=3.6;
 export const exitPoint={x:0,z:22,radius:1.55};
@@ -75,6 +76,7 @@ export function sessionTick(g){
 export function monstersTick(g,party=[g]){
  for(let i=1;i<g.players.length;i++){
   const q=g.players[i];
+  if(q.type===orcType){if(g.tick%3===0)orcTick(g,q,i,party,clear);continue;}
   if(!q.hp){
    if(!q.respawn){q.respawn=g.time+35;q.action=null;
     for(const member of party){

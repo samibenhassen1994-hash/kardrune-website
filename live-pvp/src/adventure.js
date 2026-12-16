@@ -5,21 +5,13 @@ import {interact,monstersTick,emptyLoot} from '../../idle_flutter/web/combat3d/t
 import map from '../../idle_flutter/web/combat3d/kardrune-territorio-hq.json' with {type:'json'};
 
 import {social,duelStep,payDuel} from './expedition.js';
+import {credit} from './adventure-credit.js';
+export {credit} from './adventure-credit.js';
 const dayMs=86400000;
-export async function credit(db,id,uid,loot,now=Date.now()){
- const {shards,green,blue,red}=loot;
- // The quota check, unique run and wallet trigger share a single SQLite write.
- const result=await db.prepare(`INSERT INTO adventure_extractions(run_id,uid,shards,green,blue,red,created_at)
-  SELECT ?1,?2,?3,?4,?5,?6,?7 WHERE
-  (SELECT count(*) FROM adventure_extractions WHERE uid=?2 AND created_at>=?8 AND created_at<?9)<2
-  ON CONFLICT(run_id) DO NOTHING`)
-  .bind(id,uid,shards,green,blue,red,now,now-now%dayMs,now-now%dayMs+dayMs).run();
- return (result.meta??result).changes>0;
-}
 export function snapshot(g){
  return {duels:g.duels,earned:g.earned||0,kills:g.kills,remaining:g.remaining,exitTicks:g.exitTicks,daily:g.daily,time:g.time,level:g.level,xp:g.xp,required:g.required,loot:g.loot,state:g.state,
   opening:g.opening?.start??null,opened:g.chests.map(c=>c.opened),events:g.drain(),
-  players:g.players.map(p=>[+p.x.toFixed(3),+p.z.toFixed(3),p.hp,p.maxHp,p.action,p.heading,p.walking,p.state]),cooldown:g.players[0].cooldowns.skill};
+  players:g.players.map(p=>[+p.x.toFixed(3),+p.z.toFixed(3),p.hp,p.maxHp,p.action,p.heading,p.walking,p.state,...(p.type===4?[p.deadAt??null]:[])]),cooldown:g.players[0].cooldowns.skill};
 }
 export function input(s,msg){
  if(!s.ready||s.game.state!=='running')return;

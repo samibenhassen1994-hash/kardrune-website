@@ -2,7 +2,7 @@
  "name":"idle-kardrune-live-pvp",
  "main":"src/index.js",
  "compatibility_date":"2026-10-24",
- "vars":{"ADVENTURE_LIVE":"true","ADVENTURE_BOTS_ENABLED":"true","PVP_BOTS_ENABLED":"true","PVP_COMBAT3D_ENABLED":"true","PVP_TEAM3_ENABLED":"true","PVP_TEAM_REVISION":"2"},
+ "vars":{"ADVENTURE_LIVE":"true","ADVENTURE_ORC_ENABLED":"true","ADVENTURE_BOTS_ENABLED":"true","PVP_BOTS_ENABLED":"true","PVP_COMBAT3D_ENABLED":"true","PVP_TEAM3_ENABLED":"true","PVP_TEAM_REVISION":"2"},
  "durable_objects":{"bindings":[{"name":"LOBBY","class_name":"PvpLobby"},{"name":"ADVENTURE","class_name":"AdventureRoom"}]},
  "migrations":[{"tag":"v1","new_sqlite_classes":["PvpLobby"]},{"tag":"v2-adventure","new_sqlite_classes":["AdventureRoom"]}],
  "d1_databases":[{"binding":"DB","database_name":"idle-kardrune","database_id":"00dc24f0-6a1a-4753-b5a8-c811d05d986d"}]

@@ -117,6 +117,7 @@ export function connect(card,game,others,stats,ui){
  const url=new URL(card.live.url);
  if(url.protocol!=='wss:'||url.pathname!=='/adventure')throw Error('Adventure URL');
  url.searchParams.set('ticket',card.live.ticket);url.searchParams.set('card',card.id);
+ if(game.players.some(q=>q.type===4))url.searchParams.set('boss','1');
  const socket=new WebSocket(url);
  const local=prediction(game),remote=timeline();
  let ended=false,received=false,lastPing=-Infinity;
@@ -156,7 +157,12 @@ export function connect(card,game,others,stats,ui){
   game.events.push(...data.events);
   data.opened.forEach((v,i)=>game.chests[i].opened=v);
   game.players[0].cooldowns.skill=data.cooldown;
-  data.players.forEach(([, ,hp,maxHp,action,heading,walking,state],i)=>Object.assign(game.players[i],{hp,maxHp,action,heading,walking,state}));
+  data.players.forEach(([, ,hp,maxHp,action,heading,walking,state,deadAt],i)=>{
+   const q=game.players[i];
+   if(q)Object.assign(q,{hp,maxHp,action,heading,walking,state,deadAt,available:true});
+  });
+  const boss=game.players.find(p=>p.type===4);
+  if(boss&&data.players.length<game.players.length)Object.assign(boss,{hp:0,action:null,deadAt:null,available:false});
   ui.update(data.peers||[],data.combat||[],data.group);
   game.opponents=(data.peers||[]).filter(([id])=>!data.combat?.find(c=>c.id===id)?.profile?.[5]);
   others.update(data.peers||[],data.combat);

@@ -53,7 +53,8 @@ export default {
    if(!card)return new Response('Card unavailable',{status:403});
    card.hp=[0,240,340,430][card.stage];
    card.daily=Number(row.daily)||0;
-   return env.ADVENTURE.get(env.ADVENTURE.idFromName('adventure-v1')).fetch('https://lobby/adventure',{headers:{Upgrade:'websocket','X-Player':row.uid,'X-Name':encodeURIComponent(deckRow.display_name||card.hero),'X-Card':JSON.stringify(card)}});
+   card.orcBoss=env.ADVENTURE_ORC_ENABLED==='true'&&url.searchParams.get('boss')==='1';
+   return env.ADVENTURE.get(env.ADVENTURE.idFromName(card.orcBoss?'adventure-orc-v1':'adventure-v1')).fetch('https://lobby/adventure',{headers:{Upgrade:'websocket','X-Player':row.uid,'X-Name':encodeURIComponent(deckRow.display_name||card.hero),'X-Card':JSON.stringify(card)}});
   }
   const realtime=env.PVP_COMBAT3D_ENABLED==='true'&&url.searchParams.get('protocol')===String(ONLINE_PROTOCOL);
   const id=env.LOBBY.idFromName('friendly-global-v1');

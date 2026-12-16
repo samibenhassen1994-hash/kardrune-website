@@ -1,5 +1,6 @@
-import {combatSpeed,initSession,sessionTick,exitPoint,emptyLoot} from './territory-session.mjs?v=18';
+import {combatSpeed,initSession,sessionTick,exitPoint,emptyLoot} from './territory-session.mjs?v=19';
 import {RealtimeDuel} from './realtime-engine.mjs';
+import {createOrc,orcType,provokeOrc} from './territory-orc.mjs';
 import {LEVEL} from './adventure-engine.mjs';
 
 export const sessionSeconds=600;
@@ -16,7 +17,10 @@ export class Territory extends RealtimeDuel {
   this.state='running';
   this.exitTicks=0;
   this.remaining=sessionSeconds;
-  if(map.version===2)initSession(this,map);
+  if(map.version===2){
+   initSession(this,map);
+   if(card.orcBoss)this.players.push(createOrc(enemy));
+  }
  }
  free(x,z){return !this.boxes.some(([l,r,b,t])=>(x-Math.max(l,Math.min(x,r)))**2+(z-Math.max(b,Math.min(z,t)))**2<.31**2);}
  move(x,z,dt){
@@ -77,6 +81,7 @@ export class Territory extends RealtimeDuel {
    else if(detail.counter&&this.rival&&i===this.players.length-1)this.defeatedBy=this.rival;
   }else if(!j&&detail.dot)this.dotSources?.shift();
   if(this.rival&&j===this.players.length-1)return n;
+  if(n>0&&!i&&j&&!detail.dot)provokeOrc(this,this.players[j]);
   if(this.partyId&&n>0&&!i&&j&&!detail.dot){
    (this.players[j].contributors??=new Set()).add(this.partyId);
   }
@@ -87,7 +92,7 @@ export class Territory extends RealtimeDuel {
   if(this.chests)sessionTick(this);
   for(const [i,p] of this.players.entries()){
    if(this.rival&&i===this.players.length-1)break;
-   if(!p.hp||i&&this.chests&&(p.state!=='hunt'||this.partyId&&p.focus!==this.partyId))continue;
+   if(!p.hp||p.type===orcType||i&&this.chests&&(p.state!=='hunt'||this.partyId&&p.focus!==this.partyId))continue;
    const a=p.action;
    if(a&&!a.done&&this.time>=a.impactAt){
     a.done=true;
@@ -103,7 +108,7 @@ export class Territory extends RealtimeDuel {
    if(!this.reachable(i||this.target(i))){p.queued=null;continue;}
    if(p.action)continue;
    if(p.queued&&this.available(i,'skill')){p.queued=null;this.input(i,'skill');}
-   else if(this.time>=p.nextAuto){
+   else if(this.time>=p.nextAuto&&this.players[this.target(i)]?.state!=='neutral'){
     this.begin(i,'auto');
     if(i&&!this.chests)p.nextAuto=this.time+3;
    }
