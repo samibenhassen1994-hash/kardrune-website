@@ -5,7 +5,7 @@ import './zone.mjs?v=22';
 import {roomUI} from './territory-social.mjs?v=26';
 import {extractionUI} from './extraction.mjs?v=23';
 
-import {chestMotionTime} from './chest-motion.mjs';
+import {captureChestFootFloor,chestMotionTime} from './chest-motion.mjs?v=32';
 import {chestRewards} from './chest-rewards.mjs?v=22';
 import {diagnostics} from './territory-net.mjs';
 import {crowd,connect} from './territory-live.mjs?v=24';
@@ -249,10 +249,14 @@ async function run(){
  const clips=Object.fromEntries(asset.animations.map(c=>[c.name,c]));
  const rigHero=captureRestRig(body,{restoreBind:false});
  const runClip=retargetMotion(runData,rigHero,'Running').clip;
+ const chestFootLift=captureChestFootFloor(root,rigHero,body,new T.Vector3());
+ let chestGrounding=0;
  let openingClip;
  // Optional cosmetic asset: never put it on the critical loading path.
  json('adventure-chest-open.json').then(data=>{
-  if(!abort.signal.aborted)openingClip=retargetMotion(data,rigHero,'ChestOpen').clip;
+  if(!abort.signal.aborted){
+   openingClip=retargetMotion(data,rigHero,'ChestOpen').clip;
+  }
  }).catch(()=>{});
  const idle=clips.Idle||clips.Waiting,attack=clips.Attack||clips.Heavy_Hammer_Swing||clips.Cast2;
  const cast=clips[card.skillId]||clips.DivineJudgment||clips.ShadowPact||clips.Charged_Axe_Chop||clips.HealingLight||clips.WarFury||clips.Cast3||clips.SpiritBond||clips.FlowerDance||attack;
@@ -416,6 +420,10 @@ async function run(){
    opening.time=Math.min(openingTime,openingClip.duration-.001);
   }else play(!hero.hp?clips.Defeat||clips.Dead:hero.action?(hero.action.kind==='skill'?cast:attack):moving?runClip:idle,!hero.action&&hero.hp>0);
   mixer.update(dt);
+  // Keep correcting during the same 120 ms fade used to leave the chest pose.
+  if(openingTime!==null)chestGrounding=.12;
+  else chestGrounding=Math.max(0,chestGrounding-dt);
+  if(chestGrounding>0)root.position.y+=chestFootLift();
   audio.combat(!!target||!!hero.action,now);
   if(hero.action&&!(mage(card.hero)&&hero.action.kind==='auto')){
    const t=(game.time-hero.action.time)/(hero.action.impactAt-hero.action.time);
