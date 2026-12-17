@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 
 import '../../localization/kr_localizations.dart';
+import '../../tutorial/tutorial_controller.dart';
 import 'arena_logo_stub.dart' if (dart.library.js_interop) 'arena_logo_web.dart';
 
 /// Illustrated entrance to the existing live matchmaking flow.
@@ -20,6 +21,8 @@ class ArenaLanding extends StatefulWidget {
     this.onLeaderboard,
     this.onClans,
     this.onAdventure,
+    this.onTutorial,
+    this.tutorialTargets,
     this.rewardRemaining,
     this.rewardLimit = 10,
     this.now,
@@ -27,6 +30,8 @@ class ArenaLanding extends StatefulWidget {
 
   final VoidCallback? onClans;
   final VoidCallback? onAdventure;
+  final VoidCallback? onTutorial;
+  final HomeTutorialTargets? tutorialTargets;
   final VoidCallback? onStart;
   final Widget header;
   final VoidCallback? onCancel;
@@ -142,9 +147,27 @@ final quotaHeight = renderedArtHeight * .034;
                 if (TickerMode.valuesOf(context).enabled)
                   Positioned(
                     top: height * .035, left: 0, right: 0, height: height * .37,
-                    child: IgnorePointer(child: arenaLogo()),
+                    child: IgnorePointer(key: widget.tutorialTargets?.anchor('arena.logo'), child: arenaLogo()),
                   ),
-                Positioned(top: 0, left: 0, right: 0, child: widget.header),
+                Positioned(top: 0, left: 0, right: 0, child: KeyedSubtree(
+                  key: widget.tutorialTargets?.header,
+                  child: widget.header,
+                )),
+                if (!widget.searching && widget.onTutorial != null)
+                  Positioned(
+                    top: math.max(70.0, MediaQuery.paddingOf(context).top + 68),
+                    right: 4,
+                    child: IconButton(
+                      key: const Key('home-tutorial-info'),
+                      tooltip: context.tr('HOME TUTORIAL'),
+                      style: IconButton.styleFrom(
+                        backgroundColor: const Color(0xcf101c30),
+                        foregroundColor: const Color(0xffffe1a0),
+                      ),
+                      onPressed: widget.onTutorial,
+                      icon: const Icon(Icons.info_outline),
+                    ),
+                  ),
                 if (widget.searching)
                 Positioned(
                   top: imageTop + imageHeight * (small ? .455 : .49),
@@ -201,6 +224,7 @@ final quotaHeight = renderedArtHeight * .034;
                             borderRadius: BorderRadius.circular(20),
                             child: Center(
                               child: SizedBox(
+                                key: widget.tutorialTargets?.startMatch,
                                 width: graphicWidth,
                                 height: graphicWidth / 2,
                                 child: Image.asset(
@@ -236,6 +260,7 @@ final quotaHeight = renderedArtHeight * .034;
                                   height: quotaHeight,
                                   child: Center(
                                     child: FittedBox(
+                                      key: widget.tutorialTargets?.anchor('arena.reward'),
                                       fit: BoxFit.scaleDown,
                                       child: Text(
                                         '${context.tr('PvP rewards left (24h)')}: ${widget.rewardRemaining}/${widget.rewardLimit}',
@@ -266,6 +291,7 @@ final quotaHeight = renderedArtHeight * .034;
                     left: artWidth * .19, right: artWidth * .19,
                     height: height * .132,
                     child: Semantics(
+                      key: widget.tutorialTargets?.adventure,
                       button: true, label: context.tr('Adventure'),
                       child: GestureDetector(
                         key: const Key('arena-adventure'),
@@ -283,10 +309,13 @@ final quotaHeight = renderedArtHeight * .034;
                   right: artWidth * .016, top: height * .38,
                   child: Column(children: [
                     if (widget.onLeaderboard != null)
-                      _homeIcon('pvp-leaderboard', 'ranking', context.tr('PVP LEAGUES'), widget.onLeaderboard, height),
+                      KeyedSubtree(key: widget.tutorialTargets?.leaderboard,
+                        child: _homeIcon('pvp-leaderboard', 'ranking', context.tr('PVP LEAGUES'), widget.onLeaderboard, height)),
                     if (widget.onClans != null)
-                      _homeIcon('arena-clans', 'gilde', context.tr('CLANS'), widget.onClans, height),
-                    _homeIcon('arena-shop', 'shop', 'Shop', null, height),
+                      KeyedSubtree(key: widget.tutorialTargets?.clans,
+                        child: _homeIcon('arena-clans', 'gilde', context.tr('CLANS'), widget.onClans, height)),
+                    KeyedSubtree(key: widget.tutorialTargets?.shop,
+                      child: _homeIcon('arena-shop', 'shop', 'Shop', null, height)),
                   ]),
                 ),
               ],

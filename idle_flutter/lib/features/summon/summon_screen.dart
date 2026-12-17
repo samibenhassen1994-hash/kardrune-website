@@ -4,6 +4,8 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../../localization/kr_localizations.dart';
+import '../../tutorial/home_tutorial_flow.dart';
+import '../../tutorial/tutorial_controller.dart';
 
 import '../../game/skill_catalog.dart';
 import 'free_pull_notifications.dart';
@@ -19,7 +21,9 @@ class SummonScreen extends StatefulWidget {
     required this.onSummon,
     required this.onFreeSummon,
     this.onEventSummon,
+    this.tutorial,
   });
+  final GuildTutorialController? tutorial;
   final int shards;
   final Widget header;
   final bool active;
@@ -43,12 +47,14 @@ class _SummonScreenState extends State<SummonScreen>
   Timer? rechargeNotification;
   bool notificationsEnabled = freePullNotificationsGranted;
   bool busy = false;
+  TrainingAction? _lastTrainingAction;
   late final AnimationController _entranceController;
   late final Animation<Offset> _entranceOffset;
 
   @override
   void initState() {
     super.initState();
+    widget.tutorial?.addListener(_trainingChanged);
     _entranceController = AnimationController(
       vsync: this,
       animationBehavior: AnimationBehavior.preserve,
@@ -82,8 +88,24 @@ class _SummonScreenState extends State<SummonScreen>
       _refresh();
     }
     if (widget.active && !oldWidget.active) {
+      if (widget.tutorial?.active == true) section = 0;
       _entranceController.forward(from: 0);
     }
+  }
+
+  void _trainingChanged() {
+    final guide = widget.tutorial;
+    final action = guide?.flow?.action;
+    if (action == _lastTrainingAction) return;
+    _lastTrainingAction = action;
+    if (!widget.active || action != TrainingAction.freePull) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || guide?.flow?.action != TrainingAction.freePull) return;
+      final target = guide?.targets.contextFor('summon.free');
+      if (target != null) {
+        unawaited(Scrollable.ensureVisible(target, duration: Duration.zero));
+      }
+    });
   }
 
   Future<void> _refresh() async {
@@ -138,6 +160,7 @@ class _SummonScreenState extends State<SummonScreen>
 
   @override
   void dispose() {
+    widget.tutorial?.removeListener(_trainingChanged);
     _entranceController.dispose();
     ticker?.cancel();
     rechargeNotification?.cancel();
@@ -226,9 +249,11 @@ class _SummonScreenState extends State<SummonScreen>
                 ),
                 child: Column(
                   children: [
-                    _banner(bannerHeight),
+                    KeyedSubtree(key: widget.tutorial?.targets.anchor('summon.portalArt'),
+                      child: _banner(bannerHeight)),
                     const SizedBox(height: 7),
                     Row(
+                      key: widget.tutorial?.targets.anchor('summon.morePortals'),
                       children: [
                         _tab(0, context.tr('STANDARD')),
                         const SizedBox(width: 5),
@@ -422,7 +447,7 @@ class _SummonScreenState extends State<SummonScreen>
   Widget _standard() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _title(context.tr('STANDARD SUMMON')),
+      KeyedSubtree(key: widget.tutorial?.targets.anchor('summon.portalTitle'), child: _title(context.tr('STANDARD SUMMON'))),
       _info('Nine heroes · 300 Shards or a free charge'),
       const SizedBox(height: 5),
       _info('${context.tr('FREE PULLS')}  $available / 2', gold: true),
@@ -441,6 +466,7 @@ class _SummonScreenState extends State<SummonScreen>
         context.tr('FREE SUMMON'),
         available > 0 && !busy,
         () => _pull(featured: false, free: true),
+        key: widget.tutorial?.targets.anchor('summon.free'),
       ),
       const SizedBox(height: 6),
       _button(
@@ -524,6 +550,7 @@ class _SummonScreenState extends State<SummonScreen>
         ),
       ),
       TextButton.icon(
+        key: widget.tutorial?.targets.anchor('summon.infoButton'),
         onPressed: _showInfo,
         icon: const Icon(Icons.info_outline, size: 17),
         label: Text(context.tr('INFO')),
@@ -533,9 +560,16 @@ class _SummonScreenState extends State<SummonScreen>
   );
 
   void _showInfo() {
+    final action = widget.tutorial?.flow?.action;
+    final teaching = action == TrainingAction.openInfo || action == TrainingAction.reopenInfo;
+    if (widget.tutorial?.active == true && !teaching) return;
     showDialog<void>(
       context: context,
-      builder: (dialogContext) => Dialog(
+      barrierDismissible: !teaching,
+      builder: (dialogContext) => PopScope(
+        canPop: !teaching,
+        child: Dialog(
+        key: teaching ? widget.tutorial?.targets.anchor('summon.odds') : null,
         backgroundColor: const Color(0xff111e35),
         shape: RoundedRectangleBorder(
           side: const BorderSide(color: Color(0xffffd986), width: 2),
@@ -601,7 +635,11 @@ class _SummonScreenState extends State<SummonScreen>
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: () => Navigator.pop(dialogContext),
+                    key: teaching ? widget.tutorial?.targets.anchor('summon.closeInfo') : null,
+                    onPressed: () {
+                      Navigator.pop(dialogContext);
+                      if (teaching) widget.tutorial?.matched(TrainingAction.closeInfo);
+                    },
                     child: Text(context.tr('CLOSE')),
                   ),
                 ),
@@ -609,8 +647,10 @@ class _SummonScreenState extends State<SummonScreen>
             ),
           ),
         ),
+        ),
       ),
     );
+    if (teaching && action != null) widget.tutorial?.matched(action);
   }
 
   Widget _info(String text, {bool gold = false}) => Padding(

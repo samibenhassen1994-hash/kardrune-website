@@ -24,6 +24,9 @@ import 'features/profile/guest_entry_dialog.dart';
 import 'features/profile/admin_test_tools.dart';
 import 'features/pvp/live_match_coordinator.dart';
 import 'features/pvp/live_pvp_arena.dart';
+import 'tutorial/home_tutorial.dart';
+import 'tutorial/home_tutorial_flow.dart';
+import 'tutorial/tutorial_controller.dart';
 import 'features/pvp/flame_battle_audio.dart';
 import 'features/pvp/arena_landing.dart';
 import 'features/combat3d/open_adventure.dart';
@@ -103,6 +106,7 @@ class KardRuneApp extends StatelessWidget {
     this.updateController,
     this.enableCloudBootstrap = true,
     this.requireAuthentication,
+    this.autoTutorial,
     this.nowMs,
   });
   final RandomRoll? random;
@@ -113,11 +117,28 @@ class KardRuneApp extends StatelessWidget {
   final AppUpdateController? updateController;
   final bool enableCloudBootstrap;
   final bool? requireAuthentication;
+  final bool? autoTutorial;
   final int Function()? nowMs;
   @override
-  Widget build(BuildContext context) => _AppLocaleHost(builder: (language, changeLanguage) => MaterialApp(
+  Widget build(BuildContext context) => _AppLocaleHost(builder: (language, changeLanguage, guide) => MaterialApp(
     locale: language.locale,
-    builder: (context, child) => KrLocaleScope(language: language, child: child!),
+    builder: (context, child) => KrLocaleScope(
+      language: language,
+      child: AnimatedBuilder(
+        animation: guide,
+        child: child,
+        builder: (_, navigator) => Stack(
+          fit: StackFit.expand,
+          children: [
+            navigator!,
+            if (guide.active)
+              Overlay(initialEntries: [
+                OverlayEntry(builder: (_) => GuildMasterHomeTutorial(controller: guide)),
+              ]),
+          ],
+        ),
+      ),
+    ),
     debugShowCheckedModeBanner: false,
     title: 'Idle KardRune',
     theme: KardRuneTheme.data,
@@ -129,6 +150,8 @@ class KardRuneApp extends StatelessWidget {
     supportedLocales: KrLanguage.values.map((value) => value.locale).toList(),
     home: IdleShell(
       onLanguageChanged: changeLanguage,
+      tutorial: guide,
+      autoTutorial: autoTutorial ?? (kIsWeb && enableCloudBootstrap),
       random: random ?? math.Random().nextDouble,
       saveService: saveService,
       cloudController: cloudController,
@@ -144,7 +167,7 @@ class KardRuneApp extends StatelessWidget {
 
 class _AppLocaleHost extends StatefulWidget {
   const _AppLocaleHost({required this.builder});
-  final Widget Function(KrLanguage, ValueChanged<KrLanguage>) builder;
+  final Widget Function(KrLanguage, ValueChanged<KrLanguage>, GuildTutorialController) builder;
   @override
   State<_AppLocaleHost> createState() => _AppLocaleHostState();
 }
@@ -153,16 +176,26 @@ class _AppLocaleHostState extends State<_AppLocaleHost> {
   KrLanguage language = KrLanguage.resolve(
     preferred: WidgetsBinding.instance.platformDispatcher.locales,
   );
+  final _tutorial = GuildTutorialController();
+
+  @override
+  void dispose() {
+    _tutorial.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => widget.builder(language, (value) {
     if (mounted && value != language) setState(() => language = value);
-  });
+  }, _tutorial);
 }
 
 class IdleShell extends StatefulWidget {
   const IdleShell({
     super.key,
     required this.random,
+    required this.tutorial,
+    required this.autoTutorial,
     this.onLanguageChanged,
     this.saveService,
     this.cloudController,
@@ -173,6 +206,8 @@ class IdleShell extends StatefulWidget {
     required this.requireAuthentication,
     required this.nowMs,
   });
+  final GuildTutorialController tutorial;
+  final bool autoTutorial;
   final ValueChanged<KrLanguage>? onLanguageChanged;
   final RandomRoll random;
   final LocalSaveService? saveService;
@@ -195,11 +230,13 @@ class _IdleShellState extends State<IdleShell> {
 
   void _chooseTab(int value) {
     if (widget.requireAuthentication && _cloud?.identity == null) return;
+    if (!widget.tutorial.allowTab(value)) return;
     if (value == tab && Theme.of(context).platform == TargetPlatform.iOS) return;
     _gameAudio.music(value == 2 ? 'summon_music' : 'home_music');
     _gameAudio.unlock();
     _gameAudio.effect('button_click');
     setState(() => tab = value);
+    widget.tutorial.selectedTab(value);
     if (value == 1) unawaited(_loadCloudDeck());
     if (value == 0 && _cloud?.identity != null) unawaited(_refreshQuota());
   }
@@ -213,6 +250,89 @@ class _IdleShellState extends State<IdleShell> {
   bool _deckDirty = false;
   String name = 'Runebearer', avatar = 'player';
   String get _publicName => _cloud?.publicDisplayName ?? name;
+  HomeTutorialTargets get _homeTutorialTargets => widget.tutorial.targets;
+  String? _pendingTrainingUid;
+  static const _trainingSeen = 'idle-guild-training-v1:';
+  static const _trainingPull = 'idle-guild-training-free-pull-v1:';
+  bool _trainingMusicPaused = false;
+  bool _trainingWasActive = false;
+
+  void _openHomeTutorial() {
+    if (tab != 0 || (widget.requireAuthentication && _cloud?.identity == null)) {
+      return;
+    }
+    widget.tutorial.open(rewatch: true, alreadyPulled: true);
+  }
+
+  void _offerFirstTutorial() {
+    final uid = _cloud?.identity?.uid;
+    final storage = _saveService?.storage;
+    if (!widget.autoTutorial || uid == null || storage == null || tab != 0 ||
+        widget.tutorial.active || _pendingTrainingUid == uid ||
+        _cloud?.state != CloudAccountState.synced ||
+        _pendingDuplicate != null || _summonOpen || _pendingClanInvite != null ||
+        storage.read('$_trainingSeen$uid') == 'seen') {
+      return;
+    }
+    _pendingTrainingUid = uid;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _pendingTrainingUid = null;
+      if (!mounted || tab != 0 || _cloud?.identity?.uid != uid ||
+          widget.tutorial.active || _summonOpen || _clansOpen ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      storage.write('$_trainingSeen$uid', 'seen');
+      widget.tutorial.open(
+        rewatch: false,
+        alreadyPulled: storage.read('$_trainingPull$uid') == 'used' ||
+            ((_cloud?.remoteSave?['pulls'] as int?) ?? pulls) > 0,
+      );
+    });
+  }
+
+  void _trainingAudioChanged() {
+    final active = widget.tutorial.active;
+    if (active != _trainingWasActive) {
+      _trainingWasActive = active;
+      if (mounted) setState(() {});
+    }
+    if (widget.tutorial.suspendForResult) return;
+    final next = widget.tutorial.active && widget.tutorial.started;
+    if (_trainingMusicPaused == next) return;
+    _trainingMusicPaused = next;
+    _gameAudio.suspendMusic(next);
+  }
+
+  Future<void> _trainingFreeSummon() async {
+    final guide = widget.tutorial;
+    if (!guide.active) {
+      return _summon(false, free: true);
+    }
+    final flow = guide.flow;
+    int pullCount() => (_cloud?.remoteSave?['pulls'] as int?) ?? pulls;
+    final before = pullCount();
+    if (before > 0) {
+      guide.continueWithoutPull();
+      return;
+    }
+    if (!guide.beginFreePull()) return;
+    final uid = _cloud?.identity?.uid;
+    try {
+      await _summon(false, free: true, training: true);
+    } finally {
+      if (mounted && uid == _cloud?.identity?.uid) {
+        final success = pullCount() > before;
+        if (success && uid != null) {
+          _saveService?.storage.write('$_trainingPull$uid', 'used');
+        }
+        if (identical(guide.flow, flow)) {
+          guide.pullFinished(success: success, revealing: _summonOpen);
+        }
+      }
+    }
+  }
+
   KrLanguage language = KrLanguage.english;
   final owned = <String>{};
   final attacks = <String, int>{}, crits = <String, int>{};
@@ -255,6 +375,7 @@ class _IdleShellState extends State<IdleShell> {
   @override
   void initState() {
     super.initState();
+    widget.tutorial.addListener(_trainingAudioChanged);
     _gameAudio.music('home_music');
     _saveService = widget.saveService ?? createDefaultLocalSave();
     // Each URL invite is a one-shot navigation request, not a startup screen.
@@ -453,6 +574,10 @@ class _IdleShellState extends State<IdleShell> {
   void _cloudChanged() {
     _maybeOpenClanInvite();
     final uid = _cloud?.identity?.uid;
+    if (_deckUid != null && _deckUid != uid && widget.tutorial.active) {
+      widget.tutorial.close();
+    }
+    _offerFirstTutorial();
     if (widget.requireAuthentication && _deckUid != null && uid == null) {
       tab = 0;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -797,6 +922,7 @@ class _IdleShellState extends State<IdleShell> {
     _updates?.removeListener(_updateChanged);
     if (_ownsUpdates) _updates?.dispose();
     if (_ownsCloud) _cloud?.dispose();
+    widget.tutorial.removeListener(_trainingAudioChanged);
     _flameAudio.dispose();
     _gameAudio.dispose();
     super.dispose();
@@ -1018,6 +1144,8 @@ class _IdleShellState extends State<IdleShell> {
                               index: tab,
                               children: [
                                 ArenaLanding(
+                                  tutorialTargets: _homeTutorialTargets,
+                                  onTutorial: _openHomeTutorial,
                                   onClans: _openClans,
                                   onAdventure: adventureAvailable && deck.length == 9 && deck.toSet().length == 9 && deck.every((id) => owned.contains(id) && SkillCatalog.validForCard(id, skills[id], int.tryParse(id.split(':').last) ?? 0)) && _pvp?.state != LiveMatchState.connecting && _pvp?.state != LiveMatchState.waiting
                                       ? () async {
@@ -1067,6 +1195,7 @@ class _IdleShellState extends State<IdleShell> {
                                     name: _publicName,
                                     avatar: avatar,
                                     transparent: true,
+                                    tutorialTargets: _homeTutorialTargets,
                                   ),
                                   hint: _cloud?.identity == null
                                       ? KrTranslations.translate(
@@ -1115,6 +1244,7 @@ class _IdleShellState extends State<IdleShell> {
                                   onCancel: _pvp?.close,
                                 ),
                                 _Cards(
+                                  tutorial: widget.tutorial,
                                   page: page,
                                   language: language,
                                   title: KrTranslations.translate(
@@ -1137,6 +1267,7 @@ class _IdleShellState extends State<IdleShell> {
                                   },
                                 ),
                                 SummonScreen(
+                                  tutorial: widget.tutorial,
                                   header: _Header(
                                     power:deckPower,
                                     shards: shards,
@@ -1173,8 +1304,7 @@ class _IdleShellState extends State<IdleShell> {
                                   loadFreeStatus: _freeSummonStatus,
                                   onSummon: _summon,
                                    onEventSummon: () => _summon(false,event:true),
-                                  onFreeSummon: () =>
-                                      _summon(false, free: true),
+                                  onFreeSummon: _trainingFreeSummon,
                                 ),
                                 _Profile(
                                   name: _publicName,
@@ -1230,7 +1360,7 @@ class _IdleShellState extends State<IdleShell> {
                                   cloudMessage: _cloudInitializationMessage,
                                   onCloudRetry: _initializeCloud,
                                 ),
-                                ForgeScreen(onVideoActive: _gameAudio.suspendMusic,header: _Header(shards: shards, name: _publicName, avatar: avatar, power: deckPower, transparent: true),key:ValueKey('forge-${_cloud?.identity?.uid}'),active:tab==4,api:_cloud?.api,uid:_cloud?.identity?.uid,storage:_saveService?.storage,onLogin:()=>_chooseTab(3),accountCurrent:()=>_cloud?.identity?.uid==forgeUid,onSave:(response){if(_cloud?.identity?.uid==forgeUid)_cloud?.applyServerSave(response);}),
+                                ForgeScreen(tutorial:widget.tutorial, onVideoActive: _gameAudio.suspendMusic,header: _Header(shards: shards, name: _publicName, avatar: avatar, power: deckPower, transparent: true),key:ValueKey('forge-${_cloud?.identity?.uid}'),active:tab==4,api:_cloud?.api,uid:_cloud?.identity?.uid,storage:_saveService?.storage,onLogin:()=>_chooseTab(3),accountCurrent:()=>_cloud?.identity?.uid==forgeUid,onSave:(response){if(_cloud?.identity?.uid==forgeUid)_cloud?.applyServerSave(response);}),
                               ],
                             ),
                           ),
@@ -1240,11 +1370,15 @@ class _IdleShellState extends State<IdleShell> {
                   ),
                 ),
               ),
-              bottomNavigationBar: _RuneNavigation(
-                current: tab,
-                language: language,
-                arenaOverlay: tab == 0,
-                onTap: _chooseTab,
+              bottomNavigationBar: KeyedSubtree(
+                key: _homeTutorialTargets.navigation,
+                child: _RuneNavigation(
+                  current: tab,
+                  language: language,
+                  arenaOverlay: tab == 0,
+                  tutorialTargets: _homeTutorialTargets,
+                  onTap: _chooseTab,
+                ),
               ),
             ),
           ],
@@ -1365,7 +1499,8 @@ class _IdleShellState extends State<IdleShell> {
     return [];
   }
 
-  Future<void> _summon(bool featured, {bool free = false,bool event=false}) async {
+  Future<void> _summon(bool featured, {bool free = false, bool event = false, bool training = false}) async {
+    if (widget.tutorial.active && !training) return;
     if (_pendingDuplicate != null) {
       _resumeDuplicate();
       return;
@@ -1578,6 +1713,10 @@ class _IdleShellState extends State<IdleShell> {
     ).whenComplete(() {
       _gameAudio.suspendMusic(false);
       _summonOpen = false;
+      if (_pendingDuplicate == null && widget.tutorial.suspendForResult) {
+        _trainingMusicPaused = false;
+        widget.tutorial.resumeAfterResult();
+      }
       if (mounted && _pendingDuplicate != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _resumeDuplicate();
@@ -1709,7 +1848,9 @@ class _Header extends StatelessWidget {
     this.power = 0,
     this.transparent = false,
     this.onNotifications,
+    this.tutorialTargets,
   });
+  final HomeTutorialTargets? tutorialTargets;
   final int shards;
   final String name, avatar;
   final int power;
@@ -1778,7 +1919,7 @@ class _Header extends StatelessWidget {
                 shadows: [Shadow(color: Colors.black, blurRadius: 6)],
               ),
             ),
-            Text('${context.tr('POWER')}: $power',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Color(0xffffd98a),fontSize:11)),
+            Text('${context.tr('POWER')}: $power',key:tutorialTargets?.anchor('arena.power'),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Color(0xffffd98a),fontSize:11)),
             ]),
           ),
           if (onNotifications != null)
@@ -1793,6 +1934,7 @@ class _Header extends StatelessWidget {
               ),
             ),
           Container(
+            key: tutorialTargets?.anchor('arena.shards'),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
             decoration: BoxDecoration(
               color: const Color(0x99132132),
@@ -1834,11 +1976,13 @@ class _RuneNavigation extends StatelessWidget {
     required this.current,
     required this.language,
     required this.arenaOverlay,
+    required this.tutorialTargets,
     required this.onTap,
   });
   final int current;
   final KrLanguage language;
   final bool arenaOverlay;
+  final HomeTutorialTargets tutorialTargets;
   final ValueChanged<int> onTap;
   @override
   Widget build(BuildContext context) {
@@ -1871,6 +2015,9 @@ class _RuneNavigation extends StatelessWidget {
                   selected: current == i,
                   label: items[i].$2,
                   child: InkWell(
+                    key: tutorialTargets.anchor(const [
+                      'arena.home','arena.cards','arena.summon','arena.profile','arena.forge',
+                    ][i]),
                     onTap: () => onTap(i),
                     child: Stack(
                       alignment: Alignment.center,
@@ -1988,6 +2135,7 @@ class _RuneButton extends StatelessWidget {
 
 class _Cards extends StatefulWidget {
   const _Cards({
+    required this.tutorial,
     required this.page,
     required this.language,
     required this.title,
@@ -2003,6 +2151,7 @@ class _Cards extends StatefulWidget {
     required this.onOpenDeck,
     required this.onSelect,
   });
+  final GuildTutorialController tutorial;
   final int page;
   final KrLanguage language;
   final String title;
@@ -2165,6 +2314,7 @@ class _CardsState extends State<_Cards> {
               OutlinedButton.icon(
                 key: const Key('collection-edit-deck'),
                 onPressed: () async {
+                  if (widget.tutorial.active) return;
                   await widget.onOpenDeck();
                   if (context.mounted) _openDeck(context);
                 },
@@ -2327,7 +2477,9 @@ class _CardsState extends State<_Cards> {
                       ),
                     ),
                   )
-                : GridView.builder(
+                : KeyedSubtree(
+                  key: widget.tutorial.targets.anchor('cards.browse'),
+                  child: GridView.builder(
                     key: const Key('collection-scroll-grid'),
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
@@ -2342,9 +2494,13 @@ class _CardsState extends State<_Cards> {
                     itemCount: found.length,
                     itemBuilder: (context, index) {
                       final card = found[index];
-                      return _card(context, card.key, card.value);
+                      final view = _card(context, card.key, card.value);
+                      return index == 0
+                          ? KeyedSubtree(key: widget.tutorial.targets.anchor('cards.example'), child: view)
+                          : view;
                     },
                   ),
+                ),
           ),
         ],
             ),
@@ -2472,8 +2628,11 @@ class _CardsState extends State<_Cards> {
         key: ValueKey('collection-card-$id'),
         behavior: HitTestBehavior.opaque,
         onTap: () {
-          if (isOwned) onSelect(id);
-          _openCard(context, hero, stage, isOwned);
+          final teaching = widget.tutorial.opensCard;
+          if (widget.tutorial.active && !teaching) return;
+          if (isOwned && !teaching) onSelect(id);
+          _openCard(context, hero, stage, isOwned, teaching: teaching);
+          if (teaching) widget.tutorial.matched(TrainingAction.openCard);
         },
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 120),
@@ -2531,15 +2690,18 @@ class _CardsState extends State<_Cards> {
     );
   }
 
-  void _openCard(BuildContext context, dynamic hero, int stage, bool isOwned) {
+  void _openCard(BuildContext context, dynamic hero, int stage, bool isOwned, {bool teaching = false}) {
     final id = '${hero.id}:$stage';
     final skill = SkillCatalog.byId(skills[id])?.localized(context);
     final availableHeight = MediaQuery.sizeOf(context).height;
     showDialog<void>(
       context: context,
+      barrierDismissible: !teaching,
       builder: (dialogContext) => KrLocaleScope(
         language: widget.language,
-        child: Dialog(
+        child: PopScope(
+          canPop: !teaching,
+          child: Dialog(
           key: ValueKey('card-details-$id'),
           backgroundColor: Colors.transparent,
           insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
@@ -2624,6 +2786,7 @@ class _CardsState extends State<_Cards> {
                       ),
                       const SizedBox(height: 8),
                       SizedBox(
+                        key: teaching ? widget.tutorial.targets.anchor('cards.detail') : null,
                         height: (availableHeight * .43).clamp(245.0, 360.0).toDouble(),
                         child: CharacterCardArt(
                           key: ValueKey('card-detail-frame-$id'),
@@ -2666,9 +2829,15 @@ class _CardsState extends State<_Cards> {
                         ),
                       ),
                       const SizedBox(height: 12),
-                      _RuneButton(
-                        label: _t('CHIUDI', 'CLOSE'),
-                        onTap: () => Navigator.pop(dialogContext),
+                      KeyedSubtree(
+                        key: teaching ? widget.tutorial.targets.anchor('cards.close') : null,
+                        child: _RuneButton(
+                          label: _t('CHIUDI', 'CLOSE'),
+                          onTap: () {
+                            Navigator.pop(dialogContext);
+                            if (teaching) widget.tutorial.matched(TrainingAction.closeCard);
+                          },
+                        ),
                       ),
                     ],
                   ),
@@ -2676,6 +2845,7 @@ class _CardsState extends State<_Cards> {
               ),
             ),
           ),
+        ),
         ),
       ),
     );

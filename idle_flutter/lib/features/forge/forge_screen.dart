@@ -1,3 +1,4 @@
+import '../../tutorial/tutorial_controller.dart';
 import 'dart:convert';
 import 'dart:math';
 import 'dart:ui' as ui;
@@ -27,7 +28,9 @@ class ForgeScreen extends StatefulWidget {
     this.accountCurrent,
     this.header,
     this.onVideoActive,
+    this.tutorial,
   });
+  final GuildTutorialController? tutorial;
   final Widget? header;
   final ValueChanged<bool>? onVideoActive;
   final ApiClient? api;
@@ -141,6 +144,7 @@ class _ForgeState extends State<ForgeScreen> {
   }
 
   Future<void> _start() async {
+    if (widget.tutorial?.active == true) return;
     if (busy ||
         widget.api == null ||
         widget.uid == null ||
@@ -691,7 +695,7 @@ class _ForgeState extends State<ForgeScreen> {
                     )
                   : result != null && !animating
                   ? outcome()
-                  : (error == null && widget.active
+                  : (error == null && widget.active && widget.tutorial?.active != true
                       ? forgeOverlay(_overlayData, _overlayAction)
                       : null) ?? LayoutBuilder(
                       builder: (context, bounds) => Padding(
@@ -704,6 +708,7 @@ class _ForgeState extends State<ForgeScreen> {
                                 children: [
                                   Expanded(
                                     child: Text(
+                                      key: widget.tutorial?.targets.anchor('forge.title'),
                                       context.tr('FORGE'),
                                       style: const TextStyle(
                                         fontSize: 22,
@@ -823,6 +828,7 @@ class _ForgeState extends State<ForgeScreen> {
                                       ),
                                       const SizedBox(height: 12),
                                       Wrap(
+                                        key: widget.tutorial?.targets.anchor('forge.tabs'),
                                         spacing: 4,
                                         children: [
                                           for (final s in [
@@ -831,6 +837,7 @@ class _ForgeState extends State<ForgeScreen> {
                                             if (!skillLocked) 'SKILL',
                                           ])
                                             ChoiceChip(
+                                              key: widget.tutorial?.targets.anchor('forge.${s == 'CRT' ? 'crit' : s.toLowerCase()}'),
                                               label: Text(context.tr(s)),
                                               avatar: Icon(s == 'ATK' ? Icons.flash_on : s == 'CRT' ? Icons.gps_fixed : Icons.auto_awesome, size: 16),
                                               selectedColor: const Color(0xff795326),
@@ -850,6 +857,7 @@ class _ForgeState extends State<ForgeScreen> {
                                           Text(skillName(card?['skillId']), style: const TextStyle(color: Colors.amber, fontSize: 12)),
                                         ]),
                                       Text(
+                                        key: widget.tutorial?.targets.anchor('forge.rate'),
                                         '${context.tr('FORGE_CHANCE')}: ${(state?['chances'] as Map?)?[color] ?? 0}%',
                                         style: const TextStyle(
                                           color: Colors.amber,
@@ -918,6 +926,7 @@ class _ForgeState extends State<ForgeScreen> {
                               flex: 4,
                               child: LayoutBuilder(
                                 builder: (c, b) => Container(
+                                  key: widget.tutorial?.targets.anchor('forge.carousel'),
                                   decoration: BoxDecoration(
                                     color: const Color(0x99132032),
                                     borderRadius: BorderRadius.circular(12),
@@ -967,6 +976,7 @@ class _ForgeState extends State<ForgeScreen> {
                               ),
                             ),
                             SizedBox(
+                              key: widget.tutorial?.targets.anchor('forge.cost'),
                               height: 28,
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,

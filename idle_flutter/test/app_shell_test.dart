@@ -18,6 +18,93 @@ class _MemoryStorage implements KeyValueStorage {
 }
 
 void main() {
+  testWidgets('replay advances through real tabs and dialogues without a pull', (tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final local = LocalSaveService(_MemoryStorage());
+    await tester.pumpWidget(KardRuneApp(saveService: local, enableCloudBootstrap: false));
+    await tester.pumpAndSettle();
+
+    Future<void> jumpToGate() async {
+      final slider = tester.widget<Slider>(find.byKey(const Key('home-tutorial-timeline')));
+      slider.onChanged!(slider.max);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tapText(String text) async {
+      await tester.tap(find.text(text).last);
+      await tester.pumpAndSettle();
+    }
+
+    await tester.tap(find.byKey(const Key('home-tutorial-info')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('home-tutorial-start')));
+    await tester.pumpAndSettle();
+    await jumpToGate();
+    expect(find.text('Tap Cards to continue.'), findsOneWidget);
+    expect(find.text('SUMMON').last.hitTestable(), findsNothing);
+    await tapText('CARDS');
+    expect(find.byKey(const Key('collection-scroll-grid')), findsOneWidget);
+    await jumpToGate();
+    await tester.tap(find.byKey(const ValueKey('collection-card-sam:1')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('card-details-sam:1')), findsOneWidget);
+    await jumpToGate();
+    await tapText('CLOSE');
+    expect(find.byKey(const ValueKey('card-details-sam:1')), findsNothing);
+    await jumpToGate();
+    await tapText('FORGE');
+    await jumpToGate();
+    await tapText('SUMMON');
+    expect(find.text('STANDARD SUMMON'), findsOneWidget);
+    await jumpToGate();
+    await tapText('INFO');
+    expect(find.text('All 9 heroes: 11.11% each.'), findsOneWidget);
+    await jumpToGate();
+    await tapText('CLOSE');
+    expect(find.byKey(const Key('home-tutorial-skip-pull')), findsNothing);
+    expect(find.text('FREE SUMMON').hitTestable(), findsNothing);
+    expect(local.load().pulls, 0);
+    expect(local.load().shards, 1500);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final size in const [Size(320, 568), Size(393, 852), Size(1200, 800)]) {
+    testWidgets('Home tutorial can be replayed over the real Arena at $size', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(const KardRuneApp(enableCloudBootstrap: false));
+      await tester.pumpAndSettle();
+      final info = find.byKey(const Key('home-tutorial-info'));
+      final startMatch = find.byKey(const Key('find-live-match'), skipOffstage: false);
+      final startTutorial = find.byKey(const Key('home-tutorial-start'));
+      final tutorial = find.byKey(const Key('home-tutorial-overlay'));
+      expect(info.hitTestable(), findsOneWidget);
+      await tester.tap(info);
+      await tester.pumpAndSettle();
+      expect(tutorial, findsOneWidget);
+      expect(startMatch, findsOneWidget, reason: 'the real Home stays mounted');
+      expect(startMatch.hitTestable(), findsNothing, reason: 'no accidental matchmaking');
+      await tester.tap(startTutorial);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('home-tutorial-next-cue')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('home-tutorial-spotlight')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('home-tutorial-dismiss')));
+      await tester.pumpAndSettle();
+      expect(tutorial, findsNothing);
+      expect(startMatch.hitTestable(), findsOneWidget);
+      await tester.tap(info);
+      await tester.pumpAndSettle();
+      expect(startTutorial, findsOneWidget, reason: 'replay starts from the beginning');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('a fresh save can open Arena, Cards and Summon without tutorials', (
     tester,
   ) async {
