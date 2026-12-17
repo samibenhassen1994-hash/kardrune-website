@@ -1,6 +1,7 @@
 import {config as c} from './adventure-bot-config.js';
 import {generateBotDeck,botName} from './bot_policy.js';
 import {social,active} from './expedition.js';
+import {orcType} from '../../idle_flutter/web/combat3d/territory-orc.mjs';
 import {Territory,radius} from '../../idle_flutter/web/combat3d/territory-engine.mjs';
 import {award,clear,nearby,interact,exitPoint,camps,combatSpeed} from '../../idle_flutter/web/combat3d/territory-session.mjs';
 
@@ -13,7 +14,33 @@ function weighted(r,weights){
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const hero=s=>s.game.players[0];
 const center=p=>Math.hypot(p.x,p.z)<=10;
-const sites=camps.map(([x,z])=>({x,z}));
+const sites=camps.map(([x,z,,level])=>({x,z,level}));
+
+// Use the very same rule for navigating and for every automatic/manual hit or skill.
+function preyTier(g,p,m){
+ if(m.type===orcType)return Infinity;
+ const delta=m.level-g.level;
+ if(delta===0)return 0;
+ if(delta<0)return 1;
+ return delta===1&&p.hp>=p.maxHp*.7&&m.hp*m.attack<=p.hp*p.attack*1.5?2:Infinity;
+}
+class BotTerritory extends Territory{
+ target(i){
+  if(i||this.rival)return super.target(i);
+  const p=this.players[0];
+  let tier=Infinity,best=radius*radius,index=0;
+  for(let j=1;j<this.players.length;j++){
+   const m=this.players[j];
+   if(!m.hp)continue;
+   const d=(m.x-p.x)**2+(m.z-p.z)**2;
+   if(d>radius*radius)continue;
+   const rank=preyTier(this,p,m);
+   if(rank===Infinity||rank>tier||rank===tier&&d>=best||!this.reachable(j))continue;
+   tier=rank;best=d;index=j;
+  }
+  return index;
+ }
+}
 const greetings=[
  [/\b(ciao|salve|buongiorno)\b/i,['Ciao!','Ehilà!','Buona fortuna!']],
  [/\b(hi|hey|hello|hiya)\b/i,['Hi!','Hey there!','Good luck!']],
@@ -117,11 +144,34 @@ export function decide(room,s,all,now){
   const q=hero(b),v=dist(p,q)+a.rank*q.hp/q.maxHp;
   if(v<score){score=v;foe=b;}
  }
- const mobs=g.players.slice(1).filter(q=>q.hp&&visible(q)).sort((u,v)=>dist(p,u)-dist(p,v));
- const enemy=foe&&center(p)&&dist(p,hero(foe))<=radius?hero(foe):mobs[0];
+ let prey,approach,threat,rank=Infinity,approachRank=Infinity,preyD=Infinity,approachD=Infinity,threatD=Infinity;
+ for(let i=1;i<g.players.length;i++){
+  const m=g.players[i],d=dist(p,m);
+  if(!m.hp||d>c.vision)continue;
+  const tier=preyTier(g,p,m);
+  if(tier===Infinity){
+   const aggro=m.type===orcType?m.state!=='neutral'&&d<=4.5:
+    m.focus===s.id&&d<=7.5||!center(p)&&!m.focus&&d<=6.5&&dist(p,m.home)<=9;
+   if(aggro&&d<threatD&&clear(g,p,m,0)){threat=m;threatD=d;}
+   continue;
+  }
+  const inRange=d<=radius&&(tier<rank||tier===rank&&d<preyD);
+  const canApproach=(!m.focus||m.focus===s.id||m.focus===friend?.id)&&
+   (tier<approachRank||tier===approachRank&&d<approachD);
+  if((inRange||canApproach)&&clear(g,p,m,0)){
+   if(inRange){prey=m;rank=tier;preyD=d;}
+   if(canApproach){approach=m;approachRank=tier;approachD=d;}
+  }
+ }
+ const duel=foe&&center(p)&&dist(p,hero(foe))<=radius;
+ const enemy=duel?hero(foe):prey??approach;
  const danger=enemy&&dist(p,enemy)<4;
+ const flee=(m)=>{
+  const dx=p.x-m.x,dz=p.z-m.z;
+  return walk('flee',{x:p.x+2*(dx||(!dz?1:0)),z:p.z+2*dz});
+ };
  if(!a.exiting){
-  const severe=danger&&hp<=c.criticalExitHp;
+  const severe=(danger||threat?.focus===s.id&&threatD<4)&&hp<=c.criticalExitHp;
   const oldEnough=now-s.born>=c.stayMin;
   const planned=Math.min(a.leaveAt,(room.territory?.deadline??Infinity)-a.exitLead);
   const leaving=all.filter(b=>b.bot&&b.ai.exiting).length;
@@ -134,12 +184,14 @@ export function decide(room,s,all,now){
   }
  }
  if(now>=a.evaluate)a.evaluate=now+12000;
+ if(threat&&!duel){
+  a.destination=null;
+  return flee(threat);
+ }
  if(danger&&dist(p,enemy)<=radius&&g.canQueue(0,'skill')&&
     (enemy.hp>p.attack||hp<.55||enemy===heroOrNull(foe)))g.wantsSkill=true;
- if(danger&&(hp<c.retreat[a.role]||enemy.hp*enemy.attack>p.hp*p.attack*(1.9-.18*a.rank))){
-  const dx=p.x-enemy.x,dz=p.z-enemy.z;
-  return walk('flee',{x:p.x+dx*2,z:p.z+dz*2});
- }
+ if(danger&&(hp<(duel?c.retreat[a.role]:Math.max(.4,c.retreat[a.role]))||
+    enemy.hp*enemy.attack>p.hp*p.attack*(1.9-.18*a.rank)))return flee(enemy);
  if(danger&&dist(p,enemy)<=radius)return walk(g.wantsSkill?'skill':enemy===heroOrNull(foe)?'pvp':'pve',enemy,1.35);
  if(a.exiting)return walk('extract',exitPoint,1.1);
  if(nearby(g)){interact(g);a.state='opening';return;}
@@ -160,12 +212,11 @@ export function decide(room,s,all,now){
  if(friend&&dist(p,hero(friend))>3&&(!danger||friend.game.target(0)))return walk('party',hero(friend),2);
  const chest=g.chests.find(q=>!q.opened&&dist(p,q)<7&&clear(g,p,q,0,q));
  if(chest&&(!danger||a.role===1))return walk('chest',chest,1);
- if(mobs[0]&&mobs[0].level<=g.level+2&&
-    (mobs[0].focus===s.id||!mobs[0].focus||friend?.id===mobs[0].focus)&&
-    (danger||a.role===0||friend))return walk('pve',mobs[0],1.3);
+ if(approach&&(danger||a.role===0||friend))return walk('pve',approach,1.3);
  if(!a.destination||dist(p,a.destination)<1.6||now>a.until){
-  const goals=a.role===3&&r()<.55?[{x:0,z:0}]:a.role===0&&r()<.6?sites:g.chests.filter(q=>!q.opened);
-  a.destination=pick(r,goals.length?goals:sites);a.until=now+range(r,[6000,14000]);
+  const campsAtLevel=sites.filter(site=>site.level<=g.level);
+  const goals=a.role===3&&r()<.55?[{x:0,z:0}]:a.role===0&&r()<.6?campsAtLevel:g.chests.filter(q=>!q.opened);
+  a.destination=pick(r,goals.length?goals:campsAtLevel);a.until=now+range(r,[6000,14000]);
   if(r()<.14){a.state='idle';return;}
  }
  walk('explore',a.destination);
@@ -177,7 +228,7 @@ export function spawn(room,map,now){
  if(!all.some(s=>!s.bot)||all.length>=c.capacity||room.territory?.deadline<=now)return;
  const rank=weighted(r,c.difficulty),role=weighted(r,c.weights);
  const card=generateBotDeck(c.points[rank],r)[0];
- const game=new Territory(map,{...card,hp:[0,240,340,430][card.stage]},{live:true});
+ const game=new BotTerritory(map,{...card,hp:[0,240,340,430][card.stage]},{live:true});
  game.rng=Math.floor(r()*4294967296);
  const p=game.players[0];
  let pos;

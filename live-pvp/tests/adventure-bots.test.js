@@ -149,7 +149,8 @@ test('D1 limits survive reconnect, life and room retries, no AI wallets',async()
 test('shared monster awards XP only to the contributing bot and scales its real card',()=>{
  const {room,b,human}=fixture(),all=[human,b],g=b.game;
  advanceRoom(room,all,0);
- const mob=g.players[1],level=g.level;
+ const level=g.level,mob=g.players.find(m=>m.level===level);
+ Object.assign(human.game.players[0],{x:0,z:22});
  g.xp=g.required-1;
  Object.assign(g.players[0],{x:mob.x+.7,z:mob.z});
  mob.hp=1;mob.nextAuto=100;
@@ -175,4 +176,53 @@ test('nearby AI rivals commit in the circle, never pursue a party member',()=>{
  b.group=other.group='party';
  decide(room,b,all,600);
  assert.equal(b.ai.target,null);
+});
+
+function huntingFixture(){
+ const {room,b,human}=fixture(),g=b.game,all=[human,b];
+ advanceRoom(room,all,0);
+ g.level=1;
+ Object.assign(g.players[0],{x:0,z:-16,hp:300,maxHp:300,attack:65});
+ Object.assign(human.game.players[0],{x:0,z:22});
+ // Deterministic geometry; keep the real mob objects and server ticks.
+ g.boxes=[];human.game.boxes=[];
+ const strong=g.players[1],same=g.players[4],plus=g.players[2];
+ for(const m of g.players.slice(1))Object.assign(m,{x:25,z:25,home:{x:25,z:25},attack:0,nextAuto:999});
+ const place=(m,z)=>Object.assign(m,{x:0,z,home:{x:0,z}});
+ return {room,b,human,g,all,strong,same,plus,place};
+}
+test('bot automatic attack and skill prefer a same-level mob over a much stronger closer one',()=>{
+ for(const useSkill of [false,true]){
+  const {room,g,all,strong,same,place}=huntingFixture();
+  place(strong,-15.25);place(same,-14.5);
+  const old=strong.hp,oldSame=same.hp;
+  g.wantsSkill=useSkill;
+  for(let t=50;t<=1800;t+=50)advanceRoom(room,all,t);
+  assert.equal(strong.hp,old);
+  assert.ok(same.hp<oldSame);
+  if(useSkill)assert.ok(g.players[0].cooldowns.skill>0);
+ }
+});
+test('bot picks a level +1 only when healthy and able to handle it, and never hits +2 or the Orc',()=>{
+ const {g,human,strong,plus,place}=huntingFixture(),p=g.players[0];
+ place(plus,-15);place(strong,-15.5);
+ assert.equal(g.players[g.target(0)],plus);
+ p.hp=200;
+ assert.equal(g.target(0),0);
+ p.hp=p.maxHp;plus.attack=200;
+ assert.equal(g.target(0),0);
+ place(plus,-9);strong.type=4;strong.level=g.level=10;
+ assert.equal(g.target(0),0);
+ Object.assign(human.game.players[0],{x:p.x,z:p.z});
+ assert.equal(human.game.players[human.game.target(0)],strong);
+});
+test('overlevel aggro makes the bot move away without queuing an attack',()=>{
+ const {room,b,g,all,strong,place}=huntingFixture();
+ place(strong,-13);
+ strong.focus=b.id;
+ decide(room,b,all,10);
+ assert.equal(b.ai.state,'flee');
+ assert.ok(b.z<0);
+ assert.ok(!g.wantsSkill);
+ assert.ok(!b.ai.exiting);
 });

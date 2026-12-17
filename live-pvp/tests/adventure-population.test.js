@@ -44,11 +44,13 @@ test('one live player for 10 minutes: minimum, target, unchanged 20Hz, and clean
  Object.assign(s.game.players[0],{x:0,z:-28,hp:10000,maxHp:10000});
  s.game.setAutoAttack(false);
  advance(50,s);
+ let reachedTarget=false;
  for(let second=1;second<600;second++){
   advance(1000,s);
   assert.ok(room.explorers.size>=6&&room.explorers.size<=12,'second '+second);
-  if(second===60)assert.ok(room.explorers.size>=room.target-1);
+  if(second<=120&&room.explorers.size>=room.target)reachedTarget=true;
  }
+ assert.ok(reachedTarget,'reaches its population target in the first two minutes');
  assert.equal(s.ws.frames,11981);
  advance(1000,s);
  assert.equal(room.exploreTimer,null);
