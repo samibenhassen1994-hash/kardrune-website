@@ -1,5 +1,5 @@
 import {adventureLanguage} from './adventure-language.mjs?v=22';
-import './ricompense.mjs?v=15';
+import './ricompense.mjs?v=16';
 
 const labels={
  en:['Chest loot','Forge key','Extract to keep your loot','Close'],
@@ -13,6 +13,7 @@ const labels={
 export function chestRewards(language,practice,audio,reduced=false){
  const [title,keyLabel,hint,closeLabel]=labels[language]||labels.en;
  const panel=document.createElement('kardrune-rewards');
+ panel.toggleAttribute('compact-chest',true);
  panel.toggleAttribute('reduced-motion',reduced);
  const closeButton=panel.shadowRoot.querySelector('.close');
  closeButton.setAttribute('aria-label',closeLabel);
@@ -27,15 +28,15 @@ export function chestRewards(language,practice,audio,reduced=false){
  function item(name,label){
   const node=slot(name,'');
   const img=new Image(),value=document.createElement('b');
-  img.alt='';img.style.cssText='width:44px;height:44px;object-fit:contain;display:block;margin:auto';
-  value.style.cssText='display:block;color:#ffda80;font-size:21px';
+  img.alt='';img.style.cssText='width:24px;height:24px;object-fit:contain';
+  value.style.cssText='color:#ffda80;font-size:15px';
   node.append(img,value,label);
   return {img,value};
  }
  const shards=item('item-1',adventureLanguage(language).shards),key=item('item-2',keyLabel);
  shards.img.src='../assets/assets/idle/arena/shard.webp';
  key.value.textContent='+1';
- slot('footer',practice||hint).style.fontSize='12px';
+ slot('footer',practice||hint);
  document.body.append(panel);
  let cancelReveal,expiry;
  function close(){
@@ -56,7 +57,7 @@ export function chestRewards(language,practice,audio,reduced=false){
    cancelReveal?.();
    clearTimeout(expiry);
    if(document.hidden){close();return;}
-   expiry=setTimeout(close,5000);
+   expiry=setTimeout(close,2200);
    panel.show({slots:2});
    audio.play('chest-reveal',1,()=>!!expiry);
   }

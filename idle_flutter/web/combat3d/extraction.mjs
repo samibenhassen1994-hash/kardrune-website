@@ -26,7 +26,15 @@ export function extractionUI(lang,words,card,game,prepareHero){
  const toggle=document.getElementById('bag'),inventory=document.getElementById('loot');
  toggle.setAttribute('aria-label',name);
  const list=document.createElement('section'),message=document.createElement('small');
- inventory.append(name,list,message);
+ const duel=document.createElement('div');
+ duel.className='duel-earned';
+ duel.hidden=true;
+ duel.style.cssText='margin:4px 0;color:#9be0ba;font-size:11px';
+ const duelLabel=({
+  it:'Duelli · già accreditati',en:'Duels · already credited',es:'Duelos · ya abonados',
+  de:'Duelle · bereits gutgeschrieben',ja:'決闘・受取済み',ko:'결투 · 지급 완료',zh:'对决 · 已到账'
+ })[lang]||'Duels · already credited';
+ inventory.append(name,list,duel,message);
  const types=['shards','green','blue','red'];
  const icon=(key)=>'../assets/assets/idle/'+(key==='shards'?'arena/shard':'forge/key_'+key)+'.webp';
  const counts=types.map(key=>{
@@ -35,6 +43,8 @@ export function extractionUI(lang,words,card,game,prepareHero){
  });
  function refresh(){
   types.forEach((key,i)=>counts[i].textContent=game.loot[key]);
+  duel.hidden=!card.live?.ticket||!(game.earned>0);
+  if(!duel.hidden)duel.textContent=duelLabel+': +'+game.earned+' '+t.shards;
   message.textContent=!card.live?.ticket?words[1]:game.daily>=2?quota:hint;
  }
  toggle.onclick=()=>{

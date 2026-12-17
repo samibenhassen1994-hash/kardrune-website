@@ -38,6 +38,22 @@ slot{min-width:0;max-width:100%;overflow-wrap:anywhere}::slotted(img){max-width:
 @keyframes crest{0%{opacity:0;scale:.6;rotate:-18deg}75%{opacity:1;scale:1.04}100%{opacity:1;scale:1;rotate:0}}
 @keyframes item{0%{opacity:0;transform:translateY(13px) scale(.94);box-shadow:inset 0 0 18px #f6b04e6f}100%{opacity:1;transform:none}}
 @keyframes burst{0%{opacity:0;transform:translate(0,8px) scale(.15)}30%{opacity:.9}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.55)}}@keyframes out{to{opacity:0;transform:translateY(7px)}}
+:host([compact-chest]) .stage{align-items:start;padding-top:clamp(100px,25dvh,176px)}
+:host([compact-chest]) :is(.veil,.insignia,.crest,.tip,.divider,.spark){display:none}
+:host([compact-chest]) .panel::after,:host([compact-chest]) .item::before,:host([compact-chest]) .item::after{display:none}
+:host([compact-chest]) .panel{width:min(100%,290px);margin:0;padding:9px 10px 8px;border-radius:12px;background:linear-gradient(155deg,#362a2ae8,#151523d9);box-shadow:0 3px 14px #0007}
+:host([compact-chest]) .title{min-height:0;margin:0 28px 6px;font-size:15px;letter-spacing:.02em}
+:host([compact-chest]) .close{top:0;right:0;font-size:22px;line-height:1;text-align:right;padding:0 10px 14px 0}
+:host([compact-chest]) .close:focus-visible{outline:2px solid currentColor;outline-offset:-3px;border-radius:10px}
+:host([compact-chest]) .items{gap:5px}
+:host([compact-chest]) .item{min-height:35px;padding:3px;border-radius:6px;border-color:#9f764e88;background:#100b1660;box-shadow:none}
+:host([compact-chest]) .stage.visible .item{animation-duration:.20s;animation-delay:0s}
+:host([compact-chest]) ::slotted([slot^='item-']){display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px;font-size:11px}
+:host([compact-chest]) .footer{font-size:11px;margin-top:5px}
+@media (orientation:landscape) and (max-height:500px){
+ :host([compact-chest]) .stage{align-items:center;justify-items:end;padding:10px max(10px,env(safe-area-inset-right)) 0 10px}
+ :host([compact-chest]) .panel{width:min(43%,290px)}
+}
 :host([reduced-motion]) .stage.visible *,:host([reduced-motion]) .stage.leaving{animation-duration:.001s!important;animation-delay:0s!important}
 `;
 const seal=`<svg class="insignia" viewBox="0 0 400 400" aria-hidden="true"><defs><linearGradient id="ray" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f9dba0"/><stop offset="1" stop-color="#986443"/></linearGradient></defs><g fill="none" stroke="url(#ray)"><circle cx="200" cy="200" r="146" stroke-width="1.5"/><circle cx="200" cy="200" r="127" stroke-width="1" stroke-dasharray="4 9"/><circle cx="200" cy="200" r="108" opacity=".43"/><path d="M200 31 347 116v168L200 369 53 284V116Z" opacity=".52"/>${Array.from({length:12},(_,i)=>`<path transform="rotate(${30*i} 200 200)" d="M200 37v17m-5-6 5 6 5-6 M197 66h6" stroke-width="1.35"/>`).join('')}</g></svg>`;
@@ -49,10 +65,12 @@ export class KardRuneRewardsOverlay extends HTMLElement {
   cancelAnimationFrame(this.frame);
   const panel=this.stage.querySelector('.panel');
   const reduced=this.hasAttribute('reduced-motion');
-  const distance=Math.min(300,Math.max(120,this.clientHeight*.34));
+  const compact=this.hasAttribute('compact-chest');
+  const distance=compact?10:Math.min(300,Math.max(120,this.clientHeight*.34));
+  const duration=compact?220:760;
   function paint(t){
    const remaining=(1-t)**3;
-   panel.style.transform=t===1?'none':'translate3d(0,'+(remaining*distance)+'px,0) scale('+(1-.12*remaining)+')';
+   panel.style.transform=t===1?'none':'translate3d(0,'+(remaining*distance)+'px,0) scale('+(1-(compact ? .025 : .12)*remaining)+')';
    panel.style.opacity=String(Math.min(1,t*3));
   }
   paint(reduced?1:0);
@@ -63,8 +81,8 @@ export class KardRuneRewardsOverlay extends HTMLElement {
    if(previous===undefined)this.stage.classList.add('visible');
    else elapsed+=Math.min(50,now-previous);
    previous=now;
-   paint(Math.min(1,elapsed/760));
-   if(elapsed<760)this.frame=requestAnimationFrame(enter);
+   paint(Math.min(1,elapsed/duration));
+   if(elapsed<duration)this.frame=requestAnimationFrame(enter);
   };
   this.frame=requestAnimationFrame(enter);
  }

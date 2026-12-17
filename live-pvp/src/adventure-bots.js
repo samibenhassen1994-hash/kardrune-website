@@ -140,7 +140,7 @@ export function decide(room,s,all,now){
  const friend=all.find(b=>b!==s&&b.group&&s.group===b.group&&visible(hero(b)));
  let foe,score=Infinity;
  for(const b of all){
-  if(b===s||s.group&&b.group===s.group||!center(hero(b))||!visible(hero(b)))continue;
+  if(b===s||s.group&&b.group===s.group||!center(hero(b))||!visible(hero(b))||!active(b))continue;
   const q=hero(b),v=dist(p,q)+a.rank*q.hp/q.maxHp;
   if(v<score){score=v;foe=b;}
  }
@@ -192,23 +192,28 @@ export function decide(room,s,all,now){
     (enemy.hp>p.attack||hp<.55||enemy===heroOrNull(foe)))g.wantsSkill=true;
  if(danger&&(hp<(duel?c.retreat[a.role]:Math.max(.4,c.retreat[a.role]))||
     enemy.hp*enemy.attack>p.hp*p.attack*(1.9-.18*a.rank)))return flee(enemy);
- if(danger&&dist(p,enemy)<=radius)return walk(g.wantsSkill?'skill':enemy===heroOrNull(foe)?'pvp':'pve',enemy,1.35);
+ if(danger&&dist(p,enemy)<=radius){
+  if(duel&&previous===foe.id&&now<a.duelUntil)a.target=foe.id;
+  return walk(g.wantsSkill?'skill':duel?'pvp':'pve',enemy,1.35);
+ }
  if(a.exiting)return walk('extract',exitPoint,1.1);
  if(nearby(g)){interact(g);a.state='opening';return;}
- // A short commitment lets nearby rivals close the distance without chasing outside PvP.
- if(s.bot&&foe?.bot&&center(p)&&!danger&&hp>.55&&
-    hero(foe).hp*hero(foe).attack<=p.hp*p.attack*1.35&&
-    !all.some(b=>b!==s&&b.ai?.target===foe.id)&&
-    (previous===foe.id&&now<a.duelUntil||r()<c.duelChance)){
-  if(previous!==foe.id||!(now<a.duelUntil))a.duelUntil=now+c.duelMs;
-  a.target=foe.id;
-  return walk('pvp',hero(foe),1.25);
+ // Pursuit is deliberate and bounded; defending against a nearby foe is unchanged.
+ if(foe&&center(p)&&!danger&&hp>.55){
+  const q=hero(foe);
+  const isolated=(!q.action?.peer||q.action.peer===s.id)&&
+   !all.some(b=>b!==s&&b!==foe&&active(b)&&
+    (b.ai?.target===foe.id||hero(b).action?.peer===foe.id||dist(hero(b),q)<c.duelSpace));
+  if(isolated&&q.hp*q.attack<=p.hp*p.attack*1.35&&
+    (previous===foe.id&&now<a.duelUntil||now>=(a.duelRetryAt??0)&&r()<c.aggression[a.role])){
+   if(previous!==foe.id||now>=a.duelUntil){
+    a.duelUntil=now+c.duelMs;
+    a.duelRetryAt=a.duelUntil+c.duelBreather;
+   }
+   a.target=foe.id;
+   return walk('pvp',q,1.25);
+  }
  }
- if(foe&&hero(foe).hp*hero(foe).attack<p.hp*p.attack*1.35&&
-    !all.some(b=>b!==s&&b.ai?.target===foe.id)&&r()<c.aggression[a.role]){
-  a.target=foe.id;return walk('pvp',hero(foe),1.25);
- }
- a.target=null;
  if(friend&&dist(p,hero(friend))>3&&(!danger||friend.game.target(0)))return walk('party',hero(friend),2);
  const chest=g.chests.find(q=>!q.opened&&dist(p,q)<7&&clear(g,p,q,0,q));
  if(chest&&(!danger||a.role===1))return walk('chest',chest,1);

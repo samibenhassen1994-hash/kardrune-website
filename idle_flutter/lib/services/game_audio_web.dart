@@ -4,6 +4,8 @@ import 'dart:js_interop_unsafe';
 import 'package:flutter/foundation.dart';
 import 'package:web/web.dart' as web;
 
+import 'menu_music_mix.dart';
+
 class GameAudio extends ChangeNotifier {
   static const musicTracks = <String>{
     'home_music','battle_music','boss_battle_music','journey_music','shop_music','summon_music',
@@ -19,10 +21,13 @@ class GameAudio extends ChangeNotifier {
   bool musicEnabled = true, sfxEnabled = true;
   double musicVolume = .35, sfxVolume = .70;
   double _battleMix=1;
+  double get effectiveMusicVolume =>
+      mixedMusicGain(_track, musicVolume, _battleMix);
+
   void setBattleMix(bool active){
     final target=active ? 0.32 : 1.0;if(_battleMix==target)return;_battleMix=target;
     final gain=_musicGain?.gain,now=_context?.currentTime;
-    if(gain!=null&&now!=null){gain.cancelScheduledValues(now);gain.setValueAtTime(gain.value,now);gain.linearRampToValueAtTime(musicVolume*_battleMix,now+.35);}
+    if(gain!=null&&now!=null){gain.cancelScheduledValues(now);gain.setValueAtTime(gain.value,now);gain.linearRampToValueAtTime(effectiveMusicVolume,now+.35);}
   }
   web.AudioContext? _context;
   web.GainNode? _musicGain, _sfxGain;
@@ -42,7 +47,7 @@ class GameAudio extends ChangeNotifier {
     if (_context != null) return;
     final context = _context = web.AudioContext();
     web.window.setProperty('kardruneAudioContext'.toJS, context);
-    _musicGain = context.createGain()..gain.value = musicVolume*_battleMix;
+    _musicGain = context.createGain()..gain.value = effectiveMusicVolume;
     _sfxGain = context.createGain()..gain.value = sfxVolume;
     _musicGain!.connect(context.destination);
     _sfxGain!.connect(context.destination);
@@ -166,7 +171,7 @@ class GameAudio extends ChangeNotifier {
     if (player.src.isEmpty) player.src = 'assets/assets/audio/music/$track.mp3';
     player.loop = true;
     player.preload = 'auto';
-    _musicGain?.gain.value = musicVolume*_battleMix;
+    _musicGain?.gain.value = effectiveMusicVolume;
     try { player.play().toDart.ignore(); } catch (_) { /* Audio is optional. */ }
   }
 
@@ -212,7 +217,7 @@ class GameAudio extends ChangeNotifier {
   void setMusicVolume(double value) {
     musicVolume = value.clamp(0,1);
     web.window.localStorage.setItem('${_prefix}musicVolume', '$musicVolume');
-    _musicGain?.gain.value = musicVolume*_battleMix;
+    _musicGain?.gain.value = effectiveMusicVolume;
     notifyListeners();
   }
   void setSfxVolume(double value) {

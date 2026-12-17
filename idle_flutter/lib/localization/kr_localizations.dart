@@ -661,6 +661,14 @@ abstract final class KrTranslations {
       KrLanguage.chinese: '本地牌组 · 未同步',
       KrLanguage.german: 'Lokales Deck · nicht synchronisiert',
     },
+    'Loading deck…': {
+      KrLanguage.italian: 'Caricamento del mazzo…',
+      KrLanguage.spanish: 'Cargando el mazo…',
+      KrLanguage.japanese: 'デッキを読み込み中…',
+      KrLanguage.korean: '덱 불러오는 중…',
+      KrLanguage.chinese: '正在加载牌组…',
+      KrLanguage.german: 'Deck wird geladen…',
+    },
     'LOAD CLOUD DECK': {
       KrLanguage.italian: 'CARICA MAZZO CLOUD',
       KrLanguage.spanish: 'CARGAR MAZO EN NUBE',

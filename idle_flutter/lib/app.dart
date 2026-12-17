@@ -246,7 +246,8 @@ class _IdleShellState extends State<IdleShell> {
   String? _deckUid;
   String? _guestDeckDraftUid;
   List<String> _guestDeckDraft = const [];
-  String? _deckLoadedUid;
+  String? _deckLoadedUid, _deckLoadFailedUid;
+  Object? _deckLoadRequest;
   bool _deckDirty = false;
   String name = 'Runebearer', avatar = 'player';
   String get _publicName => _cloud?.publicDisplayName ?? name;
@@ -459,7 +460,7 @@ class _IdleShellState extends State<IdleShell> {
   Future<bool> _openGuestEntry({bool allowPractice = false}) async {
     final cloud = _cloud;
     if (cloud == null || !cloud.supportsGuest) {
-      if (!allowPractice) _chooseTab(3);
+      if (!allowPractice && cloud != null) await _openSignInMethods(cloud);
       return allowPractice;
     }
     final choice = await showDialog<_GuestEntry>(
@@ -480,7 +481,13 @@ class _IdleShellState extends State<IdleShell> {
       return false;
     }
     final started = await cloud.startGuestSession();
-    if (!started && mounted && _cloud == cloud) _chooseTab(3);
+    if (!started && mounted && _cloud == cloud && cloud.identity == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(context.tr('Guest access unavailable. Local progress is safe.')),
+        action: SnackBarAction(label: context.tr('RETRY'),
+          onPressed: () => unawaited(_openGuestEntry(allowPractice: allowPractice))),
+      ));
+    }
     return started && mounted && _cloud == cloud;
   }
 
@@ -597,7 +604,8 @@ class _IdleShellState extends State<IdleShell> {
       _deckUid = uid;
       _deckRevision = 0;
       _deckDirty = false;
-      _deckLoadedUid = null;
+      _deckLoadedUid = _deckLoadFailedUid = null;
+      _deckLoadRequest = null;
       deck = [];
       if (uid != null) {
         final pending = _saveService?.loadPendingDeck(uid);
@@ -641,7 +649,7 @@ class _IdleShellState extends State<IdleShell> {
       _pvp = null;
     }
     if (_cloud?.identity != null && _cloud?.state == CloudAccountState.synced) {
-      if (_deckLoadedUid != uid) unawaited(_loadCloudDeck());
+      if (_deckLoadedUid != uid && _deckLoadFailedUid != uid) unawaited(_loadCloudDeck());
       unawaited(_recoverPvpRewards(_cloud!));
     }
     if (mounted) setState(() {});
@@ -781,10 +789,15 @@ class _IdleShellState extends State<IdleShell> {
   Future<void> _loadCloudDeck({bool discardLocal = false}) async {
     final uid = _cloud?.identity?.uid;
     final pvp = _pvp;
-    if (uid == null || pvp == null || (_deckDirty && !discardLocal)) return;
+    if (uid == null || pvp == null || _cloud?.state != CloudAccountState.synced ||
+        _deckLoadRequest != null || (_deckDirty && !discardLocal)) {
+      return;
+    }
+    final request = _deckLoadRequest = Object();
+    if (_deckLoadFailedUid != null) setState(() => _deckLoadFailedUid = null);
     try {
       final value = await pvp.loadDeck();
-      if (!mounted ||
+      if (!mounted || _deckLoadRequest != request ||
           uid != _cloud?.identity?.uid ||
           (_deckDirty && !discardLocal)) {
         return;
@@ -810,18 +823,17 @@ class _IdleShellState extends State<IdleShell> {
       }
       _saveService?.saveDeck(deck);
     } catch (_) {
-      if (mounted && uid == _cloud?.identity?.uid) {
+      if (mounted && _deckLoadRequest == request && uid == _cloud?.identity?.uid) {
+        setState(() => _deckLoadFailedUid = uid);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              KrTranslations.translate(
-                language,
-                'Deck cloud unavailable. Changes on this device are not synchronized.',
-              ),
-            ),
+            content: Text(context.tr('Deck cloud unavailable. Changes on this device are not synchronized.')),
+            action: SnackBarAction(label: context.tr('RETRY'), onPressed: () => unawaited(_loadCloudDeck())),
           ),
         );
       }
+    } finally {
+      if (_deckLoadRequest == request) _deckLoadRequest = null;
     }
   }
 
@@ -839,6 +851,8 @@ class _IdleShellState extends State<IdleShell> {
         if (!mounted || uid != _cloud?.identity?.uid) return;
         setState(() {
           _deckRevision = saved.revision;
+          _deckLoadedUid = uid;
+          _deckLoadFailedUid = null;
           _deckDirty = false;
         });
         _saveService?.clearPendingDeck(uid);
@@ -1073,6 +1087,10 @@ class _IdleShellState extends State<IdleShell> {
       return _authenticationGate();
     }
     final forgeUid=_cloud?.identity?.uid;
+    final waitingForDeck = forgeUid != null && forgeUid != _deckLoadedUid && !_deckDirty;
+    final deckLoadFailed = waitingForDeck && forgeUid == _deckLoadFailedUid;
+    final cloudNeedsAttention = waitingForDeck &&
+        (_cloud?.state == CloudAccountState.error || _cloud?.state == CloudAccountState.review);
     final deckPower = DeckPower.calculate(deck, owned, attacks, crits, skills);
     if (_pvp?.state == LiveMatchState.arena) {
       return _motionWrap(
@@ -1144,7 +1162,7 @@ class _IdleShellState extends State<IdleShell> {
                                   tutorialTargets: _homeTutorialTargets,
                                   onTutorial: _openHomeTutorial,
                                   onClans: _openClans,
-                                  onAdventure: adventureAvailable && deck.length == 9 && deck.toSet().length == 9 && deck.every((id) => owned.contains(id) && SkillCatalog.validForCard(id, skills[id], int.tryParse(id.split(':').last) ?? 0)) && _pvp?.state != LiveMatchState.connecting && _pvp?.state != LiveMatchState.waiting
+                                  onAdventure: adventureAvailable && !waitingForDeck && deck.length == 9 && deck.toSet().length == 9 && deck.every((id) => owned.contains(id) && SkillCatalog.validForCard(id, skills[id], int.tryParse(id.split(':').last) ?? 0)) && _pvp?.state != LiveMatchState.connecting && _pvp?.state != LiveMatchState.waiting
                                       ? () async {
                                           final cards = deck.map((id) {
                                             final parts = id.split(':');
@@ -1201,6 +1219,12 @@ class _IdleShellState extends State<IdleShell> {
                                               ? 'PLAY AS GUEST'
                                               : 'SIGN IN FROM PROFILE TO PLAY LIVE',
                                         )
+                                      : waitingForDeck
+                                      ? context.tr(cloudNeedsAttention
+                                          ? _cloud!.message
+                                          : deckLoadFailed
+                                              ? 'Deck cloud unavailable. Changes on this device are not synchronized.'
+                                              : 'Loading deck…')
                                       : deck.length != 9
                                       ? KrTranslations.translate(
                                           language,
@@ -1218,7 +1242,9 @@ class _IdleShellState extends State<IdleShell> {
                                       _pvp?.state ==
                                           LiveMatchState.connecting ||
                                       _pvp?.state == LiveMatchState.waiting,
-                                  onStart: _pvp != null && deck.length == 9
+                                  onStart: deckLoadFailed
+                                      ? _loadCloudDeck
+                                      : !waitingForDeck && _pvp != null && deck.length == 9
                                       ? () async {
                                           final pvp = _pvp;
                                           final uid = _cloud?.identity?.uid;
@@ -1233,10 +1259,8 @@ class _IdleShellState extends State<IdleShell> {
                                           }
                                           pvp?.findMatch();
                                         }
-                                      : _cloud?.identity == null
-                                          ? (_cloud?.supportsGuest == true
-                                                ? _openGuestEntry
-                                                : () => setState(() => tab = 3))
+                                      : _cloud != null && _cloud?.identity == null
+                                          ? _openGuestEntry
                                           : null,
                                   onCancel: _pvp?.close,
                                 ),

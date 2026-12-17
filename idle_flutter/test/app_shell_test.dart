@@ -484,7 +484,7 @@ void main() {
     await tester.pump();
     expect(find.text('1,200'), findsOneWidget);
   });
-  testWidgets('arena routes signed-out players to Profile without rewards', (
+  testWidgets('an unavailable Arena sign-in does not force the Profile open', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -494,7 +494,8 @@ void main() {
     await tester.pumpWidget(KardRuneApp(random: () => 0));
     await tester.tap(find.byKey(const Key('find-live-match')));
     await tester.pump();
-    expect(find.byKey(const Key('account-section')), findsOneWidget);
+    expect(find.byKey(const Key('account-section')), findsNothing);
+    expect(find.byKey(const Key('find-live-match')), findsOneWidget);
     expect(find.text('1,500'), findsOneWidget);
   });
   testWidgets('duplicate pull requires keep or replace and keep refunds 100', (

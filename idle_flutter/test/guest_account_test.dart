@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_kardrune/app.dart';
+import 'package:idle_kardrune/features/pvp/arena_landing.dart';
 import 'package:idle_kardrune/tutorial/home_tutorial.dart';
 import 'package:idle_kardrune/features/profile/cloud_account_controller.dart';
 import 'package:idle_kardrune/features/profile/guest_entry_dialog.dart';
@@ -74,6 +75,7 @@ class _Api implements ApiTransport {
   int saves = 0;
   List<String>? ownedCards;
   int? freeCharges;
+  Completer<ApiResponse>? deckResponse;
   final profiles = <String>[];
   final requests = <ApiRequest>[];
   @override
@@ -114,7 +116,7 @@ class _Api implements ApiTransport {
           }),
         );
       }
-      return const ApiResponse(200, '{"revision":0,"cards":[]}');
+      return deckResponse?.future ?? const ApiResponse(200, '{"revision":0,"cards":[]}');
     }
     if (request.path == '/api/pvp/live-ticket') {
       return const ApiResponse(
@@ -127,6 +129,83 @@ class _Api implements ApiTransport {
 }
 
 void main() {
+
+  testWidgets('a restored account does not show the nine-card warning until its deck loads', (tester) async {
+    final auth = _Auth()..currentIdentity = const CloudIdentity(uid: 'guest-1', isAnonymous: true);
+    final api = _Api()..deckResponse = Completer<ApiResponse>();
+    final local = LocalSaveService(_Storage());
+    final cloud = CloudAccountController(auth: auth, api: ApiClient(auth, api), local: local);
+    await tester.pumpWidget(KardRuneApp(saveService: local, cloudController: cloud,
+      enableCloudBootstrap: false, requireAuthentication: true));
+    await tester.pumpAndSettle();
+    ArenaLanding landing() => tester.widget<ArenaLanding>(find.byType(ArenaLanding));
+    expect(landing().hint, 'Loading deck…');
+    expect(landing().onStart, isNull);
+    expect(landing().onAdventure, isNull);
+    api.deckResponse!.complete(const ApiResponse(200, '{"revision":1,"cards":[]}'));
+    await tester.pumpAndSettle();
+    expect(landing().hint, 'You must put 9 cards in your deck to start a battle.');
+
+    await tester.pumpWidget(const SizedBox());
+    cloud.dispose();
+    await auth.changes.close();
+  });
+
+  testWidgets('a missing deck response can be retried without treating the deck as empty', (tester) async {
+    final auth = _Auth()..currentIdentity = const CloudIdentity(uid: 'guest-1', isAnonymous: true);
+    final api = _Api()..deckResponse = Completer<ApiResponse>();
+    final local = LocalSaveService(_Storage());
+    final cloud = CloudAccountController(auth: auth, api: ApiClient(auth, api), local: local);
+    await tester.pumpWidget(KardRuneApp(saveService: local, cloudController: cloud,
+      enableCloudBootstrap: false, requireAuthentication: true));
+    await tester.pumpAndSettle();
+    ArenaLanding landing() => tester.widget<ArenaLanding>(find.byType(ArenaLanding));
+    api.deckResponse!.complete(const ApiResponse(503, '{}'));
+    await tester.pumpAndSettle();
+    expect(landing().hint, 'Deck cloud unavailable. Changes on this device are not synchronized.');
+    expect(landing().onAdventure, isNull);
+    api.deckResponse = Completer<ApiResponse>();
+    landing().onStart!();
+    await tester.pumpAndSettle();
+    expect(landing().hint, 'Loading deck…');
+    api.deckResponse!.complete(const ApiResponse(200, '{"revision":1,"cards":[]}'));
+    await tester.pumpAndSettle();
+    expect(landing().hint, 'You must put 9 cards in your deck to start a battle.');
+
+    await tester.pumpWidget(const SizedBox());
+    cloud.dispose();
+    await auth.changes.close();
+  });
+
+  testWidgets('a failed optional guest sign-in stays on the arena and can be retried', (tester) async {
+    final auth = _Auth()..rejectGuest = true;
+    final api = _Api();
+    final local = LocalSaveService(_Storage());
+    final cloud = CloudAccountController(auth: auth, api: ApiClient(auth, api), local: local);
+    await tester.pumpWidget(KardRuneApp(saveService: local, cloudController: cloud,
+      enableCloudBootstrap: false, requireAuthentication: false));
+    await tester.pumpAndSettle();
+    final findMatch = find.byKey(const Key('find-live-match'));
+    final guest = find.byKey(const Key('start-guest-session'));
+    await tester.ensureVisible(findMatch);
+    await tester.tap(findMatch);
+    await tester.pumpAndSettle();
+    await tester.tap(guest);
+    await tester.pumpAndSettle();
+    expect(findMatch, findsOneWidget);
+    expect(auth.guests, 1);
+    auth.rejectGuest = false;
+    await tester.ensureVisible(findMatch);
+    await tester.tap(findMatch);
+    await tester.pumpAndSettle();
+    await tester.tap(guest);
+    await tester.pumpAndSettle();
+    expect(cloud.identity?.isAnonymous, isTrue);
+    await tester.pumpWidget(const SizedBox());
+    cloud.dispose();
+    await auth.changes.close();
+  });
+
   testWidgets('the updated first guide offers one test summon even without real charges', (tester) async {
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;

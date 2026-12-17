@@ -1,24 +1,25 @@
+import {bindMovementInput} from './territory-input.mjs?v=1';
 import {createKardruneSky} from './kardrune-cielo.mjs?v=1';
 import {adventureLanguage} from './adventure-language.mjs?v=22';
 import {explorationMap} from './exploration-map.mjs?v=22';
 import './zone.mjs?v=22';
-import {roomUI} from './territory-social.mjs?v=27';
-import {extractionUI} from './extraction.mjs?v=23';
+import {roomUI} from './territory-social.mjs?v=28';
+import {extractionUI} from './extraction.mjs?v=24';
 
 import {captureChestFootFloor,chestMotionTime} from './chest-motion.mjs?v=32';
-import {chestRewards} from './chest-rewards.mjs?v=22';
+import {chestRewards} from './chest-rewards.mjs?v=23';
 import {diagnostics} from './territory-net.mjs';
-import {crowd,connect} from './territory-live.mjs?v=27';
-import {exitPoint} from './territory-session.mjs?v=20';
+import {crowd,connect} from './territory-live.mjs?v=28';
+import {exitPoint} from './territory-session.mjs?v=21';
 import {clone} from './vendor/SkeletonUtils.js';
-import {nearby,interact,sessionAttackFactor} from './territory-session.mjs?v=20';
+import {nearby,interact,sessionAttackFactor} from './territory-session.mjs?v=21';
 import {territoryEffects,mage} from './territory-fx.mjs?v=7';
 import * as T from './vendor/three.module.js';
 import {createOptimizedLoader} from './optimized-loader.mjs';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
 import {orcType} from './territory-orc.mjs?v=2';
-import {Territory,radius} from './territory-engine.mjs?v=22';
+import {Territory,radius} from './territory-engine.mjs?v=23';
 
 const $=id=>document.getElementById(id);
 const card=JSON.parse(decodeURIComponent(location.hash.slice(1)));
@@ -49,23 +50,7 @@ renderer.toneMappingExposure=1.28;
 scene.background=new T.Color(0x95dfff);
 scene.add(new T.HemisphereLight(0xe1f6ff,0xa9b8ff,2.25));
 const sun=new T.DirectionalLight(0xfff1e7,2.35);sun.position.set(-6,10,5);scene.add(sun);
-const keys=new Set(),pad=$('pad'),skill=$('skill');
-let pointer=null,x=0,z=0;
-function reset(){keys.clear();pointer=null;x=z=0;$('stick').style.transform='none';}
-function drag(e){
- if(e.pointerId!==pointer)return;
- const b=pad.getBoundingClientRect(),r=b.width*.3;
- const dx=e.clientX-b.left-b.width/2,dy=e.clientY-b.top-b.height/2;
- const length=Math.max(r,Math.hypot(dx,dy));
- const centered=Math.hypot(dx,dy)<r*.09;
- x=centered?0:-dx/length;z=centered?0:-dy/length;
- $('stick').style.transform='translate('+(-x*r)+'px,'+(-z*r)+'px)';
-}
-pad.onpointerdown=e=>{if(pointer!==null)return;pointer=e.pointerId;pad.setPointerCapture(pointer);drag(e);};
-pad.onpointermove=drag;
-pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(pointer===e.pointerId)reset();};
-addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',reset);
-document.addEventListener('visibilitychange',reset);
+const pad=$('pad'),skill=$('skill');
 $('restart').onclick=()=>location.reload();
 function ring(r,color){
  const o=new T.Mesh(new T.RingGeometry(r-.055,r,80),new T.MeshBasicMaterial({color,transparent:true,opacity:.87,depthWrite:false,side:T.DoubleSide}));
@@ -378,13 +363,16 @@ async function run(){
  const skillArt='url('+champion.cutin+')';
  skill.style.setProperty('--skill-art',skillArt);
  $('portrait').style.backgroundImage=skillArt;
- const ui=roomUI(lang,!!card.live?.ticket,keys);
+ let link=null;
+ const castSkill=()=>link?link.command('skill'):game.useSkill();
+ const input=bindMovementInput({frame:window,doc:document,pad,stick:$('stick'),
+  stop:()=>link?.stop(),skill:castSkill});
+ const ui=roomUI(lang,!!card.live?.ticket,input.reset);
  ui.portrait=hero=>registry.characters.find(c=>c.id===hero)?.cutin;
  ui.skill=id=>card.skillNames?.[id]||registry.skills.find(s=>s.id===id)?.name;
  const aim=new T.Object3D();actors.push(aim);
  if(card.live?.ticket){ring(10,0xff4754);$('map').classList.add('pvp');}
  const others=crowd({ui,loader,manifest,place,scene,runData,camera,ring,asset,id,actors,registry,renderer});
- let link=null;
  const exit=ring(exitPoint.radius,0x52ffb2);
  exit.position.set(exitPoint.x,.12,exitPoint.z);
  const beacon=new T.Mesh(new T.CylinderGeometry(1.48,1.48,3,32,1,true),new T.MeshBasicMaterial({transparent:true,opacity:.18,color:0x58ffbc,depthWrite:false,side:T.DoubleSide}));
@@ -392,9 +380,7 @@ async function run(){
  $('exit').style.left=(exitPoint.x+30)/.6+'%';$('exit').style.top=(30-exitPoint.z)/.6+'%';
  $('signal').textContent='⇧ '+words[0]+' · '+(card.live?.ticket?t.live:words[1]);
  const atlas=explorationMap(game,lang);
- const castSkill=()=>link?link.command('skill'):game.useSkill();
  skill.onclick=castSkill;
- addEventListener('keydown',e=>{keys.add(e.code);if(e.code==='Space'){e.preventDefault();if(!e.repeat)castSkill();}});
  const projected=new T.Vector3();
  function project(obj,h){
   projected.copy(obj.position);projected.y+=h;projected.project(camera);
@@ -429,15 +415,13 @@ async function run(){
  }
  let last=0;
  $('champName').textContent=t.hero(card.hero).toUpperCase();
- $('network').hidden=new URLSearchParams(location.search).get('diagnostics')!=='1';
  const banner=document.createElement('kardrune-zone');
  document.body.append(banner);
  let lastZone=false;
  const stats=diagnostics($('network'));
  function frame(now){
   const dt=last?Math.min(.06,(now-last)/1000):0;last=now;
-  const right=x+Number(keys.has('KeyA')||keys.has('ArrowLeft'))-Number(keys.has('KeyD')||keys.has('ArrowRight'));
-  const forward=z+Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'));
+  const [right,forward]=input.vector();
   const sin=Math.sin(yaw),cos=Math.cos(yaw);
   const dx=right*cos+forward*sin,dz=forward*cos-right*sin;
   const oldX=hero.x,oldZ=hero.z;

@@ -8,9 +8,18 @@ const strings={
  ko:['채팅','메시지…','초대','수락','탈퇴','초대','보냄','다른 플레이어 없음','패배','파티','이미 획득'],
  zh:['聊天','消息…','邀请','接受','离队','邀请来自','已发送','暂无其他玩家','失败','队伍','已领取']
 };
-export function roomUI(lang,live,keys){
+export function roomUI(lang,live,resetMovement){
  const t=adventureLanguage(lang);
- const [chat,placeholder,invite,accept,leave,from,sent,empty,defeat,party,already]=strings[lang]||strings.en;
+ const [chat,placeholder,invite,accept,leave,from,sent,empty,defeat,party]=strings[lang]||strings.en;
+ const [notCredited,creditError]=({
+  it:['Duello: nessun accredito','Duello: verifica il saldo'],
+  en:['Duel: no reward credited','Duel: check your balance'],
+  es:['Duelo: sin abono','Duelo: revisa tu saldo'],
+  de:['Duell: keine Gutschrift','Duell: Guthaben prüfen'],
+  ja:['決闘：報酬なし','決闘：残高を確認'],
+  ko:['결투: 보상 없음','결투: 잔액 확인'],
+  zh:['对决：未获得奖励','对决：请检查余额']
+ })[lang]||['Duel: no reward credited','Duel: check your balance'];
  const el=(parent,tag,text='',cls='')=>{
   const n=document.createElement(tag);n.className=cls;n.textContent=text;parent.append(n);return n;
  };
@@ -18,12 +27,26 @@ export function roomUI(lang,live,keys){
  const root=el(document.body,'aside','','social');
  const toast=el(root,'div','','notice'),zone=el(root,'b','⚔ PvP','zone');
  toast.hidden=zone.hidden=true;
+ toast.setAttribute('role','status');
  let timer;
- function notify(text){toast.hidden=false;toast.textContent=text;clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,2400);}
+ function notify(text,ms=2400){toast.hidden=false;toast.textContent=text;clearTimeout(timer);timer=setTimeout(()=>toast.hidden=true,ms);}
  const [settings,exit]=({it:['Impostazioni','Esci dall’avventura'],es:['Ajustes','Salir de la aventura'],de:['Einstellungen','Abenteuer verlassen'],ja:['設定','冒険を終了'],ko:['설정','모험 나가기'],zh:['设置','退出冒险']})[lang]||['Settings','Leave adventure'];
  const gear=button(document.body,'⚙',()=>toggle('settings'));gear.id='gear';gear.setAttribute('aria-label',settings);
  const box=el(root,'div','','roomBox'),request=el(root,'div','','request');
  const prefs=el(box,'div','','prefs'),stats=el(prefs,'div','','factor');
+ const debugLabel=({it:'Debug prestazioni',es:'Depurar rendimiento',de:'Leistungsdiagnose',
+  ja:'パフォーマンス診断',ko:'성능 진단',zh:'性能调试'})[lang]||'Performance debug';
+ const network=document.getElementById('network'),debugKey='kardrune.adventure.diagnostics';
+ const debug=button(prefs,debugLabel,()=>setDebug(network.hidden,true));
+ debug.setAttribute('aria-controls','network');
+ function setDebug(enabled,save=false){
+  network.hidden=!enabled;
+  debug.setAttribute('aria-pressed',String(enabled));
+  if(save)try{localStorage.setItem(debugKey,enabled?'1':'0');}catch{}
+ }
+ let savedDebug;
+ try{savedDebug=localStorage.getItem(debugKey);}catch{}
+ setDebug(new URLSearchParams(location.search).get('diagnostics')==='1'||savedDebug==='1');
  let leaving=false;
  function quit(){
   if(leaving)return;
@@ -56,7 +79,7 @@ export function roomUI(lang,live,keys){
  function show(next){
   if(next==='chat'){request.hidden=inventory.hidden=true;bag.setAttribute('aria-expanded','false');}
   else close();
-  keys.clear();mode=next;box.hidden=false;
+  resetMovement();mode=next;box.hidden=false;
   box.dataset.view=next;
   prefs.hidden=next!=='settings';
   gear.setAttribute('aria-expanded',String(!prefs.hidden));
@@ -152,6 +175,9 @@ export function roomUI(lang,live,keys){
    button(request,'×',close);
    clearTimeout(request.timer);request.timer=setTimeout(()=>{if(mode==='invite')close();},20000);
   }
-  if(m.type==='prize')notify(m.error?'⚠ '+t.shards:m.amount?'+50 '+t.shards:already);
+  if(m.type==='prize'){
+   const paid=Number.isSafeInteger(m.amount)&&m.amount>0;
+   notify(m.error?'⚠ '+creditError:paid?'✓ +'+m.amount+' '+t.shards:notCredited,paid?4500:3200);
+  }
  }});
 }

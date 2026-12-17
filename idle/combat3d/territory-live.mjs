@@ -127,14 +127,12 @@ export function connect(card,game,others,stats,ui){
  const send=m=>{if(socket.readyState===1){socket.send(JSON.stringify(m));stats.sent();}};
  ui.bind(send);
  socket.onopen=()=>{send({type:'ready'});send({type:'autoAttack',enabled:game.autoAttack});};
- const stopHidden=()=>{
-  if(document.hidden&&!ended){
-   const stop=local.command(0,0,performance.now());
-   if(stop)send(stop);
-  }
- };
- document.addEventListener('visibilitychange',stopHidden);
- socket.onclose=()=>{document.removeEventListener('visibilitychange',stopHidden);if(!ended)game.state='error';};
+ function stop(){
+  if(ended)return;
+  const command=local.command(0,0,performance.now());
+  if(command)send(command);
+ }
+ socket.onclose=()=>{if(!ended)game.state='error';};
  function disconnect(){
   if(socket.readyState>=2)return;
   ended=true;
@@ -176,6 +174,7 @@ export function connect(card,game,others,stats,ui){
   game.players.forEach((p,i)=>{p.focus=data.focus?.[i];});
  }
  return {
+  stop,
   command:(type,detail={})=>send({type,...detail}),
   step(dx,dz,dt,now){
    if(!received)return;

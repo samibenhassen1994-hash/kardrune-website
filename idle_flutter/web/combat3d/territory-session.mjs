@@ -74,7 +74,11 @@ export function sessionTick(g){
   else if(g.time-a.start>=2.5){
    a.chest.opened=true;
    const gold=a.chest.gold,roll=g.random();
-   const shards=gold?35:15,key=gold?(roll<.2?'red':'blue'):(roll<.15?'blue':'green');
+   const key=gold?(roll<.2?'red':'blue'):(roll<.15?'blue':'green');
+   const shardRoll=g.liveBalance ? g.random() : .5;
+   // Same mean as the fixed reward; key rarity is a separate roll.
+   const tier=shardRoll<.2 ? -1 : shardRoll<.8 ? 0 : 1;
+   const shards=gold ? 35+tier*10 : 15+tier*5;
    g.loot.shards+=shards;
    g.loot[key]++;g.opening=null;
    g.emit('chest',0,0,{index:g.chests.indexOf(a.chest),shards,key});
