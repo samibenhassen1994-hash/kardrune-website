@@ -45,7 +45,6 @@ import 'theme/kardrune_theme.dart';
 import 'localization/kr_localizations.dart';
 import 'localization/skill_localizations.dart';
 import 'localization/card_lore.dart';
-import 'tutorial/first_visit_tutorial.dart';
 
 // Preserve visited screens (deck drafts, scroll position and forge state)
 // without initializing their widgets or loading their artwork on boot.
@@ -184,20 +183,6 @@ class _IdleShellState extends State<IdleShell> {
   static const _freeSummonWindowMs = 12 * 60 * 60 * 1000;
   static const _motionKey = 'idle-motion-preference-v1';
   static const _languageKey = 'idle-language-v1';
-  IdleTutorialSection? _tutorialSection;
-  late final IdleTutorialProgress _tutorialProgress;
-
-  void _openTutorial(IdleTutorialSection section) {
-    if (!_tutorialProgress.unseen(section) || _tutorialSection != null) return;
-    setState(() => _tutorialSection = section);
-  }
-
-  void _closeTutorial() {
-    final section = _tutorialSection;
-    if (section == null) return;
-    _tutorialProgress.complete(section);
-    setState(() => _tutorialSection = null);
-  }
 
   void _chooseTab(int value) {
     if (widget.requireAuthentication && _cloud?.identity == null) return;
@@ -207,13 +192,6 @@ class _IdleShellState extends State<IdleShell> {
     _gameAudio.effect('button_click');
     setState(() => tab = value);
     if (value == 1) unawaited(_loadCloudDeck());
-    final section = switch (value) {
-      0 => IdleTutorialSection.arena,
-      1 => IdleTutorialSection.cards,
-      2 => IdleTutorialSection.summon,
-      _ => null,
-    };
-    if (section != null) _openTutorial(section);
     if (value == 0 && _cloud?.identity != null) unawaited(_refreshQuota());
   }
 
@@ -277,7 +255,6 @@ class _IdleShellState extends State<IdleShell> {
       incoming: incomingClanInvite,
     );
     if (incomingClanInvite != null) clearClanInviteUrl();
-    _tutorialProgress = IdleTutorialProgress(_saveService?.storage);
     final save =
         _saveService?.load(nowMs: widget.nowMs()) ?? PlayerSave.initial();
     name = save.name;
@@ -324,7 +301,6 @@ class _IdleShellState extends State<IdleShell> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         widget.onLanguageChanged?.call(language);
-        _openTutorial(IdleTutorialSection.arena);
       }
     });
     final daily = GameRules.dailyRewardState(
@@ -663,10 +639,6 @@ class _IdleShellState extends State<IdleShell> {
       });
     }
     if (_pvp?.state != LiveMatchState.arena) _showOpponentIntro = false;
-    if (_pvp?.state == LiveMatchState.arena && _tutorialSection != null) {
-      _tutorialProgress.complete(_tutorialSection!);
-      _tutorialSection = null;
-    }
     if (mounted) setState(() {});
   }
 
@@ -1231,13 +1203,6 @@ class _IdleShellState extends State<IdleShell> {
                 onTap: _chooseTab,
               ),
             ),
-            if (_tutorialSection != null)
-              Positioned.fill(
-                child: IdleFirstVisitTutorial(
-                  section: _tutorialSection!,
-                  onDone: _closeTutorial,
-                ),
-              ),
           ],
         ),
       ),

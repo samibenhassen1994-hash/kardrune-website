@@ -18,6 +18,36 @@ class _MemoryStorage implements KeyValueStorage {
 }
 
 void main() {
+  testWidgets('a fresh save can open Arena, Cards and Summon without tutorials', (
+    tester,
+  ) async {
+    final storage = _MemoryStorage()..values.clear();
+    await tester.pumpWidget(
+      KardRuneApp(
+        enableCloudBootstrap: false,
+        saveService: LocalSaveService(storage),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final tutorial = find.byKey(const Key('idle-first-visit-tutorial'));
+    expect(tutorial, findsNothing, reason: 'initial Arena visit');
+    expect(find.byKey(const Key('find-live-match')).hitTestable(), findsOneWidget);
+
+    await tester.tap(find.text('CARDS').last);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('collection-scroll-grid')), findsOneWidget);
+    expect(tutorial, findsNothing, reason: 'first Cards visit');
+
+    await tester.tap(find.text('SUMMON').last);
+    await tester.pumpAndSettle();
+    expect(find.text('STANDARD SUMMON'), findsOneWidget);
+    expect(tutorial, findsNothing, reason: 'first Summon visit');
+    expect(
+      storage.values.keys.where((key) => key.startsWith('idle-tutorial-')),
+      isEmpty,
+    );
+  });
+
   for (final language in KrLanguage.values) {
     testWidgets('duplicate dialog inherits ${language.code} at 320px', (tester) async {
       tester.view.physicalSize = const Size(320, 568);
