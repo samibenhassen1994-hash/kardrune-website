@@ -83,6 +83,10 @@ class _VisitedMenuStackState extends State<_VisitedMenuStack> {
 }
 
 typedef RandomRoll = double Function();
+typedef CloudBootstrap = Future<CloudAccountController?> Function(
+  LocalSaveService,
+  void Function(PlayerSave),
+);
 
 enum MotionPreference { automatic, full, reduced }
 
@@ -94,6 +98,7 @@ class KardRuneApp extends StatelessWidget {
     this.random,
     this.saveService,
     this.cloudController,
+    this.cloudBootstrap,
     this.liveMatchCoordinator,
     this.updateController,
     this.enableCloudBootstrap = true,
@@ -103,6 +108,7 @@ class KardRuneApp extends StatelessWidget {
   final RandomRoll? random;
   final LocalSaveService? saveService;
   final CloudAccountController? cloudController;
+  final CloudBootstrap? cloudBootstrap;
   final LiveMatchCoordinator? liveMatchCoordinator;
   final AppUpdateController? updateController;
   final bool enableCloudBootstrap;
@@ -126,6 +132,7 @@ class KardRuneApp extends StatelessWidget {
       random: random ?? math.Random().nextDouble,
       saveService: saveService,
       cloudController: cloudController,
+      cloudBootstrap: cloudBootstrap,
       liveMatchCoordinator: liveMatchCoordinator,
       updateController: updateController,
       enableCloudBootstrap: enableCloudBootstrap,
@@ -159,6 +166,7 @@ class IdleShell extends StatefulWidget {
     this.onLanguageChanged,
     this.saveService,
     this.cloudController,
+    this.cloudBootstrap,
     this.liveMatchCoordinator,
     this.updateController,
     required this.enableCloudBootstrap,
@@ -169,6 +177,7 @@ class IdleShell extends StatefulWidget {
   final RandomRoll random;
   final LocalSaveService? saveService;
   final CloudAccountController? cloudController;
+  final CloudBootstrap? cloudBootstrap;
   final LiveMatchCoordinator? liveMatchCoordinator;
   final AppUpdateController? updateController;
   final bool enableCloudBootstrap;
@@ -364,7 +373,7 @@ class _IdleShellState extends State<IdleShell> {
       _cloudInitializationMessage = 'Connecting account services…';
     });
     try {
-      final controller = await createDefaultCloudController(
+      final controller = await (widget.cloudBootstrap ?? createDefaultCloudController)(
         _saveService,
         _applyRemoteSave,
       );
@@ -861,13 +870,48 @@ class _IdleShellState extends State<IdleShell> {
 
   Widget _authenticationGate() {
     final cloud = _cloud;
-    final busy = _cloudInitializing || cloud?.state == CloudAccountState.loading;
-    final unavailable = cloud == null;
+    // A null identity is not yet a signed-out result during bootstrap.
+    // Keep game navigation and sign-in choices unmounted until Firebase
+    // has restored (or ruled out) a previously remembered session.
+    if (_cloudInitializing || cloud == null) {
+      return Scaffold(
+        key: const Key('kr-mandatory-auth'),
+        backgroundColor: KardRuneTheme.navy,
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_cloudInitializing) ...[
+                    const CircularProgressIndicator(color: KardRuneTheme.gold),
+                    const SizedBox(height: 16),
+                  ],
+                  Text(
+                    context.tr(_cloudInitializing
+                        ? 'CONNECTING TO KARDRUNE'
+                        : 'CONNECT TO SIGN IN'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: KardRuneTheme.parchment),
+                  ),
+                  if (!_cloudInitializing)
+                    TextButton(
+                      key: const Key('kr-auth-retry'),
+                      onPressed: _initializeCloud,
+                      child: Text(context.tr('RETRY')),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+    final busy = cloud.state == CloudAccountState.loading;
     final status = busy
         ? 'CONNECTING TO KARDRUNE'
-        : unavailable
-          ? 'CONNECT TO SIGN IN'
-          : cloud.state == CloudAccountState.error ? cloud.message : null;
+        : cloud.state == CloudAccountState.error ? cloud.message : null;
     return Scaffold(
       key: const Key('kr-mandatory-auth'),
       body: Stack(
@@ -885,13 +929,12 @@ class _IdleShellState extends State<IdleShell> {
               allowPractice: false,
               busy: busy,
               status: status,
-              onPlay: !busy && cloud?.supportsGuest == true
-                  ? () => unawaited(cloud!.startGuestSession())
+              onPlay: !busy && cloud.supportsGuest
+                  ? () => unawaited(cloud.startGuestSession())
                   : null,
-              onSecondary: !busy && cloud != null
+              onSecondary: !busy
                   ? () => unawaited(_openSignInMethods(cloud))
                   : null,
-              onRetry: !busy && unavailable ? _initializeCloud : null,
             ),
           ),
         ],

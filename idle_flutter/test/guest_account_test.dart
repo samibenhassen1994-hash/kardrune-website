@@ -122,6 +122,58 @@ class _Api implements ApiTransport {
 }
 
 void main() {
+  for (final (label, session) in const <(String, CloudIdentity?)>[
+    ('returning guest', CloudIdentity(uid: 'guest-1', isAnonymous: true)),
+    ('returning registered player', CloudIdentity(uid: 'registered-1', email: 'test@example.invalid')),
+    ('new player', null),
+  ]) {
+    testWidgets('auth choices wait for session restoration: $label', (tester) async {
+      final auth = _Auth();
+      final api = _Api();
+      final local = LocalSaveService(_Storage());
+      final restored = Completer<CloudAccountController?>();
+      await tester.pumpWidget(
+        KardRuneApp(
+          saveService: local,
+          cloudBootstrap: (_, _) => restored.future,
+          requireAuthentication: true,
+        ),
+      );
+      final guest = find.byKey(const Key('start-guest-session'));
+      final signIn = find.byKey(const Key('kr-guest-secondary'));
+      final nav = find.byKey(const Key('idle-navigation-bar'));
+      void expectNoGateChoices() {
+        expect(guest, findsNothing);
+        expect(signIn, findsNothing);
+      }
+
+      expectNoGateChoices();
+      expect(nav, findsNothing);
+      await tester.pump(const Duration(milliseconds: 800));
+      expectNoGateChoices();
+      expect(nav, findsNothing);
+      expect(api.requests, isEmpty);
+
+      auth.currentIdentity = session;
+      restored.complete(CloudAccountController(auth: auth, api: ApiClient(auth, api), local: local));
+      // Check the first rendered frame after the provider resolves, not just
+      // the settled frame, since the regression lasts only briefly.
+      await tester.pump();
+      if (session != null) expectNoGateChoices();
+      await tester.pumpAndSettle();
+      if (session == null) {
+        expect(guest, findsOneWidget);
+        expect(signIn, findsOneWidget);
+        expect(nav, findsNothing);
+      } else {
+        expectNoGateChoices();
+        expect(nav, findsOneWidget);
+      }
+      await tester.pumpWidget(const SizedBox());
+      await auth.changes.close();
+    });
+  }
+
   testWidgets('the assigned guest handle is shown without renaming the save', (tester) async {
     final auth = _Auth();
     final api = _Api()..profiles.addAll([

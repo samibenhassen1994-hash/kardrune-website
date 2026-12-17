@@ -138,6 +138,9 @@ class FirebaseAuthService implements CloudAuthPort, GuestAuthPort {
           );
     final auth = FirebaseAuth.instanceFor(app: app);
     await auth.setPersistence(Persistence.LOCAL);
+    // currentUser can be null before the browser finishes reading persistence.
+    // The first auth-state event is the SDK's initialized account state.
+    await auth.authStateChanges().first.timeout(const Duration(seconds: 12));
     return FirebaseAuthService(auth);
   }
 }
