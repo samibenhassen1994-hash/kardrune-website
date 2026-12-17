@@ -42,3 +42,37 @@ export async function chooseNameOnce(env,uid,name){
  ]);
  return {chosen:true,name:chosen};
 }
+
+export function isGuestDisplayName(name){
+ return typeof name==='string'&&/^Guest#\d{4,}$/.test(name);
+}
+
+async function syncPublicDisplayName(env,uid,name){
+ await env.DB.prepare(`UPDATE players SET display_name=?,updated_at=CURRENT_TIMESTAMP
+  WHERE uid=? AND display_name IS NOT ?`).bind(name,uid,name).run();
+}
+
+export async function publicNameFor(env,user){
+ if(!user.isAnonymous){
+  const name=await chosenNameFor(env,user.uid);
+  if(name)await syncPublicDisplayName(env,user.uid,name);
+  return {name,guestName:null};
+ }
+ // An assigned number never changes or gets reused. The save and any existing
+ // chosen name stay separate, including when Firebase links the same UID.
+ await env.DB.prepare(`CREATE TABLE IF NOT EXISTS player_guest_names (
+  number INTEGER PRIMARY KEY AUTOINCREMENT,
+  uid TEXT NOT NULL UNIQUE REFERENCES players(uid) ON DELETE CASCADE
+ )`).run();
+ const query=env.DB.prepare('SELECT number FROM player_guest_names WHERE uid=?').bind(user.uid);
+ let row=await query.first();
+ if(!row){
+  await env.DB.prepare('INSERT INTO player_guest_names(uid) VALUES(?) ON CONFLICT(uid) DO NOTHING')
+   .bind(user.uid).run();
+  row=await query.first();
+ }
+ if(!Number.isSafeInteger(row?.number)||row.number<1)throw new Error('Guest name unavailable');
+ const name='Guest#'+String(row.number+999);
+ await syncPublicDisplayName(env,user.uid,name);
+ return {name,guestName:name};
+}

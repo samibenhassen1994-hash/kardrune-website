@@ -69,13 +69,27 @@ class CloudAccountController extends ChangeNotifier {
   Map<String, Object?>? remoteSave;
   bool nameChosen = false;
   String? chosenDisplayName;
+  String? guestDisplayName;
+  String? get publicDisplayName => guestDisplayName ?? chosenDisplayName;
+
+  void _applyNameProfile(Map<String, dynamic> profile) {
+    nameChosen = profile['nameChosen'] == true;
+    final guest = profile['guestName'];
+    guestDisplayName = guest is String ? guest : null;
+    final player = profile['player'];
+    final display = player is Map ? player['display_name'] : null;
+    chosenDisplayName = nameChosen && guestDisplayName == null && display is String
+        ? display
+        : null;
+  }
 
   Future<void> chooseDisplayName(String requested) async {
-    if (identity == null || nameChosen) return;
+    if (identity == null || isGuest || nameChosen) return;
     final response = await api.post('/api/name', {'name': requested});
     if (response['name'] is String) {
       nameChosen = true;
       chosenDisplayName = response['name'] as String;
+      guestDisplayName = null;
       notifyListeners();
       await loadCloud();
     }
@@ -108,9 +122,21 @@ class CloudAccountController extends ChangeNotifier {
       _observedAccount = account;
       // Linking upgrades the same identity. Do not initialize a new save,
       // reload a stale deck, or reset the in-memory ranked session.
-      _settle = _settle.then((_) {
+      _settle = _settle.then((_) async {
         if (identity?.uid != account.uid) return;
         identity = account;
+        if (previous?.isAnonymous == true && !account.isAnonymous) {
+          try {
+            final profile = await api.get('/api/me');
+            if (_observedAccount?.uid == account.uid &&
+                _observedAccount?.isAnonymous == false) {
+              _applyNameProfile(profile);
+            }
+          } catch (_) {
+            // A linked account remains usable even if profile refresh fails.
+            if (guestDisplayName != null) nameChosen = false;
+          }
+        }
         notifyListeners();
       });
       return;
@@ -125,6 +151,7 @@ class CloudAccountController extends ChangeNotifier {
     identity = account;
     nameChosen = false;
     chosenDisplayName = null;
+    guestDisplayName = null;
     if (account == null) {
       state = CloudAccountState.signedOut;
       message = 'Local save · sign in to enable cloud backup';
@@ -137,10 +164,7 @@ class CloudAccountController extends ChangeNotifier {
     try {
       final profile = await api.get('/api/me');
       if (identity?.uid != account.uid) return;
-      nameChosen = profile['nameChosen'] == true;
-      if (nameChosen && profile['player'] is Map) {
-        chosenDisplayName = (profile['player'] as Map)['display_name'] as String?;
-      }
+      _applyNameProfile(profile);
       final response = await api.get('/api/save');
       if (identity?.uid != account.uid) return;
       revision = response['revision'] is int ? response['revision'] as int : 0;

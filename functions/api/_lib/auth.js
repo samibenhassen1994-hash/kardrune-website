@@ -24,7 +24,7 @@ export async function userFromRequest(request,env){
  }
  const signed=new TextEncoder().encode(parts[0]+'.'+parts[1]);
  if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',cache.key,fromBase64url(parts[2]),signed))throw new Response('Invalid signature',{status:401});
- return {uid:payload.sub,name:typeof payload.name==='string'?payload.name.slice(0,40):'Runebearer',email:payload.email||null};
+ return {uid:payload.sub,name:typeof payload.name==='string'?payload.name.slice(0,40):'Runebearer',email:payload.email||null,isAnonymous:payload.firebase?.sign_in_provider==='anonymous'};
 }
 export function failure(error){if(error instanceof Response)return error;console.error('Cloud API failure',error);return new Response('Server error',{status:500})}
 export const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});

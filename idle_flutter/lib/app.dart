@@ -203,6 +203,7 @@ class _IdleShellState extends State<IdleShell> {
   String? _deckLoadedUid;
   bool _deckDirty = false;
   String name = 'Runebearer', avatar = 'player';
+  String get _publicName => _cloud?.publicDisplayName ?? name;
   KrLanguage language = KrLanguage.english;
   final owned = <String>{};
   final attacks = <String, int>{}, crits = <String, int>{};
@@ -749,7 +750,7 @@ class _IdleShellState extends State<IdleShell> {
   void _applyRemoteSave(PlayerSave save) {
     if (!mounted) return;
     setState(() {
-      name = _cloud?.chosenDisplayName ?? save.name;
+      name = save.name;
       avatar = save.avatar;
       shards = save.shards;
       active = save.active;
@@ -917,7 +918,7 @@ class _IdleShellState extends State<IdleShell> {
                   controller: _pvp!.arena,
                   audio: _flameAudio,
                   onDraftSound: _gameAudio.effect,
-                  playerName: name,
+                  playerName: _publicName,
                   playerAvatar: avatar,
                   onPlay: _pvp!.play,
                   onReady: _pvp!.ready,
@@ -968,7 +969,7 @@ class _IdleShellState extends State<IdleShell> {
                       child: Column(
                         children: [
                           if (tab != 0 && tab != 2 && tab != 4)
-                            _Header(shards: shards, name: name, avatar: avatar,power:deckPower),
+                            _Header(shards: shards, name: _publicName, avatar: avatar,power:deckPower),
                           Expanded(
                             child: _VisitedMenuStack(
                               index: tab,
@@ -1020,7 +1021,7 @@ class _IdleShellState extends State<IdleShell> {
                                   header: _Header(
                                     power:deckPower,
                                     shards: shards,
-                                    name: name,
+                                    name: _publicName,
                                     avatar: avatar,
                                     transparent: true,
                                   ),
@@ -1096,7 +1097,7 @@ class _IdleShellState extends State<IdleShell> {
                                   header: _Header(
                                     power:deckPower,
                                     shards: shards,
-                                    name: name,
+                                    name: _publicName,
                                     avatar: avatar,
                                     transparent: true,
                                     onNotifications: () async {
@@ -1133,7 +1134,7 @@ class _IdleShellState extends State<IdleShell> {
                                       _summon(false, free: true),
                                 ),
                                 _Profile(
-                                  name: name,
+                                  name: _publicName,
                                   avatar: avatar,
                                   onName: (v) async {
                                     final cloud = _cloud;
@@ -1186,7 +1187,7 @@ class _IdleShellState extends State<IdleShell> {
                                   cloudMessage: _cloudInitializationMessage,
                                   onCloudRetry: _initializeCloud,
                                 ),
-                                ForgeScreen(onVideoActive: _gameAudio.suspendMusic,header: _Header(shards: shards, name: name, avatar: avatar, power: deckPower, transparent: true),key:ValueKey('forge-${_cloud?.identity?.uid}'),active:tab==4,api:_cloud?.api,uid:_cloud?.identity?.uid,storage:_saveService?.storage,onLogin:()=>_chooseTab(3),accountCurrent:()=>_cloud?.identity?.uid==forgeUid,onSave:(response){if(_cloud?.identity?.uid==forgeUid)_cloud?.applyServerSave(response);}),
+                                ForgeScreen(onVideoActive: _gameAudio.suspendMusic,header: _Header(shards: shards, name: _publicName, avatar: avatar, power: deckPower, transparent: true),key:ValueKey('forge-${_cloud?.identity?.uid}'),active:tab==4,api:_cloud?.api,uid:_cloud?.identity?.uid,storage:_saveService?.storage,onLogin:()=>_chooseTab(3),accountCurrent:()=>_cloud?.identity?.uid==forgeUid,onSave:(response){if(_cloud?.identity?.uid==forgeUid)_cloud?.applyServerSave(response);}),
                               ],
                             ),
                           ),
@@ -2826,11 +2827,11 @@ class _Profile extends StatelessWidget {
                 ],
               ),
             ],
-            if (cloud?.identity != null && cloud!.nameChosen)
+            if (cloud?.identity != null && (cloud!.nameChosen || cloud!.isGuest))
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Text(
-                  '${context.tr('DISPLAY NAME')}: ${cloud!.chosenDisplayName ?? name}',
+                  '${context.tr('DISPLAY NAME')}: ${cloud!.publicDisplayName ?? name}',
                   style: const TextStyle(
                     fontSize: 12,
                     color: Color(0xffffdfa8),
@@ -2838,7 +2839,10 @@ class _Profile extends StatelessWidget {
                 ),
               )
             else if (cloud?.identity != null)
-              _OneTimeNameField(initialName: name, onSubmit: onName)
+              _OneTimeNameField(
+                initialName: cloud?.guestDisplayName == null ? name : '',
+                onSubmit: onName,
+              )
             else
               Text(
                 context.tr('Sign in to choose your permanent name.'),

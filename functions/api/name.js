@@ -7,6 +7,7 @@ export async function onRequestPost({request,env}){
  try{
   const user=await userFromRequest(request,env);
   if(!env.DB)return json({error:'D1 not configured'},503);
+  if(user.isAnonymous)return json({error:'Guest names are assigned automatically',code:'GUEST_NAME_ASSIGNED'},403);
   const raw=await request.text();
   if(raw.length>512)return json({error:'Invalid display name'},400);
   let data;try{data=JSON.parse(raw)}catch{return json({error:'Invalid JSON'},400)}

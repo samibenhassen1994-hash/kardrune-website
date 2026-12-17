@@ -72,11 +72,13 @@ class _Auth implements CloudAuthPort, GuestAuthPort {
 class _Api implements ApiTransport {
   int saves = 0;
   List<String>? ownedCards;
+  final profiles = <String>[];
   final requests = <ApiRequest>[];
   @override
   Future<ApiResponse> send(ApiRequest request) async {
     requests.add(request);
     if (request.path == '/api/me') {
+      if (profiles.isNotEmpty) return ApiResponse(200, profiles.removeAt(0));
       return const ApiResponse(
         200,
         '{"nameChosen":true,"player":{"display_name":"RuneGuest"}}',
@@ -120,6 +122,41 @@ class _Api implements ApiTransport {
 }
 
 void main() {
+  testWidgets('the assigned guest handle is shown without renaming the save', (tester) async {
+    final auth = _Auth();
+    final api = _Api()..profiles.addAll([
+      '{"nameChosen":true,"guestName":"Guest#4837","player":{"display_name":"Guest#4837"}}',
+      '{"nameChosen":false,"guestName":"Guest#4837","player":{"display_name":"Guest#4837"}}',
+    ]);
+    final local = LocalSaveService(_Storage());
+    final cloud = CloudAccountController(auth: auth, api: ApiClient(auth, api), local: local);
+    addTearDown(auth.changes.close);
+    await tester.pumpWidget(
+      KardRuneApp(
+        saveService: local,
+        cloudController: cloud,
+        enableCloudBootstrap: false,
+        requireAuthentication: true,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('start-guest-session')));
+    await tester.pumpAndSettle();
+    expect(find.text('Guest#4837'), findsWidgets);
+    expect(local.load().name, isNot('Guest#4837'));
+    await tester.tap(find.text('PROFILE').last);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Guest#4837'), findsWidgets);
+
+    expect(await cloud.signInGoogle(), isTrue);
+    await tester.pumpAndSettle();
+    expect(cloud.identity?.uid, 'guest-1');
+    expect(cloud.nameChosen, isFalse);
+    expect(find.text('Guest#4837'), findsWidgets);
+    expect(local.load().shards, 2222);
+    expect(api.saves, 1);
+  });
+
   testWidgets(
     'the start screen locks every menu until auth and locks again on logout',
     (tester) async {

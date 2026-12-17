@@ -1,4 +1,5 @@
 import {context,choice,json,failure} from '../_lib/pvp.js';
+import {publicNameFor} from '../_lib/name_store.js';
 import {ensureLegacySkills} from '../_lib/skill_store.js';
 import {validSkillForCard,SKILL_VERSION} from '../../../shared/skill_catalog.js';
 export async function onRequestPost({request,env}){
@@ -13,6 +14,7 @@ export async function onRequestPost({request,env}){
  if(!ids.every(id=>grants.some(g=>g.card_id===id&&g.skill_version===SKILL_VERSION&&
    validSkillForCard(id,g.skill_id,Number(id.split(':')[1])))))
   return json({error:'Your live deck includes unverified cards. Summon online and save a verified deck.'},409);
+ if(user.isAnonymous)await publicNameFor(env,user);
  const ticket=crypto.randomUUID(),expires=Date.now()+45000;
  await env.DB.prepare('INSERT INTO pvp_live_tickets(uid,ticket,expires_at) VALUES(?,?,?) ON CONFLICT(uid) DO UPDATE SET ticket=excluded.ticket,expires_at=excluded.expires_at').bind(user.uid,ticket,expires).run();
  return json({url:env.LIVE_PVP_URL,ticket,expiresAt:expires});
