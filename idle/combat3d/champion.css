@@ -103,7 +103,10 @@ body{background:radial-gradient(ellipse at 50% 25%,#264157,#091726)!important}
 .stats div{margin-bottom:5px}
 .stats dt{font-size:12px;letter-spacing:.1em}
 .stats dd{font:700 clamp(17px,4.8vw,25px) Georgia}
-.stats div:last-child dd{color:#99f5cc}
+/* Match the red, violet and blue stat badges on the cards. */
+.stats dd[data-field="champion-atk"]{color:#ff8d97}
+.stats dd[data-field="champion-crit"]{color:#d3a5f2}
+.stats dd[data-field="champion-hp"]{color:#8bcaff}
 .preview-column{padding:0;background:radial-gradient(ellipse at 50% 46%,#ffeaaf4a,transparent 68%)}
 .model-slot{inset:0;z-index:1;display:grid;place-items:center}
 .model-slot canvas{position:absolute;inset:0;touch-action:pan-y}

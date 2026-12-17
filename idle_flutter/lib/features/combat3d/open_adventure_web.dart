@@ -217,7 +217,7 @@ class _ChampionPickerState extends State<_ChampionPicker> {
         ..width = '100%'
         ..height = '100%';
       f.src = Uri.parse(web.document.baseURI)
-          .resolve('combat3d/champion.html?v=25')
+          .resolve('combat3d/champion.html?v=26')
           .toString();
     },
   );
@@ -293,7 +293,7 @@ class _AdventureState extends State<_Adventure> {
           .toList();
 
       final url = Uri.parse(web.document.baseURI).resolve(
-        'combat3d/territory.html?v=30${Uri.base.queryParameters['diagnostics'] == '1' ? '&diagnostics=1' : ''}',
+        'combat3d/territory.html?v=31${Uri.base.queryParameters['diagnostics'] == '1' ? '&diagnostics=1' : ''}',
       );
       final data = {
         ...cards.single,

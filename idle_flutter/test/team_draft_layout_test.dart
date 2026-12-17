@@ -14,12 +14,23 @@ void main(){
     'deckSize':9,'usedCount':6,'durationMs':10000,'deadline':DateTime.now().millisecondsSinceEpoch+10000}) as HandEvent);
    String? selected;
    await tester.pumpWidget(MaterialApp(home:LivePvpArena(controller:c,onPlay:(id)=>selected=id,onReady:(){})));
-   await tester.pump(const Duration(milliseconds:500));
+   await tester.pump(); // Start the post-frame deal ticker.
+   await tester.pump(const Duration(milliseconds:820));
    expect(tester.takeException(),isNull);
    expect(find.text('10s'),findsOneWidget);
    expect(tester.widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator)).color,Colors.amber);
-   await tester.tap(find.byKey(const ValueKey('battle-card-frame-sam:1')).last);
-   expect(selected,'sam:1');expect(find.text('3 vs 3'),findsOneWidget);
+   final hand = find.byKey(const ValueKey('draft/4/sam:1'));
+   final cardTap = find.descendant(
+     of: hand,
+     matching: find.byWidgetPredicate(
+       (w) => w is GestureDetector && w.onTap != null && w.child is FittedBox,
+     ),
+   );
+   expect(cardTap.hitTestable(), findsOneWidget);
+   await tester.tap(cardTap);
+   expect(selected, 'sam:1');
+   expect(find.text('5 / 6'), findsOneWidget);
+   expect(find.text('CHOOSE YOUR CARD'), findsOneWidget);
    await tester.pumpWidget(const SizedBox.shrink());c.dispose();
   });
  }

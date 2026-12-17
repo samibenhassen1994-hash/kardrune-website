@@ -100,7 +100,7 @@ export function roomUI(lang,live,keys){
    const img=el(detail,'img');img.src=portrait;img.alt=row.hero;
    img.style.cssText='float:left;margin-right:8px;width:50px;height:50px;object-fit:cover;object-position:25% center;border-radius:50%;border:1px solid #ffdb86';
   }
-  el(detail,'strong',(row.profile[7]?'🤖 ':'')+row.name+' · '+t.hero(row.hero).toUpperCase()+' · '+t.level+' '+lv);
+  el(detail,'strong',row.name+' · '+t.hero(row.hero).toUpperCase()+' · '+t.level+' '+lv);
   el(detail,'p',t.hp+' '+hp+'/'+max+' · '+t.atk+' '+atk+' · '+t.crit+' '+crit+'% · ✦ '+(ui.skill?.(row.skill)||row.skill));
   if(!inGroup)button(detail,invite,()=>{send({type:'invite',id});close();notify(sent);});
   else el(detail,'b',(friendly?'✓ ':'')+party);
