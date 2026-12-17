@@ -27,9 +27,9 @@ test('real admissions replace AI and last departure stops all work',()=>{
   assert.equal(config.enabled,false);
   join('first');
   const [room]=lobby.rooms;
-  assert.ok(room.explorers.size>=2&&room.explorers.size<=4);
+  assert.ok(room.explorers.size>=6&&room.explorers.size<=8);
   const oldSize=room.explorers.size;
-  join('second');assert.equal(room.explorers.size,oldSize);
+  join('second');assert.equal(room.explorers.size,oldSize+1);
   assert.equal(room.explorers.get('second').game.level,1);
   for(let i=0;i<11;i++)join('p'+i);
   assert.equal(lobby.rooms.size,2);
@@ -48,7 +48,7 @@ test('real admissions replace AI and last departure stops all work',()=>{
 });
 test('staggered spawns, no bot sockets, shared monsters, cleanup and delayed replacement',()=>{
  const {room,b,human}=fixture();
- assert.ok(room.nextSpawn>=5000&&room.nextSpawn<=90000);
+ assert.ok(room.nextSpawn>=5000&&room.nextSpawn<=15000);
  const n=room.explorers.size;
  think(room,map,room.nextSpawn);
  assert.equal(room.explorers.size,n+1);
@@ -60,7 +60,7 @@ test('staggered spawns, no bot sockets, shared monsters, cleanup and delayed rep
  remove(room,b,5000);
  assert.equal(mob.focus,null);assert.equal(mob.contributors.size,0);
  assert.equal(human.invite,null);assert.equal(human.game.players[0].dots.length,0);
- assert.ok(room.nextSpawn>=23000);
+ assert.ok(room.replacements[0]>=8000&&room.replacements[0]<=15000);
  assert.equal(spawn({explorers:new Map()},map,0),undefined);
 });
 test('greetings in seven languages get a single delayed reply even during bursts',()=>{
@@ -158,7 +158,7 @@ test('shared monster awards XP only to the contributing bot and scales its real 
  assert.equal(g.kills,1);
  assert.equal(human.game.kills,0);
  assert.equal(g.level,level+1);
- assert.equal(g.players[0].attack,Math.round(g.base.attack*(1+.5*level)));
+ assert.equal(g.players[0].attack,Math.round(g.base.attack*(1+.25*level)));
 });
 
 test('nearby AI rivals commit in the circle, never pursue a party member',()=>{

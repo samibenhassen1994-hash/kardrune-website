@@ -1,5 +1,8 @@
 export const config={
- enabled:false,initial:[1,3],target:[5,8],join:[5000,90000],replace:[18000,90000],
+ enabled:false,initial:[5,7],target:[9,11],minimum:6,capacity:12,
+ join:[5000,15000],replace:[3000,10000],arrivalGap:250,
+ stayMin:360000,stay:[480000,600000],exitLead:[12000,75000],exitGap:[9000,20000],
+ earlyExtractScale:.2,criticalExitHp:.17,
  level:[1,3],difficulty:[.50,.35,.15],points:[100,250,500],
  roles:['hunter','treasure','explorer','rival','scout'],weights:[.30,.25,.20,.15,.10],
  accept:[.60,.65,.75,.30,.50],aggression:[.32,.19,.28,.8,.18],

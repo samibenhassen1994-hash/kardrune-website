@@ -4,7 +4,7 @@ import {matchAdventure} from '../src/adventure.js';
 import {spawn} from '../src/adventure-bots.js';
 import map from '../../idle_flutter/web/combat3d/kardrune-territorio-hq.json' with {type:'json'};
 
-test('Adventure 20 Hz, real frame serialization at 1, 6, 8 and 12 seats',t=>{
+test('Adventure 20 Hz, real frame serialization at 1, 8, 10 and 12 seats',t=>{
  t.mock.timers.enable({apis:['Date','setTimeout'],now:100000});
  const old=[globalThis.WebSocketPair,globalThis.Response];
  let bytes=0,frames=0;
@@ -20,7 +20,7 @@ test('Adventure 20 Hz, real frame serialization at 1, 6, 8 and 12 seats',t=>{
  globalThis.WebSocketPair=class{constructor(){this[0]=new Socket();this[1]=new Socket();}};
  globalThis.Response=class{constructor(_,init){this.status=init.status;}};
  try{
-  for(seats of [1,6,8,12]){
+  for(seats of [1,8,10,12]){
    const lobby={env:{ADVENTURE_BOTS_ENABLED:seats>1?'true':'false'}};
    const card={hero:'sam',stage:2,attack:60,crit:10,hp:340,skillId:'C1'};
    matchAdventure(lobby,{headers:new Headers({'X-Player':'user','X-Name':'Sam','X-Card':JSON.stringify(card)})});

@@ -120,8 +120,19 @@ export function decide(room,s,all,now){
  const mobs=g.players.slice(1).filter(q=>q.hp&&visible(q)).sort((u,v)=>dist(p,u)-dist(p,v));
  const enemy=foe&&center(p)&&dist(p,hero(foe))<=radius?hero(foe):mobs[0];
  const danger=enemy&&dist(p,enemy)<4;
- if(g.loot.shards&&!a.exiting&&(hp<c.retreat[a.role]||g.remaining<35||
-   now>=a.evaluate&&r()<c.extract[a.role]*Math.min(1,g.loot.shards/40)))a.exiting=true;
+ if(!a.exiting){
+  const severe=danger&&hp<=c.criticalExitHp;
+  const oldEnough=now-s.born>=c.stayMin;
+  const planned=Math.min(a.leaveAt,(room.territory?.deadline??Infinity)-a.exitLead);
+  const leaving=all.filter(b=>b.bot&&b.ai.exiting).length;
+  if(severe)a.exiting=true;
+  else if(oldEnough&&g.loot.shards&&now>=(room.nextVoluntaryExit??0)&&
+    all.length-leaving>Math.max(c.minimum,(room.target??c.minimum)-2)&&
+    (now>=planned||now>=a.evaluate&&r()<c.earlyExtractScale*c.extract[a.role]*Math.min(1,g.loot.shards/40))){
+   a.exiting=true;
+   room.nextVoluntaryExit=now+range(r,c.exitGap);
+  }
+ }
  if(now>=a.evaluate)a.evaluate=now+12000;
  if(danger&&dist(p,enemy)<=radius&&g.canQueue(0,'skill')&&
     (enemy.hp>p.attack||hp<.55||enemy===heroOrNull(foe)))g.wantsSkill=true;
@@ -163,16 +174,24 @@ function heroOrNull(s){return s&&hero(s);}
 
 export function spawn(room,map,now){
  const r=room.random,all=[...room.explorers.values()];
- if(!all.some(s=>!s.bot)||all.length>=12)return;
+ if(!all.some(s=>!s.bot)||all.length>=c.capacity||room.territory?.deadline<=now)return;
  const rank=weighted(r,c.difficulty),role=weighted(r,c.weights);
  const card=generateBotDeck(c.points[rank],r)[0];
  const game=new Territory(map,{...card,hp:[0,240,340,430][card.stage]},{live:true});
  game.rng=Math.floor(r()*4294967296);
  const p=game.players[0];
  let pos;
+ const safe=(p)=>dist(p,exitPoint)>6&&game.free(p.x,p.z)&&all.every(s=>dist(hero(s),p)>(s.bot?4:c.spawnDistance));
  for(let i=0;i<80;i++){
-  const x=r()*40-20,z=r()*39-20;
-  if(game.free(x,z)&&all.every(s=>dist(hero(s),{x,z})>(s.bot?4:c.spawnDistance))&&dist({x,z},exitPoint)>6){pos={x,z};break;}
+  const candidate={x:r()*40-20,z:r()*39-20};
+  if(safe(candidate)){pos=candidate;break;}
+ }
+ // Bounded fallback if crowd geometry or repeated random samples block the normal placement.
+ if(!pos){
+  for(let i=0;i<121;i++){
+   const k=(i+(room.serial||0)*17)%121,candidate={x:(k%11)*4-20,z:Math.floor(k/11)*3.9-20};
+   if(safe(candidate)){pos=candidate;break;}
+  }
  }
  if(!pos)return;
  Object.assign(p,pos);
@@ -184,15 +203,44 @@ export function spawn(room,map,now){
  do{name=botName(280+Math.floor(r()*3800)+room.serial++);}while(room.names.has(name)||all.some(s=>s.name.toLowerCase()===name.toLowerCase()));
  room.names.add(name);
  const bot={bot:true,ready:true,id,name,hero:card.hero,game,born:now,x:0,z:0,
-  ai:{rank,role,next:now+range(r,c.think[rank]),evaluate:now,socialAt:now+range(r,c.inviteInterval)}};
+  ai:{rank,role,next:now+range(r,c.think[rank]),evaluate:now,socialAt:now+range(r,c.inviteInterval),
+   leaveAt:now+range(r,c.stay),exitLead:range(r,c.exitLead)}};
  room.explorers.set(id,bot);
  return bot;
 }
-export function remove(room,b,now){
- room.explorers.delete(b.uid??b.id);
+// A human may only displace a bot. Avoid visible, grouped, or engaged bots first.
+export function chooseDisplacedBot(sessions){
+ const all=[...sessions.values()],people=all.filter(s=>!s.bot&&active(s));
+ const compare=(a,b)=>{for(let i=0;i<a.length;i++)if(a[i]!==b[i])return a[i]-b[i];return 0;};
+ let best,preferred;
+ for(const b of all){
+  if(!b.bot)continue;
+  const p=hero(b);let near=Infinity,visible=false,withHuman=false,fightsHuman=false;
+  for(const s of people){
+   const h=hero(s),d=dist(p,h);
+   near=Math.min(near,d);
+   if(d<26&&!visible)visible=clear(s.game,h,p,0);
+   withHuman||=!!b.group&&s.group===b.group;
+   fightsHuman||=p.action?.peer===s.id||h.action?.peer===b.id||(b.ai?.target===s.id&&d<=radius);
+  }
+  const inCombat=!!p.action||['pvp','pve','skill','flee'].includes(b.ai?.state);
+  const idle=!inCombat&&!b.game.opening&&(b.ai?.state==='idle'||!b.ai?.state&&!b.x&&!b.z);
+  const exiting=!!b.ai?.exiting||!!b.game.exitTicks;
+  const score=[Number(visible||withHuman||fightsHuman),Number(withHuman||fightsHuman),
+   Number(!idle),Number(!exiting),Number(near<12),Number(inCombat),-near];
+  if(!best||compare(score,preferred)<0){best=b;preferred=score;}
+ }
+ return best;
+}
+export function remove(room,b,now,{replace=true}={}){
+ if(!room.explorers.delete(b.uid??b.id))return;
  for(const s of room.explorers.values()){
   if(s.invite?.from===b.id)s.invite=null;
-  if(s.ai?.target===b.id)s.ai.target=null;
+  if(s.ai?.target===b.id){s.ai.target=null;s.ai.duelUntil=null;}
+  if(s.killer===b)s.killer=null;
+  if(s.game.rival===b.id)s.game.rival=null;
+  if(s.game.defeatedBy===b.id)s.game.defeatedBy=null;
+  if(s.game.dotSources)s.game.dotSources=s.game.dotSources.filter(id=>id!==b.id);
   const p=hero(s);
   if(p.action?.peer===b.id)p.action=null;
   p.dots=p.dots.filter(d=>d.duelist!==b.id);
@@ -200,24 +248,62 @@ export function remove(room,b,now){
  for(const m of room.territory?.mobs||[]){
   m.contributors?.delete(b.id);
   if(m.focus===b.id){m.focus=null;m.action=null;}
+  else if(m.action?.victim===b.id)m.action=null;
  }
  const rest=[...room.explorers.values()].filter(s=>s.group&&s.group===b.group);
  if(rest.length===1)rest[0].group=null;
- if(b.bot)room.nextSpawn=now+range(room.random,c.replace);
+ if(room.greeting&&replace&&room.territory?.deadline!==undefined&&room.territory.deadline<=now)return;
+ if(room.greeting&&replace&&[...room.explorers.values()].some(s=>!s.bot)){
+  if(b.bot){
+   const [min,max]=c.replace;
+   const pending=room.replacements??=[];
+   // Each removal owns a deadline. Later removals never push an earlier one back.
+   pending.push(now+range(room.random,[min,max-(c.capacity-1)*c.arrivalGap]));
+   pending.sort((a,b)=>a-b);
+  }else if(room.explorers.size<room.target){
+   room.nextSpawn??=now+range(room.random,c.join);
+  }
+ }
 }
 export function populate(room,map,now){
  room.random??=Math.random;
- room.names=new Set();room.serial=0;
+ room.names=new Set();room.serial=0;room.replacements=[];
  room.target=range(room.random,c.target);
  room.greeting=(text,time)=>scheduleGreeting(room,text,time);
  for(let i=range(room.random,c.initial);i>0;i--)spawn(room,map,now);
+ room.lastArrival=now;
  room.nextSpawn=now+range(room.random,c.join);
 }
 export function think(room,map,now){
- const all=[...room.explorers.values()].filter(active);
- if(!all.some(s=>!s.bot))return;
- if(now>=room.nextSpawn&&all.length<room.target){
-  spawn(room,map,now);room.nextSpawn=now+range(room.random,c.join);
+ if(room.territory?.deadline<=now)return;
+ const all=[];
+ let total=0,readyHumans=0;
+ for(const s of room.explorers.values()){
+  const playing=active(s);
+  if(!s.bot||playing)total++;
+  if(playing){all.push(s);if(!s.bot)readyHumans++;}
+ }
+ if(!readyHumans)return;
+ const replacements=room.replacements??=[];
+ // Restore the floor first; only the additional seats are deliberately staggered.
+ // The existing simulation tick will remove defeated bots and settle legitimate wins.
+ let restored=false;
+ while(total<c.minimum){
+  const s=spawn(room,map,now);
+  if(!s)break;
+  total++;all.push(s);replacements.shift();room.lastArrival=now;restored=true;
+ }
+ if(total>=room.target){
+  replacements.length=0;room.nextSpawn=null;
+ }else{
+  if(restored||room.nextSpawn==null)room.nextSpawn=now+range(room.random,c.join);
+  // A queued replacement keeps its own deadline; an older normal timer cannot
+  // consume it prematurely or restart the replacement window.
+  if(now>=(replacements[0]??room.nextSpawn)&&now-room.lastArrival>=c.arrivalGap){
+   const s=spawn(room,map,now);
+   if(s){all.push(s);room.lastArrival=now;replacements.shift();room.nextSpawn=now+range(room.random,c.join);}
+   else room.lastArrival=now; // Retry a blocked placement without a busy loop.
+  }
  }
  const bots=all.filter(s=>s.bot);
  reply(room,bots,now);

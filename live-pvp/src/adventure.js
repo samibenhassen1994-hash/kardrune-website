@@ -1,5 +1,5 @@
 import {config as policy} from './adventure-bot-config.js';
-import {populate,remove,think} from './adventure-bots.js';
+import {populate,remove,think,chooseDisplacedBot} from './adventure-bots.js';
 import {Territory,sessionSeconds} from '../../idle_flutter/web/combat3d/territory-engine.mjs';
 import {interact,monstersTick,emptyLoot} from '../../idle_flutter/web/combat3d/territory-session.mjs';
 import map from '../../idle_flutter/web/combat3d/kardrune-territorio-hq.json' with {type:'json'};
@@ -76,7 +76,7 @@ export async function rewardDuel(db,room,winner,victim,now){
  winner.uid,now-now%dayMs,policy.daily,winner.uid,now-policy.creditGap).run();
  return (result.meta??result).changes>0;
 }
-const capacity=12;
+const capacity=policy.capacity;
 const humans=room=>[...room.explorers.values()].filter(s=>!s.bot).length;
 
 
@@ -106,9 +106,12 @@ export function joinAdventure(room,request){
  game.daily=card.daily||0;game.day=Math.floor(Date.now()/dayMs);
  const s={uid,born:Date.now(),game,ws,x:0,z:0,window:Date.now(),count:0,seen:Date.now(),id:crypto.randomUUID(),hero:card.hero,name:decodeURIComponent(request.headers.get('X-Name')).slice(0,22)};
  ws.accept();
- const cost=b=>Number(!!b.game.opening||!!b.game.exitTicks)*8+Number(!!b.game.players[0].action||!!b.game.target(0))*4+Number(!!b.group);
- const displaced=[...sessions.values()].filter(b=>b.bot).sort((a,b)=>cost(a)-cost(b))[0];
- if(displaced)remove(room,displaced,s.born);
+ // Reservation and displacement are synchronous, before any other join can take the seat.
+ if(sessions.size>=capacity){
+  const displaced=chooseDisplacedBot(sessions);
+  if(!displaced){try{ws.close(1000,'room full');}catch{}return new Response('Room unavailable',{status:409});}
+  remove(room,displaced,s.born,{replace:false});
+ }
  sessions.set(uid,s);
  if(sessions.size===1&&(room.env?.ADVENTURE_BOTS_ENABLED==='true'||policy.enabled&&room.env?.ADVENTURE_BOTS_ENABLED!=='false'))populate(room,map,s.born);
  function end(){
@@ -116,6 +119,7 @@ export function joinAdventure(room,request){
   remove(room,s,Date.now());
   if(!humans(room)){
    sessions.clear();room.reply=null;room.names?.clear();room.greeting=null;
+   room.replacements=[];room.nextSpawn=null;room.nextVoluntaryExit=null;
    clearTimeout(room.exploreTimer);room.exploreTimer=null;room.territory=null;room.chat=[];room.onEmpty?.();
   }
   try{ws.close(1000,'end');}catch{}
