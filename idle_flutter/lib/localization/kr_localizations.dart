@@ -15,10 +15,28 @@ enum KrLanguage {
   final String label;
   Locale get locale => Locale(code);
 
-  static KrLanguage fromCode(String? code) => values.firstWhere(
-    (value) => value.code == code?.split(RegExp('[-_]')).first,
-    orElse: () => english,
-  );
+  static KrLanguage? _supported(String? code) {
+    final language = code?.trim().toLowerCase().split(RegExp('[-_]')).first;
+    for (final value in values) {
+      if (value.code == language) return value;
+    }
+    return null;
+  }
+
+  static KrLanguage fromCode(String? code) => _supported(code) ?? english;
+
+  static KrLanguage resolve({
+    String? saved,
+    required Iterable<Locale> preferred,
+  }) {
+    final chosen = _supported(saved);
+    if (chosen != null) return chosen;
+    for (final locale in preferred) {
+      final match = _supported(locale.languageCode);
+      if (match != null) return match;
+    }
+    return english;
+  }
 }
 
 class KrLocaleScope extends InheritedWidget {
@@ -1245,6 +1263,23 @@ abstract final class KrTranslations {
       KrLanguage.korean: '연습만',
       KrLanguage.chinese: '只练习',
       KrLanguage.german: 'NUR ÜBUNG',
+    },
+    'ENTER KARDRUNE': {
+      KrLanguage.english: 'Enter KardRune',
+      KrLanguage.italian: 'Entra in KardRune',
+      KrLanguage.spanish: 'Entra en KardRune',
+      KrLanguage.japanese: 'KardRuneへようこそ',
+      KrLanguage.korean: 'KardRune에 입장',
+      KrLanguage.chinese: '进入 KardRune',
+      KrLanguage.german: 'Betritt KardRune',
+    },
+    'I ALREADY HAVE AN ACCOUNT': {
+      KrLanguage.italian: 'HO GIÀ UN ACCOUNT',
+      KrLanguage.spanish: 'YA TENGO UNA CUENTA',
+      KrLanguage.japanese: 'アカウントをお持ちの方',
+      KrLanguage.korean: '이미 계정이 있어요',
+      KrLanguage.chinese: '我已有账号',
+      KrLanguage.german: 'ICH HABE BEREITS EIN KONTO',
     },
     'PLAY AS GUEST': {
       KrLanguage.italian: 'GIOCA COME OSPITE',

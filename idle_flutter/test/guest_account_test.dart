@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_kardrune/app.dart';
 import 'package:idle_kardrune/features/profile/cloud_account_controller.dart';
+import 'package:idle_kardrune/features/profile/guest_entry_dialog.dart';
+import 'package:idle_kardrune/localization/kr_localizations.dart';
 import 'package:idle_kardrune/models/player_save.dart';
 import 'package:idle_kardrune/services/api_client.dart';
 import 'package:idle_kardrune/services/local_save_service.dart';
@@ -117,6 +119,112 @@ class _Api implements ApiTransport {
 }
 
 void main() {
+  for (final (locales, saved, title) in const [
+    ([Locale('en', 'US')], null, 'Enter KardRune'),
+    ([Locale('it', 'IT')], null, 'Entra in KardRune'),
+    ([Locale('es', 'MX')], null, 'Entra en KardRune'),
+    ([Locale('ja', 'JP')], null, 'KardRuneへようこそ'),
+    ([Locale('ko', 'KR')], null, 'KardRune에 입장'),
+    ([Locale('zh', 'TW')], null, '进入 KardRune'),
+    ([Locale('fr', 'FR'), Locale('de', 'DE')], null, 'Betritt KardRune'),
+    ([Locale('fr', 'FR')], null, 'Enter KardRune'),
+    ([Locale('es', 'ES')], 'de', 'Betritt KardRune'),
+  ]) {
+    testWidgets('guest gate locale: $locales, saved: $saved', (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      tester.binding.platformDispatcher.localesTestValue = locales;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
+      final storage = _Storage();
+      if (saved == null) {
+        storage.values.remove('idle-language-v1');
+      } else {
+        storage.values['idle-language-v1'] = saved;
+      }
+      final auth = _Auth(), api = _Api(), local = LocalSaveService(storage);
+      final cloud = CloudAccountController(
+        auth: auth,
+        api: ApiClient(auth, api),
+        local: local,
+      );
+      await tester.pumpWidget(
+        KardRuneApp(
+          saveService: local,
+          cloudController: cloud,
+          enableCloudBootstrap: false,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('find-live-match')));
+      await tester.pumpAndSettle();
+      expect(find.text(title), findsOneWidget);
+      final gate = tester.element(find.byKey(const Key('kr-guest-entry')));
+      final lang = KrLocaleScope.languageOf(gate);
+      for (final key in [
+        'PLAY AS GUEST',
+        'I ALREADY HAVE AN ACCOUNT',
+        'Play without email. Link an account later to recover your progress.',
+      ]) {
+        final translated = KrTranslations.translate(lang, key);
+        if (lang != KrLanguage.english) expect(translated, isNot(key));
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('kr-guest-entry')),
+            matching: find.text(translated),
+          ),
+          findsOneWidget,
+        );
+      }
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      cloud.dispose();
+      await auth.changes.close();
+    });
+  }
+
+  testWidgets(
+    'guest gate fits compact Italian screens and keeps practice secondary',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      var played = false;
+      var practiced = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => KrLocaleScope(
+            language: KrLanguage.italian,
+            child: MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(1.35)),
+              child: child!,
+            ),
+          ),
+          home: Scaffold(
+            body: GuestEntryDialog(
+              allowPractice: true,
+              onPlay: () => played = true,
+              onSecondary: () => practiced = true,
+              onClose: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Entra in KardRune'), findsOneWidget);
+      expect(find.text('SOLO PROVA'), findsOneWidget);
+      final choose = find.byKey(const Key('kr-guest-secondary'));
+      await tester.ensureVisible(choose);
+      await tester.tap(choose);
+      expect(practiced, isTrue);
+      expect(played, isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   test('guest obtains a cloud identity and linking preserves data, ranking UID and revision', () async {
     final auth = _Auth(), api = _Api(), local = LocalSaveService(_Storage());
     final cloud = CloudAccountController(
@@ -200,6 +308,12 @@ void main() {
       await tester.tap(find.byKey(const Key('find-live-match')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('start-guest-session')), findsOneWidget);
+      expect(find.byKey(const Key('kr-guest-entry')), findsOneWidget);
+      expect(find.byKey(const Key('kr-guest-secondary')), findsOneWidget);
+      expect(
+        tester.getSize(find.byKey(const Key('start-guest-session'))).height,
+        greaterThanOrEqualTo(48),
+      );
       await tester.tap(find.byKey(const Key('start-guest-session')));
       await tester.pumpAndSettle();
       expect(auth.guests, 1);

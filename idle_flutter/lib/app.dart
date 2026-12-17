@@ -19,6 +19,7 @@ import 'features/summon/summon_result.dart';
 import 'features/summon/summon_screen.dart';
 import 'features/summon/free_pull_notifications.dart';
 import 'features/profile/cloud_account_controller.dart';
+import 'features/profile/guest_entry_dialog.dart';
 import 'features/profile/admin_test_tools.dart';
 import 'features/pvp/live_match_coordinator.dart';
 import 'features/pvp/live_pvp_arena.dart';
@@ -139,7 +140,9 @@ class _AppLocaleHost extends StatefulWidget {
 }
 
 class _AppLocaleHostState extends State<_AppLocaleHost> {
-  KrLanguage language = KrLanguage.fromCode(ui.PlatformDispatcher.instance.locale.languageCode);
+  KrLanguage language = KrLanguage.resolve(
+    preferred: WidgetsBinding.instance.platformDispatcher.locales,
+  );
   @override
   Widget build(BuildContext context) => widget.builder(language, (value) {
     if (mounted && value != language) setState(() => language = value);
@@ -307,9 +310,9 @@ class _IdleShellState extends State<IdleShell> {
       (value) => value.name == _saveService?.storage.read(_motionKey),
       orElse: () => MotionPreference.automatic,
     );
-    language = KrLanguage.fromCode(
-      _saveService?.storage.read(_languageKey) ??
-          ui.PlatformDispatcher.instance.locale.languageCode,
+    language = KrLanguage.resolve(
+      saved: _saveService?.storage.read(_languageKey),
+      preferred: WidgetsBinding.instance.platformDispatcher.locales,
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
@@ -350,25 +353,13 @@ class _IdleShellState extends State<IdleShell> {
     }
     final choice = await showDialog<_GuestEntry>(
       context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(dialog.tr('PLAY AS GUEST')),
-        content: Text(dialog.tr('Play without email. Link an account later to recover your progress.')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialog),
-            child: Text(dialog.tr('CANCEL')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(dialog,
-              allowPractice ? _GuestEntry.practice : _GuestEntry.account),
-            child: Text(dialog.tr(allowPractice ? 'PRACTICE ONLY' : 'KARDRUNE ACCOUNT')),
-          ),
-          FilledButton(
-            key: const Key('start-guest-session'),
-            onPressed: () => Navigator.pop(dialog, _GuestEntry.play),
-            child: Text(dialog.tr('PLAY AS GUEST')),
-          ),
-        ],
+      barrierColor: const Color(0xc8050b15),
+      builder: (dialog) => GuestEntryDialog(
+        allowPractice: allowPractice,
+        onClose: () => Navigator.pop(dialog),
+        onSecondary: () => Navigator.pop(dialog,
+          allowPractice ? _GuestEntry.practice : _GuestEntry.account),
+        onPlay: () => Navigator.pop(dialog, _GuestEntry.play),
       ),
     );
     if (!mounted || choice == null) return false;

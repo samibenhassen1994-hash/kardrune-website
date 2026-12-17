@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 const source=readFileSync(new URL('../idle_flutter/web/boot-loading.js',import.meta.url),'utf8');
-function boot(language='it') {
+function boot(language='it',languages=[language],saved=language) {
  const elements=new Map(['kr-loading','kr-loading-text','kr-retry','kr-load-progress','kr-loading-percent'].map(id=>[id,{style:{},hidden:true,removed:false,remove(){this.removed=true;},addEventListener(type,fn){this[type]=fn;}}]));
  const events={},timers=new Map();let next=0,reloads=0;
  const window={addEventListener:(type,fn)=>events[type]=fn};
- runInNewContext(source,{window,document:{getElementById:id=>elements.get(id)},navigator:{language},localStorage:{getItem:()=>language},location:{reload:()=>reloads++},setTimeout:(fn,ms)=>{timers.set(++next,{fn,ms});return next;},clearTimeout:id=>timers.delete(id)});
+ runInNewContext(source,{window,document:{getElementById:id=>elements.get(id)},navigator:{language,languages},localStorage:{getItem:()=>saved},location:{reload:()=>reloads++},setTimeout:(fn,ms)=>{timers.set(++next,{fn,ms});return next;},clearTimeout:id=>timers.delete(id)});
  return {elements,events,timers,window,reloads:()=>reloads};
 }
 test('loading is localized and stays until first Flutter frame, then fades',()=>{
@@ -50,4 +50,12 @@ test('desktop loading has same dimensions as game frame',()=>{
  assert.match(html,/@media \(min-width:900px\) \{ #kr-loading/);
  assert.match(html,/width:430px; height:min\(100dvh,780px\)/);
  assert.equal((html.match(/id="idle-game-frame"/g)||[]).length,1);
+});
+
+test('loading follows supported browser preference unless the player saved a language',()=> {
+ for (const [preferences,saved,expected] of [
+  [['fr-FR','de-DE'],null,'Wird geladen...'],
+  [['ja-JP'],'IT_it','Caricamento...'],
+  [['fr-FR'],'xx','Loading...'],
+ ]) assert.equal(boot(preferences[0],preferences,saved).elements.get('kr-loading-text').textContent,expected);
 });
