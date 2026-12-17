@@ -10,6 +10,7 @@ import '../../tutorial/tutorial_controller.dart';
 
 import '../../game/skill_catalog.dart';
 import 'free_pull_notifications.dart';
+import 'olympus_banner_outline.dart';
 
 class SummonScreen extends StatefulWidget {
   const SummonScreen({
@@ -199,9 +200,9 @@ class _SummonScreenState extends State<SummonScreen>
       // Size the banner continuously with the *available* body height and
       // size the panel to its actual content, not a percentage of the screen.
       final isEvent = section == 2;
-      const eventAspect = 1672 / 941;
+      const eventAspect = OlympusBannerOutline.aspectRatio;
       final eventHeight = math.min(
-        math.max(0, box.maxWidth - 20) / eventAspect,
+        math.max(0, box.maxWidth - 47) / eventAspect,
         ((box.maxHeight - 80) * .54).clamp(0, 270).toDouble(),
       );
       final bannerHeight = isEvent ? eventHeight : (box.maxHeight * .34)
@@ -248,10 +249,8 @@ class _SummonScreenState extends State<SummonScreen>
                 width: double.infinity,
                 height: panelHeight,
                 margin: const EdgeInsets.fromLTRB(10, 0, 10, 5),
-                padding: isEvent
-                    ? const EdgeInsets.only(bottom: 8)
-                    : const EdgeInsets.fromLTRB(12, 10, 12, 8),
-                decoration: isEvent ? null : BoxDecoration(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+                decoration: BoxDecoration(
                   color: const Color(0x8a111b31),
                   border: Border.all(
                     color: const Color(0xffddb46b),
@@ -267,40 +266,38 @@ class _SummonScreenState extends State<SummonScreen>
                     KeyedSubtree(
                       key: widget.tutorial?.targets.anchor('summon.portalArt'),
                       child: isEvent
-                          ? Image.asset(
-                              'assets/idle/summon/banners/Banner_Gods_of_olympus.webp',
-                              key: const Key('summon-banner-art-event'),
-                              width: bannerHeight * eventAspect,
-                              height: bannerHeight,
-                              fit: BoxFit.contain,
+                          ? ClipPath(
+                              key: const Key('summon-event-matte-clip'),
+                              clipper: const OlympusBannerOutline(),
+                              child: Image.asset(
+                                'assets/idle/summon/banners/Banner_Gods_of_olympus.webp',
+                                key: const Key('summon-banner-art-event'),
+                                width: bannerHeight * eventAspect,
+                                height: bannerHeight,
+                                fit: BoxFit.contain,
+                              ),
                             )
                           : _banner(bannerHeight),
                     ),
                     const SizedBox(height: 7),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: isEvent ? 12 : 0),
-                      child: Row(
-                        key: widget.tutorial?.targets.anchor('summon.morePortals'),
-                        children: [
-                          _tab(0, context.tr('STANDARD')),
-                          const SizedBox(width: 5),
-                          _tab(1, context.tr('FEATURED')),
-                          const SizedBox(width: 5),
-                          _tab(2, context.tr('EVENT')),
-                        ],
-                      ),
+                    Row(
+                      key: widget.tutorial?.targets.anchor('summon.morePortals'),
+                      children: [
+                        _tab(0, context.tr('STANDARD')),
+                        const SizedBox(width: 5),
+                        _tab(1, context.tr('FEATURED')),
+                        const SizedBox(width: 5),
+                        _tab(2, context.tr('EVENT')),
+                      ],
                     ),
                     const SizedBox(height: 7),
                     Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: isEvent ? 12 : 0),
-                        child: SingleChildScrollView(
-                          child: switch (section) {
-                            0 => _standard(),
-                            1 => _featured(),
-                            _ => _event(),
-                          },
-                        ),
+                      child: SingleChildScrollView(
+                        child: switch (section) {
+                          0 => _standard(),
+                          1 => _featured(),
+                          _ => _event(),
+                        },
                       ),
                     ),
                   ],

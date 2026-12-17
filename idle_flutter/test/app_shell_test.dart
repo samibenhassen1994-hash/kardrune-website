@@ -339,7 +339,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   for (final size in const [Size(320, 568), Size(430, 932), Size(1200, 800)]) {
-    testWidgets('Olympus uses full artwork, not a decorative box, at $size', (tester) async {
+    testWidgets('Olympus restores its panel and masks only the dark exterior, at $size', (tester) async {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -352,7 +352,18 @@ void main() {
       final art = find.byKey(const Key('summon-banner-art-event'));
       final panel = find.byKey(const Key('summon-content-panel'));
       final banner = tester.getRect(art);
-      expect(tester.widget<Container>(panel).decoration, isNull);
+      final decoration = tester.widget<Container>(panel).decoration as BoxDecoration;
+      expect(decoration.border, isNotNull);
+      final clip = tester.widget<ClipPath>(find.byKey(const Key('summon-event-matte-clip')));
+      final path = clip.clipper!.getClip(const Size(1672, 941));
+      expect(path.contains(const Offset(2, 2)), isFalse);
+      expect(path.contains(const Offset(200, 8)), isFalse);
+      expect(path.contains(const Offset(1350, 932)), isFalse);
+      expect(path.contains(const Offset(837, 940)), isTrue, reason: 'bottom jewel');
+      expect(path.contains(const Offset(838, 4)), isTrue, reason: 'top jewel');
+      expect(path.contains(const Offset(340, 5)), isTrue, reason: 'helmet plume');
+      expect(path.contains(const Offset(28, 445)), isTrue, reason: 'left jewel');
+      expect(path.contains(const Offset(835, 800)), isTrue, reason: 'art and title');
       expect(find.byKey(const Key('summon-banner-frame')), findsNothing);
       expect(tester.widget<Image>(art).fit, BoxFit.contain);
       expect(banner.width / banner.height, closeTo(1672 / 941, .001));
