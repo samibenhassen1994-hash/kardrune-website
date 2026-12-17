@@ -7,6 +7,8 @@ import 'tutorial_voice.dart';
 
 class HomeTutorialTargets {
   final _keys = <String, GlobalKey>{};
+  // The web Forge renders in a same-origin frame rather than Flutter widgets.
+  Rect? Function(String id)? forgeBounds;
   GlobalKey anchor(String id) =>
       _keys.putIfAbsent(id, () => GlobalKey(debugLabel: id));
   BuildContext? contextFor(String id) => _keys[id]?.currentContext;
@@ -27,6 +29,7 @@ class GuildTutorialController extends ChangeNotifier {
   GuildTrainingFlow? flow;
   bool started = false, playing = false, _usingVoice = false;
   bool voiceUnavailable = false;
+  bool reducedMotion = false;
   int _playAttempt = 0;
   double _silentStart = 0;
 
@@ -56,7 +59,10 @@ class GuildTutorialController extends ChangeNotifier {
 
   void _play() {
     final current = flow;
-    if (current == null || current.action != null || current.finished) {
+    if (current == null ||
+        current.action != null ||
+        current.revealingPractice ||
+        current.finished) {
       notifyListeners();
       return;
     }
@@ -103,7 +109,11 @@ class GuildTutorialController extends ChangeNotifier {
 
   void seek(double seconds) {
     final current = flow;
-    if (current == null || current.action != null) return;
+    if (current == null ||
+        current.action != null ||
+        current.revealingPractice) {
+      return;
+    }
     final resume = playing;
     _pause();
     current.moveTo(seconds);
@@ -123,6 +133,20 @@ class GuildTutorialController extends ChangeNotifier {
 
   void matched(TrainingAction action) {
     if (flow?.completeAction(action) != true) return;
+    _play();
+  }
+
+  void replayPracticeAnimation() {
+    if (flow?.replayPracticeAnimation() != true) return;
+    _pause();
+    notifyListeners();
+  }
+
+  void practiceRevealFinished(GuildTrainingFlow finishedFlow) {
+    if (!identical(flow, finishedFlow) ||
+        !finishedFlow.completePracticeReveal()) {
+      return;
+    }
     _play();
   }
 

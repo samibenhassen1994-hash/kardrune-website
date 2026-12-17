@@ -21,6 +21,8 @@ class GuildTrainingFlow {
   double elapsed = 0;
   final _cleared = <TrainingAction>{};
   TrainingAction? action;
+  bool revealingPractice = false;
+  int practiceAnimationRun = 0;
 
   GuideChapter get script => guildMasterChapters[chapter];
   bool get finished => elapsed >= script.seconds && action == null;
@@ -45,7 +47,7 @@ class GuildTrainingFlow {
   };
 
   void moveTo(double seconds) {
-    if (action != null) return;
+    if (action != null || revealingPractice) return;
     elapsed = seconds.clamp(0, script.seconds);
     _checkGate();
   }
@@ -64,7 +66,25 @@ class GuildTrainingFlow {
     if (action != completed) {
       return false;
     }
+    if (completed == TrainingAction.testPull) _beginPracticeReveal();
     _complete(completed);
+    return true;
+  }
+
+  void _beginPracticeReveal() {
+    revealingPractice = true;
+    practiceAnimationRun++;
+  }
+
+  bool replayPracticeAnimation() {
+    if (!rewatch || !showingComparison || revealingPractice) return false;
+    _beginPracticeReveal();
+    return true;
+  }
+
+  bool completePracticeReveal() {
+    if (!revealingPractice) return false;
+    revealingPractice = false;
     return true;
   }
 

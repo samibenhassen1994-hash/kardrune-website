@@ -111,6 +111,15 @@ abstract final class KrTranslations {
       KrLanguage.chinese: "点击信息查看标准召唤概率。",
       KrLanguage.german: "Tippe auf Info, um die Standard-Chancen zu sehen.",
     },
+    "TRAINING_REPLAY_ANIMATION": {
+      KrLanguage.english: "Replay animation",
+      KrLanguage.italian: "Rivedi animazione",
+      KrLanguage.spanish: "Ver animación",
+      KrLanguage.japanese: "演出を再生",
+      KrLanguage.korean: "연출 다시 보기",
+      KrLanguage.chinese: "重播动画",
+      KrLanguage.german: "Animation ansehen",
+    },
     "TRAINING_TEST_SUMMON": {
       KrLanguage.english: "Test summon",
       KrLanguage.italian: "Evocazione di prova",

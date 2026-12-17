@@ -38,12 +38,16 @@ class SummonResult extends StatefulWidget {
     this.practiceChoiceEnabled = false,
     this.practicePointer,
     this.practiceFocus,
+    this.playPracticeAnimation = false,
+    this.onResultReady,
   });
   // Training reuses the ordinary result panel but supplies only local callbacks.
   final Widget? practiceGuide;
   final bool practiceChoiceEnabled;
   final Widget Function(bool replace)? practicePointer;
   final SummonPracticeFocus? practiceFocus;
+  final bool playPracticeAnimation;
+  final VoidCallback? onResultReady;
   final bool freeDuplicate;
   final bool eventHero;
   final bool allowVideoWithReducedMotion, reducedMotion;
@@ -87,13 +91,15 @@ class _SummonResultState extends State<SummonResult> {
     super.didChangeDependencies();
     if (started) return;
     started = true;
-    if (widget.practiceGuide != null ||
+    if ((widget.practiceGuide != null && !widget.playPracticeAnimation) ||
         widget.reducedMotion ||
         (MediaQuery.disableAnimationsOf(context) &&
             !widget.allowVideoWithReducedMotion)) {
       phase = _Phase.result;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) widget.onVideoComplete?.call();
+        if (!mounted) return;
+        widget.onVideoComplete?.call();
+        widget.onResultReady?.call();
       });
     }
   }
@@ -107,6 +113,7 @@ class _SummonResultState extends State<SummonResult> {
     setState(() => phase = reveal ? _Phase.reveal : _Phase.result);
     widget.onVideoComplete?.call();
     widget.onEffect?.call(reveal ? 'quick_swipe' : 'card_reveal');
+    if (!reveal) widget.onResultReady?.call();
   }
 
   @override
@@ -119,7 +126,12 @@ class _SummonResultState extends State<SummonResult> {
         _Phase.video => SizedBox.expand(
           child: ColoredBox(
             color: Colors.black,
-            child: SummonVideo(onComplete: finishVideo),
+            child: SummonVideo(
+              key: widget.practiceGuide == null
+                  ? null
+                  : const Key('tutorial-practice-video'),
+              onComplete: finishVideo,
+            ),
           ),
         ),
         _Phase.reveal => SizedBox.expand(
@@ -138,6 +150,7 @@ class _SummonResultState extends State<SummonResult> {
               widget.onEffect?.call(
                 widget.duplicate ? 'pop_up_notification' : 'chest_reward',
               );
+              widget.onResultReady?.call();
             },
           ),
         ),
@@ -275,7 +288,7 @@ class _SummonResultState extends State<SummonResult> {
             ? null
             : _practiceSections[SummonPracticeFocus.cards],
         height: widget.practiceGuide != null
-            ? (MediaQuery.sizeOf(context).height * .22).clamp(110.0, 170.0)
+            ? (MediaQuery.sizeOf(context).height * .28).clamp(136.0, 205.0)
             : (MediaQuery.sizeOf(context).height * .36).clamp(195.0, 290.0),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -401,11 +414,41 @@ class _SummonResultState extends State<SummonResult> {
                 fit: StackFit.expand,
                 children: [
                   Image.asset(widget.asset, fit: BoxFit.contain),
-                  if (skill != null) CardSkillOverlay(skill: skill),
+                  if (skill != null && widget.practiceGuide == null)
+                    CardSkillOverlay(skill: skill),
                 ],
               ),
             ),
           ),
+          if (skill != null && widget.practiceGuide != null) ...[
+            const SizedBox(height: 4),
+            Container(
+              key: Key(
+                old
+                    ? 'tutorial-practice-skill-old'
+                    : 'tutorial-practice-skill-new',
+              ),
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: const Color(0xff111c30),
+                border: Border.all(color: skill.color),
+                borderRadius: BorderRadius.circular(5),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  skill.localized(context).name,
+                  maxLines: 1,
+                  style: TextStyle(
+                    color: skill.color,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 11,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

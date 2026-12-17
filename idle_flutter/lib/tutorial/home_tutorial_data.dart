@@ -372,21 +372,21 @@ const guildMasterChapters = <GuideChapter>[
     GuideBeat(
       8.86,
       "Potenziamenti",
-      "Scegli cosa potenziare: attacco, probabilità di critico o abilità.",
+      "Scegli cosa potenziare: attacco, probabilità di critico o abilità, se la carta lo permette.",
       "atk",
       "forge",
     ),
     GuideBeat(
       9.68,
       "Potenziamenti",
-      "Scegli cosa potenziare: attacco, probabilità di critico o abilità.",
+      "Scegli cosa potenziare: attacco, probabilità di critico o abilità, se la carta lo permette.",
       "crit",
       "forge",
     ),
     GuideBeat(
       11.1,
       "Potenziamenti",
-      "Scegli cosa potenziare: attacco, probabilità di critico o abilità.",
+      "Scegli cosa potenziare: attacco, probabilità di critico o abilità, se la carta lo permette.",
       "skill",
       "forge",
     ),
@@ -421,7 +421,7 @@ const guildMasterChapters = <GuideChapter>[
     GuideBeat(
       25.6,
       "Limite raggiunto",
-      "Qui l’ATK è già al massimo per lo stadio attuale.",
+      "Qui puoi controllare il limite di ATK dello stadio attuale. Se lo hai già raggiunto, non puoi aumentarlo ancora.",
       "cap",
       "forge",
     ),

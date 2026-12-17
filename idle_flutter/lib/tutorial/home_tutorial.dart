@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
@@ -29,17 +31,22 @@ class _GuildMasterHomeTutorialState extends State<GuildMasterHomeTutorial> {
       final render = guide.targets.contextFor(id)?.findRenderObject();
       final overlay = context.findRenderObject();
       Rect? rect;
-      if (render is RenderBox &&
-          render.attached &&
-          render.hasSize &&
-          overlay is RenderBox &&
-          overlay.attached &&
-          overlay.hasSize) {
-        final topLeft = overlay.globalToLocal(
-          render.localToGlobal(Offset.zero),
-        );
-        final visible = (topLeft & render.size).intersect(Offset.zero & size);
-        if (!visible.isEmpty) rect = visible;
+      if (overlay is RenderBox && overlay.attached && overlay.hasSize) {
+        final forge = id.startsWith('forge.')
+            ? guide.targets.forgeBounds?.call(id)
+            : null;
+        final global =
+            forge ??
+            ((render is RenderBox && render.attached && render.hasSize)
+                ? render.localToGlobal(Offset.zero) & render.size
+                : null);
+        if (global != null) {
+          final visible = Rect.fromPoints(
+            overlay.globalToLocal(global.topLeft),
+            overlay.globalToLocal(global.bottomRight),
+          ).intersect(Offset.zero & size);
+          if (!visible.isEmpty) rect = visible;
+        }
       }
       if (_measuredAnchor != id || rect != _highlight) {
         setState(() {
@@ -325,6 +332,7 @@ class _GuildMasterHomeTutorialState extends State<GuildMasterHomeTutorial> {
                       child: _PointingHand(
                         key: ValueKey(anchor),
                         down: nearBottom,
+                        animateTap: action != null && !guide.reducedMotion,
                       ),
                     ),
                   ),
@@ -345,24 +353,36 @@ class _GuildPortrait extends StatelessWidget {
   Widget build(BuildContext context) => SizedBox(
     width: width,
     height: height,
-    child: const DecoratedBox(
-      key: Key('home-tutorial-portrait-halo'),
-      decoration: BoxDecoration(
-        gradient: RadialGradient(
-          center: Alignment(0, -.18),
-          radius: .58,
-          colors: [Color(0xa6ffe5a0), Color(0x67cf924c), Color(0x00cf924c)],
-          stops: [0, .61, 1],
+    child: const ShaderMask(
+      key: Key('home-tutorial-portrait-fade'),
+      blendMode: BlendMode.dstIn,
+      shaderCallback: _portraitFade,
+      child: DecoratedBox(
+        key: Key('home-tutorial-portrait-halo'),
+        decoration: BoxDecoration(
+          gradient: RadialGradient(
+            center: Alignment(0, .45),
+            radius: .60,
+            colors: [Color(0x9cebba72), Color(0x40b98048), Color(0x00b98048)],
+            stops: [0, .46, 1],
+          ),
         ),
-      ),
-      child: Image(
-        image: AssetImage('assets/idle/tutorial/guild-master.webp'),
-        fit: BoxFit.contain,
-        alignment: Alignment.bottomCenter,
-        semanticLabel: 'Guild Master',
+        child: Image(
+          image: AssetImage('assets/idle/tutorial/guild-master.webp'),
+          fit: BoxFit.contain,
+          alignment: Alignment.bottomCenter,
+          semanticLabel: 'Guild Master',
+        ),
       ),
     ),
   );
+
+  static Shader _portraitFade(Rect bounds) => const LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Colors.white, Colors.white, Color(0xc0ffffff), Color(0x00ffffff)],
+    stops: [0, .73, .83, 1],
+  ).createShader(bounds);
 }
 
 class _PracticeComparison extends StatelessWidget {
@@ -386,6 +406,7 @@ class _PracticeComparison extends StatelessWidget {
           };
     void choose() => guide.matched(TrainingAction.choosePracticeCard);
     return SummonResult(
+      key: ValueKey(flow.practiceAnimationRun),
       heroName: sam.name,
       stage: 1,
       asset: sam.cardAsset(sam.stages.first),
@@ -401,6 +422,9 @@ class _PracticeComparison extends StatelessWidget {
       onReplace: choose,
       onContinue: () {},
       practiceChoiceEnabled: choosing,
+      playPracticeAnimation: flow.revealingPractice,
+      reducedMotion: guide.reducedMotion,
+      onResultReady: () => guide.practiceRevealFinished(flow),
       practiceFocus: choosing
           ? null
           : switch (target) {
@@ -411,7 +435,11 @@ class _PracticeComparison extends StatelessWidget {
             },
       practicePointer: (replace) =>
           (choosing || target == (replace ? 'replace' : 'keep'))
-          ? const _PointingHand(down: true, width: 30)
+          ? _PointingHand(
+              down: true,
+              width: 30,
+              animateTap: choosing && !guide.reducedMotion,
+            )
           : const SizedBox.shrink(),
       practiceGuide: Container(
         margin: const EdgeInsets.fromLTRB(8, 3, 8, 0),
@@ -452,6 +480,14 @@ class _PracticeComparison extends StatelessWidget {
                         onPressed: guide.close,
                         child: Text(context.tr('TRAINING_SKIP')),
                       ),
+                      if (flow.rewatch &&
+                          !guide.reducedMotion &&
+                          !MediaQuery.disableAnimationsOf(context))
+                        TextButton(
+                          key: const Key('tutorial-replay-animation'),
+                          onPressed: guide.replayPracticeAnimation,
+                          child: Text(context.tr('TRAINING_REPLAY_ANIMATION')),
+                        ),
                       if (kIsWeb && !choosing && guide.voiceUnavailable)
                         TextButton(
                           onPressed: guide.enableVoice,
@@ -470,8 +506,13 @@ class _PracticeComparison extends StatelessWidget {
 }
 
 class _PointingHand extends StatelessWidget {
-  const _PointingHand({super.key, required this.down, this.width = 44});
-  final bool down;
+  const _PointingHand({
+    super.key,
+    required this.down,
+    required this.animateTap,
+    this.width = 44,
+  });
+  final bool down, animateTap;
   final double width;
 
   @override
@@ -484,17 +525,25 @@ class _PointingHand extends StatelessWidget {
       ),
     );
     return IgnorePointer(
-      child: MediaQuery.disableAnimationsOf(context)
+      child: !animateTap || MediaQuery.disableAnimationsOf(context)
           ? hand
           : TweenAnimationBuilder<double>(
-              tween: Tween(begin: 5, end: 0),
-              duration: const Duration(milliseconds: 430),
-              curve: Curves.easeOutCubic,
+              tween: Tween(begin: 0, end: 3),
+              duration: const Duration(milliseconds: 2460),
               child: hand,
-              builder: (_, offset, child) => Transform.translate(
-                offset: Offset(0, down ? -offset : offset),
-                child: child,
-              ),
+              builder: (_, cycle, child) {
+                final phase = cycle % 1;
+                // Lift slowly, then tap quickly at the end of each cycle.
+                final lift = phase < .62
+                    ? Curves.easeOut.transform(phase / .62)
+                    : 1 - Curves.easeIn.transform((phase - .62) / .38);
+                final offset = math.max(0.0, lift) * (width * .20);
+                return Transform.translate(
+                  key: const Key('home-tutorial-tapping-finger'),
+                  offset: Offset(0, down ? -offset : offset),
+                  child: child,
+                );
+              },
             ),
     );
   }

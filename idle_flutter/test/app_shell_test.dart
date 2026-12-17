@@ -80,6 +80,12 @@ void main() {
     await tapText('CLOSE');
     expect(find.byKey(const Key('home-tutorial-skip-pull')), findsNothing);
     expect(find.text('FREE SUMMON').hitTestable(), findsNothing);
+    expect(find.byKey(const Key('tutorial-practice-video')), findsNothing);
+    await tester.tap(find.byKey(const Key('tutorial-replay-animation')));
+    await tester.pump();
+    expect(find.byKey(const Key('tutorial-practice-video')), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('summon-old-card')), findsOneWidget);
     expect(local.load().pulls, 0);
     expect(local.load().shards, 1500);
     await tester.pumpWidget(const SizedBox());
@@ -115,16 +121,39 @@ void main() {
       await jump();
       await tester.tap(find.text('CLOSE').last);
       await tester.pumpAndSettle();
+      final pointing = find.byKey(const Key('home-tutorial-tapping-finger'));
+      expect(pointing, findsOneWidget);
+      final resting = tester.widget<Transform>(pointing).transform.getTranslation().y;
       final before = Map<String, String>.of(storage.values);
       final practice = find.text('Test summon');
       expect(practice.hitTestable(), findsOneWidget);
       await tester.tap(practice);
+      await tester.pump();
+      expect(find.byKey(const Key('tutorial-practice-video')), findsOneWidget);
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key('tutorial-practice-video')), findsNothing);
+      expect(find.byKey(const Key('tutorial-practice-skill-old')), findsOneWidget);
+      expect(find.byKey(const Key('tutorial-practice-skill-new')), findsOneWidget);
       expect(find.byKey(const Key('summon-old-card')), findsOneWidget);
       expect(find.byKey(const Key('summon-new-card')), findsOneWidget);
+      for (final (cardKey, skillKey) in const [
+        ('summon-old-card', 'tutorial-practice-skill-old'),
+        ('summon-new-card', 'tutorial-practice-skill-new'),
+      ]) {
+        final art = find.descendant(of: find.byKey(Key(cardKey)), matching: find.byType(Image));
+        expect(tester.getRect(find.byKey(Key(skillKey))).top,
+          greaterThanOrEqualTo(tester.getRect(art).bottom));
+      }
       final button = find.byKey(Key(choice));
       expect(tester.widget<ElevatedButton>(button).onPressed, isNull);
-      await jump();
+      guide.seek(68.12);
+      await tester.pump();
+      final hands = find.byKey(const Key('home-tutorial-tapping-finger'));
+      expect(hands, findsNWidgets(2));
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(tester.widget<Transform>(hands.first).transform.getTranslation().y,
+        isNot(closeTo(resting, .1)));
+      await tester.pumpAndSettle();
       await tester.tap(button);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('summon-old-card')), findsNothing);
@@ -165,6 +194,7 @@ void main() {
       expect(find.byKey(const Key('home-tutorial-spotlight')), findsOneWidget);
       expect(find.byKey(const Key('home-tutorial-pointing-hand')), findsOneWidget);
       expect(find.byKey(const Key('home-tutorial-portrait-halo')), findsOneWidget);
+      expect(find.byKey(const Key('home-tutorial-portrait-fade')), findsOneWidget);
       await tester.tap(find.byKey(const Key('home-tutorial-dismiss')));
       await tester.pumpAndSettle();
       expect(tutorial, findsNothing);

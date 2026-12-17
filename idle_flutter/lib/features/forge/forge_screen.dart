@@ -654,7 +654,7 @@ class _ForgeState extends State<ForgeScreen> {
   }
 
   void _overlayAction(String msg){
-    if(!widget.active||loading||busy)return;
+    if(!widget.active||loading||busy||widget.tutorial?.active==true)return;
     if(msg=='refresh'){_load();return;}
     if(msg=='enhance'){if(result==null)_start();return;}
     if(locked)return;
@@ -695,8 +695,8 @@ class _ForgeState extends State<ForgeScreen> {
                     )
                   : result != null && !animating
                   ? outcome()
-                  : (error == null && widget.active && widget.tutorial?.active != true
-                      ? forgeOverlay(_overlayData, _overlayAction)
+                  : (error == null && widget.active
+                      ? forgeOverlay(_overlayData, _overlayAction, widget.tutorial)
                       : null) ?? LayoutBuilder(
                       builder: (context, bounds) => Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 10),

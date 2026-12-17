@@ -421,6 +421,7 @@ class _IdleShellState extends State<IdleShell> {
       (value) => value.name == _saveService?.storage.read(_motionKey),
       orElse: () => MotionPreference.automatic,
     );
+    widget.tutorial.reducedMotion = motion == MotionPreference.reduced;
     language = KrLanguage.resolve(
       saved: _saveService?.storage.read(_languageKey),
       preferred: WidgetsBinding.instance.platformDispatcher.locales,
@@ -1345,7 +1346,10 @@ class _IdleShellState extends State<IdleShell> {
                                       _showLanguagePicker(context),
                                   motion: motion,
                                   onMotion: (value) {
-                                    setState(() => motion = value);
+                                    setState(() {
+                                      motion = value;
+                                      widget.tutorial.reducedMotion = value == MotionPreference.reduced;
+                                    });
                                     _saveService?.storage.write(
                                       _motionKey,
                                       value.name,
