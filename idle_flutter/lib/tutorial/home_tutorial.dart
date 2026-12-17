@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../features/cards/card_stat_badges.dart';
@@ -81,9 +82,6 @@ class _GuildMasterHomeTutorialState extends State<GuildMasterHomeTutorial> {
 
   String _instruction(BuildContext context, TrainingAction action) =>
       context.tr(switch (action) {
-        TrainingAction.cards => 'TRAINING_OPEN_CARDS',
-        TrainingAction.forge => 'TRAINING_OPEN_FORGE',
-        TrainingAction.summon => 'TRAINING_OPEN_SUMMON',
         TrainingAction.openCard => 'TRAINING_OPEN_CARD',
         TrainingAction.closeCard ||
         TrainingAction.closeInfo => 'TRAINING_CLOSE_PANEL',
@@ -185,193 +183,175 @@ class _GuildMasterHomeTutorialState extends State<GuildMasterHomeTutorial> {
                       .toDouble(),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(maxHeight: size.height * .43),
-                    child: SingleChildScrollView(
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          SizedBox(
-                            width: cardWidth * .25,
-                            height: cardWidth * .28,
-                            child: Image.asset(
-                              'assets/idle/tutorial/guild-master.webp',
-                              fit: BoxFit.contain,
-                              alignment: Alignment.bottomCenter,
-                              semanticLabel: 'Guild Master',
-                            ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        SizedBox(
+                          width: cardWidth * .25,
+                          height: cardWidth * .28,
+                          child: Image.asset(
+                            'assets/idle/tutorial/guild-master.webp',
+                            fit: BoxFit.contain,
+                            alignment: Alignment.bottomCenter,
+                            semanticLabel: 'Guild Master',
                           ),
-                          Expanded(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xff273249),
-                                    Color(0xff151b2c),
-                                  ],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
+                        ),
+                        Expanded(
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xff273249), Color(0xff151b2c)],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              border: Border.all(
+                                color: const Color(0xffbb8850),
+                              ),
+                              borderRadius: BorderRadius.circular(13),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Colors.black54,
+                                  blurRadius: 12,
                                 ),
-                                border: Border.all(
-                                  color: const Color(0xffbb8850),
-                                ),
-                                borderRadius: BorderRadius.circular(13),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Colors.black54,
-                                    blurRadius: 12,
+                              ],
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(11),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      const Expanded(
+                                        child: Text(
+                                          'Guild Master',
+                                          style: TextStyle(
+                                            fontFamily: 'Georgia',
+                                            color: Color(0xfff3cc8e),
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                      Text(
+                                        context.tr(
+                                          const [
+                                            'ARENA',
+                                            'CARDS',
+                                            'FORGE',
+                                            'SUMMON',
+                                          ][flow.chapter],
+                                        ),
+                                        style: const TextStyle(
+                                          color: Color(0xffebd4a8),
+                                          fontSize: 10,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const Divider(
+                                    color: Color(0x70c98d59),
+                                    height: 14,
+                                  ),
+                                  Flexible(
+                                    child: SingleChildScrollView(
+                                      child: Text(
+                                        intro
+                                            ? (flow.chapter == 0
+                                                  ? context.tr(
+                                                      'HOME TUTORIAL WELCOME',
+                                                    )
+                                                  : flow.beat.caption)
+                                            : flow.finished
+                                            ? context.tr('TRAINING_FINISHED')
+                                            : action != null
+                                            ? _instruction(context, action)
+                                            : flow.beat.caption,
+                                        style: const TextStyle(
+                                          color: Color(0xffffefd3),
+                                          height: 1.32,
+                                          fontSize: 14,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  Align(
+                                    alignment: AlignmentDirectional.centerEnd,
+                                    child: Wrap(
+                                      alignment: WrapAlignment.end,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
+                                      children: [
+                                        TextButton(
+                                          key: const Key(
+                                            'home-tutorial-dismiss',
+                                          ),
+                                          onPressed: guide.close,
+                                          style: TextButton.styleFrom(
+                                            foregroundColor: const Color(
+                                              0xffebd4a8,
+                                            ),
+                                            textStyle: const TextStyle(
+                                              fontSize: 12,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            context.tr(
+                                              flow.finished
+                                                  ? 'CLOSE'
+                                                  : 'TRAINING_SKIP',
+                                            ),
+                                          ),
+                                        ),
+                                        if (kIsWeb &&
+                                            !intro &&
+                                            !flow.finished &&
+                                            action == null &&
+                                            guide.voiceUnavailable)
+                                          TextButton(
+                                            key: const Key(
+                                              'home-tutorial-enable-voice',
+                                            ),
+                                            onPressed: guide.enableVoice,
+                                            child: Text(
+                                              context.tr(
+                                                'TRAINING_ENABLE_VOICE',
+                                              ),
+                                            ),
+                                          ),
+                                        if (intro ||
+                                            (action ==
+                                                    TrainingAction.freePull &&
+                                                !flow.pulling))
+                                          TextButton(
+                                            key: Key(
+                                              intro
+                                                  ? 'home-tutorial-start'
+                                                  : 'home-tutorial-skip-pull',
+                                            ),
+                                            onPressed: intro
+                                                ? guide.start
+                                                : guide.continueWithoutPull,
+                                            child: Text(
+                                              context.tr(
+                                                intro
+                                                    ? 'START TUTORIAL'
+                                                    : 'TRAINING_WITHOUT_PULL',
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
                                   ),
                                 ],
                               ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(11),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        const Expanded(
-                                          child: Text(
-                                            'Guild Master',
-                                            style: TextStyle(
-                                              fontFamily: 'Georgia',
-                                              color: Color(0xfff3cc8e),
-                                              fontWeight: FontWeight.w700,
-                                            ),
-                                          ),
-                                        ),
-                                        Text(
-                                          '${flow.chapter + 1} / 4',
-                                          style: const TextStyle(
-                                            color: Color(0xffebd4a8),
-                                            fontSize: 10,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const Divider(
-                                      color: Color(0x70c98d59),
-                                      height: 14,
-                                    ),
-                                    Text(
-                                      intro
-                                          ? context.tr('HOME TUTORIAL WELCOME')
-                                          : flow.finished
-                                          ? context.tr('TRAINING_FINISHED')
-                                          : action != null
-                                          ? _instruction(context, action)
-                                          : flow.beat.caption,
-                                      style: const TextStyle(
-                                        color: Color(0xffffefd3),
-                                        height: 1.32,
-                                        fontSize: 14,
-                                      ),
-                                    ),
-                                    if (intro ||
-                                        flow.finished ||
-                                        (action == TrainingAction.freePull &&
-                                            !flow.pulling))
-                                      Align(
-                                        alignment:
-                                            AlignmentDirectional.centerEnd,
-                                        child: TextButton(
-                                          key: intro
-                                              ? const Key('home-tutorial-start')
-                                              : action ==
-                                                    TrainingAction.freePull
-                                              ? const Key(
-                                                  'home-tutorial-skip-pull',
-                                                )
-                                              : null,
-                                          onPressed: intro
-                                              ? guide.start
-                                              : flow.finished
-                                              ? guide.close
-                                              : guide.continueWithoutPull,
-                                          child: Text(
-                                            context.tr(
-                                              intro
-                                                  ? 'START TUTORIAL'
-                                                  : flow.finished
-                                                  ? 'CLOSE'
-                                                  : 'TRAINING_WITHOUT_PULL',
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                Positioned(
-                  top: safe.top + 7,
-                  right: 12,
-                  child: IconButton.filledTonal(
-                    key: const Key('home-tutorial-dismiss'),
-                    tooltip: context.tr('TRAINING_SKIP'),
-                    onPressed: guide.close,
-                    icon: const Icon(Icons.close),
-                  ),
-                ),
-                if (!intro && !flow.finished && action == null)
-                  Positioned(
-                    left: (size.width - cardWidth) / 2,
-                    width: cardWidth,
-                    bottom: safe.bottom + 5,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: const Color(0xf2121624),
-                        border: Border.all(color: const Color(0xff766046)),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        children: [
-                          IconButton(
-                            tooltip: context.tr(
-                              guide.playing
-                                  ? 'TRAINING_PAUSE'
-                                  : 'TRAINING_PLAY',
-                            ),
-                            onPressed: guide.toggle,
-                            icon: Icon(
-                              guide.playing ? Icons.pause : Icons.play_arrow,
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: context.tr('RETRY'),
-                            onPressed: guide.restartChapter,
-                            icon: const Icon(Icons.replay),
-                          ),
-                          Expanded(
-                            child: Slider(
-                              key: const Key('home-tutorial-timeline'),
-                              value: flow.elapsed,
-                              max: flow.script.seconds,
-                              activeColor: const Color(0xffe6bc7c),
-                              onChanged: guide.seek,
-                            ),
-                          ),
-                          IconButton(
-                            key: const Key('home-tutorial-next-cue'),
-                            tooltip: context.tr('TRAINING_NEXT'),
-                            onPressed: () => guide.seek(
-                              flow.script.beats
-                                      .where((beat) => beat.at > flow.elapsed)
-                                      .map((beat) => beat.at)
-                                      .firstOrNull ??
-                                  flow.script.seconds,
-                            ),
-                            icon: const Icon(Icons.skip_next),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
               ],
             );
           },

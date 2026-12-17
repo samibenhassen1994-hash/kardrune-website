@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:idle_kardrune/localization/kr_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_kardrune/app.dart';
+import 'package:idle_kardrune/tutorial/home_tutorial.dart';
 import 'package:idle_kardrune/models/player_save.dart';
 import 'package:idle_kardrune/services/local_save_service.dart';
 
@@ -28,8 +29,10 @@ void main() {
     await tester.pumpAndSettle();
 
     Future<void> jumpToGate() async {
-      final slider = tester.widget<Slider>(find.byKey(const Key('home-tutorial-timeline')));
-      slider.onChanged!(slider.max);
+      final guide = tester.widget<GuildMasterHomeTutorial>(
+        find.byType(GuildMasterHomeTutorial),
+      ).controller;
+      guide.seek(guide.flow!.script.seconds);
       await tester.pumpAndSettle();
     }
 
@@ -43,10 +46,16 @@ void main() {
     await tester.tap(find.byKey(const Key('home-tutorial-start')));
     await tester.pumpAndSettle();
     await jumpToGate();
-    expect(find.text('Tap Cards to continue.'), findsOneWidget);
     expect(find.text('SUMMON').last.hitTestable(), findsNothing);
+    expect(find.byKey(const Key('collection-scroll-grid')), findsNothing);
+    await tester.tap(find.byKey(const Key('home-tutorial-dismiss')));
+    await tester.pumpAndSettle();
     await tapText('CARDS');
     expect(find.byKey(const Key('collection-scroll-grid')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('home-tutorial-info')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('home-tutorial-start')));
+    await tester.pumpAndSettle();
     await jumpToGate();
     await tester.tap(find.byKey(const ValueKey('collection-card-sam:1')));
     await tester.pumpAndSettle();
@@ -55,10 +64,15 @@ void main() {
     await tapText('CLOSE');
     expect(find.byKey(const ValueKey('card-details-sam:1')), findsNothing);
     await jumpToGate();
-    await tapText('FORGE');
-    await jumpToGate();
+    expect(find.byKey(const Key('collection-scroll-grid')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('home-tutorial-dismiss')));
+    await tester.pumpAndSettle();
     await tapText('SUMMON');
     expect(find.text('STANDARD SUMMON'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('home-tutorial-info')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('home-tutorial-start')));
+    await tester.pumpAndSettle();
     await jumpToGate();
     await tapText('INFO');
     expect(find.text('All 9 heroes: 11.11% each.'), findsOneWidget);
@@ -91,7 +105,13 @@ void main() {
       expect(startMatch.hitTestable(), findsNothing, reason: 'no accidental matchmaking');
       await tester.tap(startTutorial);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('home-tutorial-next-cue')));
+      expect(find.byKey(const Key('home-tutorial-timeline')), findsNothing);
+      expect(find.byKey(const Key('home-tutorial-next-cue')), findsNothing);
+      expect(find.text('Skip tutorial').hitTestable(), findsOneWidget);
+      final guide = tester.widget<GuildMasterHomeTutorial>(
+        find.byType(GuildMasterHomeTutorial),
+      ).controller;
+      guide.seek(8.48);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('home-tutorial-spotlight')), findsOneWidget);
       await tester.tap(find.byKey(const Key('home-tutorial-dismiss')));

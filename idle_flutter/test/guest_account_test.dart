@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_kardrune/app.dart';
+import 'package:idle_kardrune/tutorial/home_tutorial.dart';
 import 'package:idle_kardrune/features/profile/cloud_account_controller.dart';
 import 'package:idle_kardrune/features/profile/guest_entry_dialog.dart';
 import 'package:idle_kardrune/localization/kr_localizations.dart';
@@ -162,8 +163,10 @@ void main() {
     await tester.pumpAndSettle();
 
     Future<void> jumpToGate() async {
-      final slider = tester.widget<Slider>(find.byKey(const Key('home-tutorial-timeline')));
-      slider.onChanged!(slider.max);
+      final guide = tester.widget<GuildMasterHomeTutorial>(
+        find.byType(GuildMasterHomeTutorial),
+      ).controller;
+      guide.seek(guide.flow!.script.seconds);
       await tester.pumpAndSettle();
     }
 
@@ -172,19 +175,31 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tester.tap(find.byKey(const Key('home-tutorial-start')));
-    await tester.pumpAndSettle();
-    await jumpToGate();
+    GuildMasterHomeTutorial tutorial() =>
+        tester.widget<GuildMasterHomeTutorial>(find.byType(GuildMasterHomeTutorial));
+    Future<void> skipGuide() async {
+      await tester.tap(find.byKey(const Key('home-tutorial-dismiss')));
+      await tester.pumpAndSettle();
+      expect(find.byType(GuildMasterHomeTutorial), findsNothing);
+    }
+    void expectChapter(String id) {
+      expect(tutorial().controller.started, isTrue);
+      expect(tutorial().controller.flow!.script.id, id);
+      expect(find.byKey(const Key('home-tutorial-start')), findsNothing);
+    }
+
+    expectChapter('arena');
+    await skipGuide();
     await tapText('CARDS');
-    await jumpToGate();
-    await tester.tap(find.byKey(const ValueKey('collection-card-sam:1')));
-    await tester.pumpAndSettle();
-    await jumpToGate();
-    await tapText('CLOSE');
-    await jumpToGate();
+    expectChapter('cards');
+    await skipGuide();
     await tapText('FORGE');
-    await jumpToGate();
+    expectChapter('forge');
+    await skipGuide();
+    await tapText('CARDS');
+    expect(find.byType(GuildMasterHomeTutorial), findsNothing);
     await tapText('SUMMON');
+    expectChapter('summon');
     await jumpToGate();
     await tapText('INFO');
     await jumpToGate();

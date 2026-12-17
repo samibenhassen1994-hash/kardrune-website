@@ -230,13 +230,13 @@ class _IdleShellState extends State<IdleShell> {
 
   void _chooseTab(int value) {
     if (widget.requireAuthentication && _cloud?.identity == null) return;
-    if (!widget.tutorial.allowTab(value)) return;
+    if (widget.tutorial.active) return;
     if (value == tab && Theme.of(context).platform == TargetPlatform.iOS) return;
     _gameAudio.music(value == 2 ? 'summon_music' : 'home_music');
     _gameAudio.unlock();
     _gameAudio.effect('button_click');
     setState(() => tab = value);
-    widget.tutorial.selectedTab(value);
+    _offerFirstTutorial(fromTap: true);
     if (value == 1) unawaited(_loadCloudDeck());
     if (value == 0 && _cloud?.identity != null) unawaited(_refreshQuota());
   }
@@ -251,44 +251,72 @@ class _IdleShellState extends State<IdleShell> {
   String name = 'Runebearer', avatar = 'player';
   String get _publicName => _cloud?.publicDisplayName ?? name;
   HomeTutorialTargets get _homeTutorialTargets => widget.tutorial.targets;
-  String? _pendingTrainingUid;
-  static const _trainingSeen = 'idle-guild-training-v1:';
+  String? _pendingTrainingVisit;
+  static const _trainingSeen = 'idle-guild-training-v2:';
+  static const _arenaSeenV1 = 'idle-guild-training-v1:';
   static const _trainingPull = 'idle-guild-training-free-pull-v1:';
   bool _trainingMusicPaused = false;
   bool _trainingWasActive = false;
 
+  int? get _sectionTutorial => switch (tab) {
+    0 => 0, // Arena
+    1 => 1, // Cards
+    4 => 2, // Forge
+    2 => 3, // Summon
+    _ => null,
+  };
+
   void _openHomeTutorial() {
-    if (tab != 0 || (widget.requireAuthentication && _cloud?.identity == null)) {
+    final chapter = _sectionTutorial;
+    if (chapter == null ||
+        (widget.requireAuthentication && _cloud?.identity == null)) {
       return;
     }
-    widget.tutorial.open(rewatch: true, alreadyPulled: true);
+    widget.tutorial.open(chapter: chapter, rewatch: true, alreadyPulled: true);
   }
 
-  void _offerFirstTutorial() {
+  void _offerFirstTutorial({bool fromTap = false}) {
+    final chapter = _sectionTutorial;
     final uid = _cloud?.identity?.uid;
     final storage = _saveService?.storage;
-    if (!widget.autoTutorial || uid == null || storage == null || tab != 0 ||
-        widget.tutorial.active || _pendingTrainingUid == uid ||
+    if (!widget.autoTutorial || chapter == null || uid == null ||
+        storage == null || widget.tutorial.active ||
         _cloud?.state != CloudAccountState.synced ||
-        _pendingDuplicate != null || _summonOpen || _pendingClanInvite != null ||
-        storage.read('$_trainingSeen$uid') == 'seen') {
+        _pendingDuplicate != null || _summonOpen || _pendingClanInvite != null) {
       return;
     }
-    _pendingTrainingUid = uid;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _pendingTrainingUid = null;
-      if (!mounted || tab != 0 || _cloud?.identity?.uid != uid ||
-          widget.tutorial.active || _summonOpen || _clansOpen ||
+    final visit = '$_trainingSeen$uid:$chapter';
+    if (_pendingTrainingVisit == visit || storage.read(visit) == 'seen' ||
+        (chapter == 0 && storage.read('$_arenaSeenV1$uid') == 'seen')) {
+      return;
+    }
+
+    void open() {
+      if (_pendingTrainingVisit == visit) _pendingTrainingVisit = null;
+      if (!mounted || _sectionTutorial != chapter ||
+          _cloud?.identity?.uid != uid || widget.tutorial.active ||
+          storage.read(visit) == 'seen' || _summonOpen || _clansOpen ||
           ModalRoute.of(context)?.isCurrent != true) {
         return;
       }
-      storage.write('$_trainingSeen$uid', 'seen');
+      storage.write(visit, 'seen');
       widget.tutorial.open(
+        chapter: chapter,
+        autoplay: true,
         rewatch: false,
         alreadyPulled: storage.read('$_trainingPull$uid') == 'used' ||
             ((_cloud?.remoteSave?['pulls'] as int?) ?? pulls) > 0,
       );
-    });
+    }
+
+    if (fromTap) {
+      // Start inside the player's actual tab tap when the browser requires a
+      // user gesture before playing media.
+      open();
+    } else {
+      _pendingTrainingVisit = visit;
+      WidgetsBinding.instance.addPostFrameCallback((_) => open());
+    }
   }
 
   void _trainingAudioChanged() {
@@ -1138,7 +1166,7 @@ class _IdleShellState extends State<IdleShell> {
                       child: Column(
                         children: [
                           if (tab != 0 && tab != 2 && tab != 4)
-                            _Header(shards: shards, name: _publicName, avatar: avatar,power:deckPower),
+                            _Header(shards: shards, name: _publicName, avatar: avatar,power:deckPower,onTutorial: tab == 1 ? _openHomeTutorial : null),
                           Expanded(
                             child: _VisitedMenuStack(
                               index: tab,
@@ -1274,6 +1302,7 @@ class _IdleShellState extends State<IdleShell> {
                                     name: _publicName,
                                     avatar: avatar,
                                     transparent: true,
+                                    onTutorial: _openHomeTutorial,
                                     onNotifications: () async {
                                       try {
                                         await toggleFreePullNotifications(
@@ -1360,7 +1389,7 @@ class _IdleShellState extends State<IdleShell> {
                                   cloudMessage: _cloudInitializationMessage,
                                   onCloudRetry: _initializeCloud,
                                 ),
-                                ForgeScreen(tutorial:widget.tutorial, onVideoActive: _gameAudio.suspendMusic,header: _Header(shards: shards, name: _publicName, avatar: avatar, power: deckPower, transparent: true),key:ValueKey('forge-${_cloud?.identity?.uid}'),active:tab==4,api:_cloud?.api,uid:_cloud?.identity?.uid,storage:_saveService?.storage,onLogin:()=>_chooseTab(3),accountCurrent:()=>_cloud?.identity?.uid==forgeUid,onSave:(response){if(_cloud?.identity?.uid==forgeUid)_cloud?.applyServerSave(response);}),
+                                ForgeScreen(tutorial:widget.tutorial, onVideoActive: _gameAudio.suspendMusic,header: _Header(shards: shards, name: _publicName, avatar: avatar, power: deckPower, transparent: true,onTutorial: _openHomeTutorial),key:ValueKey('forge-${_cloud?.identity?.uid}'),active:tab==4,api:_cloud?.api,uid:_cloud?.identity?.uid,storage:_saveService?.storage,onLogin:()=>_chooseTab(3),accountCurrent:()=>_cloud?.identity?.uid==forgeUid,onSave:(response){if(_cloud?.identity?.uid==forgeUid)_cloud?.applyServerSave(response);}),
                               ],
                             ),
                           ),
@@ -1848,6 +1877,7 @@ class _Header extends StatelessWidget {
     this.power = 0,
     this.transparent = false,
     this.onNotifications,
+    this.onTutorial,
     this.tutorialTargets,
   });
   final HomeTutorialTargets? tutorialTargets;
@@ -1855,7 +1885,7 @@ class _Header extends StatelessWidget {
   final String name, avatar;
   final int power;
   final bool transparent;
-  final VoidCallback? onNotifications;
+  final VoidCallback? onNotifications, onTutorial;
 
   @override
   Widget build(BuildContext context) {
@@ -1922,6 +1952,13 @@ class _Header extends StatelessWidget {
             Text('${context.tr('POWER')}: $power',key:tutorialTargets?.anchor('arena.power'),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:Color(0xffffd98a),fontSize:11)),
             ]),
           ),
+          if (onTutorial != null)
+            IconButton(
+              key: const Key('home-tutorial-info'),
+              tooltip: context.tr('HOME TUTORIAL'),
+              onPressed: onTutorial,
+              icon: const Icon(Icons.info_outline, color: Color(0xffffd982)),
+            ),
           if (onNotifications != null)
             IconButton(
               tooltip: 'Free Summon notifications',

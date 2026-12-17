@@ -2,20 +2,27 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:idle_kardrune/tutorial/home_tutorial_flow.dart';
 
 void main() {
-  test('navigation only advances when the real requested tab is selected', () {
-    final flow = GuildTrainingFlow(rewatch: false, alreadyPulled: false);
-    flow.moveTo(500);
-    expect(flow.action, TrainingAction.cards);
-    expect(flow.allowTab(2), isFalse);
-    expect(flow.selectedTab(2), isFalse);
-    expect(flow.chapter, 0);
-    expect(flow.selectedTab(1), isTrue);
-    expect(flow.chapter, 1);
-    expect(flow.elapsed, 0);
+  test('Arena and Forge close independently with no tab change', () {
+    for (final (chapter, id) in [(0, 'arena'), (2, 'forge')]) {
+      final flow = GuildTrainingFlow(
+        chapter: chapter,
+        rewatch: false,
+        alreadyPulled: false,
+      );
+      flow.moveTo(500);
+      expect(flow.finished, isTrue);
+      expect(flow.chapter, chapter);
+      expect(flow.script.id, id);
+      expect(flow.action, isNull);
+    }
   });
 
   test('the first guide permits one accepted free pull, not a paid or repeated pull', () {
-    final flow = GuildTrainingFlow(rewatch: false, alreadyPulled: false);
+    final flow = GuildTrainingFlow(
+      chapter: 3,
+      rewatch: false,
+      alreadyPulled: false,
+    );
     expect(flow.beginPull(free: true), isFalse);
     reachPull(flow);
     expect(flow.action, TrainingAction.freePull);
@@ -36,6 +43,7 @@ void main() {
   test('rewatch, earlier pulls and lack of a free charge never require a paid pull', () {
     for (final (rewatch, alreadyPulled) in [(true, false), (false, true)]) {
       final flow = GuildTrainingFlow(
+        chapter: 3,
         rewatch: rewatch,
         alreadyPulled: alreadyPulled,
       );
@@ -43,7 +51,11 @@ void main() {
       expect(flow.action, isNull);
       expect(flow.beginPull(free: true), isFalse);
     }
-    final flow = GuildTrainingFlow(rewatch: false, alreadyPulled: false);
+    final flow = GuildTrainingFlow(
+      chapter: 3,
+      rewatch: false,
+      alreadyPulled: false,
+    );
     reachPull(flow);
     flow.skipFreePull();
     expect(flow.action, isNull);
@@ -52,16 +64,6 @@ void main() {
 }
 
 void reachPull(GuildTrainingFlow flow) {
-  flow.moveTo(500);
-  flow.selectedTab(1);
-  flow.moveTo(500);
-  flow.completeAction(TrainingAction.openCard);
-  flow.moveTo(500);
-  flow.completeAction(TrainingAction.closeCard);
-  flow.moveTo(500);
-  flow.selectedTab(4);
-  flow.moveTo(500);
-  flow.selectedTab(2);
   flow.moveTo(500);
   flow.completeAction(TrainingAction.openInfo);
   flow.moveTo(500);

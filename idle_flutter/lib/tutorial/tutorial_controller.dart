@@ -26,6 +26,7 @@ class GuildTutorialController extends ChangeNotifier {
   Timer? _timer;
   GuildTrainingFlow? flow;
   bool started = false, playing = false, _usingVoice = false;
+  bool voiceUnavailable = false;
   bool suspendForResult = false;
   int _playAttempt = 0;
   double _silentStart = 0;
@@ -33,11 +34,25 @@ class GuildTutorialController extends ChangeNotifier {
   bool get active => flow != null;
   bool get allowsInput => !active || suspendForResult;
 
-  void open({required bool rewatch, required bool alreadyPulled}) {
+  void open({
+    required int chapter,
+    required bool rewatch,
+    required bool alreadyPulled,
+    bool autoplay = false,
+  }) {
     if (active) return;
-    flow = GuildTrainingFlow(rewatch: rewatch, alreadyPulled: alreadyPulled);
+    flow = GuildTrainingFlow(
+      rewatch: rewatch,
+      alreadyPulled: alreadyPulled,
+      chapter: chapter,
+    );
     started = false;
-    notifyListeners();
+    voiceUnavailable = false;
+    if (autoplay) {
+      start();
+    } else {
+      notifyListeners();
+    }
   }
 
   void start() {
@@ -70,7 +85,9 @@ class GuildTutorialController extends ChangeNotifier {
       _voice.play(current.script.audio, startAt).then((withVoice) {
         if (!identical(flow, current) || attempt != _playAttempt) return;
         _usingVoice = withVoice;
+        voiceUnavailable = !withVoice;
         if (!withVoice) _clock.start();
+        notifyListeners();
         _timer = Timer.periodic(const Duration(milliseconds: 125), (_) {
           final seconds = _usingVoice
               ? (_voice.ended ? current.script.seconds : _voice.seconds)
@@ -94,15 +111,6 @@ class GuildTutorialController extends ChangeNotifier {
     _voice.pause();
   }
 
-  void toggle() {
-    if (playing) {
-      _pause();
-      notifyListeners();
-    } else {
-      _play();
-    }
-  }
-
   void seek(double seconds) {
     final current = flow;
     if (current == null || current.action != null) return;
@@ -117,14 +125,8 @@ class GuildTutorialController extends ChangeNotifier {
     }
   }
 
-  void restartChapter() => seek(0);
-
-  bool allowTab(int index) => !active || flow!.allowTab(index);
-
-  void selectedTab(int index) {
-    if (flow?.selectedTab(index) != true) return;
-    _pause();
-    _play();
+  void enableVoice() {
+    if (voiceUnavailable) _play();
   }
 
   bool get opensCard => flow?.action == TrainingAction.openCard;
@@ -163,6 +165,7 @@ class GuildTutorialController extends ChangeNotifier {
     _pause();
     _voice.dispose();
     started = false;
+    voiceUnavailable = false;
     flow = null;
     suspendForResult = false;
     notifyListeners();
