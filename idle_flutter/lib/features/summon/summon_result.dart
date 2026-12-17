@@ -10,6 +10,8 @@ import '../../game/skill_catalog.dart';
 import '../../localization/skill_localizations.dart';
 import '../../localization/kr_localizations.dart';
 
+enum SummonPracticeFocus { cards, stats, skills }
+
 class SummonResult extends StatefulWidget {
   const SummonResult({
     super.key,
@@ -32,7 +34,16 @@ class SummonResult extends StatefulWidget {
     this.oldCrit,
     this.oldSkillId,
     this.newSkillId,
+    this.practiceGuide,
+    this.practiceChoiceEnabled = false,
+    this.practicePointer,
+    this.practiceFocus,
   });
+  // Training reuses the ordinary result panel but supplies only local callbacks.
+  final Widget? practiceGuide;
+  final bool practiceChoiceEnabled;
+  final Widget Function(bool replace)? practicePointer;
+  final SummonPracticeFocus? practiceFocus;
   final bool freeDuplicate;
   final bool eventHero;
   final bool allowVideoWithReducedMotion, reducedMotion;
@@ -54,12 +65,30 @@ class _SummonResultState extends State<SummonResult> {
   _Phase phase = _Phase.video;
   bool started = false;
 
+  final _practiceSections = {
+    for (final section in SummonPracticeFocus.values) section: GlobalKey(),
+  };
+
+  @override
+  void didUpdateWidget(covariant SummonResult oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.practiceFocus == oldWidget.practiceFocus) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final target = _practiceSections[widget.practiceFocus]?.currentContext;
+      if (target != null) {
+        Scrollable.ensureVisible(target);
+      }
+    });
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (started) return;
     started = true;
-    if (widget.reducedMotion ||
+    if (widget.practiceGuide != null ||
+        widget.reducedMotion ||
         (MediaQuery.disableAnimationsOf(context) &&
             !widget.allowVideoWithReducedMotion)) {
       phase = _Phase.result;
@@ -188,6 +217,7 @@ class _SummonResultState extends State<SummonResult> {
           child: widget.duplicate ? _compare() : _newCard(),
         ),
       ),
+      ?widget.practiceGuide,
       Padding(
         padding: const EdgeInsets.fromLTRB(10, 8, 10, 13),
         child: widget.duplicate
@@ -241,7 +271,12 @@ class _SummonResultState extends State<SummonResult> {
   Widget _compare() => Column(
     children: [
       SizedBox(
-        height: (MediaQuery.sizeOf(context).height * .36).clamp(195.0, 290.0),
+        key: widget.practiceGuide == null
+            ? null
+            : _practiceSections[SummonPracticeFocus.cards],
+        height: widget.practiceGuide != null
+            ? (MediaQuery.sizeOf(context).height * .22).clamp(110.0, 170.0)
+            : (MediaQuery.sizeOf(context).height * .36).clamp(195.0, 290.0),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -261,13 +296,23 @@ class _SummonResultState extends State<SummonResult> {
         ),
       ),
       const SizedBox(height: 12),
-      _stat('ATK', widget.oldAttack!, widget.newAttack),
-      const SizedBox(height: 6),
-      _stat('CRIT', widget.oldCrit!, widget.newCrit, percent: true),
-      const SizedBox(height: 6),
-      _stat('HP', widget.hp, widget.hp),
+      Column(
+        key: widget.practiceGuide == null
+            ? null
+            : _practiceSections[SummonPracticeFocus.stats],
+        children: [
+          _stat('ATK', widget.oldAttack!, widget.newAttack),
+          const SizedBox(height: 6),
+          _stat('CRIT', widget.oldCrit!, widget.newCrit, percent: true),
+          const SizedBox(height: 6),
+          _stat('HP', widget.hp, widget.hp),
+        ],
+      ),
       const SizedBox(height: 8),
       Row(
+        key: widget.practiceGuide == null
+            ? null
+            : _practiceSections[SummonPracticeFocus.skills],
         children: [
           Expanded(child: _skillSummary(widget.oldSkillId)),
           const SizedBox(width: 8),
@@ -550,36 +595,49 @@ class _SummonResultState extends State<SummonResult> {
     );
   }
 
-  Widget _button(
-    String label,
-    Key key,
-    VoidCallback action,
-    bool gold,
-  ) => ElevatedButton(
-    key: key,
-    onPressed: () {
-      widget.onEffect?.call(
-        gold && widget.duplicate ? 'rune_absorb' : 'button_click',
-      );
-      action();
-    },
-    style: ElevatedButton.styleFrom(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      side: BorderSide(
-        color: gold ? const Color(0xfff9d58e) : const Color(0xff4c6686),
+  Widget _button(String label, Key key, VoidCallback action, bool gold) {
+    final button = ElevatedButton(
+      key: key,
+      onPressed: widget.practiceGuide != null && !widget.practiceChoiceEnabled
+          ? null
+          : () {
+              widget.onEffect?.call(
+                gold && widget.duplicate ? 'rune_absorb' : 'button_click',
+              );
+              action();
+            },
+      style: ElevatedButton.styleFrom(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        side: BorderSide(
+          color: gold ? const Color(0xfff9d58e) : const Color(0xff4c6686),
+        ),
+        backgroundColor: gold
+            ? const Color(0xffe5bf79)
+            : const Color(0xff233a55),
+        foregroundColor: gold
+            ? const Color(0xff241b12)
+            : const Color(0xffffe6ba),
+        minimumSize: const Size.fromHeight(45),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
       ),
-      backgroundColor: gold ? const Color(0xffe5bf79) : const Color(0xff233a55),
-      foregroundColor: gold ? const Color(0xff241b12) : const Color(0xffffe6ba),
-      minimumSize: const Size.fromHeight(45),
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-    ),
-    child: FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Text(
-        context.tr(label),
-        maxLines: 1,
-        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          context.tr(label),
+          maxLines: 1,
+          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900),
+        ),
       ),
-    ),
-  );
+    );
+    final pointer = widget.practicePointer;
+    if (pointer == null) return button;
+    return Stack(
+      clipBehavior: Clip.none,
+      alignment: AlignmentDirectional.center,
+      children: [
+        SizedBox(width: double.infinity, child: button),
+        PositionedDirectional(end: 7, top: -19, child: pointer(gold)),
+      ],
+    );
+  }
 }

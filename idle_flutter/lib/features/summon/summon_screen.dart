@@ -96,11 +96,17 @@ class _SummonScreenState extends State<SummonScreen>
   void _trainingChanged() {
     final guide = widget.tutorial;
     final action = guide?.flow?.action;
-    if (action == _lastTrainingAction) return;
+    final previous = _lastTrainingAction;
+    if (action == previous) return;
     _lastTrainingAction = action;
-    if (!widget.active || action != TrainingAction.freePull) return;
+    if (!widget.active ||
+        (action != TrainingAction.testPull && previous != TrainingAction.testPull)) {
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || guide?.flow?.action != TrainingAction.freePull) return;
+      if (!mounted || !widget.active) return;
+      setState(() {});
+      if (guide?.flow?.action != TrainingAction.testPull) return;
       final target = guide?.targets.contextFor('summon.free');
       if (target != null) {
         unawaited(Scrollable.ensureVisible(target, duration: Duration.zero));
@@ -444,39 +450,56 @@ class _SummonScreenState extends State<SummonScreen>
     ),
   );
 
-  Widget _standard() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      KeyedSubtree(key: widget.tutorial?.targets.anchor('summon.portalTitle'), child: _title(context.tr('STANDARD SUMMON'))),
-      _info('Nine heroes · 300 Shards or a free charge'),
-      const SizedBox(height: 5),
-      _info('${context.tr('FREE PULLS')}  $available / 2', gold: true),
-      if (nextAt != null) ...[
-        const SizedBox(height: 4),
-        LinearProgressIndicator(
-          value: _progress(),
-          minHeight: 5,
-          color: const Color(0xffffd677),
-          backgroundColor: const Color(0xff34465f),
+  Widget _standard() {
+    final guide = widget.tutorial;
+    final practice = guide?.flow?.action == TrainingAction.testPull;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        KeyedSubtree(key: widget.tutorial?.targets.anchor('summon.portalTitle'), child: _title(context.tr('STANDARD SUMMON'))),
+        _info('Nine heroes · 300 Shards or a free charge'),
+        const SizedBox(height: 5),
+        _info('${context.tr('FREE PULLS')}  $available / 2', gold: true),
+        if (nextAt != null)
+          Column(
+            key: widget.tutorial?.targets.anchor('summon.recharge'),
+            children: [
+              const SizedBox(height: 4),
+              LinearProgressIndicator(
+                value: _progress(),
+                minHeight: 5,
+                color: const Color(0xffffd677),
+                backgroundColor: const Color(0xff34465f),
+              ),
+              _info('${context.tr('NEXT CHARGE IN')} ${_remaining()}', gold: true),
+            ],
+          ),
+        const SizedBox(height: 6),
+        _button(
+          context.tr(practice ? 'TRAINING_TEST_SUMMON' : 'FREE SUMMON'),
+          practice || (available > 0 && !busy),
+          () {
+            if (practice) {
+              guide?.matched(TrainingAction.testPull);
+            } else {
+              unawaited(_pull(featured: false, free: true));
+            }
+          },
+          key: widget.tutorial?.targets.anchor('summon.free'),
         ),
-        _info('${context.tr('NEXT CHARGE IN')} ${_remaining()}', gold: true),
+        const SizedBox(height: 6),
+        KeyedSubtree(
+          key: widget.tutorial?.targets.anchor('summon.paid'),
+          child: _button(
+            context.tr('SUMMON 1  ◆ 300'),
+            widget.shards >= 300 && !busy,
+            () => _pull(featured: false),
+            key: const Key('summon-paid-button'),
+          ),
+        ),
       ],
-      const SizedBox(height: 6),
-      _button(
-        context.tr('FREE SUMMON'),
-        available > 0 && !busy,
-        () => _pull(featured: false, free: true),
-        key: widget.tutorial?.targets.anchor('summon.free'),
-      ),
-      const SizedBox(height: 6),
-      _button(
-        context.tr('SUMMON 1  ◆ 300'),
-        widget.shards >= 300 && !busy,
-        () => _pull(featured: false),
-        key: const Key('summon-paid-button'),
-      ),
-    ],
-  );
+    );
+  }
 
   Widget _featured() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -4,11 +4,7 @@ import 'package:idle_kardrune/tutorial/home_tutorial_flow.dart';
 void main() {
   test('Arena and Forge close independently with no tab change', () {
     for (final (chapter, id) in [(0, 'arena'), (2, 'forge')]) {
-      final flow = GuildTrainingFlow(
-        chapter: chapter,
-        rewatch: false,
-        alreadyPulled: false,
-      );
+      final flow = GuildTrainingFlow(chapter: chapter, rewatch: false);
       flow.moveTo(500);
       expect(flow.finished, isTrue);
       expect(flow.chapter, chapter);
@@ -17,49 +13,34 @@ void main() {
     }
   });
 
-  test('the first guide permits one accepted free pull, not a paid or repeated pull', () {
-    final flow = GuildTrainingFlow(
-      chapter: 3,
-      rewatch: false,
-      alreadyPulled: false,
-    );
-    expect(flow.beginPull(free: true), isFalse);
+  test('first Summon asks for one test pull, then one practice choice', () {
+    final flow = GuildTrainingFlow(chapter: 3, rewatch: false);
+    expect(flow.completeAction(TrainingAction.testPull), isFalse);
     reachPull(flow);
-    expect(flow.action, TrainingAction.freePull);
-    expect(flow.beginPull(free: false), isFalse);
-    expect(flow.beginPull(free: true), isTrue);
-    expect(flow.beginPull(free: true), isFalse);
-    flow.pullFinished(success: false);
-    expect(flow.action, TrainingAction.freePull);
-    expect(flow.beginPull(free: true), isTrue);
-    flow.pullFinished(success: true);
-    expect(flow.didPull, isTrue);
-    expect(flow.beginPull(free: true), isFalse);
-    flow.moveTo(0);
-    flow.moveTo(41);
-    expect(flow.beginPull(free: true), isFalse);
+    expect(flow.action, TrainingAction.testPull);
+    expect(flow.showingComparison, isFalse);
+    expect(flow.completeAction(TrainingAction.testPull), isTrue);
+    expect(flow.showingComparison, isTrue);
+    expect(flow.completeAction(TrainingAction.testPull), isFalse);
+    expect(flow.completeAction(TrainingAction.choosePracticeCard), isFalse);
+    flow.moveTo(68.12);
+    expect(flow.action, TrainingAction.choosePracticeCard);
+    expect(flow.showingComparison, isTrue);
+    expect(flow.completeAction(TrainingAction.choosePracticeCard), isTrue);
+    expect(flow.showingComparison, isFalse);
+    flow.moveTo(40.92);
+    expect(flow.action, isNull);
   });
 
-  test('rewatch, earlier pulls and lack of a free charge never require a paid pull', () {
-    for (final (rewatch, alreadyPulled) in [(true, false), (false, true)]) {
-      final flow = GuildTrainingFlow(
-        chapter: 3,
-        rewatch: rewatch,
-        alreadyPulled: alreadyPulled,
-      );
-      reachPull(flow);
-      expect(flow.action, isNull);
-      expect(flow.beginPull(free: true), isFalse);
-    }
-    final flow = GuildTrainingFlow(
-      chapter: 3,
-      rewatch: false,
-      alreadyPulled: false,
-    );
+  test('replay shows an example without asking for a test pull or choice', () {
+    final flow = GuildTrainingFlow(chapter: 3, rewatch: true);
     reachPull(flow);
-    flow.skipFreePull();
+    expect(flow.showingComparison, isTrue);
     expect(flow.action, isNull);
-    expect(flow.didPull, isFalse);
+    expect(flow.completeAction(TrainingAction.testPull), isFalse);
+    flow.moveTo(68.12);
+    expect(flow.action, isNull);
+    expect(flow.showingComparison, isFalse);
   });
 }
 

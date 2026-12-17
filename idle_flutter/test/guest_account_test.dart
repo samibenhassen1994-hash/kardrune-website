@@ -73,8 +73,7 @@ class _Auth implements CloudAuthPort, GuestAuthPort {
 class _Api implements ApiTransport {
   int saves = 0;
   List<String>? ownedCards;
-  bool trainingSummon = false;
-  int trainingPulls = 0;
+  int? freeCharges;
   final profiles = <String>[];
   final requests = <ApiRequest>[];
   @override
@@ -102,23 +101,8 @@ class _Api implements ApiTransport {
         }),
       );
     }
-    if (trainingSummon && request.path == '/api/summon') {
-      if (request.method == 'GET') {
-        return ApiResponse(200, jsonEncode({'available': 2 - trainingPulls}));
-      }
-      final input = jsonDecode(request.body!) as Map;
-      expect(input['free'], true);
-      expect(input['featured'], false);
-      expect(input['event'], false);
-      trainingPulls++;
-      final save = PlayerSave.initial().toJson();
-      save['pulls'] = trainingPulls;
-      return ApiResponse(200, jsonEncode({
-        'revision': 7 + trainingPulls,
-        'save': save,
-        'card': {'id': 'lira:1', 'attack': 20, 'crit': 5, 'skillId': 'ember_touch'},
-        'duplicate': false,
-      }));
+    if (request.method == 'GET' && request.path == '/api/summon' && freeCharges != null) {
+      return ApiResponse(200, jsonEncode({'available': freeCharges}));
     }
     if (request.path == '/api/pvp/deck') {
       if (request.method == 'PUT') {
@@ -143,14 +127,16 @@ class _Api implements ApiTransport {
 }
 
 void main() {
-  testWidgets('the first guide requests one real free summon only after the player taps', (tester) async {
+  testWidgets('the updated first guide offers one test summon even without real charges', (tester) async {
     tester.view.physicalSize = const Size(393, 852);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     final auth = _Auth()..currentIdentity = const CloudIdentity(uid: 'guest-1', isAnonymous: true);
-    final api = _Api()..trainingSummon = true;
-    final storage = _Storage()..values['idle-motion-preference-v1'] = 'reduced';
+    final api = _Api()..freeCharges = 0;
+    final storage = _Storage()
+      ..values['idle-motion-preference-v1'] = 'reduced'
+      ..values['idle-guild-training-v2:guest-1:3'] = 'seen';
     final local = LocalSaveService(storage);
     final cloud = CloudAccountController(auth: auth, api: ApiClient(auth, api), local: local);
     await tester.pumpWidget(KardRuneApp(
@@ -204,16 +190,25 @@ void main() {
     await tapText('INFO');
     await jumpToGate();
     await tapText('CLOSE');
-    expect(api.trainingPulls, 0, reason: 'narration never invokes a game action');
     expect(find.byKey(const Key('summon-paid-button')).hitTestable(), findsNothing);
-    expect(find.byKey(const Key('home-tutorial-skip-pull')), findsOneWidget);
-    await tapText('FREE SUMMON');
-    expect(api.trainingPulls, 1);
-    expect(storage.values['idle-guild-training-free-pull-v1:guest-1'], 'used');
-    await tapText('CONTINUE');
-    expect(find.byKey(const Key('home-tutorial-skip-pull')), findsNothing);
-    expect(find.text('FREE SUMMON').hitTestable(), findsNothing);
-    expect(api.trainingPulls, 1);
+    expect(find.text('Test summon').hitTestable(), findsOneWidget);
+    expect(storage.values['idle-summon-practice-v1:guest-1'], 'seen');
+    final before = local.load().toJson();
+    await tapText('Test summon');
+    expect(find.byKey(const Key('summon-old-card')), findsOneWidget);
+    expect(find.byKey(const Key('summon-new-card')), findsOneWidget);
+    tutorial().controller.seek(68.12);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('summon-keep')));
+    await tester.pumpAndSettle();
+    expect(local.load().toJson(), before);
+    expect(api.requests.where((r) =>
+      r.method == 'POST' && r.path.startsWith('/api/summon')), isEmpty);
+    await skipGuide();
+    await tapText('CARDS');
+    await tapText('SUMMON');
+    expect(find.byType(GuildMasterHomeTutorial), findsNothing);
+    expect(find.text('Test summon'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     await auth.changes.close();
   });

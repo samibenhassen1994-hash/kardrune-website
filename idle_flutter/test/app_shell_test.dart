@@ -85,6 +85,55 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  for (final choice in ['summon-keep', 'summon-replace']) {
+    testWidgets('first summon compares a guaranteed test duplicate without changing the save: $choice', (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final storage = _MemoryStorage();
+      final local = LocalSaveService(storage);
+      await tester.pumpWidget(KardRuneApp(saveService: local, enableCloudBootstrap: false));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('SUMMON').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('home-tutorial-info')));
+      await tester.pumpAndSettle();
+      final guide = tester.widget<GuildMasterHomeTutorial>(
+        find.byType(GuildMasterHomeTutorial),
+      ).controller;
+      guide.close();
+      guide.open(chapter: 3, rewatch: false, autoplay: true);
+      await tester.pumpAndSettle();
+      Future<void> jump() async {
+        guide.seek(68.12);
+        await tester.pumpAndSettle();
+      }
+      await jump();
+      await tester.tap(find.text('INFO').last);
+      await tester.pumpAndSettle();
+      await jump();
+      await tester.tap(find.text('CLOSE').last);
+      await tester.pumpAndSettle();
+      final before = Map<String, String>.of(storage.values);
+      final practice = find.text('Test summon');
+      expect(practice.hitTestable(), findsOneWidget);
+      await tester.tap(practice);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('summon-old-card')), findsOneWidget);
+      expect(find.byKey(const Key('summon-new-card')), findsOneWidget);
+      final button = find.byKey(Key(choice));
+      expect(tester.widget<ElevatedButton>(button).onPressed, isNull);
+      await jump();
+      await tester.tap(button);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('summon-old-card')), findsNothing);
+      expect(storage.values, before);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   for (final size in const [Size(320, 568), Size(393, 852), Size(1200, 800)]) {
     testWidgets('Home tutorial can be replayed over the real Arena at $size', (tester) async {
       tester.view.physicalSize = size;
@@ -114,6 +163,8 @@ void main() {
       guide.seek(8.48);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('home-tutorial-spotlight')), findsOneWidget);
+      expect(find.byKey(const Key('home-tutorial-pointing-hand')), findsOneWidget);
+      expect(find.byKey(const Key('home-tutorial-portrait-halo')), findsOneWidget);
       await tester.tap(find.byKey(const Key('home-tutorial-dismiss')));
       await tester.pumpAndSettle();
       expect(tutorial, findsNothing);

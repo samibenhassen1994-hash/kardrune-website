@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
-import '../features/cards/card_stat_badges.dart';
+import '../features/summon/summon_result.dart';
+import '../game/combat_rules.dart';
 import '../game/catalog.dart';
 import '../localization/kr_localizations.dart';
 import 'home_tutorial_flow.dart';
@@ -76,7 +77,11 @@ class _GuildMasterHomeTutorialState extends State<GuildMasterHomeTutorial> {
       }
     }
     if (prefix == 'summon' && beat.view == 'info') return 'summon.odds';
-    if (prefix == 'summon' && beat.view == 'duplicate') return null;
+    if (prefix == 'summon' &&
+        target == 'recharge' &&
+        guide.targets.contextFor('summon.recharge') == null) {
+      return 'summon.free';
+    }
     return '$prefix.$target';
   }
 
@@ -87,7 +92,8 @@ class _GuildMasterHomeTutorialState extends State<GuildMasterHomeTutorial> {
         TrainingAction.closeInfo => 'TRAINING_CLOSE_PANEL',
         TrainingAction.openInfo ||
         TrainingAction.reopenInfo => 'TRAINING_OPEN_INFO',
-        TrainingAction.freePull => 'TRAINING_FREE_PULL',
+        TrainingAction.testPull => 'TRAINING_TEST_PULL_HINT',
+        TrainingAction.choosePracticeCard => 'TRAINING_TEST_CHOICE',
       });
 
   @override
@@ -95,16 +101,24 @@ class _GuildMasterHomeTutorialState extends State<GuildMasterHomeTutorial> {
     animation: guide,
     builder: (context, _) {
       final flow = guide.flow;
-      if (flow == null || guide.suspendForResult) {
+      if (flow == null) {
         return const SizedBox.shrink();
       }
       final intro = !guide.started;
       final action = flow.action;
-      final sample =
-          !intro &&
-          action == null &&
-          flow.script.id == 'summon' &&
-          flow.beat.view == 'duplicate';
+      if (!intro && flow.showingComparison) {
+        return Material(
+          key: const Key('home-tutorial-overlay'),
+          type: MaterialType.transparency,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              const ModalBarrier(color: Color(0xa6000712), dismissible: false),
+              _PracticeComparison(guide: guide, flow: flow),
+            ],
+          ),
+        );
+      }
       return Material(
         key: const Key('home-tutorial-overlay'),
         type: MaterialType.transparency,
@@ -132,47 +146,10 @@ class _GuildMasterHomeTutorialState extends State<GuildMasterHomeTutorial> {
                       : const Key('home-tutorial-spotlight'),
                   painter: _TutorialSpotlight(rect, action != null),
                 ),
-                if (rect != null && action != null)
-                  Positioned(
-                    left: (rect.center.dx - 18)
-                        .clamp(0, size.width - 36)
-                        .toDouble(),
-                    top: (nearBottom ? rect.top - 44 : rect.bottom + 5)
-                        .clamp(safe.top + 10, size.height - 44)
-                        .toDouble(),
-                    child: IgnorePointer(
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: const BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Color(0xda252137),
-                          boxShadow: [
-                            BoxShadow(color: Color(0x99ffc16d), blurRadius: 9),
-                          ],
-                        ),
-                        child: Transform.rotate(
-                          angle: nearBottom ? 3.14159265 : 0,
-                          child: const Icon(
-                            Icons.touch_app_rounded,
-                            color: Color(0xffffe1a0),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                if (sample)
-                  Positioned(
-                    top: safe.top + 17,
-                    left: (size.width - cardWidth) / 2,
-                    width: cardWidth,
-                    height: size.height * .34,
-                    child: const _DuplicateExample(),
-                  ),
                 Positioned(
                   left: (size.width - cardWidth) / 2,
                   width: cardWidth,
-                  top: (sample ? size.height * .40 : size.height * showAt)
+                  top: (size.height * showAt)
                       .clamp(
                         safe.top + 8,
                         (size.height - 170).clamp(
@@ -186,15 +163,9 @@ class _GuildMasterHomeTutorialState extends State<GuildMasterHomeTutorial> {
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        SizedBox(
+                        _GuildPortrait(
                           width: cardWidth * .25,
                           height: cardWidth * .28,
-                          child: Image.asset(
-                            'assets/idle/tutorial/guild-master.webp',
-                            fit: BoxFit.contain,
-                            alignment: Alignment.bottomCenter,
-                            semanticLabel: 'Guild Master',
-                          ),
                         ),
                         Expanded(
                           child: DecoratedBox(
@@ -319,25 +290,14 @@ class _GuildMasterHomeTutorialState extends State<GuildMasterHomeTutorial> {
                                               ),
                                             ),
                                           ),
-                                        if (intro ||
-                                            (action ==
-                                                    TrainingAction.freePull &&
-                                                !flow.pulling))
+                                        if (intro)
                                           TextButton(
-                                            key: Key(
-                                              intro
-                                                  ? 'home-tutorial-start'
-                                                  : 'home-tutorial-skip-pull',
+                                            key: const Key(
+                                              'home-tutorial-start',
                                             ),
-                                            onPressed: intro
-                                                ? guide.start
-                                                : guide.continueWithoutPull,
+                                            onPressed: guide.start,
                                             child: Text(
-                                              context.tr(
-                                                intro
-                                                    ? 'START TUTORIAL'
-                                                    : 'TRAINING_WITHOUT_PULL',
-                                              ),
+                                              context.tr('START TUTORIAL'),
                                             ),
                                           ),
                                       ],
@@ -352,6 +312,22 @@ class _GuildMasterHomeTutorialState extends State<GuildMasterHomeTutorial> {
                     ),
                   ),
                 ),
+                if (rect != null && size.width >= 48 && size.height >= 54)
+                  Positioned(
+                    left: (rect.left + rect.width * .71 - 22)
+                        .clamp(0, size.width - 44)
+                        .toDouble(),
+                    top: (nearBottom ? rect.top - 49 : rect.bottom - 3)
+                        .clamp(0, size.height - 51)
+                        .toDouble(),
+                    child: KeyedSubtree(
+                      key: const Key('home-tutorial-pointing-hand'),
+                      child: _PointingHand(
+                        key: ValueKey(anchor),
+                        down: nearBottom,
+                      ),
+                    ),
+                  ),
               ],
             );
           },
@@ -361,64 +337,128 @@ class _GuildMasterHomeTutorialState extends State<GuildMasterHomeTutorial> {
   );
 }
 
-class _DuplicateExample extends StatelessWidget {
-  const _DuplicateExample();
+class _GuildPortrait extends StatelessWidget {
+  const _GuildPortrait({required this.width, required this.height});
+  final double width, height;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    height: height,
+    child: const DecoratedBox(
+      key: Key('home-tutorial-portrait-halo'),
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          center: Alignment(0, -.18),
+          radius: .58,
+          colors: [Color(0xa6ffe5a0), Color(0x67cf924c), Color(0x00cf924c)],
+          stops: [0, .61, 1],
+        ),
+      ),
+      child: Image(
+        image: AssetImage('assets/idle/tutorial/guild-master.webp'),
+        fit: BoxFit.contain,
+        alignment: Alignment.bottomCenter,
+        semanticLabel: 'Guild Master',
+      ),
+    ),
+  );
+}
+
+class _PracticeComparison extends StatelessWidget {
+  const _PracticeComparison({required this.guide, required this.flow});
+  final GuildTutorialController guide;
+  final GuildTrainingFlow flow;
+
   @override
   Widget build(BuildContext context) {
     final sam = KardRuneCatalog.heroes.firstWhere((hero) => hero.id == 'sam');
-    return IgnorePointer(
-      child: DecoratedBox(
+    final choosing = flow.action == TrainingAction.choosePracticeCard;
+    final target = flow.beat.target;
+    final line = choosing
+        ? 'TRAINING_TEST_CHOICE'
+        : switch (target) {
+            'green' || 'red' => 'TRAINING_TEST_STATS',
+            'keep' => 'TRAINING_TEST_KEEP',
+            'replace' => 'TRAINING_TEST_REPLACE',
+            'skills' || 'both' => 'TRAINING_TEST_SKILLS',
+            _ => 'TRAINING_TEST_COMPARE',
+          };
+    void choose() => guide.matched(TrainingAction.choosePracticeCard);
+    return SummonResult(
+      heroName: sam.name,
+      stage: 1,
+      asset: sam.cardAsset(sam.stages.first),
+      hp: CombatRules.hpForStage(1),
+      oldAttack: 37,
+      oldCrit: 13,
+      oldSkillId: 'C1',
+      newAttack: 31,
+      newCrit: 8,
+      newSkillId: 'N2',
+      // Meshy narrates the paid-pull refund. Both decisions are local to the guide.
+      onKeep: choose,
+      onReplace: choose,
+      onContinue: () {},
+      practiceChoiceEnabled: choosing,
+      practiceFocus: choosing
+          ? null
+          : switch (target) {
+              'cards' || 'duplicateTitle' => SummonPracticeFocus.cards,
+              'green' || 'red' => SummonPracticeFocus.stats,
+              'both' || 'skills' => SummonPracticeFocus.skills,
+              _ => null,
+            },
+      practicePointer: (replace) =>
+          (choosing || target == (replace ? 'replace' : 'keep'))
+          ? const _PointingHand(down: true, width: 30)
+          : const SizedBox.shrink(),
+      practiceGuide: Container(
+        margin: const EdgeInsets.fromLTRB(8, 3, 8, 0),
         decoration: BoxDecoration(
-          color: const Color(0xf2151b2c),
+          color: const Color(0xff19283e),
           border: Border.all(color: const Color(0xffbb8850)),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(9),
         ),
-        child: Column(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+        child: Row(
           children: [
-            Padding(
-              padding: const EdgeInsets.all(5),
-              child: Text(
-                context.tr('TRAINING_DUPLICATE_EXAMPLE'),
-                style: const TextStyle(
-                  color: Color(0xffffe1a0),
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
+            const _GuildPortrait(width: 50, height: 57),
+            const SizedBox(width: 4),
             Expanded(
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  for (final (label, attack, crit) in [
-                    ('KEEP CURRENT', 37, 13),
-                    ('REPLACE', 31, 8),
-                  ])
-                    Expanded(
-                      child: Column(
-                        children: [
-                          Expanded(
-                            child: AspectRatio(
-                              aspectRatio: .70,
-                              child: CharacterCardArt(
-                                asset: sam.cardAsset(sam.stages.first),
-                                hp: 240,
-                                attack: attack,
-                                crit: crit,
-                              ),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(4),
-                            child: Text(
-                              context.tr(label),
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: Color(0xffffefd3),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                  Text(
+                    context.tr('TRAINING_DUPLICATE_EXAMPLE'),
+                    style: const TextStyle(
+                      color: Color(0xffffd990),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 10,
                     ),
+                  ),
+                  Text(
+                    context.tr(line),
+                    style: const TextStyle(
+                      color: Color(0xffffefd3),
+                      fontSize: 12,
+                    ),
+                  ),
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      TextButton(
+                        key: const Key('home-tutorial-dismiss'),
+                        onPressed: guide.close,
+                        child: Text(context.tr('TRAINING_SKIP')),
+                      ),
+                      if (kIsWeb && !choosing && guide.voiceUnavailable)
+                        TextButton(
+                          onPressed: guide.enableVoice,
+                          child: Text(context.tr('TRAINING_ENABLE_VOICE')),
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -427,6 +467,107 @@ class _DuplicateExample extends StatelessWidget {
       ),
     );
   }
+}
+
+class _PointingHand extends StatelessWidget {
+  const _PointingHand({super.key, required this.down, this.width = 44});
+  final bool down;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final hand = RotatedBox(
+      quarterTurns: down ? 2 : 0,
+      child: CustomPaint(
+        size: Size(width, width * 68 / 60),
+        painter: const _MeshyHandPainter(),
+      ),
+    );
+    return IgnorePointer(
+      child: MediaQuery.disableAnimationsOf(context)
+          ? hand
+          : TweenAnimationBuilder<double>(
+              tween: Tween(begin: 5, end: 0),
+              duration: const Duration(milliseconds: 430),
+              curve: Curves.easeOutCubic,
+              child: hand,
+              builder: (_, offset, child) => Transform.translate(
+                offset: Offset(0, down ? -offset : offset),
+                child: child,
+              ),
+            ),
+    );
+  }
+}
+
+class _MeshyHandPainter extends CustomPainter {
+  const _MeshyHandPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 60, size.height / 68);
+    final hand = Path()
+      ..moveTo(18, 53)
+      ..relativeCubicTo(-2, -7, -10, -15, -12, -20)
+      ..relativeCubicTo(-2, -5, 2, -9, 7, -6)
+      ..relativeLineTo(7, 6)
+      ..lineTo(20, 9)
+      ..cubicTo(20, 2, 30, 2, 30, 9)
+      ..lineTo(30, 25)
+      ..cubicTo(32, 21, 38, 22, 39, 27)
+      ..cubicTo(42, 23, 47, 25, 47, 30)
+      ..cubicTo(51, 26, 55, 30, 55, 34)
+      ..lineTo(55, 42)
+      ..relativeCubicTo(0, 6, -3, 10, -5, 14)
+      ..relativeLineTo(-1, 7)
+      ..lineTo(21, 63)
+      ..close();
+    final cuff = Path()
+      ..moveTo(20, 54)
+      ..lineTo(50, 54)
+      ..lineTo(49, 63)
+      ..lineTo(21, 63)
+      ..close();
+    canvas.drawCircle(
+      const Offset(25, 5),
+      7,
+      Paint()
+        ..color = const Color(0xaaffd78b)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
+    );
+    canvas.drawShadow(hand, const Color(0xff120a11), 4, true);
+    canvas.drawPath(
+      hand,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xfffff6d9), Color(0xfff4c675)],
+        ).createShader(const Rect.fromLTWH(0, 4, 60, 59)),
+    );
+    final ink = Paint()
+      ..color = const Color(0xff4e2d25)
+      ..style = PaintingStyle.stroke
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = 2.25;
+    canvas.drawPath(hand, ink);
+    canvas.drawPath(cuff, Paint()..color = const Color(0xff253350));
+    canvas.drawPath(cuff, ink);
+    final seam = Paint()
+      ..color = const Color(0xffa97342)
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(const Offset(29, 27), const Offset(29, 35), seam);
+    canvas.drawLine(const Offset(39, 27), const Offset(39, 36), seam);
+    canvas.drawLine(const Offset(47, 30), const Offset(47, 37), seam);
+    canvas.drawLine(const Offset(27, 58), const Offset(43, 58), seam);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_MeshyHandPainter oldDelegate) => false;
 }
 
 class _TutorialSpotlight extends CustomPainter {

@@ -27,25 +27,18 @@ class GuildTutorialController extends ChangeNotifier {
   GuildTrainingFlow? flow;
   bool started = false, playing = false, _usingVoice = false;
   bool voiceUnavailable = false;
-  bool suspendForResult = false;
   int _playAttempt = 0;
   double _silentStart = 0;
 
   bool get active => flow != null;
-  bool get allowsInput => !active || suspendForResult;
 
   void open({
     required int chapter,
     required bool rewatch,
-    required bool alreadyPulled,
     bool autoplay = false,
   }) {
     if (active) return;
-    flow = GuildTrainingFlow(
-      rewatch: rewatch,
-      alreadyPulled: alreadyPulled,
-      chapter: chapter,
-    );
+    flow = GuildTrainingFlow(rewatch: rewatch, chapter: chapter);
     started = false;
     voiceUnavailable = false;
     if (autoplay) {
@@ -63,10 +56,7 @@ class GuildTutorialController extends ChangeNotifier {
 
   void _play() {
     final current = flow;
-    if (current == null ||
-        current.action != null ||
-        current.finished ||
-        suspendForResult) {
+    if (current == null || current.action != null || current.finished) {
       notifyListeners();
       return;
     }
@@ -136,30 +126,6 @@ class GuildTutorialController extends ChangeNotifier {
     _play();
   }
 
-  bool beginFreePull() => flow?.beginPull(free: true) ?? false;
-
-  void pullFinished({required bool success, required bool revealing}) {
-    flow?.pullFinished(success: success);
-    if (!active) return;
-    suspendForResult = success && revealing;
-    if (suspendForResult) {
-      notifyListeners();
-    } else {
-      _play();
-    }
-  }
-
-  void resumeAfterResult() {
-    if (!suspendForResult) return;
-    suspendForResult = false;
-    _play();
-  }
-
-  void continueWithoutPull() {
-    flow?.skipFreePull();
-    _play();
-  }
-
   void close() {
     if (!active) return;
     _pause();
@@ -167,7 +133,6 @@ class GuildTutorialController extends ChangeNotifier {
     started = false;
     voiceUnavailable = false;
     flow = null;
-    suspendForResult = false;
     notifyListeners();
   }
 

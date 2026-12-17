@@ -254,7 +254,7 @@ class _IdleShellState extends State<IdleShell> {
   String? _pendingTrainingVisit;
   static const _trainingSeen = 'idle-guild-training-v2:';
   static const _arenaSeenV1 = 'idle-guild-training-v1:';
-  static const _trainingPull = 'idle-guild-training-free-pull-v1:';
+  static const _summonTrainingSeen = 'idle-summon-practice-v1:';
   bool _trainingMusicPaused = false;
   bool _trainingWasActive = false;
 
@@ -272,7 +272,7 @@ class _IdleShellState extends State<IdleShell> {
         (widget.requireAuthentication && _cloud?.identity == null)) {
       return;
     }
-    widget.tutorial.open(chapter: chapter, rewatch: true, alreadyPulled: true);
+    widget.tutorial.open(chapter: chapter, rewatch: true);
   }
 
   void _offerFirstTutorial({bool fromTap = false}) {
@@ -285,7 +285,7 @@ class _IdleShellState extends State<IdleShell> {
         _pendingDuplicate != null || _summonOpen || _pendingClanInvite != null) {
       return;
     }
-    final visit = '$_trainingSeen$uid:$chapter';
+    final visit = chapter == 3 ? '$_summonTrainingSeen$uid' : '$_trainingSeen$uid:$chapter';
     if (_pendingTrainingVisit == visit || storage.read(visit) == 'seen' ||
         (chapter == 0 && storage.read('$_arenaSeenV1$uid') == 'seen')) {
       return;
@@ -304,8 +304,6 @@ class _IdleShellState extends State<IdleShell> {
         chapter: chapter,
         autoplay: true,
         rewatch: false,
-        alreadyPulled: storage.read('$_trainingPull$uid') == 'used' ||
-            ((_cloud?.remoteSave?['pulls'] as int?) ?? pulls) > 0,
       );
     }
 
@@ -325,40 +323,10 @@ class _IdleShellState extends State<IdleShell> {
       _trainingWasActive = active;
       if (mounted) setState(() {});
     }
-    if (widget.tutorial.suspendForResult) return;
     final next = widget.tutorial.active && widget.tutorial.started;
     if (_trainingMusicPaused == next) return;
     _trainingMusicPaused = next;
     _gameAudio.suspendMusic(next);
-  }
-
-  Future<void> _trainingFreeSummon() async {
-    final guide = widget.tutorial;
-    if (!guide.active) {
-      return _summon(false, free: true);
-    }
-    final flow = guide.flow;
-    int pullCount() => (_cloud?.remoteSave?['pulls'] as int?) ?? pulls;
-    final before = pullCount();
-    if (before > 0) {
-      guide.continueWithoutPull();
-      return;
-    }
-    if (!guide.beginFreePull()) return;
-    final uid = _cloud?.identity?.uid;
-    try {
-      await _summon(false, free: true, training: true);
-    } finally {
-      if (mounted && uid == _cloud?.identity?.uid) {
-        final success = pullCount() > before;
-        if (success && uid != null) {
-          _saveService?.storage.write('$_trainingPull$uid', 'used');
-        }
-        if (identical(guide.flow, flow)) {
-          guide.pullFinished(success: success, revealing: _summonOpen);
-        }
-      }
-    }
   }
 
   KrLanguage language = KrLanguage.english;
@@ -1333,7 +1301,7 @@ class _IdleShellState extends State<IdleShell> {
                                   loadFreeStatus: _freeSummonStatus,
                                   onSummon: _summon,
                                    onEventSummon: () => _summon(false,event:true),
-                                  onFreeSummon: _trainingFreeSummon,
+                                  onFreeSummon: () => _summon(false, free: true),
                                 ),
                                 _Profile(
                                   name: _publicName,
@@ -1528,8 +1496,8 @@ class _IdleShellState extends State<IdleShell> {
     return [];
   }
 
-  Future<void> _summon(bool featured, {bool free = false, bool event = false, bool training = false}) async {
-    if (widget.tutorial.active && !training) return;
+  Future<void> _summon(bool featured, {bool free = false, bool event = false}) async {
+    if (widget.tutorial.active) return;
     if (_pendingDuplicate != null) {
       _resumeDuplicate();
       return;
@@ -1742,10 +1710,6 @@ class _IdleShellState extends State<IdleShell> {
     ).whenComplete(() {
       _gameAudio.suspendMusic(false);
       _summonOpen = false;
-      if (_pendingDuplicate == null && widget.tutorial.suspendForResult) {
-        _trainingMusicPaused = false;
-        widget.tutorial.resumeAfterResult();
-      }
       if (mounted && _pendingDuplicate != null) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) _resumeDuplicate();

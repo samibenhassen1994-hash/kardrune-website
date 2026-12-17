@@ -6,29 +6,29 @@ enum TrainingAction {
   openInfo('summon.infoButton'),
   reopenInfo('summon.infoButton'),
   closeInfo('summon.closeInfo'),
-  freePull('summon.free');
+  testPull('summon.free'),
+  choosePracticeCard('');
 
   const TrainingAction(this.anchor);
   final String anchor;
 }
 
 class GuildTrainingFlow {
-  GuildTrainingFlow({
-    required this.rewatch,
-    required this.alreadyPulled,
-    this.chapter = 0,
-  });
+  GuildTrainingFlow({required this.rewatch, this.chapter = 0});
 
-  final bool rewatch, alreadyPulled;
+  final bool rewatch;
   final int chapter;
   double elapsed = 0;
-  bool didPull = false, pulling = false;
   final _cleared = <TrainingAction>{};
   TrainingAction? action;
 
   GuideChapter get script => guildMasterChapters[chapter];
   bool get finished => elapsed >= script.seconds && action == null;
-  bool get mayPull => !rewatch && !alreadyPulled && !didPull;
+  bool get showingComparison =>
+      chapter == 3 &&
+      (action == null || action == TrainingAction.choosePracticeCard) &&
+      elapsed >= 40.92 &&
+      (elapsed < 68.12 || action == TrainingAction.choosePracticeCard);
   GuideBeat get beat => script.beats.lastWhere((beat) => beat.at <= elapsed);
 
   List<(double, TrainingAction)> get _gates => switch (chapter) {
@@ -38,13 +38,14 @@ class GuildTrainingFlow {
     _ => [
       (15.44, TrainingAction.openInfo),
       (40.92, TrainingAction.closeInfo),
-      if (mayPull) (40.92, TrainingAction.freePull),
+      if (!rewatch) (40.92, TrainingAction.testPull),
+      if (!rewatch) (68.12, TrainingAction.choosePracticeCard),
       (74.2, TrainingAction.reopenInfo),
     ],
   };
 
   void moveTo(double seconds) {
-    if (action != null || pulling) return;
+    if (action != null) return;
     elapsed = seconds.clamp(0, script.seconds);
     _checkGate();
   }
@@ -60,7 +61,7 @@ class GuildTrainingFlow {
   }
 
   bool completeAction(TrainingAction completed) {
-    if (action != completed || completed == TrainingAction.freePull) {
+    if (action != completed) {
       return false;
     }
     _complete(completed);
@@ -71,28 +72,5 @@ class GuildTrainingFlow {
     _cleared.add(completed);
     action = null;
     _checkGate();
-  }
-
-  bool beginPull({required bool free}) {
-    if (!free || !mayPull || action != TrainingAction.freePull || pulling) {
-      return false;
-    }
-    pulling = true;
-    return true;
-  }
-
-  void pullFinished({required bool success}) {
-    if (!pulling) return;
-    pulling = false;
-    if (success) {
-      didPull = true;
-      _complete(TrainingAction.freePull);
-    }
-  }
-
-  void skipFreePull() {
-    if (action == TrainingAction.freePull && !pulling) {
-      _complete(TrainingAction.freePull);
-    }
   }
 }
