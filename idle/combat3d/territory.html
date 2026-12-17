@@ -94,7 +94,19 @@ button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px s
 .enemy b{background:linear-gradient(#ff7163,#c52738);transition:transform .16s}
 #exit,.pin{position:absolute;transform:translate(-50%,-50%);color:#afffd3;font:bold 15px system-ui;text-shadow:0 0 4px #062;background:#073b31;border:1px solid #66ffbb;border-radius:50%;width:17px;height:17px;line-height:14px;text-align:center}
 .pin{background:#ffbc49;width:6px;height:6px;border-color:white}
-.ally{max-width:145px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:fixed;top:0;left:0;pointer-events:none;color:#b1fff3;background:#082339bc;border-radius:6px;font-size:10px;padding:2px 6px}
+.ally{position:fixed;top:0;left:0;width:clamp(109px,30vw,128px);padding:4px 6px 5px;border:1px solid #e9c48b8c;border-radius:8px;color:#ffe1b3;background:#101b2ceb;box-shadow:0 2px 6px #02070a9c;line-height:1;text-align:left;white-space:nowrap;touch-action:manipulation}
+.ally [hidden]{display:none}
+.ally-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:17px}
+.ally-name{overflow:hidden;text-overflow:ellipsis;font-weight:800;font-size:12px}
+.ally.friend .ally-name{color:#a7ffd1}
+.ally-level{flex:none;padding:2px 4px;color:#fff4d4;background:#664923;border:1px solid #e9bf7480;border-radius:4px;font-size:10px;font-weight:900}
+.ally-hp{position:relative;display:grid;place-items:center;overflow:hidden;height:11px;margin-top:3px;background:#1a2934;border:1px solid #92b2ad66;border-radius:4px}
+.ally-hp-fill{position:absolute;inset:0;background:linear-gradient(90deg,#087652,#4bd792);transform-origin:left;transition:transform .14s linear}
+.ally-hp[data-tone=mid] .ally-hp-fill{background:linear-gradient(90deg,#94631d,#efbd5b)}
+.ally-hp[data-tone=low] .ally-hp-fill{background:linear-gradient(90deg,#902b37,#f27576)}
+.ally-hp-text{position:relative;color:white;text-shadow:0 1px 2px #071522;font-size:9px;font-weight:900;font-variant-numeric:tabular-nums}
+.ally-skill{display:block;overflow:hidden;margin-top:3px;text-overflow:ellipsis;color:#e8caff;font-size:9px}
+@media(prefers-reduced-motion:reduce){.ally-hp-fill{transition:none}}
 #loot,#signal,#result{position:fixed;pointer-events:none;background:#071727df;border:1px solid #b78a4d;color:#ffe4a3;border-radius:9px;padding:5px 8px;z-index:3}
 #loot{top:86px;left:12px;font-size:12px}
 #signal{top:124px;left:12px;font-size:10px;color:#8efad0}
@@ -108,7 +120,7 @@ button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px s
 body.won> :not(canvas):not(kardrune-rewards):not(#restart):not(#exitRun){display:none!important}
 body.won #restart{top:8%;left:90%;z-index:60;padding:9px}
 #map.pvp:before{content:'';position:absolute;inset:33.33%;border:1px solid #ff6c71;background:#fe33552b;border-radius:50%}
-.ally{pointer-events:auto;font-size:12px;padding:5px;z-index:4}
+.ally{pointer-events:auto;z-index:4}
 .social,.speech{position:fixed;inset:0;pointer-events:none;z-index:7}
 .social button,.social input,.roomBox,.request{pointer-events:auto}
 .social button,.factor,.zone,.roomBox,.request,.notice{background:#081b31e8;border:1px solid #ceac67;color:#ffe4a3;border-radius:12px;padding:7px}
@@ -131,7 +143,7 @@ body.won #restart{top:8%;left:90%;z-index:60;padding:9px}
 #xp{left:73px;width:min(40%,182px)}
 #clock{left:62px;top:91px}
 #signal{left:62px;top:121px;max-width:45vw}.zone{top:90px;left:54%;font-size:11px}
-#bag,#party,#gear,#clock,#signal,#xp,#network,#resetView,#loot,#extract,#result,.social button,.zone,.roomBox,.request,.notice,.chatLine,.ally,#exitRun{
+#bag,#party,#gear,#clock,#signal,#xp,#network,#resetView,#loot,#extract,#result,.social button,.zone,.roomBox,.request,.notice,.chatLine,#exitRun{
  background:linear-gradient(148deg,#e1faff75,#44678075 36%,#21455ba6 58%,#a7d6e870);
  border:1px solid #fff1cd99;box-shadow:inset 0 1px 1px #fff8,0 2px 6px #163c5640;
  color:#fff6d8;text-shadow:0 1px 3px #14283e;border-radius:12px
@@ -233,4 +245,4 @@ window.territoryAudio.start();
 for(const gesture of ['pointerdown','pointerup','keydown'])addEventListener(gesture,()=>window.territoryAudio.start(),{passive:true});
 
 </script>
-<script type="module" src="territory.mjs?v=39"></script></body></html>
+<script type="module" src="territory.mjs?v=40"></script></body></html>

@@ -8,17 +8,17 @@ import {extractionUI} from './extraction.mjs?v=23';
 import {captureChestFootFloor,chestMotionTime} from './chest-motion.mjs?v=32';
 import {chestRewards} from './chest-rewards.mjs?v=22';
 import {diagnostics} from './territory-net.mjs';
-import {crowd,connect} from './territory-live.mjs?v=26';
-import {exitPoint} from './territory-session.mjs?v=19';
+import {crowd,connect} from './territory-live.mjs?v=27';
+import {exitPoint} from './territory-session.mjs?v=20';
 import {clone} from './vendor/SkeletonUtils.js';
-import {nearby,interact} from './territory-session.mjs?v=19';
+import {nearby,interact,sessionAttackFactor} from './territory-session.mjs?v=20';
 import {territoryEffects,mage} from './territory-fx.mjs?v=7';
 import * as T from './vendor/three.module.js';
 import {createOptimizedLoader} from './optimized-loader.mjs';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
-import {orcType} from './territory-orc.mjs';
-import {Territory,radius} from './territory-engine.mjs?v=21';
+import {orcType} from './territory-orc.mjs?v=2';
+import {Territory,radius} from './territory-engine.mjs?v=22';
 
 const $=id=>document.getElementById(id);
 const card=JSON.parse(decodeURIComponent(location.hash.slice(1)));
@@ -215,7 +215,7 @@ async function run(){
  loading.set(26);
  const [world,asset,wolf,slime,skeleton,foe,...treasure]=await Promise.all([loader.load(map.asset),loader.load(manifest.heroes[id].url),loader.load('enemy_wolf_with_animation.glb'),loader.load('melma-runica-animata.glb'),loader.load('scheletro-guardiano-rig.glb'),loader.load('territory-raider.glb'),...map.chestAssets.map(a=>loader.load(a.file))]);
  const orcAsset=await orcPromise;
- const game=new Territory(map,{...card,orcBoss:!!orcAsset}),hero=game.players[0];
+ const game=new Territory(map,{...card,orcBoss:!!orcAsset},{live:!!card.live?.ticket}),hero=game.players[0];
  const boss=game.players.find(p=>p.type===orcType);
  if(boss&&card.live?.ticket)boss.available=false;
  loading.set(72);
@@ -537,7 +537,7 @@ async function run(){
   }
   if(xp.dataset.val!==String(game.xp)+'/'+game.level){
    xp.dataset.val=game.xp+'/'+game.level;
-   const atk=1+.5*(game.level-1),crit=1+.18*(game.level-1);
+   const atk=sessionAttackFactor(game.level,game.liveBalance),crit=1+.18*(game.level-1);
    ui.stats.textContent=t.atk+' ×'+t.decimal(atk)+' · '+Math.round(game.base.attack*atk)+'\n'+t.crit+' ×'+t.decimal(crit,2)+' · '+Math.min(25,Math.round(game.base.crit*crit))+'%';
    $('champLevel').textContent=t.level+' '+game.level;
    $('atk').textContent=t.atk+' '+Math.round(game.base.attack*atk)+' ×'+t.decimal(atk);

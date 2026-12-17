@@ -102,7 +102,7 @@ export function joinAdventure(room,request){
  const uid=request.headers.get('X-Player'),card=JSON.parse(request.headers.get('X-Card'));
  if(!uid||!card||sessions.has(uid)||humans(room)>=capacity)return new Response('Room unavailable',{status:409});
  const [client,ws]=Object.values(new WebSocketPair());
- const game=new Territory(map,card);
+ const game=new Territory(map,card,{live:true});
  game.daily=card.daily||0;game.day=Math.floor(Date.now()/dayMs);
  const s={uid,born:Date.now(),game,ws,x:0,z:0,window:Date.now(),count:0,seen:Date.now(),id:crypto.randomUUID(),hero:card.hero,name:decodeURIComponent(request.headers.get('X-Name')).slice(0,22)};
  ws.accept();

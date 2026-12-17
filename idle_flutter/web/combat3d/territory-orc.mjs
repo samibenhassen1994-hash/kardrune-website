@@ -1,10 +1,13 @@
 export const orcType=4;
 const home={x:11.95,z:-1.05};
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-const config={hp:1450,single:72,area:51,reach:2.7,areaReach:3.75,leash:7,speed:2.7};
-export function createOrc(template){
- return {...structuredClone(template),...home,home:{...home},type:orcType,level:10,hp:config.hp,maxHp:config.hp,
-  attack:config.single,crit:0,state:'neutral',heading:-Math.PI/2,walking:false,contributors:new Set(),orcSwings:0};
+const practice={hp:1450,single:72,area:51};
+const liveStats={hp:2800,single:110,area:78};
+const config={reach:2.7,areaReach:3.75,leash:7,speed:2.7};
+export function createOrc(template,live=false){
+ const stats=live?liveStats:practice;
+ return {...structuredClone(template),...home,home:{...home},type:orcType,level:10,hp:stats.hp,maxHp:stats.hp,
+  attack:stats.single,crit:0,state:'neutral',heading:-Math.PI/2,walking:false,contributors:new Set(),orcSwings:0};
 }
 export function provokeOrc(g,orc){
  if(orc.type!==orcType||orc.deadAt!=null)return;
@@ -27,11 +30,11 @@ export function orcTick(g,orc,index,party,clear=()=>true){
  if(action){
   if(!action.done&&g.time>=action.impactAt){
    action.done=true;
-   const area=action.kind==='orcArea';
+   const area=action.kind==='orcArea',stats=g.liveBalance?liveStats:practice;
    for(const s of alive){
     const hero=s.players[0],id=s.partyId||'practice';
     if((area||id===action.victim)&&distance(orc,hero)<=(area?config.areaReach:config.reach)&&clear(g,orc,hero,0)){
-     s.damage(index,0,area?config.area:config.single,{orcBoss:true,area});
+     s.damage(index,0,area?stats.area:stats.single,{orcBoss:true,area});
     }
    }
   }

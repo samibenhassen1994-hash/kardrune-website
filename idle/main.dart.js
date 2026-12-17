@@ -112189,7 +112189,7 @@ s=o.a.w
 r=A.a0(s).i("a8<1,aN<n,Q?>>")
 q=A.a2(new A.a8(s,new A.aC2(),r),r.i("av.E"))
 s=A.dT(v.G.document.baseURI,0,null)
-p=s.X("combat3d/territory.html?v=31"+(A.A6().glQ().h(0,"diagnostics")==="1"?"&diagnostics=1":""))
+p=s.X("combat3d/territory.html?v=32"+(A.A6().glQ().h(0,"diagnostics")==="1"?"&diagnostics=1":""))
 s=A.ff(B.b.gcU(q),t.R,t.X)
 s.m(0,"hp",A.iZ(B.b.gcU(o.a.w).c))
 s.m(0,"skillName",o.a.f)

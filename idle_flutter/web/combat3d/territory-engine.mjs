@@ -1,12 +1,12 @@
-import {combatSpeed,initSession,sessionTick,exitPoint,emptyLoot} from './territory-session.mjs?v=19';
+import {combatSpeed,initSession,sessionTick,exitPoint,emptyLoot} from './territory-session.mjs?v=20';
 import {RealtimeDuel} from './realtime-engine.mjs';
-import {createOrc,orcType,provokeOrc} from './territory-orc.mjs';
+import {createOrc,orcType,provokeOrc} from './territory-orc.mjs?v=2';
 import {LEVEL} from './adventure-engine.mjs';
 
 export const sessionSeconds=600;
 export const radius=1.95;
 export class Territory extends RealtimeDuel {
- constructor(map,card){
+ constructor(map,card,{live=false}={}){
   const goblin={hero:'goblin',skill:'C1',hp:LEVEL.hp,attack:LEVEL.attack,crit:LEVEL.crit};
   super([{...card,skill:card.skillId},goblin],{officialTeam:true,cpu:false,autoInterval:1.55,autoDamage:1,initialCharge:0,seed:Math.floor(Math.random()*4294967296)});
   const [hero,enemy]=this.players;
@@ -18,9 +18,10 @@ export class Territory extends RealtimeDuel {
   this.exitTicks=0;
   this.autoAttack=true;
   this.remaining=sessionSeconds;
+  this.liveBalance=live&&map.version===2;
   if(map.version===2){
    initSession(this,map);
-   if(card.orcBoss)this.players.push(createOrc(enemy));
+   if(card.orcBoss)this.players.push(createOrc(enemy,this.liveBalance));
   }
  }
  free(x,z){return !this.boxes.some(([l,r,b,t])=>(x-Math.max(l,Math.min(x,r)))**2+(z-Math.max(b,Math.min(z,t)))**2<.31**2);}
@@ -61,6 +62,8 @@ export class Territory extends RealtimeDuel {
    p.used={};p.shield=({C2:1,R3:1,E2:2,U4:2})[p.skill]||0;
   }
   super.begin(i,kind);
+  // Only live normal mobs set this field. The action/impact windows are unchanged.
+  if(i&&kind==='auto'&&p.attackInterval)p.nextAuto=this.time+p.attackInterval;
   if(!i&&this.rival&&p.action)p.action.peer=this.rival;
  }
  setAutoAttack(enabled){if(typeof enabled==='boolean')this.autoAttack=enabled;}

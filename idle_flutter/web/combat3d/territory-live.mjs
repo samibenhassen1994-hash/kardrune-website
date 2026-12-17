@@ -1,4 +1,5 @@
 import {prediction,timeline} from './territory-net.mjs';
+import {peerNameplate} from './territory-nameplate.mjs?v=1';
 import {territoryEffects} from './territory-fx.mjs?v=7';
 import * as T from './vendor/three.module.js';
 import {clone} from './vendor/SkeletonUtils.js';
@@ -14,12 +15,11 @@ export function crowd({ui,loader,manifest,place,scene,runData,camera,ring,asset,
  async function enter(key,hero,name,x,z){
   const model=({athena:'atena',hades:'ade'})[hero]||hero;
   if(!manifest.heroes[model])return;
-  const tag=document.createElement('div'),pin=document.createElement('i');
-  tag.textContent=name;tag.className='ally';document.body.append(tag);
+  const plate=peerNameplate(name,ui.levelLabel,()=>ui.profile(key));
+  const tag=plate.element,pin=document.createElement('i');document.body.append(tag);
   pin.className='pin';document.getElementById('map').append(pin);
   const bubble=document.createElement('div');bubble.hidden=true;bubble.className='speech';document.body.append(bubble);
-  tag.onclick=()=>ui.profile(key);
-  const p={bubble,tag,pin,x,z,model,aim:new T.Object3D()};peers.set(key,p);
+  const p={bubble,tag,plate,pin,x,z,model,aim:new T.Object3D()};peers.set(key,p);
   if(!assets.has(model))assets.set(model,loader.load(manifest.heroes[model].url));
   const gltf=await assets.get(model);
   if(peers.get(key)!==p)return;
@@ -54,10 +54,7 @@ export function crowd({ui,loader,manifest,place,scene,runData,camera,ring,asset,
      p.friendly=!!info?.profile?.[5];p.pin.classList.toggle('friend',p.friendly);
     }
     const caption=info?.action?.kind==='skill'?ui.skill(p.skill):null;
-    const profile=info?.profile;
-    const label=(profile?.[5]?'✓ ':'')+name+(profile?' · '+ui.levelLabel+' '+profile[2]:'')+(caption?' ✦ '+caption:'')+(profile?' ♥ '+profile[0]:'');
-    if(profile)p.tag.style.color=profile[5]?'#7dffba':'#ffce99';
-    if(p.tag.textContent!==label)p.tag.textContent=label;
+    p.plate.update(name,info?.profile,caption);
     if(info?.action&&info.action.id!==p.attack?.id)p.fx?.event(info.action);
     p.attack=info?.action;
     p.running=Math.hypot(x-p.x,z-p.z)>.008;
@@ -78,8 +75,16 @@ export function crowd({ui,loader,manifest,place,scene,runData,camera,ring,asset,
     pos.x+=dx;pos.z+=dz;
     point.set(pos.x,2,pos.z).project(camera);
     p.obj.visible=p.mark.visible=Math.abs(point.x)<1.4&&Math.abs(point.y)<1.5&&point.z<1&&point.z> -1&&camera.position.distanceToSquared(pos)<26**2;
-    p.tag.hidden=!p.obj.visible;
-    if(!p.bubble.hidden)p.bubble.style.transform='translate('+((1+point.x)*innerWidth/2)+'px,'+((1-point.y)*innerHeight/2)+'px) translate(-50%,-100%)';
+    const u=(1+point.x)*innerWidth/2,v=(1-point.y)*innerHeight/2;
+    const halfPlate=Math.min(64,innerWidth/4);
+    const screenX=T.MathUtils.clamp(u,halfPlate,innerWidth-halfPlate);
+    p.tag.hidden=!p.obj.visible||u<0||u>innerWidth||v<42||v>innerHeight;
+    if(!p.tag.hidden)p.tag.style.transform='translate('+screenX+'px,'+v+'px) translate(-50%,-100%)';
+    if(!p.bubble.hidden){
+     const gap=p.tag.hidden?0:p.plate.skill.hidden?43:58;
+     p.bubble.style.visibility=p.obj.visible?'visible':'hidden';
+     p.bubble.style.transform='translate('+screenX+'px,'+(v-gap)+'px) translate(-50%,-100%)';
+    }
     if(p.attack?.peer)p.aim.position.copy(peers.get(p.attack.peer)?.obj?.position||actors[0].position);
     p.fx?.draw(time);
     if(!p.obj.visible)continue;
@@ -107,8 +112,6 @@ export function crowd({ui,loader,manifest,place,scene,runData,camera,ring,asset,
     if(next!==p.action){p.action?.fadeOut(.12);p.action=next.reset().fadeIn(.12).play();}
     p.mixer.update(dt);
     }
-    point.copy(pos).project(camera);
-    p.tag.style.transform='translate('+((1+point.x)*innerWidth/2)+'px,'+((1-point.y)*innerHeight/2+14)+'px) translateX(-50%)';
    }
   }
  };

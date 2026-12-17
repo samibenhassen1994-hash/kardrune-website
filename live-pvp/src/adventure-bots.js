@@ -166,7 +166,7 @@ export function spawn(room,map,now){
  if(!all.some(s=>!s.bot)||all.length>=12)return;
  const rank=weighted(r,c.difficulty),role=weighted(r,c.weights);
  const card=generateBotDeck(c.points[rank],r)[0];
- const game=new Territory(map,{...card,hp:[0,240,340,430][card.stage]});
+ const game=new Territory(map,{...card,hp:[0,240,340,430][card.stage]},{live:true});
  game.rng=Math.floor(r()*4294967296);
  const p=game.players[0];
  let pos;

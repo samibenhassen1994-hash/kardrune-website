@@ -1,4 +1,4 @@
-import {orcTick,orcType} from './territory-orc.mjs';
+import {orcTick,orcType} from './territory-orc.mjs?v=2';
 // Only transient state. A new Territory always starts from the supplied card.
 export const combatSpeed=3.6;
 export const exitPoint={x:0,z:22,radius:1.55};
@@ -9,8 +9,16 @@ export const camps=[
  [11,-17,0,2],[-12,-17,1,1],[-19,-1,3,3],[-15,7,2,5],[15,6,0,5],[19,-5,3,4]
 ];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-const factor=level=>1+.18*(level-1);
-const heroHP=(base,level)=>Math.round(base*(1+.75*(level-1)));
+const criticalFactor=level=>1+.18*(level-1);
+const heroHP=(base,level,live)=>Math.round(base*(1+(live ? .30 : .75)*(level-1)));
+export const sessionAttackFactor=(level,live)=>1+(live ? .25 : .50)*(level-1);
+// Order matches camps: wolf, slime, skeleton, goblin. No legacy multipliers.
+const liveMobs=[
+ {hp:300,attack:32,interval:1.3},
+ {hp:220,attack:20,interval:2},
+ {hp:380,attack:40,interval:1.8},
+ {hp:260,attack:25,interval:1.6},
+];
 export function initSession(g,map){
  const [p,enemy]=g.players;
  g.duels=0;g.kills=0;g.loot=emptyLoot();p.skillCooldown=60;g.level=1;g.xp=0;g.required=110;g.opening=null;
@@ -18,9 +26,12 @@ export function initSession(g,map){
  g.chests=map.chestSpawnCandidates.map(({position:[x,,z]},i)=>({x,z,gold:i===1||i===2||i===3,opened:false}));
  for(const {x,z} of g.chests)g.boxes.push([x-.48,x+.48,z-.35,z+.35]);
  g.spawn=i=>{
-  const [x,z,type,level]=camps[i-1],k=factor(level);
-  const hp=Math.round([166,135,205,148][type]*k*1.22);
-  return {...structuredClone(enemy),hp,maxHp:hp,attack:Math.round([13,10,16,11][type]*k*1.32),crit:Math.round(4*k),
+  const [x,z,type,level]=camps[i-1],critScale=criticalFactor(level);
+  const mob=g.liveBalance?liveMobs[type]:null,liveScale=1+.30*(level-1);
+  const hp=Math.round(mob?mob.hp*liveScale:[166,135,205,148][type]*critScale*1.22);
+  const attack=Math.round(mob?mob.attack*liveScale:[13,10,16,11][type]*critScale*1.32);
+  return {...structuredClone(enemy),hp,maxHp:hp,attack,crit:Math.round(4*critScale),
+   ...(mob?{attackInterval:mob.interval}:{}),
    x,z,type,level,home:{x,z},state:'patrol',trail:[],heading:0,walking:false,nextAuto:g.time+.6};
  };
  g.players=[p,...camps.map((_,i)=>g.spawn(i+1))];
@@ -31,10 +42,11 @@ export function award(g,xp){
  g.xp+=xp;g.emit('xp',0,0,{amount:xp});
  while(g.level<10&&g.xp>=g.required){
   g.xp-=g.required;g.level++;g.required+=45;if(g.level===10)g.xp=0;
-  const hp=heroHP(g.base.hp,g.level),gain=hp-heroHP(g.base.hp,g.level-1);
+  const live=g.liveBalance;
+  const hp=heroHP(g.base.hp,g.level,live),gain=hp-heroHP(g.base.hp,g.level-1,live);
   p.maxHp+=gain;
-  p.hp=Math.min(p.maxHp,p.hp+gain+Math.round(hp*.22));
-  p.attack=Math.round(g.base.attack*(1+.5*(g.level-1)));p.crit=Math.min(25,Math.round(g.base.crit*factor(g.level)));
+  p.hp=Math.min(p.maxHp,p.hp+gain+Math.round(hp*(live ? .10 : .22)));
+  p.attack=Math.round(g.base.attack*sessionAttackFactor(g.level,live));p.crit=Math.min(25,Math.round(g.base.crit*criticalFactor(g.level)));
   g.emit('level',0,0,{level:g.level,attack:p.attack,crit:p.crit});
  }
 }
