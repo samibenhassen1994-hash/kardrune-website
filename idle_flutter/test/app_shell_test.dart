@@ -338,6 +338,35 @@ void main() {
     expect(find.text('COMING SOON'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+  for (final size in const [Size(320, 568), Size(430, 932), Size(1200, 800)]) {
+    testWidgets('Olympus uses full artwork, not a decorative box, at $size', (tester) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(const KardRuneApp(enableCloudBootstrap: false));
+      await tester.tap(find.text('SUMMON').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('EVENT'));
+      await tester.pumpAndSettle();
+      final art = find.byKey(const Key('summon-banner-art-event'));
+      final panel = find.byKey(const Key('summon-content-panel'));
+      final banner = tester.getRect(art);
+      expect(tester.widget<Container>(panel).decoration, isNull);
+      expect(find.byKey(const Key('summon-banner-frame')), findsNothing);
+      expect(tester.widget<Image>(art).fit, BoxFit.contain);
+      expect(banner.width / banner.height, closeTo(1672 / 941, .001));
+      expect(banner.top, greaterThanOrEqualTo(75));
+      expect(tester.getRect(find.byKey(const Key('summon-event-button'))).bottom,
+          lessThanOrEqualTo(tester.getRect(find.byKey(const Key('idle-navigation-bar'))).top + 1));
+      await tester.tap(find.text('STANDARD'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Container>(panel).decoration, isNotNull);
+      expect(find.byKey(const Key('summon-banner-frame')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   for (final size in const [Size(320, 568), Size(375, 620), Size(393, 690)]) {
     testWidgets('summon controls stay above bottom navigation on compact $size', (
       tester,

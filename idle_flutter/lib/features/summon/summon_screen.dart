@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -197,7 +198,13 @@ class _SummonScreenState extends State<SummonScreen>
       //
       // Size the banner continuously with the *available* body height and
       // size the panel to its actual content, not a percentage of the screen.
-      final bannerHeight = (box.maxHeight * .34)
+      final isEvent = section == 2;
+      const eventAspect = 1672 / 941;
+      final eventHeight = math.min(
+        math.max(0, box.maxWidth - 20) / eventAspect,
+        ((box.maxHeight - 80) * .54).clamp(0, 270).toDouble(),
+      );
+      final bannerHeight = isEvent ? eventHeight : (box.maxHeight * .34)
           .clamp(166.0, 250.0)
           .toDouble();
       // Leave the first 80px of the arena artwork for the game header:
@@ -241,8 +248,10 @@ class _SummonScreenState extends State<SummonScreen>
                 width: double.infinity,
                 height: panelHeight,
                 margin: const EdgeInsets.fromLTRB(10, 0, 10, 5),
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-                decoration: BoxDecoration(
+                padding: isEvent
+                    ? const EdgeInsets.only(bottom: 8)
+                    : const EdgeInsets.fromLTRB(12, 10, 12, 8),
+                decoration: isEvent ? null : BoxDecoration(
                   color: const Color(0x8a111b31),
                   border: Border.all(
                     color: const Color(0xffddb46b),
@@ -255,27 +264,43 @@ class _SummonScreenState extends State<SummonScreen>
                 ),
                 child: Column(
                   children: [
-                    KeyedSubtree(key: widget.tutorial?.targets.anchor('summon.portalArt'),
-                      child: _banner(bannerHeight)),
+                    KeyedSubtree(
+                      key: widget.tutorial?.targets.anchor('summon.portalArt'),
+                      child: isEvent
+                          ? Image.asset(
+                              'assets/idle/summon/banners/Banner_Gods_of_olympus.webp',
+                              key: const Key('summon-banner-art-event'),
+                              width: bannerHeight * eventAspect,
+                              height: bannerHeight,
+                              fit: BoxFit.contain,
+                            )
+                          : _banner(bannerHeight),
+                    ),
                     const SizedBox(height: 7),
-                    Row(
-                      key: widget.tutorial?.targets.anchor('summon.morePortals'),
-                      children: [
-                        _tab(0, context.tr('STANDARD')),
-                        const SizedBox(width: 5),
-                        _tab(1, context.tr('FEATURED')),
-                        const SizedBox(width: 5),
-                        _tab(2, context.tr('EVENT')),
-                      ],
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: isEvent ? 12 : 0),
+                      child: Row(
+                        key: widget.tutorial?.targets.anchor('summon.morePortals'),
+                        children: [
+                          _tab(0, context.tr('STANDARD')),
+                          const SizedBox(width: 5),
+                          _tab(1, context.tr('FEATURED')),
+                          const SizedBox(width: 5),
+                          _tab(2, context.tr('EVENT')),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 7),
                     Expanded(
-                      child: SingleChildScrollView(
-                        child: switch (section) {
-                          0 => _standard(),
-                          1 => _featured(),
-                          _ => _event(),
-                        },
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: isEvent ? 12 : 0),
+                        child: SingleChildScrollView(
+                          child: switch (section) {
+                            0 => _standard(),
+                            1 => _featured(),
+                            _ => _event(),
+                          },
+                        ),
                       ),
                     ),
                   ],
@@ -290,18 +315,14 @@ class _SummonScreenState extends State<SummonScreen>
   );
 
   Widget _banner(double height) {
-    final title = switch (section) {
-      0 => 'STANDARD PORTAL',
-      1 => 'MERLIN & KING ARTHUR',
-      _ => 'GODS OF OLYMPUS',
-    };
+    final title = section == 0 ? 'STANDARD PORTAL' : 'MERLIN & KING ARTHUR';
     return Container(
       key: const Key('summon-banner-frame'),
       height: height,
       width: double.infinity,
-      padding: EdgeInsets.all(section == 2 ? 0 : 2),
+      padding: const EdgeInsets.all(2),
       decoration: BoxDecoration(
-        gradient: section == 2 ? null : const LinearGradient(
+        gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
@@ -321,7 +342,7 @@ class _SummonScreenState extends State<SummonScreen>
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: const Color(0x66091326),
-          border: section == 2 ? null : Border.all(color: const Color(0xff4f2d13), width: 2),
+          border: Border.all(color: const Color(0xff4f2d13), width: 2),
           borderRadius: BorderRadius.circular(11),
         ),
         child: AnimatedSwitcher(
@@ -342,7 +363,7 @@ class _SummonScreenState extends State<SummonScreen>
                     alignment: Alignment.center,
                   ),
                 )
-              else if (section == 1)
+              else
                 Image.asset(
                   'assets/idle/summon/banners/Camelot_banner.webp',
                   key: const Key('summon-banner-art-featured'),
@@ -352,15 +373,8 @@ class _SummonScreenState extends State<SummonScreen>
                     decoration: BoxDecoration(gradient: LinearGradient(colors: [Color(0xff32174c), Color(0xff152a50)])),
                     child: Center(child: Text('Legends of Camelot', style: TextStyle(color: Color(0xffffdf9d), fontSize: 22))),
                   ),
-                )
-              else
-                Image.asset(
-                  'assets/idle/summon/banners/Banner_Gods_of_olympus.webp',
-                  key: const Key('summon-banner-art-event'),
-                  fit: BoxFit.cover,
-                  alignment: Alignment.topCenter,
                 ),
-              if(section==0) const DecoratedBox(
+              if (section == 0) const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
@@ -373,7 +387,7 @@ class _SummonScreenState extends State<SummonScreen>
                   ),
                 ),
               ),
-              if(section!=2) Positioned(
+              Positioned(
                 left: 12,
                 right: 12,
                 bottom: height < 195 ? 7 : 12,
