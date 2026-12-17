@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'dart:convert';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -97,6 +98,7 @@ class KardRuneApp extends StatelessWidget {
     this.liveMatchCoordinator,
     this.updateController,
     this.enableCloudBootstrap = true,
+    this.requireAuthentication,
     this.nowMs,
   });
   final RandomRoll? random;
@@ -105,6 +107,7 @@ class KardRuneApp extends StatelessWidget {
   final LiveMatchCoordinator? liveMatchCoordinator;
   final AppUpdateController? updateController;
   final bool enableCloudBootstrap;
+  final bool? requireAuthentication;
   final int Function()? nowMs;
   @override
   Widget build(BuildContext context) => _AppLocaleHost(builder: (language, changeLanguage) => MaterialApp(
@@ -127,6 +130,7 @@ class KardRuneApp extends StatelessWidget {
       liveMatchCoordinator: liveMatchCoordinator,
       updateController: updateController,
       enableCloudBootstrap: enableCloudBootstrap,
+      requireAuthentication: requireAuthentication ?? (kIsWeb && enableCloudBootstrap),
       nowMs: nowMs ?? (() => DateTime.now().millisecondsSinceEpoch),
     ),
   ));
@@ -159,6 +163,7 @@ class IdleShell extends StatefulWidget {
     this.liveMatchCoordinator,
     this.updateController,
     required this.enableCloudBootstrap,
+    required this.requireAuthentication,
     required this.nowMs,
   });
   final ValueChanged<KrLanguage>? onLanguageChanged;
@@ -168,6 +173,7 @@ class IdleShell extends StatefulWidget {
   final LiveMatchCoordinator? liveMatchCoordinator;
   final AppUpdateController? updateController;
   final bool enableCloudBootstrap;
+  final bool requireAuthentication;
   final int Function() nowMs;
   @override
   State<IdleShell> createState() => _IdleShellState();
@@ -194,6 +200,7 @@ class _IdleShellState extends State<IdleShell> {
   }
 
   void _chooseTab(int value) {
+    if (widget.requireAuthentication && _cloud?.identity == null) return;
     if (value == tab && Theme.of(context).platform == TargetPlatform.iOS) return;
     _gameAudio.music(value == 2 ? 'summon_music' : 'home_music');
     _gameAudio.unlock();
@@ -374,14 +381,14 @@ class _IdleShellState extends State<IdleShell> {
   }
 
   Future<void> _initializeCloud() async {
-    if (_cloudInitializing || _cloud != null) return;
+    if (_cloudInitializing || _cloud != null || _saveService == null) return;
     setState(() {
       _cloudInitializing = true;
       _cloudInitializationMessage = 'Connecting account services…';
     });
     try {
       final controller = await createDefaultCloudController(
-        _saveService!,
+        _saveService,
         _applyRemoteSave,
       );
       if (!mounted) return;
@@ -414,13 +421,14 @@ class _IdleShellState extends State<IdleShell> {
   String? _pendingClanInvite, _inviteShownFor;
   bool _clansOpen = false;
   void _maybeOpenClanInvite() {
+    if (widget.requireAuthentication && _cloud?.identity == null) return;
     final account = _cloud?.identity?.uid ?? 'guest';
     if (_pendingClanInvite == null || _cloud == null || _clansOpen || _inviteShownFor == account) return;
     _inviteShownFor = account;
     WidgetsBinding.instance.addPostFrameCallback((_) { if (mounted) _openClans(invite: _pendingClanInvite); });
   }
   Future<void> _openClans({String? invite}) async {
-    if (_clansOpen) return;
+    if (_clansOpen || (widget.requireAuthentication && _cloud?.identity == null)) return;
     final cloud = _cloud;
     if (cloud == null) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(context.tr('CLAN_UNAVAILABLE'))));
@@ -459,12 +467,25 @@ class _IdleShellState extends State<IdleShell> {
   void _cloudChanged() {
     _maybeOpenClanInvite();
     final uid = _cloud?.identity?.uid;
+    if (widget.requireAuthentication && _deckUid != null && uid == null) {
+      tab = 0;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _cloud?.identity == null) {
+          Navigator.of(context, rootNavigator: true).popUntil((route) => route.isFirst);
+        }
+      });
+    }
     if (uid != _deckUid) {
       final firstGuest = uid != null && _deckUid == null &&
           _cloud?.isGuest == true &&
           _saveService?.storage.read(CloudAccountController.lastUserKey) == null;
       _guestDeckDraftUid = firstGuest ? uid : null;
       _guestDeckDraft = firstGuest ? List<String>.of(deck) : const [];
+      if (widget.requireAuthentication && uid != null && _pendingDuplicate != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && _cloud?.identity?.uid == uid) _resumeDuplicate();
+        });
+      }
       _deckUid = uid;
       _deckRevision = 0;
       _deckDirty = false;
@@ -821,8 +842,97 @@ class _IdleShellState extends State<IdleShell> {
     _cloud?.localChanged();
   }
 
+  Future<void> _openSignInMethods(CloudAccountController cloud) async {
+    await showDialog<void>(
+      context: context,
+      barrierColor: const Color(0xc8050b15),
+      builder: (dialog) => AlertDialog(
+        backgroundColor: KardRuneTheme.navy,
+        shape: RoundedRectangleBorder(
+          side: const BorderSide(color: KardRuneTheme.gold),
+          borderRadius: BorderRadius.circular(13),
+        ),
+        title: Text(dialog.tr('KARDRUNE ACCOUNT'),
+            style: const TextStyle(color: KardRuneTheme.parchment)),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            FilledButton(
+              key: const Key('kr-start-google'),
+              onPressed: () {
+                Navigator.pop(dialog);
+                unawaited(cloud.signInGoogle());
+              },
+              child: Text(dialog.tr('GOOGLE')),
+            ),
+            OutlinedButton(
+              key: const Key('kr-start-email'),
+              onPressed: () {
+                Navigator.pop(dialog);
+                if (mounted) unawaited(_showCloudEmailDialog(context, cloud));
+              },
+              child: Text(dialog.tr('EMAIL')),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: Text(dialog.tr('CANCEL')),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _authenticationGate() {
+    final cloud = _cloud;
+    final busy = _cloudInitializing || cloud?.state == CloudAccountState.loading;
+    final unavailable = cloud == null;
+    final status = busy
+        ? 'CONNECTING TO KARDRUNE'
+        : unavailable
+          ? 'CONNECT TO SIGN IN'
+          : cloud.state == CloudAccountState.error ? cloud.message : null;
+    return Scaffold(
+      key: const Key('kr-mandatory-auth'),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/idle/arena/arena-senza-logo.png',
+            fit: BoxFit.cover,
+            cacheWidth: 1080,
+            excludeFromSemantics: true,
+          ),
+          const ColoredBox(color: Color(0xa5071122)),
+          SafeArea(
+            child: GuestEntryDialog(
+              allowPractice: false,
+              busy: busy,
+              status: status,
+              onPlay: !busy && cloud?.supportsGuest == true
+                  ? () => unawaited(cloud!.startGuestSession())
+                  : null,
+              onSecondary: !busy && cloud != null
+                  ? () => unawaited(_openSignInMethods(cloud))
+                  : null,
+              onRetry: !busy && unavailable ? _initializeCloud : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    // The gameplay subtree is not mounted until Firebase has authenticated
+    // either a guest or an existing account. There is no dismissible gate.
+    if (widget.requireAuthentication && _cloud?.identity == null) {
+      return _authenticationGate();
+    }
     final forgeUid=_cloud?.identity?.uid;
     final deckPower = DeckPower.calculate(deck, owned, attacks, crits, skills);
     if (_pvp?.state == LiveMatchState.arena) {
@@ -1368,7 +1478,10 @@ class _IdleShellState extends State<IdleShell> {
   }
 
   void _resumeDuplicate() {
-    if (_pendingDuplicate == null || _summonOpen) return;
+    if (_pendingDuplicate == null || _summonOpen ||
+        (widget.requireAuthentication && _cloud?.identity == null)) {
+      return;
+    }
     final p = _pendingDuplicate!;
     _reveal(
       p['id'] as String,
@@ -2885,7 +2998,7 @@ class _Profile extends StatelessWidget {
                           Expanded(
                             child: TextButton(
                               key: const Key('cloud-email'),
-                              onPressed: () => _emailDialog(context),
+                              onPressed: () => _showCloudEmailDialog(context, cloud!),
                               style: TextButton.styleFrom(
                                 visualDensity: VisualDensity.compact,
                               ),
@@ -3037,9 +3150,13 @@ class _Profile extends StatelessWidget {
     },
   );
 
-  Future<void> _emailDialog(BuildContext context) async {
+}
+
+Future<void> _showCloudEmailDialog(
+  BuildContext context, CloudAccountController cloud,
+) async {
     final email = TextEditingController(), password = TextEditingController();
-    final linkingGuest = cloud?.isGuest == true;
+    final linkingGuest = cloud.isGuest;
     var register = linkingGuest;
     await showDialog<void>(
       context: context,
@@ -3076,7 +3193,7 @@ class _Profile extends StatelessWidget {
               onPressed: () async {
                 final value = email.text.trim();
                 if (!value.contains('@')) return;
-                await cloud!.sendPasswordReset(value);
+                await cloud.sendPasswordReset(value);
               },
               child: Text(context.tr('FORGOT PASSWORD')),
             ),
@@ -3090,7 +3207,7 @@ class _Profile extends StatelessWidget {
                 if (password.text.length < 6 || !email.text.contains('@')) {
                   return;
                 }
-                final success = await cloud!.signInEmail(
+                final success = await cloud.signInEmail(
                   email.text.trim(),
                   password.text,
                   register: register,
@@ -3108,4 +3225,3 @@ class _Profile extends StatelessWidget {
     email.dispose();
     password.dispose();
   }
-}

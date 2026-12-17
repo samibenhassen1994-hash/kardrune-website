@@ -9,13 +9,18 @@ class GuestEntryDialog extends StatelessWidget {
   const GuestEntryDialog({
     super.key,
     required this.allowPractice,
-    required this.onPlay,
-    required this.onSecondary,
-    required this.onClose,
+    this.onPlay,
+    this.onSecondary,
+    this.onClose,
+    this.onRetry,
+    this.status,
+    this.busy = false,
   });
 
   final bool allowPractice;
-  final VoidCallback onPlay, onSecondary, onClose;
+  final VoidCallback? onPlay, onSecondary, onClose, onRetry;
+  final String? status;
+  final bool busy;
 
   static const _gold = KardRuneTheme.gold;
   static const _paper = KardRuneTheme.parchment;
@@ -97,20 +102,21 @@ class GuestEntryDialog extends StatelessWidget {
                             ),
                           ),
                         ),
-                        Positioned(
-                          top: 6,
-                          right: -12,
-                          child: IconButton(
-                            key: const Key('kr-guest-close'),
-                            tooltip: context.tr('CANCEL'),
-                            onPressed: onClose,
-                            icon: const Icon(Icons.close, size: 20),
-                            color: _paper,
-                            style: IconButton.styleFrom(
-                              backgroundColor: const Color(0xb8071426),
+                        if (onClose != null)
+                          Positioned(
+                            top: 6,
+                            right: -12,
+                            child: IconButton(
+                              key: const Key('kr-guest-close'),
+                              tooltip: context.tr('CANCEL'),
+                              onPressed: onClose,
+                              icon: const Icon(Icons.close, size: 20),
+                              color: _paper,
+                              style: IconButton.styleFrom(
+                                backgroundColor: const Color(0xb8071426),
+                              ),
                             ),
                           ),
-                        ),
                         Align(
                           alignment: Alignment.bottomCenter,
                           child: Column(
@@ -167,6 +173,20 @@ class GuestEntryDialog extends StatelessWidget {
                       height: 1.42,
                     ),
                   ),
+                  if (status != null) ...[
+                    const SizedBox(height: 10),
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        context.tr(status!),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: busy ? _paper : const Color(0xffffcf91),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 17),
                   const _GuestDivider(),
                   const SizedBox(height: 17),
@@ -196,36 +216,43 @@ class GuestEntryDialog extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 9),
-                  OutlinedButton(
-                    key: const Key('kr-guest-secondary'),
-                    onPressed: onSecondary,
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 12,
+                  if (onRetry != null)
+                    OutlinedButton(
+                      key: const Key('kr-auth-retry'),
+                      onPressed: onRetry,
+                      child: Text(context.tr('RETRY CONNECTION')),
+                    )
+                  else
+                    OutlinedButton(
+                      key: const Key('kr-guest-secondary'),
+                      onPressed: onSecondary,
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                        foregroundColor: _paper,
+                        backgroundColor: const Color(0xff142a46),
+                        side: const BorderSide(color: Color(0xff8e784f)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        textStyle: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                          letterSpacing: .35,
+                        ),
                       ),
-                      foregroundColor: _paper,
-                      backgroundColor: const Color(0xff142a46),
-                      side: const BorderSide(color: Color(0xff8e784f)),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      textStyle: const TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
-                        letterSpacing: .35,
+                      child: Text(
+                        context.tr(
+                          allowPractice
+                              ? 'PRACTICE ONLY'
+                              : 'I ALREADY HAVE AN ACCOUNT',
+                        ),
+                        textAlign: TextAlign.center,
                       ),
                     ),
-                    child: Text(
-                      context.tr(
-                        allowPractice
-                            ? 'PRACTICE ONLY'
-                            : 'I ALREADY HAVE AN ACCOUNT',
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
                 ],
               ),
             ),

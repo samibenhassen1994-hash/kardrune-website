@@ -26,7 +26,7 @@ class _Auth implements CloudAuthPort, GuestAuthPort {
   final changes = StreamController<CloudIdentity?>.broadcast();
   @override
   CloudIdentity? currentIdentity;
-  bool rejectLink = false;
+  bool rejectLink = false, rejectGuest = false;
   int guests = 0, links = 0;
   @override
   Stream<CloudIdentity?> get accountChanges => changes.stream;
@@ -35,6 +35,7 @@ class _Auth implements CloudAuthPort, GuestAuthPort {
   @override
   Future<void> startGuestSession() async {
     guests++;
+    if (rejectGuest) throw StateError('guest auth failed');
     currentIdentity = const CloudIdentity(uid: 'guest-1', isAnonymous: true);
     changes.add(currentIdentity);
   }
@@ -119,6 +120,84 @@ class _Api implements ApiTransport {
 }
 
 void main() {
+  testWidgets(
+    'the start screen locks every menu until auth and locks again on logout',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 568);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final auth = _Auth(), api = _Api(), local = LocalSaveService(_Storage());
+      final cloud = CloudAccountController(
+        auth: auth,
+        api: ApiClient(auth, api),
+        local: local,
+      );
+      await tester.pumpWidget(
+        KardRuneApp(
+          saveService: local,
+          cloudController: cloud,
+          enableCloudBootstrap: false,
+          requireAuthentication: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final gate = find.byKey(const Key('kr-mandatory-auth'));
+      final nav = find.byKey(const Key('idle-navigation-bar'));
+      expect(gate, findsOneWidget);
+      expect(nav, findsNothing);
+      expect(find.byKey(const Key('kr-guest-close')), findsNothing);
+      expect(find.byKey(const Key('find-live-match')), findsNothing);
+      expect(
+        api.requests,
+        isEmpty,
+        reason: 'menus must not start guest-only or signed-in calls',
+      );
+      await tester.tap(find.byKey(const Key('kr-guest-secondary')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('kr-start-google')), findsOneWidget);
+      expect(find.byKey(const Key('kr-start-email')), findsOneWidget);
+      await tester.tap(find.text('CANCEL'));
+      await tester.pumpAndSettle();
+      expect(nav, findsNothing);
+      auth.rejectGuest = true;
+      await tester.tap(find.byKey(const Key('start-guest-session')));
+      await tester.pumpAndSettle();
+      expect(gate, findsOneWidget);
+      expect(nav, findsNothing);
+      auth.rejectGuest = false;
+      await tester.tap(find.byKey(const Key('start-guest-session')));
+      await tester.pumpAndSettle();
+      expect(cloud.identity?.isAnonymous, isTrue);
+      expect(gate, findsNothing);
+      expect(nav, findsOneWidget);
+      await cloud.signOut();
+      await tester.pumpAndSettle();
+      expect(gate, findsOneWidget);
+      expect(nav, findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      cloud.dispose();
+      await auth.changes.close();
+    },
+  );
+
+  testWidgets(
+    'without account services the gate offers retry, not local navigation',
+    (tester) async {
+      await tester.pumpWidget(
+        const KardRuneApp(
+          enableCloudBootstrap: false,
+          requireAuthentication: true,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('kr-mandatory-auth')), findsOneWidget);
+      expect(find.byKey(const Key('kr-auth-retry')), findsOneWidget);
+      expect(find.byKey(const Key('idle-navigation-bar')), findsNothing);
+    },
+  );
+
   for (final (locales, saved, title) in const [
     ([Locale('en', 'US')], null, 'Enter KardRune'),
     ([Locale('it', 'IT')], null, 'Entra in KardRune'),
