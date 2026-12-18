@@ -6,7 +6,8 @@ import {joinAdventure} from '../src/adventure.js';
 import {spawn} from '../src/adventure-bots.js';
 import map from '../../idle_flutter/web/combat3d/kardrune-territorio-hq.json' with {type:'json'};
 
-test('live room: lethal hit -> SQLite balance -> prize message, real and simulated rivals',async t=>{
+for(const ending of ['death','expiry','quit','extraction'])test('live room: real and bot loot, '+ending,async t=>{
+ const survived=ending==='extraction';
  t.mock.timers.enable({apis:['Date','setTimeout'],now:100000});
  const previous=[globalThis.WebSocketPair,globalThis.Response];
  const db=new DatabaseSync(':memory:');
@@ -17,7 +18,7 @@ test('live room: lethal hit -> SQLite balance -> prize message, real and simulat
  INSERT INTO players VALUES('a',0),('b',0);
  INSERT INTO skill_wallets VALUES('a',7,0);
  INSERT INTO demo_saves VALUES('a','{"shards":7}',3,NULL);`);
- for(const f of ['0023_adventure_session_rewards'])
+ for(const f of ['0023_adventure_session_rewards','0024_adventure_duel_extraction'])
    db.exec(readFileSync(new URL('../../migrations/'+f+'.sql',import.meta.url),'utf8'));
  class Socket extends EventTarget{ messages=[]; accept(){} close(){} send(s){this.messages.push(JSON.parse(s));} emit(data){this.dispatchEvent(new MessageEvent('message',{data:JSON.stringify(data)}));}}
  globalThis.WebSocketPair=class{constructor(){this[0]=new Socket();this[1]=new Socket();}};
@@ -41,10 +42,26 @@ test('live room: lethal hit -> SQLite balance -> prize message, real and simulat
    assert.equal(a.game.duels,kills,type+' reward '+award);
    const prizes=a.ws.messages.filter(f=>f.type==='prize');
    assert.equal(prizes.length,kills);
-   assert.deepEqual(prizes.at(-1),{type:'prize',amount:award,earned});
-   assert.equal(db.prepare('SELECT shards FROM skill_wallets').get().shards,7+earned);
-   assert.equal(JSON.parse(db.prepare('SELECT save_json FROM demo_saves').get().save_json).shards,7+earned);
+   assert.deepEqual(prizes.at(-1),{type:'prize',amount:award,pendingDuel:earned});
+   assert.equal(db.prepare('SELECT shards FROM skill_wallets').get().shards,7);
+   assert.equal(JSON.parse(db.prepare('SELECT save_json FROM demo_saves').get().save_json).shards,7);
   }
+  assert.equal(a.ws.messages.filter(f=>f.state==='running').at(-1).loot.shards,earned);
+  if(ending==='quit')a.ws.emit({type:'quit'});
+  else if(ending==='expiry')room.territory.deadline=Date.now();
+  else {
+   Object.assign(a.game.players[0],{x:0,z:22,hp:survived?10000:0});
+   a.game.exitTicks=180;
+  }
+  for(let i=0;i<15;i++){t.mock.timers.tick(50);await Promise.resolve();}
+  const terminal=a.ws.messages.filter(f=>f.state&&f.state!=='running').at(-1);
+  if(ending==='quit')assert.equal(terminal,undefined);
+  else {
+   assert.equal(terminal.state,survived?'extracted':ending==='expiry'?'expired':'finished');
+   assert.equal(terminal.pendingDuel,0);
+   assert.equal(terminal.loot.shards,survived?earned:0);
+  }
+  assert.equal(db.prepare('SELECT shards FROM skill_wallets').get().shards,survived?7+earned:7);
  }finally{for(const s of [...room.explorers.values()])if(!s.bot)s.end();}
  [globalThis.WebSocketPair,globalThis.Response]=previous;
  db.close();

@@ -13,7 +13,7 @@ const db=new DatabaseSync(':memory:');
 db.exec(`CREATE TABLE players(uid TEXT PRIMARY KEY,is_banned INTEGER);
  CREATE TABLE skill_wallets(uid TEXT PRIMARY KEY,shards INTEGER,updated_at INTEGER);
  CREATE TABLE demo_saves(uid TEXT PRIMARY KEY,save_json TEXT,revision INTEGER,updated_at TEXT);`);
-for(const path of ['0015_idle_forge','0018_adventure_extraction','0019_adventure_duels','0020_adventure_bot_rewards','0023_adventure_session_rewards']){
+for(const path of ['0015_idle_forge','0018_adventure_extraction','0019_adventure_duels','0020_adventure_bot_rewards','0023_adventure_session_rewards','0024_adventure_duel_extraction']){
  db.exec(await readFile(new URL('../migrations/'+path+'.sql',import.meta.url),'utf8'));
 }
 const lobby={env:{ADVENTURE_BOTS_ENABLED:'true',DB:{prepare:sql=>({bind:(...args)=>({run:()=>sql.includes('?1')?db.prepare(sql).run(Object.fromEntries(args.map((a,i)=>['?'+(i+1),a]))):db.prepare(sql).run(...args),first:async col=>db.prepare(sql).get(...args)?.[col]??null})})}}};

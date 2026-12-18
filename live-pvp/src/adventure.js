@@ -5,11 +5,12 @@ import {interact,monstersTick,emptyLoot,usePotion} from '../../idle_flutter/web/
 import map from '../../idle_flutter/web/combat3d/kardrune-territorio-hq.json' with {type:'json'};
 
 import {social,duelStep} from './expedition.js';
-import {credit} from './adventure-credit.js';
+import {settleExtraction} from './adventure-credit.js';
 export {credit} from './adventure-credit.js';
 const dayMs=86400000;
 export function snapshot(g){
- return {duels:g.duels,earned:g.earned||0,kills:g.kills,remaining:g.remaining,exitTicks:g.exitTicks,daily:g.daily,time:g.time,level:g.level,xp:g.xp,required:g.required,loot:g.loot,state:g.state,
+ const pendingDuel=g.state==='running'?(g.pendingDuel||0):0;
+ return {duels:g.duels,pendingDuel,kills:g.kills,remaining:g.remaining,exitTicks:g.exitTicks,daily:g.daily,time:g.time,level:g.level,xp:g.xp,required:g.required,loot:pendingDuel?{...g.loot,shards:g.loot.shards+pendingDuel}:g.loot,state:g.state,
   ...(g.state==='running'&&g.potions?{potions:g.potions}:{}),opening:g.opening?.start??null,opened:g.chests.map(c=>c.opened),events:g.drain(),
   players:g.players.map(p=>[+p.x.toFixed(3),+p.z.toFixed(3),p.hp,p.maxHp,p.action,p.heading,p.walking,p.state,...(p.type===4?[p.deadAt??null]:[])]),cooldown:g.players[0].cooldowns.skill,nextBasic:g.players[0].nextAuto};
 }
@@ -71,8 +72,8 @@ export async function rewardDuel(db,room,winner,victim,now){
  // SQLite atomically chooses the next step from successful payouts in this run.
  // No separate read or in-memory counter, and no tracking on non-kill frames.
  const paid=await db.prepare(`INSERT INTO adventure_kill_rewards
-  (victim_run,room,winner_run,winner,victim,created_at,amount)
-  VALUES(?,?,?,?,?,?,max(10,60-15*(SELECT count(*) FROM
+  (victim_run,room,winner_run,winner,victim,created_at,pending,amount)
+  VALUES(?,?,?,?,?,?,1,max(10,60-15*(SELECT count(*) FROM
    (SELECT 1 FROM adventure_kill_rewards WHERE winner_run=? LIMIT 4))))
   ON CONFLICT DO NOTHING RETURNING amount`)
   .bind(victim.id,room,winner.id,winner.uid,victim.bot?null:victim.uid,now,winner.id).first('amount');
@@ -172,30 +173,36 @@ export function joinAdventure(room,request){
   try{advanceRoom(room,active,now);}
   catch(error){console.error('Adventure room simulation',error);for(const s of active)if(!s.bot)s.end();return;}
   const frames=new Map(active.map(s=>[s,s.bot?{events:s.game.drain()}:snapshot(s.game)]));
-  for(const a of sessions.values()){
-   if(!frames.has(a))continue;
+  // Queue kill writes before considering any extraction from this same tick.
+  for(const a of frames.keys()){
+   if(!a.killer||a.killer.bot)continue;
+   const winner=a.killer;a.killer=null;
+   const task=rewardDuel(room.env.DB,room.territory.id??=crypto.randomUUID(),winner,a,now).then(amount=>{
+    if(winner.game.state==='running'){
+     if(amount)winner.game.pendingDuel=(winner.game.pendingDuel||0)+amount;
+     try{winner.ws.send(JSON.stringify({type:'prize',amount,pendingDuel:winner.game.pendingDuel||0}));}catch{}
+    }
+   }).catch(()=>{console.error('Adventure duel loot registration failed');
+    if(winner.game.state==='running')try{winner.ws.send('{"type":"prize","error":true}');}catch{}
+   });
+   winner.duelQueue=winner.duelQueue?Promise.all([winner.duelQueue,task]).then(()=>{}):task;
+   room.state?.waitUntil?.(task);
+  }
+  for(const a of frames.keys()){
    try{
     const g=a.game;
-    if(a.killer&&!a.killer.bot){
-     const winner=a.killer;a.killer=null;
-     const task=rewardDuel(room.env.DB,room.territory.id??=crypto.randomUUID(),winner,a,now).then(amount=>{
-      if(amount)winner.game.earned=(winner.game.earned||0)+amount;
-      try{winner.ws.send(JSON.stringify({type:'prize',amount,earned:winner.game.earned||0}));}catch{}
-     }).catch(()=>{console.error('Adventure duel credit failed');try{winner.ws.send('{"type":"prize","error":true}');}catch{}});
-     room.state?.waitUntil?.(task);
-    }
     if(a.bot){
      if(g.state!=='running')remove(room,a,now);
      continue;
     }
-    if(g.state==='extracted'){
+    if(g.state==='extracted'&&g.players[0].hp>0){
      a.paying=true;
-     // Empty runs end normally, without touching the reward ledger or daily quota.
-     const empty=g.loot.shards===0;
-     const settlement=empty?Promise.resolve(false):credit(room.env.DB,a.id,a.uid,g.loot,now);
-     const finish=settlement.then(paid=>a.ws.send(JSON.stringify({...frames.get(a),paid,
-       state:'extracted',daily:empty?g.daily:paid?g.daily+1:2,loot:paid?g.loot:emptyLoot()})))
-      .catch(()=>{console.error('Adventure extraction confirmation failed');try{a.ws.send('{"state":"error"}');}catch{}}).finally(a.end);
+     const finish=Promise.resolve(a.duelQueue).then(()=>settleExtraction(room.env.DB,a.id,a.uid,g.loot,!!a.duelQueue,now))
+      .then(({standard,duel})=>{
+       const loot=standard?{...g.loot}:emptyLoot();loot.shards+=duel;
+       a.ws.send(JSON.stringify({...frames.get(a),paid:standard||duel>0,duelPaid:duel,pendingDuel:0,
+        state:'extracted',daily:g.loot.shards===0?g.daily:standard?g.daily+1:2,loot}));
+      }).catch(()=>{console.error('Adventure extraction confirmation failed');try{a.ws.send('{"state":"error"}');}catch{}}).finally(a.end);
      room.state?.waitUntil?.(finish);
      continue;
     }

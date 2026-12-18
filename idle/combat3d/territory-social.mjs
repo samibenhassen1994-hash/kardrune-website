@@ -11,6 +11,7 @@ const strings={
 export function roomUI(lang,live,resetMovement){
  const t=adventureLanguage(lang);
  const [chat,placeholder,invite,accept,leave,from,sent,empty,defeat,party]=strings[lang]||strings.en;
+ const pendingSuffix=({it:'da estrarre',es:'por extraer',de:'zu extrahieren',ja:'未持ち帰り',ko:'탈출 필요',zh:'待撤离'})[lang]||'to extract';
  const [notCredited,creditError]=({
   it:['Duello: nessun accredito','Duello: verifica il saldo'],
   en:['Duel: no reward credited','Duel: check your balance'],
@@ -177,7 +178,7 @@ export function roomUI(lang,live,resetMovement){
   }
   if(m.type==='prize'){
    const paid=Number.isSafeInteger(m.amount)&&m.amount>0;
-   notify(m.error?'⚠ '+creditError:paid?'✓ +'+m.amount+' '+t.shards:notCredited,paid?4500:3200);
+   notify(m.error?'⚠ '+creditError:paid?(Number.isSafeInteger(m.pendingDuel)?'+'+m.amount+' '+t.shards+' · '+pendingSuffix:'✓ +'+m.amount+' '+t.shards):notCredited,paid?4500:3200);
   }
  }});
 }

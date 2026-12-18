@@ -32,6 +32,9 @@ test('duel toast shows the actual credited amount, distinguishes no credit, and 
  ui.receive({type:'prize',amount:75});
  assert.match(notice.textContent,/\+75/);
  assert.equal(notice.role,'status');
+ ui.receive({type:'prize',amount:60,pendingDuel:60});
+ assert.match(notice.textContent,/\+60.*da estrarre/i);
+ assert.doesNotMatch(notice.textContent,/✓/);
  ui.receive({type:'prize',amount:0});
  assert.doesNotMatch(notice.textContent,/\+\d/);
  assert.match(notice.textContent,/nessun accredito/i);
@@ -56,6 +59,22 @@ test('backpack displays confirmed duel shards separately from loot that requires
  assert.equal(loot.children[1].children[0].children[1].textContent,115);
 });
 
+test('pending duel loot appears immediately but never counts twice',t=>{
+ const {bag,loot}=desktop(t);
+ const game={earned:0,pendingDuel:60,snapshotPendingDuel:0,loot:{shards:15,green:1,blue:0,red:0}};
+ const status=extractionUI('it',['Estrazione','Prova'],{live:{ticket:'test'}},game,()=>{});
+ loot.hidden=true;bag.onclick();
+ const line=loot.children.find(n=>n.className==='duel-earned');
+ const count=()=>loot.children[1].children[0].children[1].textContent;
+ assert.equal(count(),75);
+ assert.match(line.textContent,/da estrarre: \+60/i);
+ assert.doesNotMatch(line.textContent,/già accreditati/i);
+ Object.assign(game,{snapshotPendingDuel:60,loot:{...game.loot,shards:75}});
+ status.update(true);assert.equal(count(),75);
+ game.pendingDuel=105;
+ status.update(true);assert.equal(count(),120);
+});
+
 test('confirmed prize is applied immediately and queued snapshots cannot roll it back',async t=>{
  const hook=registerHooks({resolve(id,ctx,next){return next(id==='three'?'./three.module.js':id,ctx);}});
  t.after(()=>hook.deregister());
@@ -71,8 +90,11 @@ test('confirmed prize is applied immediately and queued snapshots cannot roll it
  const receive=m=>socket.onmessage({data:JSON.stringify(m)});
  receive({time:1,ack:0,players:[[0,0,100,100]],state:'running',earned:0,opened:[],events:[]});
  receive({type:'prize',amount:50,earned:50});
+ receive({type:'prize',amount:60,pendingDuel:60});
+ assert.equal(game.pendingDuel,60);
  assert.equal(game.earned,50);
  link.step(0,0,0,0);
+ assert.equal(game.pendingDuel,60);
  assert.equal(game.earned,50);
  receive({type:'prize',amount:50,earned:50});
  receive({type:'prize',amount:0,earned:0});

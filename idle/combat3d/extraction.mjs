@@ -1,13 +1,13 @@
 import {adventureLanguage} from './adventure-language.mjs?v=22';
 import './level-up.mjs?v=19';
 const labels={
- it:['Estrazione riuscita','Tempo scaduto · Bottino perso','Limite raggiunto · 2 estrazioni al giorno','Resta fermo'],
- en:['Extraction successful','Time up · Loot lost','Daily limit reached · 2 extractions','Stand still'],
- es:['Extracción exitosa','Tiempo agotado · Botín perdido','Límite diario · 2 extracciones','No te muevas'],
- de:['Extraktion erfolgreich','Zeit abgelaufen · Beute verloren','Tageslimit erreicht · 2 Extraktionen','Stehen bleiben'],
- ja:['脱出成功','時間切れ・戦利品を失った','本日の報酬上限（2回）に到達','動かずに待つ'],
- ko:['탈출 성공','시간 초과 · 전리품 손실','일일 보상 한도 2회 도달','정지 상태 유지'],
- zh:['撤离成功','时间已到 · 战利品丢失','已达每日两次奖励上限','保持静止']
+ it:['Estrazione riuscita','Tempo scaduto · Bottino perso','Limite forzieri · 2 estrazioni al giorno','Resta fermo'],
+ en:['Extraction successful','Time up · Loot lost','Chest limit · 2 extractions per day','Stand still'],
+ es:['Extracción exitosa','Tiempo agotado · Botín perdido','Límite de cofres · 2 extracciones diarias','No te muevas'],
+ de:['Extraktion erfolgreich','Zeit abgelaufen · Beute verloren','Truhenlimit · 2 Extraktionen pro Tag','Stehen bleiben'],
+ ja:['脱出成功','時間切れ・戦利品を失った','宝箱報酬は1日2回まで','動かずに待つ'],
+ ko:['탈출 성공','시간 초과 · 전리품 손실','상자 보상은 하루 2회까지','정지 상태 유지'],
+ zh:['撤离成功','时间已到 · 战利品丢失','宝箱奖励每天最多两次','保持静止']
 };
 
 export function extractionUI(lang,words,card,game,prepareHero){
@@ -34,6 +34,7 @@ export function extractionUI(lang,words,card,game,prepareHero){
   it:'Duelli · già accreditati',en:'Duels · already credited',es:'Duelos · ya abonados',
   de:'Duelle · bereits gutgeschrieben',ja:'決闘・受取済み',ko:'결투 · 지급 완료',zh:'对决 · 已到账'
  })[lang]||'Duels · already credited';
+ const duelPendingLabel=({it:'Duelli · da estrarre',en:'Duels · to extract',es:'Duelos · por extraer',de:'Duelle · zu extrahieren',ja:'決闘・未持ち帰り',ko:'결투 · 탈출 필요',zh:'对决 · 待撤离'})[lang]||'Duels · to extract';
  const pendingLabel=({it:'Da estrarre',en:'To extract',es:'Por extraer',de:'Zu extrahieren',ja:'未持ち帰り',ko:'탈출 필요',zh:'待撤离'})[lang]||'To extract';
  inventory.append(name,list,duel,message);
  const types=['shards','green','blue','red'];
@@ -46,13 +47,16 @@ export function extractionUI(lang,words,card,game,prepareHero){
  function refresh(){
   const {shards,green,blue,red}=game.loot;
   const earned=card.live?.ticket?(game.earned||0):0;
+  const pending=card.live?.ticket?(game.pendingDuel||0):0;
+  const total=shards+Math.max(0,pending-(game.snapshotPendingDuel||0));
   const limited=game.daily>=2;
   const previous=displayed;
-  if(previous&&previous.shards===shards&&previous.green===green&&previous.blue===blue&&previous.red===red&&previous.earned===earned&&previous.limited===limited)return;
-  displayed={shards,green,blue,red,earned,limited};
-  [shards+earned,green,blue,red].forEach((value,i)=>counts[i].textContent=value);
-  duel.hidden=!earned;
-  if(earned)duel.textContent=pendingLabel+': '+shards+' · '+duelLabel+': +'+earned+' '+t.shards;
+  if(previous&&previous.shards===shards&&previous.green===green&&previous.blue===blue&&previous.red===red&&previous.earned===earned&&previous.pending===pending&&previous.total===total&&previous.limited===limited)return;
+  displayed={shards,green,blue,red,earned,pending,total,limited};
+  [total+earned,green,blue,red].forEach((value,i)=>counts[i].textContent=value);
+  duel.hidden=!earned&&!pending;
+  if(pending)duel.textContent=duelPendingLabel+': +'+pending+' '+t.shards;
+  else if(earned)duel.textContent=pendingLabel+': '+shards+' · '+duelLabel+': +'+earned+' '+t.shards;
   message.textContent=!card.live?.ticket?words[1]:limited?quota:hint;
  }
  toggle.onclick=()=>{
@@ -118,7 +122,7 @@ export function extractionUI(lang,words,card,game,prepareHero){
   notice.hidden=!ticks||game.state!=='running';
   if(notice.hidden)return;
   prepare();
-  notice.textContent=(live&&game.daily>=2?quota:hold)+' · '+t.decimal(Math.max(0,3-(ticks-1)/60))+' '+t.second;
+  notice.textContent=(live&&game.daily>=2&&!game.pendingDuel?quota:hold)+' · '+t.decimal(Math.max(0,3-(ticks-1)/60))+' '+t.second;
   notice.style.setProperty('--progress',Math.min(100,ticks/1.81)+'%');
  },success(loss){
   clearTimeout(timeout);levelBox?.remove();
@@ -127,7 +131,7 @@ export function extractionUI(lang,words,card,game,prepareHero){
   const time=Math.floor(elapsed/60)+':'+String(elapsed%60).padStart(2,'0');
   const summary='\n'+kills+' '+(game.kills??'—')+'  ·  '+chests+' '+game.chests.filter(c=>c.opened).length+
     '\n'+lv+' '+game.level+'  ·  '+duration+' '+time;
-  const score=summary+'\nPvP '+(game.duels||0)+'  ·  +'+(game.earned||0)+' '+t.shards;
+  const score=summary+'\nPvP '+(game.duels||0)+'  ·  +'+((game.earned||0)+(game.duelPaid||0))+' '+t.shards;
   if(loss){
    panel.querySelector('[slot=title]').textContent=loss;
    panel.shadowRoot.querySelector('.title').style.color='#ff9990';

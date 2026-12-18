@@ -3,13 +3,13 @@ import {createKardruneSky} from './kardrune-cielo.mjs?v=1';
 import {adventureLanguage} from './adventure-language.mjs?v=22';
 import {explorationMap} from './exploration-map.mjs?v=22';
 import './zone.mjs?v=22';
-import {roomUI} from './territory-social.mjs?v=28';
-import {extractionUI} from './extraction.mjs?v=25';
+import {roomUI} from './territory-social.mjs?v=29';
+import {extractionUI} from './extraction.mjs?v=26';
 
 import {captureChestFootFloor,chestMotionTime} from './chest-motion.mjs?v=32';
 import {chestRewards,potionLabel} from './chest-rewards.mjs?v=24';
 import {diagnostics} from './territory-net.mjs';
-import {crowd,connect} from './territory-live.mjs?v=30';
+import {crowd,connect} from './territory-live.mjs?v=31';
 import {exitPoint} from './territory-session.mjs?v=22';
 import {clone} from './vendor/SkeletonUtils.js';
 import {nearby,interact,sessionAttackFactor,usePotion} from './territory-session.mjs?v=22';

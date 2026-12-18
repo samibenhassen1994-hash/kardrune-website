@@ -149,7 +149,11 @@ export function connect(card,game,others,stats,ui){
   const data=JSON.parse(e.data);
   const now=performance.now();
   if(data.type==='pong'){stats.pong(now-data.stamp,now);return;}
-  if(data.type==='prize'&&data.amount>0&&!data.error)confirmed(data.earned);
+  if(data.type==='prize'&&data.amount>0&&!data.error&&!ended){
+   confirmed(data.earned); // compatibility with the previous server during rollout
+   if(Number.isSafeInteger(data.pendingDuel)&&data.pendingDuel>=0)
+    game.pendingDuel=Math.max(game.pendingDuel||0,data.pendingDuel);
+  }
   if(data.type){ui.receive(data,others);return;}
   if(data.state==='error'){game.state='error';ended=true;return;}
   stats.packet(now);received=true;
@@ -159,6 +163,10 @@ export function connect(card,game,others,stats,ui){
  };
  function apply(data){
   confirmed(data.earned);
+  const pending=Number.isSafeInteger(data.pendingDuel)?data.pendingDuel:0;
+  game.snapshotPendingDuel=data.state==='running'?pending:0;
+  game.pendingDuel=data.state==='running'?Math.max(game.pendingDuel||0,pending):0;
+  game.duelPaid=data.duelPaid||0;
   Object.assign(game,{duels:data.duels,kills:data.kills,remaining:data.remaining,serverExitTicks:data.exitTicks,daily:data.daily,state:data.state,paid:data.paid,level:data.level,xp:data.xp,required:data.required,loot:data.loot,potions:data.potions??0,time:data.time,
    opening:data.opening===null?null:{start:data.opening}});
   game.events.push(...data.events);
