@@ -31,11 +31,11 @@ export function input(s,msg){
  else if(msg.type==='contestOpen')beginContest(s.contest,s,Date.now());
 }
 // The room owns the monsters and clock. Each participant owns their hero, loot and XP.
-export function advanceRoom(room,active,now){
+export function advanceRoom(room,active,now,contestRandom=Math.random){
  if(!active.length)return;
  const party=active.map(s=>s.game);
  const world=room.territory??={mobs:party[0].players.slice(1),tick:0,started:now,last:now,carry:0,deadline:now+sessionSeconds*1000};
- if(now<world.deadline)spawnContest(world,now);
+ if(now<world.deadline)spawnContest(world,now,contestRandom);
  for(const s of active){
   s.contest=world.contest;
   const g=s.game;

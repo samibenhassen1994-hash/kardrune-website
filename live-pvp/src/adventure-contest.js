@@ -1,10 +1,19 @@
 import {clear} from '../../idle_flutter/web/combat3d/territory-session.mjs';
 
-const delay=60000,openingMs=6000,reward=200;
+const earliestRemainingMs=9*60000,latestRemainingMs=4*60000;
+const openingMs=6000,reward=200;
 export const contestPoint={x:0,z:0};
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-export function spawnContest(world,now){
- if(world.contest||!Number.isFinite(world.started)||now-world.started<delay)return world.contest;
+export function spawnContest(world,now,random=Math.random){
+ if(world.contest||!Number.isFinite(world.deadline))return world.contest;
+ const last=world.deadline-latestRemainingMs;
+ if(now>last)return;
+ // undefined: not rolled yet; null: this room will not have the event.
+ if(world.contestAt===undefined){
+  const first=world.deadline-earliestRemainingMs;
+  world.contestAt=random()<.5?first+Math.floor(random()*(last-first+1)):null;
+ }
+ if(world.contestAt===null||now<world.contestAt)return;
  const c=world.contest={state:'available',x:0,z:0,openedAt:0};
  for(const m of world.mobs){
   if(!m.home||!m.hp||m.type===4||distance(m.home,c)>9)continue;
