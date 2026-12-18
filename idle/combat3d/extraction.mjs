@@ -34,6 +34,7 @@ export function extractionUI(lang,words,card,game,prepareHero){
   it:'Duelli · già accreditati',en:'Duels · already credited',es:'Duelos · ya abonados',
   de:'Duelle · bereits gutgeschrieben',ja:'決闘・受取済み',ko:'결투 · 지급 완료',zh:'对决 · 已到账'
  })[lang]||'Duels · already credited';
+ const pendingLabel=({it:'Da estrarre',en:'To extract',es:'Por extraer',de:'Zu extrahieren',ja:'未持ち帰り',ko:'탈출 필요',zh:'待撤离'})[lang]||'To extract';
  inventory.append(name,list,duel,message);
  const types=['shards','green','blue','red'];
  const icon=(key)=>'../assets/assets/idle/'+(key==='shards'?'arena/shard':'forge/key_'+key)+'.webp';
@@ -41,11 +42,18 @@ export function extractionUI(lang,words,card,game,prepareHero){
   const slot=document.createElement('span'),image=new Image(),count=document.createElement('b');
   image.src=icon(key);image.alt=t[key];slot.append(image,count);list.append(slot);return count;
  });
+ let displayed;
  function refresh(){
-  types.forEach((key,i)=>counts[i].textContent=game.loot[key]);
-  duel.hidden=!card.live?.ticket||!(game.earned>0);
-  if(!duel.hidden)duel.textContent=duelLabel+': +'+game.earned+' '+t.shards;
-  message.textContent=!card.live?.ticket?words[1]:game.daily>=2?quota:hint;
+  const {shards,green,blue,red}=game.loot;
+  const earned=card.live?.ticket?(game.earned||0):0;
+  const limited=game.daily>=2;
+  const previous=displayed;
+  if(previous&&previous.shards===shards&&previous.green===green&&previous.blue===blue&&previous.red===red&&previous.earned===earned&&previous.limited===limited)return;
+  displayed={shards,green,blue,red,earned,limited};
+  [shards+earned,green,blue,red].forEach((value,i)=>counts[i].textContent=value);
+  duel.hidden=!earned;
+  if(earned)duel.textContent=pendingLabel+': '+shards+' · '+duelLabel+': +'+earned+' '+t.shards;
+  message.textContent=!card.live?.ticket?words[1]:limited?quota:hint;
  }
  toggle.onclick=()=>{
   inventory.hidden=!inventory.hidden;
@@ -95,8 +103,8 @@ export function extractionUI(lang,words,card,game,prepareHero){
   const seconds=Math.max(0,Math.ceil(live?(game.remaining??600):600-(performance.now()-started)/1000));
   const text=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')+
    (live?'  ·  '+words[0]+' '+Math.min(2,game.daily||0)+'/2':'');
+  if(!inventory.hidden)refresh();
   if(text!==previous){
-   if(!inventory.hidden)refresh();
    previous=text;clock.textContent=text.slice(0,5);clock.style.color=seconds<=60?'#ff8989':'';
    if(live){
     const status=document.getElementById('signal');

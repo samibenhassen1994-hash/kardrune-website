@@ -140,11 +140,16 @@ export function connect(card,game,others,stats,ui){
  }
  ui.disconnect=disconnect;
  addEventListener('pagehide',disconnect,{once:true});
+ // Prizes and snapshots carry a session total, never an amount to add locally.
+ function confirmed(earned){
+  if(Number.isSafeInteger(earned)&&earned>=0)game.earned=Math.max(game.earned||0,earned);
+ }
  socket.onmessage=e=>{
   stats.received();
   const data=JSON.parse(e.data);
   const now=performance.now();
   if(data.type==='pong'){stats.pong(now-data.stamp,now);return;}
+  if(data.type==='prize'&&data.amount>0&&!data.error)confirmed(data.earned);
   if(data.type){ui.receive(data,others);return;}
   if(data.state==='error'){game.state='error';ended=true;return;}
   stats.packet(now);received=true;
@@ -153,7 +158,8 @@ export function connect(card,game,others,stats,ui){
   remote.push(data);
  };
  function apply(data){
-  Object.assign(game,{duels:data.duels,earned:data.earned,kills:data.kills,remaining:data.remaining,serverExitTicks:data.exitTicks,daily:data.daily,state:data.state,paid:data.paid,level:data.level,xp:data.xp,required:data.required,loot:data.loot,time:data.time,
+  confirmed(data.earned);
+  Object.assign(game,{duels:data.duels,kills:data.kills,remaining:data.remaining,serverExitTicks:data.exitTicks,daily:data.daily,state:data.state,paid:data.paid,level:data.level,xp:data.xp,required:data.required,loot:data.loot,time:data.time,
    opening:data.opening===null?null:{start:data.opening}});
   game.events.push(...data.events);
   data.opened.forEach((v,i)=>game.chests[i].opened=v);

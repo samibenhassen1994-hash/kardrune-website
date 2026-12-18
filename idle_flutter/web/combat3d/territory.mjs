@@ -4,12 +4,12 @@ import {adventureLanguage} from './adventure-language.mjs?v=22';
 import {explorationMap} from './exploration-map.mjs?v=22';
 import './zone.mjs?v=22';
 import {roomUI} from './territory-social.mjs?v=28';
-import {extractionUI} from './extraction.mjs?v=24';
+import {extractionUI} from './extraction.mjs?v=25';
 
 import {captureChestFootFloor,chestMotionTime} from './chest-motion.mjs?v=32';
 import {chestRewards} from './chest-rewards.mjs?v=23';
 import {diagnostics} from './territory-net.mjs';
-import {crowd,connect} from './territory-live.mjs?v=28';
+import {crowd,connect} from './territory-live.mjs?v=29';
 import {exitPoint} from './territory-session.mjs?v=21';
 import {clone} from './vendor/SkeletonUtils.js';
 import {nearby,interact,sessionAttackFactor} from './territory-session.mjs?v=21';

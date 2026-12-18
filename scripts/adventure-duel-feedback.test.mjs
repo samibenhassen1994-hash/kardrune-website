@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {registerHooks} from 'node:module';
 import assert from 'node:assert/strict';
 import {roomUI} from '../idle_flutter/web/combat3d/territory-social.mjs';
 globalThis.HTMLElement=class {};
@@ -46,8 +47,34 @@ test('backpack displays confirmed duel shards separately from loot that requires
  const line=loot.children.find(n=>n.className==='duel-earned');
  assert.match(line.textContent,/\+50.*Frammenti/i);
  assert.match(line.textContent,/accreditat/i);
- assert.equal(loot.children[1].children[0].children[1].textContent,15);
+ assert.equal(loot.children[1].children[0].children[1].textContent,65);
+ assert.match(line.textContent,/15.*50/);
+ status.update(true);
  game.earned=100;
  status.update(true);
  assert.match(line.textContent,/\+100/);
+ assert.equal(loot.children[1].children[0].children[1].textContent,115);
+});
+
+test('confirmed prize is applied immediately and queued snapshots cannot roll it back',async t=>{
+ const hook=registerHooks({resolve(id,ctx,next){return next(id==='three'?'./three.module.js':id,ctx);}});
+ t.after(()=>hook.deregister());
+ const {connect}=await import('../idle_flutter/web/combat3d/territory-live.mjs');
+ let socket;
+ class FakeSocket{constructor(){socket=this;}}
+ for(const [key,value] of Object.entries({WebSocket:FakeSocket,addEventListener(){}})){
+  const old=globalThis[key];globalThis[key]=value;t.after(()=>{globalThis[key]=old;});
+ }
+ const game={earned:0,players:[{cooldowns:{}}],events:[],chests:[],move(){},free(){return true;}};
+ const ui={bind(){},receive(){}},stats={received(){},packet(){}};
+ const link=connect({live:{url:'wss://example.test/adventure',ticket:'test'}},game,{update(){},interpolate(){}},stats,{...ui,update(){}});
+ const receive=m=>socket.onmessage({data:JSON.stringify(m)});
+ receive({time:1,ack:0,players:[[0,0,100,100]],state:'running',earned:0,opened:[],events:[]});
+ receive({type:'prize',amount:50,earned:50});
+ assert.equal(game.earned,50);
+ link.step(0,0,0,0);
+ assert.equal(game.earned,50);
+ receive({type:'prize',amount:50,earned:50});
+ receive({type:'prize',amount:0,earned:0});
+ assert.equal(game.earned,50);
 });

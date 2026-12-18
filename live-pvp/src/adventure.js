@@ -179,7 +179,7 @@ export function joinAdventure(room,request){
      const task=rewardDuel(room.env.DB,room.territory.id??=crypto.randomUUID(),winner,a,now).then(ok=>{
       const amount=a.bot?policy.reward:50;
       if(ok)winner.game.earned=(winner.game.earned||0)+amount;
-      try{winner.ws.send(JSON.stringify({type:'prize',amount:ok?amount:0}));}catch{}
+      try{winner.ws.send(JSON.stringify({type:'prize',amount:ok?amount:0,earned:winner.game.earned||0}));}catch{}
      }).catch(()=>{console.error('Adventure duel credit failed');try{winner.ws.send('{"type":"prize","error":true}');}catch{}});
      room.state?.waitUntil?.(task);
     }
