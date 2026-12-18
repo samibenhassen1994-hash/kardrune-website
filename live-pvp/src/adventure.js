@@ -11,8 +11,9 @@ export {credit} from './adventure-credit.js';
 const dayMs=86400000;
 export function snapshot(g){
  const pendingDuel=g.state==='running'?(g.pendingDuel||0):0;
- const bonus=pendingDuel+(g.state==='running'?(g.contestShards||0):0);
- return {duels:g.duels,pendingDuel,kills:g.kills,remaining:g.remaining,exitTicks:g.exitTicks,daily:g.daily,time:g.time,level:g.level,xp:g.xp,required:g.required,loot:bonus?{...g.loot,shards:g.loot.shards+bonus}:g.loot,state:g.state,
+ const royal=g.state==='running'?(g.contestShards||0):0;
+ const bonus=pendingDuel+royal;
+ return {duels:g.duels,pendingDuel,kills:g.kills,remaining:g.remaining,exitTicks:g.exitTicks,daily:g.daily,time:g.time,level:g.level,xp:g.xp,required:g.required,loot:bonus?{...g.loot,shards:g.loot.shards+bonus,red:g.loot.red+(royal?1:0)}:g.loot,state:g.state,
   ...(g.state==='running'&&g.potions?{potions:g.potions}:{}),opening:g.opening?.start??null,opened:g.chests.map(c=>c.opened),events:g.drain(),
   players:g.players.map(p=>[+p.x.toFixed(3),+p.z.toFixed(3),p.hp,p.maxHp,p.action,p.heading,p.walking,p.state,...(p.type===4?[p.deadAt??null]:[])]),cooldown:g.players[0].cooldowns.skill,nextBasic:g.players[0].nextAuto};
 }
@@ -205,8 +206,8 @@ export function joinAdventure(room,request){
     if(g.state==='extracted'&&g.players[0].hp>0){
      a.paying=true;
      const finish=Promise.resolve(a.duelQueue).then(()=>settleExtraction(room.env.DB,a.id,a.uid,g.loot,!!a.duelQueue,now,g.contestShards||0))
-      .then(({standard,duel,contestShards=0})=>{
-       const loot=standard?{...g.loot}:emptyLoot();loot.shards+=duel+contestShards;
+      .then(({standard,duel,contestShards=0,contestRed=0})=>{
+       const loot=standard?{...g.loot}:emptyLoot();loot.shards+=duel+contestShards;loot.red+=contestRed;
        a.ws.send(JSON.stringify({...frames.get(a),paid:standard||duel+contestShards>0,duelPaid:duel,pendingDuel:0,
         state:'extracted',daily:g.loot.shards===0?g.daily:standard?g.daily+1:2,loot}));
       }).catch(()=>{console.error('Adventure extraction confirmation failed');try{a.ws.send('{"state":"error"}');}catch{}}).finally(a.end);

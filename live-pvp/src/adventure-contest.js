@@ -1,6 +1,6 @@
 import {clear} from '../../idle_flutter/web/combat3d/territory-session.mjs';
 
-const delay=60000,openingMs=6000,reward=50;
+const delay=60000,openingMs=6000,reward=200;
 export const contestPoint={x:0,z:0};
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function spawnContest(world,now){
@@ -31,7 +31,7 @@ export function tickContest(world,active,now){
  c.state='claimed';c.winner=s.id;c.opener=null;c.openedAt=0;
  for(const m of world.mobs)if(m.contestPost)delete m.contestPost;
  g.contestShards=reward;
- g.emit('contestLoot',0,0,{shards:reward});
+ g.emit('contestLoot',0,0,{shards:reward,key:'red'});
 }
 export function contestFrame(world,now=0){
  const c=world?.contest;

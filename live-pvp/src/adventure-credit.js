@@ -18,13 +18,27 @@ export async function credit(db,id,uid,loot,now=Date.now()){
 }
 // Duel loot does not consume the existing two daily chest/Orc credits.
 export async function settleExtraction(db,id,uid,loot,duelAttempted,now,contest=0){
- if(!duelAttempted&&!contest)return {standard:loot.shards>0&&await credit(db,id,uid,loot,now),duel:0};
- const duel=db.prepare(`INSERT INTO adventure_duel_extractions(run_id,uid,shards,created_at)
-  SELECT ?,?,coalesce(sum(amount),0)+?,? FROM adventure_kill_rewards
-  WHERE winner_run=? AND winner=? AND pending=1 HAVING count(*)>0 OR ?>0
-  ON CONFLICT(run_id) DO NOTHING RETURNING shards`).bind(id,uid,contest,now,id,uid,contest);
- const rewards=(standard,total)=>({standard,duel:Math.max(0,total-contest),...(contest?{contestShards:total?contest:0}:{})});
- if(!loot.shards)return rewards(false,(await duel.first('shards'))??0);
- const [standard,paid]=await db.batch([chestStatement(db,id,uid,loot,now),duel]);
- return rewards(changed(standard),paid.results?.[0]?.shards??0);
+ if(!contest){
+  if(!duelAttempted)return {standard:loot.shards>0&&await credit(db,id,uid,loot,now),duel:0};
+  const duel=duelStatement(db,id,uid,now);
+  if(!loot.shards)return {standard:false,duel:(await duel.first('shards'))??0};
+  const [standard,paid]=await db.batch([chestStatement(db,id,uid,loot,now),duel]);
+  return {standard:changed(standard),duel:paid.results?.[0]?.shards??0};
+ }
+ // Only a living winner whose room set the contest flag reaches this path.
+ const royal=db.prepare(`INSERT INTO adventure_royal_extractions(run_id,uid,created_at)
+  VALUES(?,?,?) ON CONFLICT(run_id) DO NOTHING`).bind(id,uid,now);
+ const statements=[royal];
+ const standardIndex=loot.shards?statements.push(chestStatement(db,id,uid,loot,now))-1:-1;
+ const duelIndex=duelAttempted?statements.push(duelStatement(db,id,uid,now))-1:-1;
+ const results=statements.length===1?[await royal.run()]:await db.batch(statements);
+ const redeemed=changed(results[0]);
+ return {standard:standardIndex>=0&&changed(results[standardIndex]),
+  duel:results[duelIndex]?.results?.[0]?.shards??0,contestShards:redeemed?200:0,contestRed:redeemed?1:0};
+}
+function duelStatement(db,id,uid,now){
+ return db.prepare(`INSERT INTO adventure_duel_extractions(run_id,uid,shards,created_at)
+  SELECT ?,?,sum(amount),? FROM adventure_kill_rewards
+  WHERE winner_run=? AND winner=? AND pending=1 HAVING count(*)>0
+  ON CONFLICT(run_id) DO NOTHING RETURNING shards`).bind(id,uid,now,id,uid);
 }

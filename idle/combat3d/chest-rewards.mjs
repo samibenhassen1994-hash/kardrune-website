@@ -62,11 +62,12 @@ export function chestRewards(language,practice,audio,reduced=false){
   function reveal(){
    cancelReveal?.();
    clearTimeout(expiry);
-   if(document.hidden){close();return;}
+   if(document.hidden){panel.hide();expiry=null;return;}
    expiry=setTimeout(close,2200);
    panel.show({slots:2});
    audio.play('chest-reveal',1,()=>!!expiry);
   }
+  if(!mixer){reveal();return;}
   cancelReveal=()=>{mixer.removeEventListener('finished',reveal);cancelReveal=null;};
   mixer.addEventListener('finished',reveal);
   expiry=setTimeout(reveal,3500);

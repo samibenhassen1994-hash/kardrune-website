@@ -13,7 +13,7 @@ test('one shared chest after 60s, six uninterrupted seconds and a single owner',
  tickContest(world,[a,bot],67499);assert.equal(c.state,'opening');
  tickContest(world,[a,bot],67500);assert.equal(c.state,'claimed');
  assert.deepEqual(contestFrame(world),[2,null,0,'a']);
- assert.equal(a.game.contestShards,50);
+ assert.equal(a.game.contestShards,200);
  assert.equal(bot.game.contestShards,undefined);
  assert.equal(spawnContest(world,120000),c);
  assert.equal(beginContest(c,bot,120001),false);
@@ -29,7 +29,7 @@ test('moving, damage and departure release the shared lock; bots may claim',()=>
  tickContest(world,[bot],63000);assert.equal(c.state,'available');
  assert.equal(beginContest(c,bot,63001),true);
  tickContest(world,[bot],69001);
- assert.equal(c.winner,'b');assert.equal(bot.game.contestShards,50);
+ assert.equal(c.winner,'b');assert.equal(bot.game.contestShards,200);
 });
 test('only nearby non-boss monsters are stationed as guards',()=>{
  const mobs=[{home:{x:5,z:0},hp:50},{home:{x:20,z:0},hp:50},{type:4,home:{x:0,z:0},hp:100}];

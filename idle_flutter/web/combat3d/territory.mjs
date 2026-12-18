@@ -7,7 +7,8 @@ import {roomUI} from './territory-social.mjs?v=29';
 import {extractionUI} from './extraction.mjs?v=26';
 
 import {captureChestFootFloor,chestMotionTime} from './chest-motion.mjs?v=32';
-import {chestRewards,potionLabel} from './chest-rewards.mjs?v=24';
+import {chestRewards,potionLabel} from './chest-rewards.mjs?v=25';
+import {showRoyalFanfare} from './royal-fanfare-overlay.mjs?v=2';
 import {diagnostics} from './territory-net.mjs';
 import {crowd,connect} from './territory-live.mjs?v=32';
 import {exitPoint} from './territory-session.mjs?v=23';
@@ -271,14 +272,14 @@ async function run(){
   return {mixer,clip};
  });
  const contestNames=({
-  it:['Forziere conteso','Apri il forziere','Forziere conquistato','Shard da estrarre'],
-  en:['Contested chest','Open the chest','Chest claimed','Shards to extract'],
-  es:['Cofre disputado','Abrir el cofre','Cofre reclamado','Fragmentos por extraer'],
-  de:['Umkämpfte Truhe','Truhe öffnen','Truhe erobert','Splitter zum Extrahieren'],
-  ja:['争奪宝箱','宝箱を開ける','宝箱獲得','持ち帰る欠片'],
-  ko:['경쟁 상자','상자 열기','상자 획득','탈출할 조각'],
-  zh:['争夺宝箱','打开宝箱','宝箱已被夺取','待撤离碎片']
- })[lang]||['Contested chest','Open the chest','Chest claimed','Shards to extract'];
+  it:['Forziere conteso','Apri il forziere','Forziere conquistato'],
+  en:['Contested chest','Open the chest','Chest claimed'],
+  es:['Cofre disputado','Abrir el cofre','Cofre reclamado'],
+  de:['Umkämpfte Truhe','Truhe öffnen','Truhe erobert'],
+  ja:['争奪宝箱','宝箱を開ける','宝箱獲得'],
+  ko:['경쟁 상자','상자 열기','상자 획득'],
+  zh:['争夺宝箱','打开宝箱','宝箱已被夺取']
+ })[lang]||['Contested chest','Open the chest','Chest claimed'];
  const contestPin=document.createElement('i'),contestNotice=document.createElement('output');
  contestPin.id='contested-pin';contestPin.hidden=true;contestPin.title=contestNames[0];
  $('map').append(contestPin);
@@ -294,7 +295,7 @@ async function run(){
   if(!contestSeen){
    contestSeen=true;
    if(c[0]!==2){
-    contestPrompt('✦ '+contestNames[0]);
+    showRoyalFanfare(lang,contestNames[0],card.reducedMotion===true);
     audio.play('royal-fanfare',.75,()=>game.state==='running');
    }
    // The Meshy asset stays out of the initial Adventure download.
@@ -562,10 +563,7 @@ async function run(){
     reward.textContent=lang==='it'?'+100 Shard · +1 chiave rossa nello zaino':'+100 Shards · +1 red key in bag';
     reward.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.8},{opacity:0}],2600);
    }
-   if(event.type==='contestLoot'){
-    contestPrompt('✦ +'+event.shards+' '+contestNames[3]);
-    audio.play('chest-reveal',.75,()=>game.state==='running');
-   }
+   if(event.type==='contestLoot')rewards.show(event,null);
    if(event.type==='chest'){
     const box=boxes[event.index];
     box.clip.reset().play();

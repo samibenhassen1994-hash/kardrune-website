@@ -37,4 +37,11 @@ test('chest reveal uses compact mode, keeps localized labels, and clears quickly
  mixer.dispatchEvent(new Event('finished'));
  assert.ok(extra[0].src.endsWith('key_green.webp'));
  assert.equal(extra[2].textContent,'Chiave Officina');
+ rewards.close();
+ rewards.show({key:'red',shards:200},null);
+ assert.equal(visible.at(-1),true);
+ assert.equal(panel.children[1].children[1].textContent,'+200');
+ assert.ok(extra[0].src.endsWith('key_red.webp'));
+ assert.equal(extra[1].textContent,'+1');
+ t.mock.timers.tick(2200);assert.equal(visible.at(-1),false);
 });

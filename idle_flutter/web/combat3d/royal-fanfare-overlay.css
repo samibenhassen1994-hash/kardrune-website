@@ -1,0 +1,25 @@
+/* Compact, transparent event announcement. It is not a dialog or a touch target. */
+#royal-fanfare{
+ position:fixed;inset:auto;top:max(146px,calc(env(safe-area-inset-top) + 112px));
+ left:50%;transform:translateX(-50%);width:min(230px,58vw);
+ pointer-events:none;z-index:18;color:#fff3d2;text-align:center;animation:royal-fade 4.8s both
+}
+#royal-fanfare h2,#royal-fanfare p{margin:0;text-shadow:0 2px 3px #000,0 0 10px #101724}
+#royal-fanfare h2{font:700 clamp(15px,3.8vw,20px)/1.13 Georgia,serif}
+#royal-fanfare p{margin-top:2px;color:#ffe4a3;font:700 11px/1.1 system-ui}
+.royal-stage{position:relative;width:min(100%,178px);height:57px;margin:-1px auto 0;display:grid;place-items:center}
+.royal-image{
+ position:absolute;width:72px;height:72px;top:-8px;object-fit:contain;opacity:0;
+ transform:translateY(4px) scale(.86);transition:opacity .28s,transform .43s cubic-bezier(.19,1,.22,1);
+ filter:drop-shadow(0 3px 4px #0008)
+}
+#royal-fanfare.revealed .royal-image{opacity:1;transform:none}
+.royal-horn{position:absolute;z-index:2;top:14px;width:42px;filter:drop-shadow(0 3px 4px #0008)}
+.royal-left{left:10%;transform:rotate(-15deg);animation:royal-horn-l .3s ease-in-out 3}
+.royal-right{right:10%;transform:scaleX(-1) rotate(-15deg);animation:royal-horn-r .3s ease-in-out 3}
+.royal-stage i{position:absolute;z-index:3;left:50%;top:52%;width:3px;height:3px;background:var(--spark);box-shadow:0 0 5px var(--spark);animation:royal-burst .85s ease-out both}
+@keyframes royal-horn-l{50%{transform:rotate(-24deg) scale(1.07)}}@keyframes royal-horn-r{50%{transform:scaleX(-1) rotate(-24deg) scale(1.07)}}
+@keyframes royal-burst{0%{opacity:1;transform:scale(.2)}45%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(180deg) scale(.12)}}
+@keyframes royal-fade{0%,100%{opacity:0}4%,90%{opacity:1}}
+#royal-fanfare.reduced,#royal-fanfare.reduced *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#royal-fanfare,#royal-fanfare *{animation:none!important;transition:none!important}}
