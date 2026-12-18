@@ -47,7 +47,10 @@ test('new duel shards stay pending and settle once, with or without chest loot a
  assert.equal(await kill('bot5','duel-only'),60);
  assert.deepEqual(await settle('duel-only',empty),{standard:false,duel:60});
  assert.equal(balance(),322);
+ assert.deepEqual(await extraction.settleExtraction(wrap,'royal','a',empty,false,301,50),{standard:false,duel:0,contestShards:50});
+ assert.deepEqual(await extraction.settleExtraction(wrap,'royal','a',empty,false,302,50),{standard:false,duel:0,contestShards:0});
+ assert.equal(balance(),372);
  assert.equal(db.prepare('SELECT count(*) n FROM adventure_extractions').get().n,2);
- assert.equal(db.prepare('SELECT count(*) n FROM adventure_duel_extractions').get().n,3);
- assert.deepEqual(JSON.parse(db.prepare('SELECT save_json FROM demo_saves').get().save_json),{shards:322,owned:['sam']});
+ assert.equal(db.prepare('SELECT count(*) n FROM adventure_duel_extractions').get().n,4);
+ assert.deepEqual(JSON.parse(db.prepare('SELECT save_json FROM demo_saves').get().save_json),{shards:372,owned:['sam']});
 });

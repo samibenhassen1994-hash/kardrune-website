@@ -1,3 +1,4 @@
+import {beginContest} from './adventure-contest.js';
 import {config as c} from './adventure-bot-config.js';
 import {generateBotDeck,botName} from './bot_policy.js';
 import {social,active} from './expedition.js';
@@ -129,7 +130,7 @@ export function decide(room,s,all,now){
   const q=waypoint(g,a,p,to),scale=Math.max(.01,dist(p,q),combatSpeed*dt/1000);
   s.x=(q.x-p.x)/scale;s.z=(q.z-p.z)/scale;
  };
- if(g.opening){a.state='opening';return;}
+ if(g.opening||room.territory?.contest?.opener===s.id){a.state='opening';return;}
  if(a.last&&dist(p,a.last)<.08&&a.walking){
   a.path=null;a.destination=null;
   const angle=r()*Math.PI*2;
@@ -197,6 +198,16 @@ export function decide(room,s,all,now){
   return walk(g.wantsSkill?'skill':duel?'pvp':'pve',enemy,1.35);
  }
  if(a.exiting)return walk('extract',exitPoint,1.1);
+ const contest=room.territory?.contest;
+ if(contest&&contest.state!=='claimed'&&hp>.35){
+  if(contest.state==='available'&&beginContest(contest,s,now)){a.state='opening';return;}
+  const rival=all.find(b=>b.id===contest.opener&&active(b)&&!(s.group&&b.group===s.group));
+  if(rival&&center(p)&&dist(p,hero(rival))<8){
+   a.target=rival.id;
+   return walk('pvp',hero(rival),1.25);
+  }
+  return walk('chest',contest,1.6);
+ }
  if(nearby(g)){interact(g);a.state='opening';return;}
  // Pursuit is deliberate and bounded; defending against a nearby foe is unchanged.
  if(foe&&center(p)&&!danger&&hp>.55){

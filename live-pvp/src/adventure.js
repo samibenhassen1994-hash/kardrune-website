@@ -1,3 +1,4 @@
+import {spawnContest,beginContest,tickContest,contestFrame} from './adventure-contest.js';
 import {config as policy} from './adventure-bot-config.js';
 import {populate,remove,think,chooseDisplacedBot} from './adventure-bots.js';
 import {Territory,sessionSeconds} from '../../idle_flutter/web/combat3d/territory-engine.mjs';
@@ -10,7 +11,8 @@ export {credit} from './adventure-credit.js';
 const dayMs=86400000;
 export function snapshot(g){
  const pendingDuel=g.state==='running'?(g.pendingDuel||0):0;
- return {duels:g.duels,pendingDuel,kills:g.kills,remaining:g.remaining,exitTicks:g.exitTicks,daily:g.daily,time:g.time,level:g.level,xp:g.xp,required:g.required,loot:pendingDuel?{...g.loot,shards:g.loot.shards+pendingDuel}:g.loot,state:g.state,
+ const bonus=pendingDuel+(g.state==='running'?(g.contestShards||0):0);
+ return {duels:g.duels,pendingDuel,kills:g.kills,remaining:g.remaining,exitTicks:g.exitTicks,daily:g.daily,time:g.time,level:g.level,xp:g.xp,required:g.required,loot:bonus?{...g.loot,shards:g.loot.shards+bonus}:g.loot,state:g.state,
   ...(g.state==='running'&&g.potions?{potions:g.potions}:{}),opening:g.opening?.start??null,opened:g.chests.map(c=>c.opened),events:g.drain(),
   players:g.players.map(p=>[+p.x.toFixed(3),+p.z.toFixed(3),p.hp,p.maxHp,p.action,p.heading,p.walking,p.state,...(p.type===4?[p.deadAt??null]:[])]),cooldown:g.players[0].cooldowns.skill,nextBasic:g.players[0].nextAuto};
 }
@@ -25,13 +27,16 @@ export function input(s,msg){
  else if(msg.type==='attack')s.wantsAttack=true;
  else if(msg.type==='open')interact(s.game);
  else if(msg.type==='potion')usePotion(s.game);
+ else if(msg.type==='contestOpen')beginContest(s.contest,s,Date.now());
 }
 // The room owns the monsters and clock. Each participant owns their hero, loot and XP.
 export function advanceRoom(room,active,now){
  if(!active.length)return;
  const party=active.map(s=>s.game);
- const world=room.territory??={mobs:party[0].players.slice(1),tick:0,last:now,carry:0,deadline:now+sessionSeconds*1000};
+ const world=room.territory??={mobs:party[0].players.slice(1),tick:0,started:now,last:now,carry:0,deadline:now+sessionSeconds*1000};
+ if(now<world.deadline)spawnContest(world,now);
  for(const s of active){
+  s.contest=world.contest;
   const g=s.game;
   g.remaining=Math.max(0,(world.deadline-now)/1000);
   if(!g.remaining){g.state='expired';g.loot=emptyLoot();continue;}
@@ -64,6 +69,7 @@ export function advanceRoom(room,active,now){
   for(const s of alive)if(s.game.state==='running'){
    duelStep(s,alive);s.game.wantsSkill=false;
   }
+  tickContest(world,alive,now-world.carry*1000/60);
  }
 }
 export async function rewardDuel(db,room,winner,victim,now){
@@ -172,7 +178,8 @@ export function joinAdventure(room,request){
   if(!active.some(s=>!s.bot))return;
   try{advanceRoom(room,active,now);}
   catch(error){console.error('Adventure room simulation',error);for(const s of active)if(!s.bot)s.end();return;}
-  const frames=new Map(active.map(s=>[s,s.bot?{events:s.game.drain()}:snapshot(s.game)]));
+  const contest=contestFrame(room.territory,now);
+  const frames=new Map(active.map(s=>[s,s.bot?{events:s.game.drain()}:{...snapshot(s.game),...(contest?{contest}: {})}]));
   // Queue kill writes before considering any extraction from this same tick.
   for(const a of frames.keys()){
    if(!a.killer||a.killer.bot)continue;
@@ -197,10 +204,10 @@ export function joinAdventure(room,request){
     }
     if(g.state==='extracted'&&g.players[0].hp>0){
      a.paying=true;
-     const finish=Promise.resolve(a.duelQueue).then(()=>settleExtraction(room.env.DB,a.id,a.uid,g.loot,!!a.duelQueue,now))
-      .then(({standard,duel})=>{
-       const loot=standard?{...g.loot}:emptyLoot();loot.shards+=duel;
-       a.ws.send(JSON.stringify({...frames.get(a),paid:standard||duel>0,duelPaid:duel,pendingDuel:0,
+     const finish=Promise.resolve(a.duelQueue).then(()=>settleExtraction(room.env.DB,a.id,a.uid,g.loot,!!a.duelQueue,now,g.contestShards||0))
+      .then(({standard,duel,contestShards=0})=>{
+       const loot=standard?{...g.loot}:emptyLoot();loot.shards+=duel+contestShards;
+       a.ws.send(JSON.stringify({...frames.get(a),paid:standard||duel+contestShards>0,duelPaid:duel,pendingDuel:0,
         state:'extracted',daily:g.loot.shards===0?g.daily:standard?g.daily+1:2,loot}));
       }).catch(()=>{console.error('Adventure extraction confirmation failed');try{a.ws.send('{"state":"error"}');}catch{}}).finally(a.end);
      room.state?.waitUntil?.(finish);

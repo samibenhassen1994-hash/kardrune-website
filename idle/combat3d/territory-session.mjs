@@ -120,14 +120,15 @@ export function monstersTick(g,party=[g]){
   if(g.tick%3)continue;
   let p=g.players[0];
   if(g.partyId){
+   const home=q.contestPost||q.home;
    const current=party.find(m=>m.partyId===q.focus);
    let next=current;
-   if(!current||(!q.action&&(dist(q,current.players[0])>7.5||dist(q.home,current.players[0])>9||!clear(g,q,current.players[0],0)))){
+   if(!current||(!q.action&&(dist(q,current.players[0])>7.5||dist(home,current.players[0])>9||!clear(g,q,current.players[0],0)))){
     next=null;
     let nearest=6;
     for(const member of party){
      const hero=member.players[0],distance=dist(hero,q);
-     if(distance<nearest&&dist(hero,q.home)<=9&&clear(g,q,hero,0)){
+     if(distance<nearest&&dist(hero,home)<=9&&clear(g,q,hero,0)){
       nearest=distance;next=member;
      }
     }
@@ -150,6 +151,9 @@ export function monstersTick(g,party=[g]){
   if(q.state==='hunt'){
    if(d<1.38){q.heading=Math.atan2(p.x-q.x,p.z-q.z);continue;}
    goal=p;speed=combatSpeed;
+  }else if(q.contestPost){
+   goal=q.contestPost;speed=2.25;
+   if(dist(q,goal)<.08)continue;
   }else if(q.state==='return'){
    // Retrace clear waypoints rather than cutting through walls on the way home.
    if(clear(g,q,q.home))q.trail.length=0;

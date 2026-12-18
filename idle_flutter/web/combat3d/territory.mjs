@@ -9,17 +9,17 @@ import {extractionUI} from './extraction.mjs?v=26';
 import {captureChestFootFloor,chestMotionTime} from './chest-motion.mjs?v=32';
 import {chestRewards,potionLabel} from './chest-rewards.mjs?v=24';
 import {diagnostics} from './territory-net.mjs';
-import {crowd,connect} from './territory-live.mjs?v=31';
-import {exitPoint} from './territory-session.mjs?v=22';
+import {crowd,connect} from './territory-live.mjs?v=32';
+import {exitPoint} from './territory-session.mjs?v=23';
 import {clone} from './vendor/SkeletonUtils.js';
-import {nearby,interact,sessionAttackFactor,usePotion} from './territory-session.mjs?v=22';
+import {nearby,interact,sessionAttackFactor,usePotion} from './territory-session.mjs?v=23';
 import {territoryEffects,mage} from './territory-fx.mjs?v=7';
 import * as T from './vendor/three.module.js';
 import {createOptimizedLoader} from './optimized-loader.mjs';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
 import {orcType} from './territory-orc.mjs?v=2';
-import {Territory,radius} from './territory-engine.mjs?v=24';
+import {Territory,radius} from './territory-engine.mjs?v=25';
 
 const $=id=>document.getElementById(id);
 const card=JSON.parse(decodeURIComponent(location.hash.slice(1)));
@@ -270,6 +270,59 @@ async function run(){
   clip.clampWhenFinished=true;clip.setLoop(T.LoopOnce,1);
   return {mixer,clip};
  });
+ const contestNames=({
+  it:['Forziere conteso','Apri il forziere','Forziere conquistato','Shard da estrarre'],
+  en:['Contested chest','Open the chest','Chest claimed','Shards to extract'],
+  es:['Cofre disputado','Abrir el cofre','Cofre reclamado','Fragmentos por extraer'],
+  de:['Umkämpfte Truhe','Truhe öffnen','Truhe erobert','Splitter zum Extrahieren'],
+  ja:['争奪宝箱','宝箱を開ける','宝箱獲得','持ち帰る欠片'],
+  ko:['경쟁 상자','상자 열기','상자 획득','탈출할 조각'],
+  zh:['争夺宝箱','打开宝箱','宝箱已被夺取','待撤离碎片']
+ })[lang]||['Contested chest','Open the chest','Chest claimed','Shards to extract'];
+ const contestPin=document.createElement('i'),contestNotice=document.createElement('output');
+ contestPin.id='contested-pin';contestPin.hidden=true;contestPin.title=contestNames[0];
+ $('map').append(contestPin);
+ contestNotice.id='contested-notice';contestNotice.hidden=true;contestNotice.setAttribute('aria-live','polite');document.body.append(contestNotice);
+ let royal,royalLid,contestSeen=false,royalFinished=false,contestPhase=-1,noticeTimer;
+ function contestPrompt(text){
+  clearTimeout(noticeTimer);contestNotice.textContent=text;contestNotice.hidden=false;
+  noticeTimer=setTimeout(()=>{contestNotice.hidden=true;},4200);
+ }
+ function tickRoyal(dt){
+  const c=game.contest;
+  if(!c)return;
+  if(!contestSeen){
+   contestSeen=true;
+   if(c[0]!==2){
+    contestPrompt('✦ '+contestNames[0]);
+    audio.play('royal-fanfare',.75,()=>game.state==='running');
+   }
+   // The Meshy asset stays out of the initial Adventure download.
+   loader.load('./forziere-reale.glb?v=1').then(({scene:body})=>{
+    if(abort.signal.aborted)return;
+    const lid=body.getObjectByName('Coperchio_e_serratura');
+    if(lid){
+     royalLid=new T.Group();royalLid.position.set(0,-.12,-.34);
+     body.add(royalLid);body.updateMatrixWorld(true);royalLid.attach(lid);
+    }
+    royal=place(body,1,false);royal.rotation.y=Math.PI;
+   }).catch(()=>{
+    if(!abort.signal.aborted){royal=place(clone(treasure[1].scene),1,false);royal.rotation.y=Math.PI;}
+   });
+  }
+  if(contestPhase!==c[0]){
+   if(c[0]===2&&contestPhase>=0&&c[3]!==game.contestSelf)contestPrompt(contestNames[2]);
+   contestPhase=c[0];contestPin.hidden=c[0]===2;
+  }
+  if(royalLid&&c[0]===2&&!royalFinished){
+   royalLid.rotation.x=Math.max(-1.28,royalLid.rotation.x-dt*4.4);
+   royalFinished=royalLid.rotation.x===-1.28;
+  }
+ }
+ function contestAction(hero){
+  const c=game.contest;
+  return !!c&&hero.hp>0&&Math.hypot(hero.x,hero.z)<=2.15&&(c[0]===0||c[0]===1&&c[1]===game.contestSelf);
+ }
  const open=$('open'),xp=$('xp'),reward=$('reward');
  const controls=$('combat-controls'),attackButton=$('attack'),autoAttack=$('autoAttack');
  const attackTimer=attackButton.querySelector('.attack-timer'),skillCaption=skill.querySelector('.skill-caption');
@@ -320,6 +373,7 @@ async function run(){
  const rewards=chestRewards(lang,card.live?.ticket?null:words[1],audio,card.reducedMotion===true);
  open.onclick=()=>{
   if(game.opening)return;
+  if(contestAction(hero)){if(game.contest[0]===0)link?.command('contestOpen');return;}
   audio.prepareChest();
   if(link)link.command('open');else interact(game);
  };
@@ -468,9 +522,11 @@ async function run(){
    const [u,v]=project(root,2.1);
    ui.selfBubble.style.transform='translate('+u+'px,'+v+'px) translate(-50%,-100%)';
   }
+  const royalOpening=game.contest?.[0]===1&&game.contest[1]===game.contestSelf;
   const openingTime=openingClip&&!hero.action&&hero.hp&&!moving&&game.state==='running'
-   ?chestMotionTime(game.opening,game.time,openingClip.duration):null;
-  const openingChest=openingTime!==null&&(game.opening.chest||nearby(game));
+   ?royalOpening?Math.max(0,Math.min(1,game.contest[2]/6000))*openingClip.duration
+    :chestMotionTime(game.opening,game.time,openingClip.duration):null;
+  const openingChest=openingTime!==null&&(royalOpening?{x:0,z:0}:(game.opening?.chest||nearby(game)));
   if(hero.action||moving||openingChest){
    const facing=hero.action?victim:openingChest;
    const yaw=facing?Math.atan2(facing.x-hero.x,facing.z-hero.z):Math.atan2(dx,dz);
@@ -506,6 +562,10 @@ async function run(){
     reward.textContent=lang==='it'?'+100 Shard · +1 chiave rossa nello zaino':'+100 Shards · +1 red key in bag';
     reward.animate([{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.8},{opacity:0}],2600);
    }
+   if(event.type==='contestLoot'){
+    contestPrompt('✦ +'+event.shards+' '+contestNames[3]);
+    audio.play('chest-reveal',.75,()=>game.state==='running');
+   }
    if(event.type==='chest'){
     const box=boxes[event.index];
     box.clip.reset().play();
@@ -527,9 +587,15 @@ async function run(){
   }
   for(const box of boxes)if(box.clip.isRunning())box.mixer.update(dt);
   audio.tick(game.time);
-  const chest=nearby(game);
-  open.hidden=!chest||!!target||!hero.hp;
-  if(!open.hidden){
+  tickRoyal(dt);
+  const chest=nearby(game),royalAction=contestAction(hero);
+  open.hidden=!royalAction&&(!chest||!!target||!hero.hp);
+  if(!open.hidden&&royalAction){
+   const c=game.contest,progress=c[0]===1?Math.min(1,c[2]/6000):0;
+   open.style.setProperty('--progress',progress*100+'%');
+   const label=c[0]===1?t.decimal(6-progress*6,1)+' '+t.second:contestNames[1]+' · 6 '+t.second;
+   if(open.textContent!==label)open.textContent=label;
+  }else if(!open.hidden){
    const progress=game.opening?(game.time-game.opening.start)/2.5:0;
    open.style.setProperty('--progress',progress*100+'%');
    const prompt=game.opening?t.decimal(Math.max(0,2.5-progress*2.5))+' '+t.second:names[4]+' · '+t.decimal(2.5)+' '+t.second;

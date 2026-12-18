@@ -154,6 +154,7 @@ export function connect(card,game,others,stats,ui){
    if(Number.isSafeInteger(data.pendingDuel)&&data.pendingDuel>=0)
     game.pendingDuel=Math.max(game.pendingDuel||0,data.pendingDuel);
   }
+  if(data.type==='room')game.contestSelf=data.self;
   if(data.type){ui.receive(data,others);return;}
   if(data.state==='error'){game.state='error';ended=true;return;}
   stats.packet(now);received=true;
@@ -167,6 +168,7 @@ export function connect(card,game,others,stats,ui){
   game.snapshotPendingDuel=data.state==='running'?pending:0;
   game.pendingDuel=data.state==='running'?Math.max(game.pendingDuel||0,pending):0;
   game.duelPaid=data.duelPaid||0;
+  game.contest=data.contest||null;
   Object.assign(game,{duels:data.duels,kills:data.kills,remaining:data.remaining,serverExitTicks:data.exitTicks,daily:data.daily,state:data.state,paid:data.paid,level:data.level,xp:data.xp,required:data.required,loot:data.loot,potions:data.potions??0,time:data.time,
    opening:data.opening===null?null:{start:data.opening}});
   game.events.push(...data.events);

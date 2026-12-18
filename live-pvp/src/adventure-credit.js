@@ -17,13 +17,14 @@ export async function credit(db,id,uid,loot,now=Date.now()){
  return changed(await chestStatement(db,id,uid,loot,now).run());
 }
 // Duel loot does not consume the existing two daily chest/Orc credits.
-export async function settleExtraction(db,id,uid,loot,duelAttempted,now){
- if(!duelAttempted)return {standard:loot.shards>0&&await credit(db,id,uid,loot,now),duel:0};
+export async function settleExtraction(db,id,uid,loot,duelAttempted,now,contest=0){
+ if(!duelAttempted&&!contest)return {standard:loot.shards>0&&await credit(db,id,uid,loot,now),duel:0};
  const duel=db.prepare(`INSERT INTO adventure_duel_extractions(run_id,uid,shards,created_at)
-  SELECT ?,?,sum(amount),? FROM adventure_kill_rewards
-  WHERE winner_run=? AND winner=? AND pending=1 HAVING count(*)>0
-  ON CONFLICT(run_id) DO NOTHING RETURNING shards`).bind(id,uid,now,id,uid);
- if(!loot.shards)return {standard:false,duel:(await duel.first('shards'))??0};
+  SELECT ?,?,coalesce(sum(amount),0)+?,? FROM adventure_kill_rewards
+  WHERE winner_run=? AND winner=? AND pending=1 HAVING count(*)>0 OR ?>0
+  ON CONFLICT(run_id) DO NOTHING RETURNING shards`).bind(id,uid,contest,now,id,uid,contest);
+ const rewards=(standard,total)=>({standard,duel:Math.max(0,total-contest),...(contest?{contestShards:total?contest:0}:{})});
+ if(!loot.shards)return rewards(false,(await duel.first('shards'))??0);
  const [standard,paid]=await db.batch([chestStatement(db,id,uid,loot,now),duel]);
- return {standard:changed(standard),duel:paid.results?.[0]?.shards??0};
+ return rewards(changed(standard),paid.results?.[0]?.shards??0);
 }
