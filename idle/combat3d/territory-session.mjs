@@ -2,6 +2,7 @@ import {orcTick,orcType} from './territory-orc.mjs?v=2';
 // Only transient state. A new Territory always starts from the supplied card.
 export const combatSpeed=3.6;
 export const exitPoint={x:0,z:22,radius:1.55};
+export const potionHealFraction=.25;
 export function emptyLoot(){return {shards:0,green:0,blue:0,red:0};}
 export const camps=[
  // x, z, species (wolf, slime, skeleton, goblin), level
@@ -21,7 +22,7 @@ const liveMobs=[
 ];
 export function initSession(g,map){
  const [p,enemy]=g.players;
- g.duels=0;g.kills=0;g.loot=emptyLoot();p.skillCooldown=60;g.level=1;g.xp=0;g.required=110;g.opening=null;
+ g.duels=0;g.kills=0;g.loot=emptyLoot();g.potions=0;g.nextChestPotion=false;p.skillCooldown=60;g.level=1;g.xp=0;g.required=110;g.opening=null;
  g.base={hp:p.maxHp,attack:p.attack,crit:p.crit};
  g.chests=map.chestSpawnCandidates.map(({position:[x,,z]},i)=>({x,z,gold:i===1||i===2||i===3,opened:false}));
  for(const {x,z} of g.chests)g.boxes.push([x-.48,x+.48,z-.35,z+.35]);
@@ -67,6 +68,13 @@ export function interact(g){
  if(!p.hp||g.opening||!chest||g.target(0))return;
  g.opening={chest,x:p.x,z:p.z,start:g.time};
 }
+export function usePotion(g){
+ const p=g.players[0];
+ if(g.state!=='running'||!g.potions||p.hp<=0||p.hp>=p.maxHp)return false;
+ g.potions--;
+ g.heal(0,Math.max(1,p.maxHp*potionHealFraction));
+ return true;
+}
 export function sessionTick(g){
  const p=g.players[0],a=g.opening;
  if(a){
@@ -74,14 +82,18 @@ export function sessionTick(g){
   else if(g.time-a.start>=2.5){
    a.chest.opened=true;
    const gold=a.chest.gold,roll=g.random();
-   const key=gold?(roll<.2?'red':'blue'):(roll<.15?'blue':'green');
+   const key=gold?(roll<.01?'red':roll<.07?'blue':'green'):(roll<.02?'blue':'green');
    const shardRoll=g.liveBalance ? g.random() : .5;
    // Same mean as the fixed reward; key rarity is a separate roll.
    const tier=shardRoll<.2 ? -1 : shardRoll<.8 ? 0 : 1;
    const shards=gold ? 35+tier*10 : 15+tier*5;
    g.loot.shards+=shards;
-   g.loot[key]++;g.opening=null;
-   g.emit('chest',0,0,{index:g.chests.indexOf(a.chest),shards,key});
+   // Start with a key so even a one-chest run fits existing extraction rules.
+   const extra=g.nextChestPotion?{potion:1}:{key};
+   if(g.nextChestPotion)g.potions++;
+   else g.loot[key]++;
+   g.nextChestPotion=!g.nextChestPotion;g.opening=null;
+   g.emit('chest',0,0,{index:g.chests.indexOf(a.chest),shards,...extra});
    award(g,a.chest.gold?70:35);
   }
  }

@@ -25,7 +25,8 @@ test('the champion values use the game’s red attack, violet crit and blue HP p
 test('public assets mirror source and the new UI assets are cache-busted',()=>{
  for(const file of ['champion.css','champion.html','territory.html','territory.mjs','territory-social.mjs'])
   assert.equal(read('idle/combat3d/'+file),readWeb(file),file);
- assert.match(readWeb('champion.html'),/champion\.css\?v=24/);
- assert.match(readWeb('territory.html'),/territory\.mjs\?v=39/);
- assert.match(readWeb('territory.mjs'),/territory-social\.mjs\?v=27/);
+ for(const [file,asset,floor] of [['champion.html','champion.css',24],['territory.html','territory.mjs',43],['territory.mjs','territory-social.mjs',27]]){
+  const suffix=readWeb(file).split(asset+'?v=')[1];
+  assert.ok(Number(suffix?.match(/^\d+(?=["'])/)?.[0])>=floor,asset);
+ }
 });

@@ -26,4 +26,15 @@ test('chest reveal uses compact mode, keeps localized labels, and clears quickly
  assert.equal(panel.children[1].children[1].textContent,'+20');
  t.mock.timers.tick(2100);assert.deepEqual(visible,[true]);
  t.mock.timers.tick(400);assert.deepEqual(visible,[true,false]);
+ rewards.show({potion:1,shards:15},mixer);
+ mixer.dispatchEvent(new Event('finished'));
+ const extra=panel.children[2].children;
+ assert.equal(extra[0].src,'./pozione-hp-piccola.png');
+ assert.equal(extra[1].textContent,'+1');
+ assert.equal(extra[2].textContent,'Pozione HP piccola');
+ rewards.close();
+ rewards.show({key:'green',shards:10},mixer);
+ mixer.dispatchEvent(new Event('finished'));
+ assert.ok(extra[0].src.endsWith('key_green.webp'));
+ assert.equal(extra[2].textContent,'Chiave Officina');
 });

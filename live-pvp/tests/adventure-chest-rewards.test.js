@@ -27,7 +27,7 @@ test('LIVE chest shard tiers are independent of key odds and keep their original
    const g=makeGame(),chest=g.chests.find(c=>c.gold===gold);
    const roll=(n+.5)/100;
    const event=openChest(g,chest,roll,roll);
-   assert.equal(event.key,gold ? (roll<.2?'red':'blue') : (roll<.15?'blue':'green'));
+   assert.equal(event.key,gold ? (roll<.01?'red':roll<.07?'blue':'green') : (roll<.02?'blue':'green'));
    assert.equal(g.loot.shards,event.shards);
    assert.equal(g.loot[event.key],1);
    counts[event.shards]=(counts[event.shards]||0)+1;
@@ -64,8 +64,9 @@ test('migration accepts new minimum and all six max chests plus Orc; legacy payo
  assert.equal(await credit(d1,'old','a',{shards:150,green:3,blue:0,red:3},100),false);
  const g=makeGame();
  assert.equal(g.chests.filter(c=>c.gold).length,3);assert.equal(g.chests.filter(c=>!c.gold).length,3);
- for(const chest of g.chests)openChest(g,chest,chest.gold ? .01 : .99,.99);
- assert.deepEqual(g.loot,{shards:195,green:3,blue:0,red:3});
+ for(const chest of g.chests)openChest(g,chest,chest.gold ? .005 : .99,.99);
+ assert.deepEqual(g.loot,{shards:195,green:2,blue:0,red:1});
+ assert.equal(g.potions,3);
  assert.equal(await credit(d1,'all-orc','a',{...g.loot,orcBoss:true,shards:g.loot.shards+100,red:g.loot.red+1},200),true);
  assert.equal(balance(),452);
  const small=makeGame();openChest(small,small.chests.find(c=>!c.gold),.5,.01);

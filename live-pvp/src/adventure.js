@@ -1,7 +1,7 @@
 import {config as policy} from './adventure-bot-config.js';
 import {populate,remove,think,chooseDisplacedBot} from './adventure-bots.js';
 import {Territory,sessionSeconds} from '../../idle_flutter/web/combat3d/territory-engine.mjs';
-import {interact,monstersTick,emptyLoot} from '../../idle_flutter/web/combat3d/territory-session.mjs';
+import {interact,monstersTick,emptyLoot,usePotion} from '../../idle_flutter/web/combat3d/territory-session.mjs';
 import map from '../../idle_flutter/web/combat3d/kardrune-territorio-hq.json' with {type:'json'};
 
 import {social,duelStep,payDuel} from './expedition.js';
@@ -10,7 +10,7 @@ export {credit} from './adventure-credit.js';
 const dayMs=86400000;
 export function snapshot(g){
  return {duels:g.duels,earned:g.earned||0,kills:g.kills,remaining:g.remaining,exitTicks:g.exitTicks,daily:g.daily,time:g.time,level:g.level,xp:g.xp,required:g.required,loot:g.loot,state:g.state,
-  opening:g.opening?.start??null,opened:g.chests.map(c=>c.opened),events:g.drain(),
+  ...(g.state==='running'&&g.potions?{potions:g.potions}:{}),opening:g.opening?.start??null,opened:g.chests.map(c=>c.opened),events:g.drain(),
   players:g.players.map(p=>[+p.x.toFixed(3),+p.z.toFixed(3),p.hp,p.maxHp,p.action,p.heading,p.walking,p.state,...(p.type===4?[p.deadAt??null]:[])]),cooldown:g.players[0].cooldowns.skill,nextBasic:g.players[0].nextAuto};
 }
 export function input(s,msg){
@@ -23,6 +23,7 @@ export function input(s,msg){
  else if(msg.type==='autoAttack')s.game.setAutoAttack(msg.enabled);
  else if(msg.type==='attack')s.wantsAttack=true;
  else if(msg.type==='open')interact(s.game);
+ else if(msg.type==='potion')usePotion(s.game);
 }
 // The room owns the monsters and clock. Each participant owns their hero, loot and XP.
 export function advanceRoom(room,active,now){

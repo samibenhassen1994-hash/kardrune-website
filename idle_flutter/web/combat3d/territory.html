@@ -206,9 +206,14 @@ body.won #restart{top:24px;left:26px}
  #basic-controls{gap:5px}
  #autoAttack{min-width:70px}
 }
-</style><link rel="stylesheet" href="expedition-hud.css?v=23"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+/* Keep the mobile skill arc compact and within thumb reach. */
+@media(max-width:600px),(any-pointer:coarse) and (max-height:600px){
+ #combat-controls{--reach:calc((var(--attack-size) + var(--slot-size)) / 2 + 16px)}
+ #combat-controls :is(#skill,.instant-slot){scale:.8}
+}
+</style><link rel="stylesheet" href="expedition-hud.css?v=24"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
 <body class="expedition"><div id="scene-cover"></div>
-<button id="bag" aria-controls="loot" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 5V4a3 2 0 0 1 6 0v1M4 13H2v6h2m16-6h2v6h-2"/><rect x="4" y="5" width="16" height="17" rx="5"/><path d="M8 10h8M7 20v-6h10v6m-3-6v3"/></svg></button><div id="clock"></div><div id="extract" hidden></div><canvas></canvas><div id="hp"><div id="life"></div><span id="value"></span></div>
+<button id="bag" aria-controls="loot" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 5V4a3 2 0 0 1 6 0v1M4 13H2v6h2m16-6h2v6h-2"/><rect x="4" y="5" width="16" height="17" rx="5"/><path d="M8 10h8M7 20v-6h10v6m-3-6v3"/></svg></button><button id="hp-potion" type="button" aria-label="Small HP potion: 0" disabled hidden><img src="./pozione-hp-piccola.png" alt="" width="31" height="31" draggable="false"><span aria-hidden="true">0</span></button><div id="clock"></div><div id="extract" hidden></div><canvas></canvas><div id="hp"><div id="life"></div><span id="value"></span></div>
 <div id="ribbon" aria-hidden="true"></div>
 <div id="identity"><b id="champName"></b><span id="champLevel"></span></div>
 <div id="portrait"><svg viewBox="0 0 100 100" class="filigree" fill="none" stroke="currentColor">
@@ -245,4 +250,4 @@ window.territoryAudio.start();
 for(const gesture of ['pointerdown','pointerup','keydown'])addEventListener(gesture,()=>window.territoryAudio.start(),{passive:true});
 
 </script>
-<script type="module" src="territory.mjs?v=42"></script></body></html>
+<script type="module" src="territory.mjs?v=43"></script></body></html>

@@ -1,4 +1,4 @@
-import {combatSpeed,initSession,sessionTick,exitPoint,emptyLoot} from './territory-session.mjs?v=21';
+import {combatSpeed,initSession,sessionTick,exitPoint,emptyLoot} from './territory-session.mjs?v=22';
 import {RealtimeDuel} from './realtime-engine.mjs';
 import {createOrc,orcType,provokeOrc} from './territory-orc.mjs?v=2';
 import {LEVEL} from './adventure-engine.mjs';

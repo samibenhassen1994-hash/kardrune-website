@@ -7,19 +7,19 @@ import {roomUI} from './territory-social.mjs?v=28';
 import {extractionUI} from './extraction.mjs?v=25';
 
 import {captureChestFootFloor,chestMotionTime} from './chest-motion.mjs?v=32';
-import {chestRewards} from './chest-rewards.mjs?v=23';
+import {chestRewards,potionLabel} from './chest-rewards.mjs?v=24';
 import {diagnostics} from './territory-net.mjs';
-import {crowd,connect} from './territory-live.mjs?v=29';
-import {exitPoint} from './territory-session.mjs?v=21';
+import {crowd,connect} from './territory-live.mjs?v=30';
+import {exitPoint} from './territory-session.mjs?v=22';
 import {clone} from './vendor/SkeletonUtils.js';
-import {nearby,interact,sessionAttackFactor} from './territory-session.mjs?v=21';
+import {nearby,interact,sessionAttackFactor,usePotion} from './territory-session.mjs?v=22';
 import {territoryEffects,mage} from './territory-fx.mjs?v=7';
 import * as T from './vendor/three.module.js';
 import {createOptimizedLoader} from './optimized-loader.mjs';
 import {createLoadingScreen} from './loading-screen.mjs?v=20261213d';
 import {captureRestRig,retargetMotion} from './motion-library.mjs?v=20261208b';
 import {orcType} from './territory-orc.mjs?v=2';
-import {Territory,radius} from './territory-engine.mjs?v=23';
+import {Territory,radius} from './territory-engine.mjs?v=24';
 
 const $=id=>document.getElementById(id);
 const card=JSON.parse(decodeURIComponent(location.hash.slice(1)));
@@ -274,6 +274,22 @@ async function run(){
  const controls=$('combat-controls'),attackButton=$('attack'),autoAttack=$('autoAttack');
  const attackTimer=attackButton.querySelector('.attack-timer'),skillCaption=skill.querySelector('.skill-caption');
  const autoState=autoAttack.querySelector('.auto-state');
+ const potion=$('hp-potion'),potionCount=potion.querySelector('span'),potionName=potionLabel(lang);
+ let displayedPotions=-1;
+ potion.hidden=false;
+ potion.title=potionName+' (+25% HP)';
+ potion.setAttribute('aria-label',potionName+': 0');
+ potion.onclick=()=>{if(link)link.command('potion');else usePotion(game);};
+ function updatePotion(){
+  const count=game.potions??0;
+  if(displayedPotions!==count){
+   displayedPotions=count;potionCount.textContent=count;
+   potion.setAttribute('aria-label',potionName+': '+count);
+  }
+  const disabled=!count||!hero.hp||hero.hp>=hero.maxHp||game.state!=='running';
+  if(potion.disabled!==disabled)potion.disabled=disabled;
+ }
+
  const slotName=({it:'Abilità istantanea',es:'Habilidad instantánea',de:'Sofortfähigkeit',ja:'即時スキル',ko:'즉시 스킬',zh:'瞬发技能'})[lang]||'Instant skill';
  controls.querySelectorAll('.instant-slot').forEach((slot,i)=>slot.setAttribute('aria-label',slotName+' '+(i+1)));
  const attackLabel=({it:'Attacca',es:'Atacar',de:'Angriff',ja:'攻撃',ko:'공격',zh:'攻击'})[lang]||'Attack';
@@ -427,7 +443,7 @@ async function run(){
   const oldX=hero.x,oldZ=hero.z;
   if(link)link.step(dx,dz,dt,now);
   else {game.move(dx,dz,dt);game.advance(dt);}
-  extraction.update(!!link);atlas.update();
+  extraction.update(!!link);atlas.update();updatePotion();
   const bag=game.loot;
   const balance='◆ '+bag.shards+'   🔑 🟢 '+bag.green+'  🔵 '+bag.blue+'  🔴 '+bag.red;
 
@@ -582,7 +598,7 @@ async function run(){
   stats.render(performance.now(),!!link);
   if(game.state!=='running'){
    atlas.close();banner.hide({instant:true});
-   $('bag').hidden=$('loot').hidden=true;
+   $('bag').hidden=$('loot').hidden=potion.hidden=true;
    rewards.close();
    if(game.state==='extracted'||game.state==='quota'){
     $('restart').hidden=!!link;

@@ -159,7 +159,7 @@ export function connect(card,game,others,stats,ui){
  };
  function apply(data){
   confirmed(data.earned);
-  Object.assign(game,{duels:data.duels,kills:data.kills,remaining:data.remaining,serverExitTicks:data.exitTicks,daily:data.daily,state:data.state,paid:data.paid,level:data.level,xp:data.xp,required:data.required,loot:data.loot,time:data.time,
+  Object.assign(game,{duels:data.duels,kills:data.kills,remaining:data.remaining,serverExitTicks:data.exitTicks,daily:data.daily,state:data.state,paid:data.paid,level:data.level,xp:data.xp,required:data.required,loot:data.loot,potions:data.potions??0,time:data.time,
    opening:data.opening===null?null:{start:data.opening}});
   game.events.push(...data.events);
   data.opened.forEach((v,i)=>game.chests[i].opened=v);
