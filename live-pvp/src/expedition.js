@@ -31,11 +31,6 @@ export function social(room,s,msg,now){
   s.group=other.group??=crypto.randomUUID();s.invite=null;
  }
 }
-export async function payDuel(db,room,winner,victim,now){
- const r=await db.prepare('INSERT INTO adventure_duels(victim_run,room,winner,victim,created_at) VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING')
-  .bind(victim.id,room,winner.uid,victim.uid,now).run();
- return (r.meta??r).changes>0;
-}
 export function duelStep(s,all){
  const g=s.game,p=g.players[0];
  if(!p.hp){s.wantsAttack=false;g.step();return;}

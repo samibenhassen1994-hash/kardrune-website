@@ -4,7 +4,7 @@ import {Territory,sessionSeconds} from '../../idle_flutter/web/combat3d/territor
 import {interact,monstersTick,emptyLoot,usePotion} from '../../idle_flutter/web/combat3d/territory-session.mjs';
 import map from '../../idle_flutter/web/combat3d/kardrune-territorio-hq.json' with {type:'json'};
 
-import {social,duelStep,payDuel} from './expedition.js';
+import {social,duelStep} from './expedition.js';
 import {credit} from './adventure-credit.js';
 export {credit} from './adventure-credit.js';
 const dayMs=86400000;
@@ -66,16 +66,17 @@ export function advanceRoom(room,active,now){
  }
 }
 export async function rewardDuel(db,room,winner,victim,now){
- if(winner.bot)return false;
- if(!victim.bot)return payDuel(db,room,winner,victim,now);
- if(now-victim.born<policy.minLife||now-winner.born<policy.minLife)return false;
- const result=await db.prepare(`INSERT INTO adventure_bot_rewards(life,room,winner,created_at,amount)
- SELECT ?,?,?,?,? WHERE
- (SELECT count(*) FROM adventure_bot_rewards WHERE winner=? AND created_at>=?)<?
- AND NOT EXISTS(SELECT 1 FROM adventure_bot_rewards WHERE winner=? AND created_at>?)
- ON CONFLICT DO NOTHING`).bind(victim.id,room,winner.uid,now,policy.reward,
- winner.uid,now-now%dayMs,policy.daily,winner.uid,now-policy.creditGap).run();
- return (result.meta??result).changes>0;
+ if(winner.bot||!winner.uid||!winner.id||!victim.id||winner.id===victim.id
+   ||!victim.bot&&(!victim.uid||victim.uid===winner.uid))return 0;
+ // SQLite atomically chooses the next step from successful payouts in this run.
+ // No separate read or in-memory counter, and no tracking on non-kill frames.
+ const paid=await db.prepare(`INSERT INTO adventure_kill_rewards
+  (victim_run,room,winner_run,winner,victim,created_at,amount)
+  VALUES(?,?,?,?,?,?,max(10,60-15*(SELECT count(*) FROM
+   (SELECT 1 FROM adventure_kill_rewards WHERE winner_run=? LIMIT 4))))
+  ON CONFLICT DO NOTHING RETURNING amount`)
+  .bind(victim.id,room,winner.id,winner.uid,victim.bot?null:victim.uid,now,winner.id).first('amount');
+ return paid??0;
 }
 const capacity=policy.capacity;
 const humans=room=>[...room.explorers.values()].filter(s=>!s.bot).length;
@@ -177,10 +178,9 @@ export function joinAdventure(room,request){
     const g=a.game;
     if(a.killer&&!a.killer.bot){
      const winner=a.killer;a.killer=null;
-     const task=rewardDuel(room.env.DB,room.territory.id??=crypto.randomUUID(),winner,a,now).then(ok=>{
-      const amount=a.bot?policy.reward:50;
-      if(ok)winner.game.earned=(winner.game.earned||0)+amount;
-      try{winner.ws.send(JSON.stringify({type:'prize',amount:ok?amount:0,earned:winner.game.earned||0}));}catch{}
+     const task=rewardDuel(room.env.DB,room.territory.id??=crypto.randomUUID(),winner,a,now).then(amount=>{
+      if(amount)winner.game.earned=(winner.game.earned||0)+amount;
+      try{winner.ws.send(JSON.stringify({type:'prize',amount,earned:winner.game.earned||0}));}catch{}
      }).catch(()=>{console.error('Adventure duel credit failed');try{winner.ws.send('{"type":"prize","error":true}');}catch{}});
      room.state?.waitUntil?.(task);
     }

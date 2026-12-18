@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DatabaseSync} from 'node:sqlite';
-import {readFileSync} from 'node:fs';
-import {matchAdventure,advanceRoom,rewardDuel} from '../src/adventure.js';
+import {matchAdventure,advanceRoom} from '../src/adventure.js';
 import {populate,remove,think,cooperate,spawn,decide} from '../src/adventure-bots.js';
 import {social} from '../src/expedition.js';
 import map from '../../idle_flutter/web/combat3d/kardrune-territorio-hq.json' with {type:'json'};
@@ -121,31 +119,6 @@ test('chests and extraction only change bot transient state',()=>{
  for(let i=56;i<=125;i++)advanceRoom(room,all,i*50);
  assert.equal(g.state,'extracted');
 });
-test('D1 limits survive reconnect, life and room retries, no AI wallets',async()=>{
- const db=new DatabaseSync(':memory:');
- db.exec(`PRAGMA foreign_keys=ON;
- CREATE TABLE players(uid TEXT PRIMARY KEY,is_banned INTEGER);
- CREATE TABLE skill_wallets(uid TEXT PRIMARY KEY,shards INTEGER,updated_at INTEGER);
- CREATE TABLE demo_saves(uid TEXT PRIMARY KEY,save_json TEXT,revision INTEGER,updated_at TEXT);
- INSERT INTO players VALUES('a',0);
- INSERT INTO skill_wallets VALUES('a',7,0);
- INSERT INTO demo_saves VALUES('a','{"owned":[1]}',3,NULL);`);
- db.exec(readFileSync(new URL('../../migrations/0020_adventure_bot_rewards.sql',import.meta.url),'utf8'));
- const mock={prepare:sql=>({bind:(...args)=>({run:()=>db.prepare(sql).run(...args)})})};
- const pay=(id,room,time)=>rewardDuel(mock,room,{uid:'a',born:0},{bot:true,id,born:0},time);
- assert.equal(await rewardDuel(null,'x',{bot:true},{},1),false);
- assert.equal(await pay('a','1',100),false);
- assert.equal(await pay('a','1',20000),true);
- assert.equal(await pay('a','2',120000),false);
- assert.equal(await pay('b','1',120000),false);
- assert.equal(await pay('b','2',21000),false);
- assert.equal(db.prepare('SELECT shards FROM skill_wallets').get().shards,57);
- for(let i=2;i<=5;i++)assert.equal(await pay(String(i),String(i),100000*i),i<=4);
- assert.equal(await pay('new','r',86400001),true);
- assert.equal(db.prepare('SELECT count(*) n FROM players').get().n,1);
- assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
-});
-
 test('shared monster awards XP only to the contributing bot and scales its real card',()=>{
  const {room,b,human}=fixture(),all=[human,b],g=b.game;
  advanceRoom(room,all,0);

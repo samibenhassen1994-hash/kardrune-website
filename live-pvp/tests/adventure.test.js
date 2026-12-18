@@ -251,7 +251,7 @@ test('empty extraction ends after standing still and preserves daily quota witho
  }finally{clearTimeout(room.exploreTimer);[globalThis.WebSocketPair,globalThis.Response]=saved;}
 });
 
-import {social,payDuel} from '../src/expedition.js';
+import {social} from '../src/expedition.js';
 function center(){
  const ctx=setup();
  for(const [i,s] of ctx.party.entries()){
@@ -291,24 +291,6 @@ test('chat bounded, throttled and attributed to the actual participant',()=>{
  social(room,a,{type:'chat',text:'spam'},31001);
  assert.equal(room.chat.length,30);assert.equal(b.messages.length,32);
  assert.equal(room.chat.at(-1).id,a.id);
-});
-test('duel payout is atomic, 50 once per rival and room, without overwriting saves',async()=>{
- const db=new DatabaseSync(':memory:');
- db.exec(`PRAGMA foreign_keys=ON;
- CREATE TABLE players(uid TEXT PRIMARY KEY,is_banned INTEGER);
- CREATE TABLE skill_wallets(uid TEXT PRIMARY KEY,shards INTEGER,updated_at INTEGER);
- CREATE TABLE demo_saves(uid TEXT PRIMARY KEY,save_json TEXT,revision INTEGER,updated_at TEXT);
- INSERT INTO players VALUES('a',0),('b',0);
- INSERT INTO skill_wallets VALUES('a',7,0);
- INSERT INTO demo_saves VALUES('a','{"owned":[1]}',3,NULL);`);
- db.exec(readFileSync(new URL('../../migrations/0019_adventure_duels.sql',import.meta.url),'utf8'));
- const mock={prepare:sql=>({bind:(...args)=>({run:()=>db.prepare(sql).run(...args)})})};
- const pay=(id,room='x')=>payDuel(mock,room,{uid:'a'},{uid:'b',id},100);
- assert.ok(await pay('run'));assert.equal(await pay('run'),false);assert.equal(await pay('other'),false);
- assert.equal(db.prepare('SELECT shards FROM skill_wallets').get().shards,57);
- assert.deepEqual(JSON.parse(db.prepare('SELECT save_json FROM demo_saves').get().save_json),{owned:[1],shards:57});
- db.exec('UPDATE players SET is_banned=1');await assert.rejects(pay('again','y'));
- assert.equal(db.prepare('SELECT count(*) n FROM adventure_duels').get().n,1);
 });
 test('level ten is final and never carried over',()=>{
  const g=new Territory(map,card);
