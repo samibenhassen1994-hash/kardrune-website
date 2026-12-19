@@ -5,21 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#071124" />
   <link rel="canonical" href="https://kardrune.com/" />
-  <meta name="description" content="KardRune is a gacha dice-roll RPG with evolving heroes, D20 battles, story chapters and Conquest multiplayer." />
+  <meta name="description" content="KardRune is a 3D fantasy RPG. Explore live multiplayer expeditions, fight in the PvP Arena and summon, evolve and upgrade your heroes. Play as a guest in your browser." />
   <meta property="og:url" content="https://kardrune.com/" />
-  <meta property="og:title" content="KardRune — Collect. Roll. Evolve. Conquer." />
-  <meta property="og:description" content="Collect heroes, master D20 battles, evolve your squad and fight for territory in KardRune Conquest multiplayer." />
-  <meta property="og:image" content="assets/conquest_clash_v2.png" />
-  <title>KardRune — Gacha Dice-Roll RPG</title>
+  <meta property="og:title" content="KardRune | 3D Adventure &amp; PvP Arena" />
+  <meta property="og:description" content="Fight monsters, loot chests and make it out alive in Adventure LIVE. Build your roster and challenge other players in the PvP Arena." />
+  <meta property="og:image" content="https://kardrune.com/assets/kardrune-adventure-poster.webp" />
+  <meta property="og:type" content="website" />
+  <title>KardRune | 3D Fantasy RPG, Adventure &amp; PvP</title>
   <link rel="icon" href="assets/app_icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="playground.css" />
-  <script type="module" src="https://unpkg.com/@google/model-viewer/dist/model-viewer.min.js"></script>
+  <style>
+    .home-gameplay{margin:0;justify-self:center;display:grid;justify-items:center;gap:12px;padding:0;scroll-margin-block-start:18px}
+    .home-gameplay video{display:block;width:min(100%, 300px);height:auto;aspect-ratio:422/774;background:#071124;border:1px solid #bca367;border-radius:20px;box-shadow:0 20px 60px #020813aa}
+    .home-gameplay figcaption{font-size:.77rem;letter-spacing:.08em;text-align:center;color:#e6d6ad}
+    .home-gameplay video:focus-visible{outline:2px solid #ffdc91;outline-offset:5px}
+    .home-adventure .home-adventure-art{border-radius:24px;overflow:hidden}
+    .home-adventure .home-adventure-art img{width:100%;height:auto;display:block}
+    .home-arena .feature-card{height:100%}
+    .home-arena .feature-card h3{margin-top:0}
+    .home-arena .center-heading{margin-bottom:26px}
+    .home-arena .arena-grid{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media(max-width:767px){.hero-visual.home-gameplay{padding:0 0 16px}.home-gameplay video{width:min(82vw,280px)}.home-arena .arena-grid{grid-template-columns:1fr}}
+  </style>
 </head>
-<body class="page-home" data-page="home">
+<body class="page-home" data-page="home" data-site-account-locale="en">
   <div class="page-noise" aria-hidden="true"></div>
 
   <header class="site-header" id="top">
@@ -32,18 +45,18 @@
 
     <nav class="nav-links" aria-label="Main navigation">
       <a href="index.html#gameplay">Gameplay</a>
-      <a href="index.html#evolve">Evolution</a>
-      <a href="conquest.html">Conquest</a>
+      <a href="#adventure">Adventure</a>
+      <a href="#arena">PvP Arena</a>
       <a href="story.html">Story</a>
       <a href="playground.html">Playground</a>
-      <a class="idle-mobile-nav" href="idle.html">Idle <span aria-hidden="true">✦</span></a>
+      <a class="idle-mobile-nav" href="idle/">Play now <span aria-hidden="true">✦</span></a>
       <a href="index.html#heroes">Heroes</a>
       <a href="index.html#summon">Summon</a>
     </nav>
 
     <div class="home-top-actions" aria-label="Get KardRune">
-      <a class="home-top-link" href="account.html" aria-label="Accedi o registrati a KardRune"><span class="home-top-icon">♜</span>ACCOUNT</a>
-      <a class="home-top-link home-top-idle" href="idle.html"><span class="home-top-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.2" y="2.3" width="11.6" height="19.4" rx="2.6"/><path d="M10 5h4m-2 13.2h.01"/><path d="m12 8-2.5 4 2.5 1 2.5-4-2.5-1Z"/></svg></span>GET IDLE</a>
+      <a class="home-top-link" href="account.html" aria-label="Sign in to KardRune"><span class="home-top-icon">♜</span>ACCOUNT</a>
+      <a class="home-top-link home-top-idle" href="idle/"><span class="home-top-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.2" y="2.3" width="11.6" height="19.4" rx="2.6"/><path d="M10 5h4m-2 13.2h.01"/><path d="m12 8-2.5 4 2.5 1 2.5-4-2.5-1Z"/></svg></span>PLAY NOW</a>
       <a class="home-top-link home-top-app" href="https://play.google.com/store/apps/details?id=com.kardrune.game" target="_blank" rel="noopener noreferrer" aria-label="Get KardRune app on Google Play"><span class="home-top-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.2 2.5 13.1 12 3.2 21.5c-.4-.2-.7-.6-.7-1.3V3.8c0-.7.3-1.1.7-1.3Z" fill="#70c4ee"/><path d="m3.2 2.5 11.9 7.1-2 2.4L3.2 2.5Z" fill="#82d4a2"/><path d="m13.1 12 3-3 4.5 2.6c1.1.6 1.1 1.2 0 1.8L16.1 16l-3-4Z" fill="#f3c86b"/><path d="m3.2 21.5 11.9-7.1-2-2.4-9.9 9.5Z" fill="#fa837f"/></svg></span>GET APP</a>
     </div>
   </header>
@@ -55,17 +68,17 @@
 
       <div class="hero-shell container hero-shell-main">
         <div class="hero-content reveal">
-          <p class="eyebrow">GACHA · DICE-ROLL RPG · REAL-TIME PVP</p>
-          <h1 id="hero-title">COLLECT. ROLL.<br><span>EVOLVE. CONQUER.</span></h1>
-          <p class="hero-copy">Collect powerful heroes, evolve them through distinct stages and fight with a D20 at the heart of every battle. Then enter <strong>Conquest</strong> and challenge other players for control of the realm.</p>
+          <p class="eyebrow">3D FANTASY RPG · MULTIPLAYER ADVENTURE · PVP</p>
+          <h1 id="hero-title">SUMMON. FIGHT.<br><span>EXTRACT.</span></h1>
+          <p class="hero-copy">Build your roster of heroes, then take one into a live 3D expedition. Fight monsters, open chests and get out alive to keep your loot. Build a squad for the PvP Arena when you’re ready to face other players.</p>
 
-          <p class="home-download-eyebrow">YOUR NEXT ADVENTURE STARTS HERE</p>
-          <div class="hero-actions home-download-actions home-download-hero" aria-label="Get KardRune on your phone">
-            <a class="home-download-button home-download-browser" href="idle/" aria-label="Play Idle KardRune in browser without login"><span class="home-download-icon" aria-hidden="true">▶</span><span class="home-download-text"><strong>PLAY IN BROWSER</strong><small>Instant play · No login required</small></span><span class="home-download-arrow" aria-hidden="true">↗</span></a>
-            <a class="home-download-button home-download-idle" href="idle.html">
-              <span class="home-download-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.2" y="2.3" width="11.6" height="19.4" rx="2.6"/><path d="M10 5h4m-2 13.2h.01"/><path d="m12 8-2.5 4 2.5 1 2.5-4-2.5-1Z"/></svg></span>
-              <span class="home-download-text"><strong>GET IDLE</strong><small>Mobile mini game · PWA</small></span>
-              <span class="home-download-arrow" aria-hidden="true">↗</span>
+          <p class="home-download-eyebrow">PLAY ON MOBILE OR DESKTOP</p>
+          <div class="hero-actions home-download-actions home-download-hero" aria-label="Play KardRune and watch gameplay">
+            <a class="home-download-button home-download-browser" href="idle/" aria-label="Play KardRune in your browser as a guest"><span class="home-download-icon" aria-hidden="true">▶</span><span class="home-download-text"><strong>PLAY IN BROWSER</strong><small>Play as a guest · No signup</small></span><span class="home-download-arrow" aria-hidden="true">↗</span></a>
+            <a class="home-download-button home-download-idle" href="#gameplay-video">
+              <span class="home-download-icon" aria-hidden="true">▷</span>
+              <span class="home-download-text"><strong>WATCH GAMEPLAY</strong><small>Adventure LIVE · 1:19</small></span>
+              <span class="home-download-arrow" aria-hidden="true">↓</span>
             </a>
             <a class="home-download-button home-download-app" href="https://play.google.com/store/apps/details?id=com.kardrune.game" target="_blank" rel="noopener noreferrer" aria-label="Get KardRune app on Google Play">
               <span class="home-download-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.2 2.5 13.1 12 3.2 21.5c-.4-.2-.7-.6-.7-1.3V3.8c0-.7.3-1.1.7-1.3Z" fill="#70c4ee"/><path d="m3.2 2.5 11.9 7.1-2 2.4L3.2 2.5Z" fill="#82d4a2"/><path d="m13.1 12 3-3 4.5 2.6c1.1.6 1.1 1.2 0 1.8L16.1 16l-3-4Z" fill="#f3c86b"/><path d="m3.2 21.5 11.9-7.1-2-2.4-9.9 9.5Z" fill="#fa837f"/></svg></span>
@@ -75,68 +88,40 @@
           </div>
 
           <div class="hero-badges" aria-label="Game features">
-            <span>GACHA HEROES</span><i></i><span>D20 BATTLES</span><i></i><span>3-STAGE EVOLUTION</span><i></i><span>CONQUEST PVP</span>
+            <span>ADVENTURE LIVE</span><i></i><span>3D COMBAT</span><i></i><span>HERO EVOLUTION</span><i></i><span>PVP ARENA</span>
           </div>
         </div>
 
-        <div class="hero-visual reveal-right">
-          <div class="hero-art-frame ornate-frame">
-            <img src="assets/conquest_siege_v2.png" alt="KardRune heroes fighting for a fortified city" />
-          </div>
-          <img class="hero-d20-float" src="assets/crowned_d20.webp" alt="" aria-hidden="true" />
-          <div class="hero-visual-caption">
-            <span>ROLL THE D20</span>
-            <strong>Build your team. Fight for the realm.</strong>
-          </div>
-        </div>
+        <figure class="hero-visual home-gameplay" id="gameplay-video">
+          <video controls playsinline preload="none" poster="assets/kardrune-adventure-poster.webp" width="422" height="774" aria-label="KardRune Adventure LIVE gameplay with Ares" aria-describedby="gameplay-caption">
+            <source src="assets/kardrune-adventure-gameplay.mp4" type="video/mp4" />
+            <a href="assets/kardrune-adventure-gameplay.mp4">Watch the Adventure LIVE gameplay video.</a>
+          </video>
+          <figcaption id="gameplay-caption">ACTUAL GAMEPLAY · ARES IN ADVENTURE LIVE</figcaption>
+        </figure>
       </div>
 
     </section>
 
     <section class="feature-strip container hero-feature-strip" id="gameplay">
-      <article class="feature-card reveal"><span class="feature-index">01</span><h3>SUMMON</h3><p>Pull heroes, tickets and rune resources from standard and limited banners.</p></article>
-      <article class="feature-card reveal"><span class="feature-index">02</span><h3>ROLL</h3><p>The D20 sits at the center of battle, influenced by effects, items and timing.</p></article>
-      <article class="feature-card reveal"><span class="feature-index">03</span><h3>EVOLVE</h3><p>Heroes transform through three stages with stronger identities and visuals.</p></article>
-      <article class="feature-card reveal"><span class="feature-index">04</span><h3>CONQUER</h3><p>Compete for Guard, Vassal and King roles inside the Conquest hierarchy.</p></article>
+      <article class="feature-card reveal"><span class="feature-index">01</span><h3>SUMMON</h3><p>Collect heroes through standard and limited-time summons.</p></article>
+      <article class="feature-card reveal"><span class="feature-index">02</span><h3>EXPLORE</h3><p>Control your hero in third person and take on monsters in a shared 3D map.</p></article>
+      <article class="feature-card reveal"><span class="feature-index">03</span><h3>EXTRACT</h3><p>Open chests and make it out alive to keep the loot you’re carrying.</p></article>
+      <article class="feature-card reveal"><span class="feature-index">04</span><h3>COMPETE</h3><p>Build your deck, draft a squad and face other players in the PvP Arena.</p></article>
     </section>
 
 
 
-    <section class="container tool-directory" id="playground" aria-labelledby="playground-title">
-      <p class="eyebrow">FREE RPG &amp; FANTASY TOOLS</p>
-      <h2 id="playground-title">EXPLORE THE <span>KARDRUNE PLAYGROUND.</span></h2>
-      <p>Free online dice rolls, gacha odds and fantasy card creations — no account needed.</p>
-      <div class="tool-grid">
-        <a class="tool-card" href="dice-roller.html">
-          <div class="tool-card-art"><img loading="lazy" src="assets/crowned_d20.webp" alt="Enchanted D20 dice"></div>
-          <div class="tool-card-body"><h3>Online Dice Roller</h3><p>Roll D4 to D100, add modifiers and try D20 advantage.</p><span class="tool-card-link">ROLL DICE →</span></div>
-        </a>
-        <a class="tool-card" href="gacha-calculator.html">
-          <div class="tool-card-art"><img loading="lazy" src="assets/event_banner.webp" alt="KardRune summon banner"></div>
-          <div class="tool-card-body"><h3>Gacha &amp; Pity Calculator</h3><p>Calculate summon chances, customize hard pity and simulate pulls.</p><span class="tool-card-link">CALCULATE ODDS →</span></div>
-        </a>
-        <a class="tool-card" href="card-creator.html">
-          <div class="tool-card-art"><img loading="lazy" src="assets/young_sam_stage_1.webp" alt="Young Sam fantasy card art"></div>
-          <div class="tool-card-body"><h3>Fantasy Card Creator</h3><p>Design and download your own custom character card as a PNG.</p><span class="tool-card-link">CREATE A CARD →</span></div>
-        </a>
-      </div>
-      <div class="hero-actions center-actions"><a class="button button-gold" href="playground.html">EXPLORE THE NEW PLAYGROUND</a></div>
-    </section>
-    <section class="section-pad dice-section container section-split">
+    <section class="section-pad container section-split home-adventure" id="adventure">
       <div class="section-copy reveal">
-        <p class="eyebrow">THE HEART OF EVERY BATTLE</p>
-        <h2>ROLL THE <span>D20</span></h2>
-        <p>KardRune turns the classic D20 into the engine of battle. Your heroes, items and modifiers shape the odds — but the final roll still decides the outcome.</p>
-        <div class="micro-pills"><span>BUFFS &amp; DEBUFFS</span><span>ITEM MODIFIERS</span><span>BOSS BATTLES</span></div>
+        <p class="eyebrow">LIVE MULTIPLAYER EXPEDITIONS</p>
+        <h2>ADVENTURE <span>LIVE</span></h2>
+        <p>Pick a champion from your deck and enter a shared map in third person. Explore, level up during the run, fight roaming monsters and take on the Orc Boss.</p>
+        <p>Find shards, keys and healing potions in chests. Some runs bring a contested chest that draws rivals to the center of the map. Extract alive before time runs out to keep the loot you’re carrying.</p>
+        <div class="micro-pills"><span>THIRD-PERSON COMBAT</span><span>CHESTS &amp; BOSSES</span><span>ALIVE EXTRACTION</span></div>
       </div>
-
-      <div class="dice-showcase reveal-right">
-        <div class="dice-aura"></div>
-        <model-viewer class="d20-model" src="assets/d20.glb" poster="assets/double_dice.webp" camera-controls auto-rotate rotation-per-second="18deg" shadow-intensity="1" alt="Interactive KardRune D20 model">
-          <img src="assets/double_dice.webp" alt="KardRune D20 dice" />
-        </model-viewer>
-        <img class="dice-badge" src="assets/crowned_d20.webp" alt="Crowned D20 emblem" />
-        <img class="double-dice" src="assets/double_dice.webp" alt="Two enchanted D20 dice" />
+      <div class="home-adventure-art ornate-frame reveal-right">
+        <img src="assets/AdventureHome_background.webp" alt="KardRune Adventure artwork" loading="lazy" />
       </div>
     </section>
 
@@ -201,38 +186,19 @@
       </div>
     </section>
 
-    <section class="section-pad conquest-showcase" id="conquest">
+    <section class="section-pad home-arena" id="arena">
       <div class="container">
         <div class="center-heading reveal">
-          <p class="eyebrow red">MULTIPLAYER SPOTLIGHT</p>
-          <h2>CONQUEST <span>MULTIPLAYER</span></h2>
-          <p>Enter a shared competitive world built around territory, daily phases and the Guard → Vassal → King progression. Every challenge still uses KardRune’s dice-driven battle system.</p>
+          <p class="eyebrow">ONLINE MULTIPLAYER</p>
+          <h2>ENTER THE <span>PVP ARENA.</span></h2>
+          <p>Draft a squad from your deck, choose when to use each hero’s abilities, and face other players in 3D arena battles.</p>
         </div>
-
-        <div class="showcase-grid">
-          <article class="showcase-large reveal ornate-frame">
-            <img src="assets/conquest_siege_v2.png" alt="Conquest siege artwork" />
-          </article>
-
-          <div class="showcase-stack">
-            <article class="showcase-small reveal ornate-frame">
-              <img src="assets/conquest_map_v2.png" alt="Conquest strategic map" />
-            </article>
-
-            <article class="showcase-note reveal">
-              <h3>CONQUEST SYSTEM</h3>
-              <ul>
-                <li>A dedicated <strong>Conquest page</strong> explains the full multiplayer structure.</li>
-                <li>Fight for <strong>Guard, Vassal and King</strong> roles across the shared map.</li>
-                <li>Follow <strong>daily competitive phases</strong> and climb the territorial hierarchy.</li>
-                <li>Compete across <strong>14-day Seasons</strong> for leaderboard rewards.</li>
-              </ul>
-              <div class="hero-actions left-actions compact-actions">
-                <a class="button button-gold" href="conquest.html">OPEN CONQUEST PAGE</a>
-              </div>
-            </article>
-          </div>
+        <div class="arena-grid">
+          <article class="feature-card reveal"><h3>BUILD YOUR DECK</h3><p>Choose the heroes and abilities you want available before a match.</p></article>
+          <article class="feature-card reveal"><h3>DRAFT YOUR SQUAD</h3><p>Pick the heroes you want to send into the arena.</p></article>
+          <article class="feature-card reveal"><h3>CLIMB THE RANKS</h3><p>Play ranked matches and see how you stack up on the leaderboard.</p></article>
         </div>
+        <div class="hero-actions center-actions"><a class="button button-gold" href="idle/">PLAY KARDRUNE</a></div>
       </div>
     </section>
 
@@ -260,12 +226,12 @@
         <div class="center-heading reveal">
           <p class="eyebrow">GACHA SUMMONING</p>
           <h2>SUMMON. COLLECT. <span>EVOLVE.</span></h2>
-          <p>Use tickets to summon heroes and runes. Standard and limited banners give you new ways to strengthen your collection.</p>
+          <p>Summon heroes, collect runes to unlock evolutions, and spend shards in the Forge to improve your cards.</p>
         </div>
 
         <div class="banner-grid">
           <article class="banner-card tilt reveal"><img src="assets/standard_banner.webp" alt="Rune for Evolve standard banner" /><div class="banner-tag">STANDARD BANNER</div></article>
-          <article class="banner-card tilt reveal"><img src="assets/event_banner.webp" alt="The Broken City event banner" /><div class="banner-tag event">LIMITED EVENT</div></article>
+          <article class="banner-card tilt reveal"><img src="assets/event_banner.webp" alt="KardRune event banner artwork" /><div class="banner-tag event">LIMITED EVENT</div></article>
         </div>
 
         <div class="loot-row reveal">
@@ -301,19 +267,39 @@
       </div>
     </section>
 
+    <section class="container tool-directory" id="playground" aria-labelledby="playground-title">
+      <p class="eyebrow">FREE RPG &amp; FANTASY TOOLS</p>
+      <h2 id="playground-title">EXPLORE THE <span>KARDRUNE PLAYGROUND.</span></h2>
+      <p>Free online dice rolls, gacha odds and fantasy card creations — no account needed.</p>
+      <div class="tool-grid">
+        <a class="tool-card" href="dice-roller.html">
+          <div class="tool-card-art"><img loading="lazy" src="assets/crowned_d20.webp" alt="Enchanted D20 dice"></div>
+          <div class="tool-card-body"><h3>Online Dice Roller</h3><p>Roll D4 to D100, add modifiers and try D20 advantage.</p><span class="tool-card-link">ROLL DICE →</span></div>
+        </a>
+        <a class="tool-card" href="gacha-calculator.html">
+          <div class="tool-card-art"><img loading="lazy" src="assets/event_banner.webp" alt="KardRune summon banner"></div>
+          <div class="tool-card-body"><h3>Gacha &amp; Pity Calculator</h3><p>Calculate summon chances, customize hard pity and simulate pulls.</p><span class="tool-card-link">CALCULATE ODDS →</span></div>
+        </a>
+        <a class="tool-card" href="card-creator.html">
+          <div class="tool-card-art"><img loading="lazy" src="assets/young_sam_stage_1.webp" alt="Young Sam fantasy card art"></div>
+          <div class="tool-card-body"><h3>Fantasy Card Creator</h3><p>Design and download your own custom character card as a PNG.</p><span class="tool-card-link">CREATE A CARD →</span></div>
+        </a>
+      </div>
+      <div class="hero-actions center-actions"><a class="button button-gold" href="playground.html">EXPLORE THE PLAYGROUND</a></div>
+    </section>
     <section class="download section-pad" id="download">
       <div class="download-glow"></div>
       <div class="container download-box reveal">
         <img src="assets/app_icon.png" alt="KardRune" class="download-logo" />
         <p class="eyebrow">KARDRUNE</p>
-        <h2>YOUR LEGEND STARTS<br><span>WITH A ROLL.</span></h2>
-        <p>KardRune — gacha dice-roll RPG with evolving heroes, story chapters and Conquest multiplayer.</p>
-        <div class="hero-actions home-download-actions home-download-footer" aria-label="Get KardRune on your phone">
-            <a class="home-download-button home-download-browser" href="idle/" aria-label="Play Idle KardRune in browser without login"><span class="home-download-icon" aria-hidden="true">▶</span><span class="home-download-text"><strong>PLAY IN BROWSER</strong><small>Instant play · No login required</small></span><span class="home-download-arrow" aria-hidden="true">↗</span></a>
-            <a class="home-download-button home-download-idle" href="idle.html">
-              <span class="home-download-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.2" y="2.3" width="11.6" height="19.4" rx="2.6"/><path d="M10 5h4m-2 13.2h.01"/><path d="m12 8-2.5 4 2.5 1 2.5-4-2.5-1Z"/></svg></span>
-              <span class="home-download-text"><strong>GET IDLE</strong><small>Mobile mini game · PWA</small></span>
-              <span class="home-download-arrow" aria-hidden="true">↗</span>
+        <h2>PICK YOUR HERO.<br><span>ENTER THE REALM.</span></h2>
+        <p>Start as a guest. Link an account when you want to keep your progress across devices.</p>
+        <div class="hero-actions home-download-actions home-download-footer" aria-label="Play KardRune and watch gameplay">
+            <a class="home-download-button home-download-browser" href="idle/" aria-label="Play KardRune in your browser as a guest"><span class="home-download-icon" aria-hidden="true">▶</span><span class="home-download-text"><strong>PLAY IN BROWSER</strong><small>Play as a guest · No signup</small></span><span class="home-download-arrow" aria-hidden="true">↗</span></a>
+            <a class="home-download-button home-download-idle" href="#gameplay-video">
+              <span class="home-download-icon" aria-hidden="true">▷</span>
+              <span class="home-download-text"><strong>WATCH GAMEPLAY</strong><small>Adventure LIVE · 1:19</small></span>
+              <span class="home-download-arrow" aria-hidden="true">↓</span>
             </a>
             <a class="home-download-button home-download-app" href="https://play.google.com/store/apps/details?id=com.kardrune.game" target="_blank" rel="noopener noreferrer" aria-label="Get KardRune app on Google Play">
               <span class="home-download-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3.2 2.5 13.1 12 3.2 21.5c-.4-.2-.7-.6-.7-1.3V3.8c0-.7.3-1.1.7-1.3Z" fill="#70c4ee"/><path d="m3.2 2.5 11.9 7.1-2 2.4L3.2 2.5Z" fill="#82d4a2"/><path d="m13.1 12 3-3 4.5 2.6c1.1.6 1.1 1.2 0 1.8L16.1 16l-3-4Z" fill="#f3c86b"/><path d="m3.2 21.5 11.9-7.1-2-2.4-9.9 9.5Z" fill="#fa837f"/></svg></span>
@@ -327,10 +313,10 @@
 
   <footer>
     <a class="brand footer-brand" href="index.html"><img src="assets/app_icon.png" alt="" /><span>KARDRUNE</span></a>
-    <p>Collect. Roll. Evolve. Conquer.</p>
+    <p>A 3D fantasy RPG with multiplayer expeditions and arena battles.</p>
     <nav>
       <a href="index.html#gameplay">Gameplay</a>
-      <a href="conquest.html">Conquest</a>
+      <a href="#arena">PvP Arena</a>
       <a href="story.html">Story</a>
       <a href="playground.html">Playground</a>
       <a href="index.html#summon">Summon</a>
@@ -339,5 +325,5 @@
   </footer>
 
   <script src="script.js"></script>
-<script type="module" src="site-account-nav.js"></script></body>
+<script type="module" src="site-account-nav.js?v=home-english-1"></script></body>
 </html>

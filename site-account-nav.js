@@ -5,13 +5,14 @@ import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/
 
 const header = document.querySelector('header.site-header, header.top');
 if (header) {
+  const english = document.body.dataset.siteAccountLocale === 'en';
   const oldAccountLink = header.querySelector('.home-top-actions a[href="account.html"]');
   // The persistent HTML link can remain if JS fails to load.
   const host = document.createElement('a');
   host.className = 'site-account-link';
   host.href = 'account.html';
-  host.setAttribute('aria-label', 'Accedi o apri il tuo account KardRune');
-  host.title = 'Account KardRune';
+  host.setAttribute('aria-label', (english ? 'Sign in or open your KardRune account' : 'Accedi o apri il tuo account KardRune'));
+  host.title = (english ? 'KardRune account' : 'Account KardRune');
 
   const avatar = document.createElement('span');
   avatar.className = 'site-account-avatar';
@@ -19,7 +20,7 @@ if (header) {
   avatar.textContent = '♙';
   const label = document.createElement('span');
   label.className = 'site-account-label';
-  label.textContent = 'Accedi';
+  label.textContent = (english ? 'Sign in' : 'Accedi');
   host.append(avatar, label);
   // One action group on every page. Subpages previously appended the
   // signed-in account as a *fourth* independent header flex item, letting
@@ -43,16 +44,16 @@ if (header) {
     host.classList.toggle('site-account-signed-in', !!user);
     if (!user) {
       avatar.textContent = '♙';
-      label.textContent = 'Accedi';
-      host.title = 'Accedi o registrati';
-      host.setAttribute('aria-label', 'Accedi o registrati a KardRune');
+      label.textContent = (english ? 'Sign in' : 'Accedi');
+      host.title = (english ? 'Sign in or register' : 'Accedi o registrati');
+      host.setAttribute('aria-label', (english ? 'Sign in or register for KardRune' : 'Accedi o registrati a KardRune'));
       return;
     }
-    const displayName = user.displayName?.trim() || user.email?.split('@')[0] || 'Giocatore';
+    const displayName = user.displayName?.trim() || user.email?.split('@')[0] || (english ? 'Player' : 'Giocatore');
     label.textContent = displayName;
     avatar.textContent = displayName.slice(0, 1).toLocaleUpperCase();
-    host.title = 'Il tuo account: ' + displayName;
-    host.setAttribute('aria-label', 'Apri il tuo account KardRune: ' + displayName);
+    host.title = (english ? 'Your account: ' : 'Il tuo account: ') + displayName;
+    host.setAttribute('aria-label', (english ? 'Open your KardRune account: ' : 'Apri il tuo account KardRune: ') + displayName);
     if (user.photoURL) {
       try {
         const url = new URL(user.photoURL);
