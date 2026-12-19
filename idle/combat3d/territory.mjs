@@ -40,28 +40,17 @@ const scene=new T.Scene(),camera=new T.PerspectiveCamera(49,1,.1,180);
 const canvas=document.querySelector('canvas'),renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
 const loader=createOptimizedLoader(renderer,abort.signal);
 let raf,resizeFrame=0,viewWidth=0,viewHeight=0;
-const host=window.frameElement,owner=host?.ownerDocument.defaultView??window;
-const installedIPhone=/iPhone|iPod/.test(owner.navigator.userAgent)&&(
- owner.navigator.standalone===true||owner.matchMedia('(display-mode: standalone)').matches||
- owner.matchMedia('(display-mode: fullscreen)').matches
-);
 function resize(){
  resizeFrame=0;
  // Check the actual iframe/canvas box, not a possibly stale rotated viewport.
  const w=canvas.clientWidth,h=canvas.clientHeight;
- const style=host&&owner.getComputedStyle(host);
- for(const side of ['top','right','bottom','left']){
-  const key='--kr-safe-'+side;
-  const reported=style?.getPropertyValue(key).trim()||'';
-  // iOS Home Screen apps can return a zero/stale inset after rotation while
-  // the status bar still covers the scene. Move the HUD, not the canvas.
-  const value=side==='top'&&installedIPhone&&w>0&&h>=w
-   ? `max(76px, ${reported||'env(safe-area-inset-top, 0px)'})`
-   : reported;
-  const root=document.documentElement.style;
-  if(value!==root.getPropertyValue(key)){
-   if(value)root.setProperty(key,value);
-   else root.removeProperty(key);
+ const host=window.frameElement;
+ if(host){
+  const style=host.ownerDocument.defaultView.getComputedStyle(host);
+  for(const side of ['top','right','bottom','left']){
+   const key='--kr-safe-'+side, value=style.getPropertyValue(key).trim();
+   if(value && document.documentElement.style.getPropertyValue(key)!==value)
+    document.documentElement.style.setProperty(key,value);
   }
  }
  if(!w||!h||(w===viewWidth&&h===viewHeight))return;
@@ -79,7 +68,8 @@ const observer=new ResizeObserver(queueResize);
 observer.observe(canvas);
 addEventListener('resize',queueResize,{signal:abort.signal});
 window.visualViewport?.addEventListener('resize',queueResize,{signal:abort.signal});
-if(owner!==window)owner.visualViewport?.addEventListener('resize',queueResize,{signal:abort.signal});
+const owner=window.frameElement?.ownerDocument.defaultView;
+owner?.visualViewport?.addEventListener('resize',queueResize,{signal:abort.signal});
 screen.orientation?.addEventListener?.('change',queueResize,{signal:abort.signal});
 renderer.toneMapping=T.NeutralToneMapping;
 renderer.toneMappingExposure=1.28;

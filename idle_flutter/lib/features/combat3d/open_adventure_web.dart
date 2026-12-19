@@ -292,7 +292,7 @@ class _AdventureState extends State<_Adventure> {
           .toList();
 
       final url = Uri.parse(web.document.baseURI).resolve(
-        'combat3d/territory.html?v=39${Uri.base.queryParameters['diagnostics'] == '1' ? '&diagnostics=1' : ''}',
+        'combat3d/territory.html?v=38${Uri.base.queryParameters['diagnostics'] == '1' ? '&diagnostics=1' : ''}',
       );
       final data = {
         ...cards.single,
