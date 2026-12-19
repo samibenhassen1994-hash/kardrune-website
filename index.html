@@ -22,6 +22,12 @@
     .home-gameplay{margin:0;justify-self:center;display:grid;justify-items:center;gap:12px;padding:0;scroll-margin-block-start:18px}
     .home-gameplay video{display:block;width:min(100%, 300px);height:auto;aspect-ratio:422/774;background:#071124;border:1px solid #bca367;border-radius:20px;box-shadow:0 20px 60px #020813aa}
     .home-gameplay figcaption{font-size:.77rem;letter-spacing:.08em;text-align:center;color:#e6d6ad}
+    .gameplay-player{position:relative;width:min(100%,300px)}
+    .gameplay-player video{width:100%}
+    .gameplay-start{position:absolute;inset:auto 0 16px;margin:auto;width:max-content;max-width:90%;z-index:1}
+    .gameplay-start[hidden]{display:none}
+    .gameplay-error{position:absolute;bottom:72px;margin:0 12px;padding:8px 10px;background:#071124;border-radius:8px;font-size:.82rem}
+    @media(max-width:767px){.gameplay-player{width:min(82vw,280px)}.gameplay-player video{width:100%}}
     .home-gameplay video:focus-visible{outline:2px solid #ffdc91;outline-offset:5px}
     .home-adventure .home-adventure-art{border-radius:24px;overflow:hidden}
     .home-adventure .home-adventure-art img{width:100%;height:auto;display:block}
@@ -93,10 +99,11 @@
         </div>
 
         <figure class="hero-visual home-gameplay" id="gameplay-video">
-          <video controls playsinline preload="none" poster="assets/kardrune-adventure-poster.webp" width="422" height="774" aria-label="KardRune Adventure LIVE gameplay with Ares" aria-describedby="gameplay-caption">
-            <source src="assets/kardrune-adventure-gameplay.mp4" type="video/mp4" />
-            <a href="assets/kardrune-adventure-gameplay.mp4">Watch the Adventure LIVE gameplay video.</a>
-          </video>
+          <div class="gameplay-player">
+            <video playsinline preload="none" poster="assets/kardrune-adventure-poster.webp" width="422" height="774" aria-label="KardRune Adventure LIVE gameplay with Ares" aria-describedby="gameplay-caption"></video>
+            <button type="button" class="button button-gold gameplay-start">▶ Play video</button>
+            <p class="gameplay-error" role="status" hidden></p>
+          </div>
           <figcaption id="gameplay-caption">ACTUAL GAMEPLAY · ARES IN ADVENTURE LIVE</figcaption>
         </figure>
       </div>
@@ -325,5 +332,6 @@
   </footer>
 
   <script src="script.js"></script>
+  <script src="assets/kardrune-gameplay/play.js" defer></script>
 <script type="module" src="site-account-nav.js?v=home-english-1"></script></body>
 </html>
