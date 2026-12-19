@@ -29,8 +29,10 @@
     .gameplay-error{position:absolute;bottom:72px;margin:0 12px;padding:8px 10px;background:#071124;border-radius:8px;font-size:.82rem}
     @media(max-width:767px){.gameplay-player{width:min(82vw,280px)}.gameplay-player video{width:100%}}
     .home-gameplay video:focus-visible{outline:2px solid #ffdc91;outline-offset:5px}
-    .home-adventure .home-adventure-art{border-radius:24px;overflow:hidden}
-    .home-adventure .home-adventure-art img{width:100%;height:auto;display:block}
+    .home-map-art{margin:0;min-width:0}
+    .home-map-art svg{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 18px #02081799)}
+    .home-arena-art{max-width:760px;margin:0 auto 30px}
+    .home-map-art image{pointer-events:none}
     .home-arena .feature-card{height:100%}
     .home-arena .feature-card h3{margin-top:0}
     .home-arena .center-heading{margin-bottom:26px}
@@ -127,9 +129,16 @@
         <p>Find shards, keys and healing potions in chests. Some runs bring a contested chest that draws rivals to the center of the map. Extract alive before time runs out to keep the loot you’re carrying.</p>
         <div class="micro-pills"><span>THIRD-PERSON COMBAT</span><span>CHESTS &amp; BOSSES</span><span>ALIVE EXTRACTION</span></div>
       </div>
-      <div class="home-adventure-art ornate-frame reveal-right">
-        <img src="assets/AdventureHome_background.webp" alt="KardRune Adventure artwork" loading="lazy" />
-      </div>
+      <figure class="home-map-art reveal-right">
+        <svg viewBox="0 0 1027 518" role="img" aria-label="Isometric view of the Adventure LIVE map">
+          <defs>
+            <filter id="home-map-white-knockout" color-interpolation-filters="sRGB" x="0%" y="0%" width="100%" height="100%">
+              <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -3.588 -7.044 -1.368 0 10.96" />
+            </filter>
+          </defs>
+          <image data-home-image="assets/kardrune-adventure-map.png" width="1027" height="518" filter="url(#home-map-white-knockout)" />
+        </svg>
+      </figure>
     </section>
 
     <section class="evolution section-pad" id="evolve">
@@ -200,6 +209,16 @@
           <h2>ENTER THE <span>PVP ARENA.</span></h2>
           <p>Draft a squad from your deck, choose when to use each hero’s abilities, and face other players in 3D arena battles.</p>
         </div>
+        <figure class="home-map-art home-arena-art reveal">
+          <svg viewBox="165 0 840 527" role="img" aria-label="KardRune PvP colosseum with red and gold banners">
+            <defs>
+              <clipPath id="home-arena-outline" clipPathUnits="userSpaceOnUse">
+                <path d="M170 112 L205 103 L212 25 L430 12 L444 61 L554 0 L626 0 L758 61 L774 12 L970 21 L989 111 L1002 121 L999 145 L988 212 L978 285 L970 359 L965 407 L951 431 L943 446 L941 453 L931 454 L927 484 L917 504 L896 527 L264 527 L244 515 L234 499 L225 477 L226 453 L229 441 L219 441 L216 425 L213 412 L204 395 L206 369 L199 330 L197 289 L194 253 L188 239 L185 198 L181 154 L177 128 L170 126 Z" />
+              </clipPath>
+            </defs>
+            <image data-home-image="assets/kardrune-pvp-arena.png" width="1166" height="527" clip-path="url(#home-arena-outline)" filter="url(#home-map-white-knockout)" />
+          </svg>
+        </figure>
         <div class="arena-grid">
           <article class="feature-card reveal"><h3>BUILD YOUR DECK</h3><p>Choose the heroes and abilities you want available before a match.</p></article>
           <article class="feature-card reveal"><h3>DRAFT YOUR SQUAD</h3><p>Pick the heroes you want to send into the arena.</p></article>
@@ -332,6 +351,20 @@
   </footer>
 
   <script src="script.js"></script>
+  <script>
+    (() => {
+      const maps = document.querySelectorAll('image[data-home-image]');
+      function load(image) { image.setAttribute('href', image.dataset.homeImage); }
+      if (!('IntersectionObserver' in window)) { maps.forEach(load); return; }
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) if (entry.isIntersecting) {
+          load(entry.target);
+          observer.unobserve(entry.target);
+        }
+      }, { rootMargin: '200px' });
+      maps.forEach(image => observer.observe(image));
+    })();
+  </script>
   <script src="assets/kardrune-gameplay/play.js" defer></script>
 <script type="module" src="site-account-nav.js?v=home-english-1"></script></body>
 </html>
