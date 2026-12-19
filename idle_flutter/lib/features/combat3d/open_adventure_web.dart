@@ -100,15 +100,13 @@ void openAdventure(
                   MaterialPageRoute<void>(
                     builder: (_) => Scaffold(
                       backgroundColor: const Color(0xff0a1724),
-                      body: SafeArea(
-                        child: _Adventure(
-                          team: [cards[index]],
-                          skillNames: skillNames,
-                          skill: options[index]['skill'] as String,
-                          connection: connection,
-                          language: lang,
-                          reducedMotion: reducedMotion,
-                        ),
+                      body: _Adventure(
+                        team: [cards[index]],
+                        skillNames: skillNames,
+                        skill: options[index]['skill'] as String,
+                        connection: connection,
+                        language: lang,
+                        reducedMotion: reducedMotion,
                       ),
                     ),
                   ),
@@ -270,6 +268,7 @@ class _AdventureState extends State<_Adventure> {
   @override
   void initState() {
     super.initState();
+    web.document.body?.classList.add('adventure-active');
     web.window.addEventListener('message', _exit);
   }
 
@@ -293,7 +292,7 @@ class _AdventureState extends State<_Adventure> {
           .toList();
 
       final url = Uri.parse(web.document.baseURI).resolve(
-        'combat3d/territory.html?v=37${Uri.base.queryParameters['diagnostics'] == '1' ? '&diagnostics=1' : ''}',
+        'combat3d/territory.html?v=38${Uri.base.queryParameters['diagnostics'] == '1' ? '&diagnostics=1' : ''}',
       );
       final data = {
         ...cards.single,
@@ -308,14 +307,23 @@ class _AdventureState extends State<_Adventure> {
       frame.style.background = "center / cover no-repeat url('/idle/arena_loading.webp?v=20261213a')";
       frame.src = '$url#${Uri.encodeComponent(jsonEncode(data))}';
       frame.style
+        ..display = 'block'
         ..border = '0'
         ..width = '100%'
         ..height = '100%';
+      // An iframe does not necessarily receive the top-level viewport's insets.
+      for (final side in ['top', 'right', 'bottom', 'left']) {
+        frame.style.setProperty(
+          '--kr-safe-$side',
+          'env(safe-area-inset-$side, 0px)',
+        );
+      }
     },
   );
   @override
   void dispose() {
     web.window.removeEventListener('message', _exit);
+    web.document.body?.classList.remove('adventure-active');
     _frame?.src = 'about:blank';
     _frame = null;
     super.dispose();

@@ -39,13 +39,38 @@ const id=({athena:'atena',hades:'ade'})[card.hero]||card.hero;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(49,1,.1,180);
 const canvas=document.querySelector('canvas'),renderer=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
 const loader=createOptimizedLoader(renderer,abort.signal);
-let raf;
+let raf,resizeFrame=0,viewWidth=0,viewHeight=0;
 function resize(){
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt(1300000/(innerWidth*innerHeight))));
- renderer.setSize(innerWidth,innerHeight,false);
+ resizeFrame=0;
+ // Check the actual iframe/canvas box, not a possibly stale rotated viewport.
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ const host=window.frameElement;
+ if(host){
+  const style=host.ownerDocument.defaultView.getComputedStyle(host);
+  for(const side of ['top','right','bottom','left']){
+   const key='--kr-safe-'+side, value=style.getPropertyValue(key).trim();
+   if(value && document.documentElement.style.getPropertyValue(key)!==value)
+    document.documentElement.style.setProperty(key,value);
+  }
+ }
+ if(!w||!h||(w===viewWidth&&h===viewHeight))return;
+ viewWidth=w;viewHeight=h;
+ camera.aspect=w/h;camera.updateProjectionMatrix();
+ const ratio=Math.min(devicePixelRatio,1.65,Math.sqrt(1300000/(w*h)));
+ if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
+ renderer.setSize(w,h,false);
 }
-resize();addEventListener('resize',resize);
+function queueResize(){
+ if(!resizeFrame)resizeFrame=requestAnimationFrame(resize);
+}
+resize();
+const observer=new ResizeObserver(queueResize);
+observer.observe(canvas);
+addEventListener('resize',queueResize,{signal:abort.signal});
+window.visualViewport?.addEventListener('resize',queueResize,{signal:abort.signal});
+const owner=window.frameElement?.ownerDocument.defaultView;
+owner?.visualViewport?.addEventListener('resize',queueResize,{signal:abort.signal});
+screen.orientation?.addEventListener?.('change',queueResize,{signal:abort.signal});
 renderer.toneMapping=T.NeutralToneMapping;
 renderer.toneMappingExposure=1.28;
 scene.background=new T.Color(0x95dfff);
@@ -110,7 +135,7 @@ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>fingers
 addEventListener('blur',()=>fingers.clear());
 canvas.addEventListener('wheel',e=>{
  e.preventDefault();
- const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+ const pixels=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?viewHeight:1);
  zoomBy(Math.exp(T.MathUtils.clamp(pixels*.0015,-.35,.35)));
 },{passive:false});
 // Scenery only. Mirror the baked border into a meadow, then fade into distant ridges.
@@ -455,7 +480,7 @@ async function run(){
  const projected=new T.Vector3();
  function project(obj,h){
   projected.copy(obj.position);projected.y+=h;projected.project(camera);
-  return [(1+projected.x)*innerWidth/2,(1-projected.y)*innerHeight/2];
+  return [(1+projected.x)*viewWidth/2,(1-projected.y)*viewHeight/2];
  }
  let victory=clips.Victory||clips.Celebration||clips.Win;
  if(!victory)json('motions/motion_c3a52f5a5d1a0a2ccfa3.json')
@@ -473,11 +498,11 @@ async function run(){
   function pose(now){
    const elapsed=(now-start)/1000;
    const dt=Math.min(.06,(now-last)/1000);mixer.update(dt);last=now;
-   const wide=innerHeight<=500;
+   const wide=viewHeight<=500;
    const distance=(wide?3.9:4.7)+.75*Math.exp(-elapsed*3);
    camera.position.set(root.position.x,1.65,root.position.z+distance);
    camera.lookAt(root.position.x,.9,root.position.z);
-   camera.setViewOffset(innerWidth,innerHeight,wide?innerWidth*.28:0,wide?0:innerHeight*.205,innerWidth,innerHeight);
+   camera.setViewOffset(viewWidth,viewHeight,wide?viewWidth*.28:0,wide?0:viewHeight*.205,viewWidth,viewHeight);
    focusDepth.value=distance;
    renderWorld(dt);
    if(elapsed<Math.max(3,victory?.duration||0))raf=requestAnimationFrame(pose);
@@ -634,7 +659,7 @@ async function run(){
    motions[i](q,dt);
    const thrust=q.type!==orcType&&q.action?Math.sin(Math.PI*(game.time-q.action.time)/(q.action.endAt-q.action.time)):0;
    obj.position.set(q.x+Math.sin(obj.rotation.y)*thrust*.41,q.type===1&&q.walking?.14*Math.abs(Math.sin(game.time*6)):0,q.z+Math.cos(obj.rotation.y)*thrust*.41);
-   const [u,v]=project(obj,heights[q.type]+.62);label.hidden=dying||projected.z>1||projected.z< -1||v<80||(v<147&&u<235)||v>innerHeight;label.style.transform='translate('+(u-40)+'px,'+v+'px)';
+   const [u,v]=project(obj,heights[q.type]+.62);label.hidden=dying||projected.z>1||projected.z< -1||v<80||(v<147&&u<235)||v>viewHeight;label.style.transform='translate('+(u-40)+'px,'+v+'px)';
    if(label.dataset.level!==String(game.level)){
     label.dataset.level=game.level;
     label.firstChild.textContent=(q.type===orcType?bossName:names[q.type])+' · '+q.level;
@@ -683,4 +708,4 @@ async function run(){
  loading.set(95);frame(performance.now());await loading.finish();
 }
 run().catch(e=>{console.error(e);audio.stop();loading.error();});
-addEventListener('pagehide',()=>{cancelAnimationFrame(raf);abort.abort();sky?.dispose();ramp.dispose();loader.dispose();renderer.dispose();renderer.forceContextLoss();},{once:true});
+addEventListener('pagehide',()=>{cancelAnimationFrame(raf);cancelAnimationFrame(resizeFrame);observer.disconnect();abort.abort();sky?.dispose();ramp.dispose();loader.dispose();renderer.dispose();renderer.forceContextLoss();},{once:true});

@@ -1,6 +1,6 @@
 /* Compact, transparent event announcement. It is not a dialog or a touch target. */
 #royal-fanfare{
- position:fixed;inset:auto;top:max(146px,calc(env(safe-area-inset-top) + 112px));
+ position:fixed;inset:auto;top:max(146px,calc(var(--kr-safe-top, env(safe-area-inset-top)) + 128px));
  left:50%;transform:translateX(-50%);width:min(230px,58vw);
  pointer-events:none;z-index:18;color:#fff3d2;text-align:center;animation:royal-fade 4.8s both
 }

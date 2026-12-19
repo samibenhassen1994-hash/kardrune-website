@@ -1,5 +1,5 @@
 <!doctype html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preload" as="image" href="../arena_loading.webp?v=20261213a">
 <style>
 #scene-cover{position:fixed;inset:0;z-index:10000;background:#101b30 url('../arena_loading.webp?v=20261213a') center/cover no-repeat}
@@ -13,8 +13,9 @@
 #loot small{color:#ffdc94;font-size:11px}
 
 *{box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;overflow:hidden;background:#0a1922;color:#fff4d5;font:600 13px system-ui}
-canvas{display:block;width:100vw;height:100dvh}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
 #hp{position:fixed;top:24px;left:55px;width:min(46%,210px);background:#071521df;border:1px solid #e8c477;border-radius:20px;text-align:center;overflow:hidden}
 #life{position:absolute;inset:0;background:linear-gradient(#2c9b82,#14664e);transform-origin:left}
 #value{position:relative;display:block;padding:4px 0 4px 10px}
@@ -26,7 +27,7 @@ button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px s
  --reach:max(85px,calc((var(--attack-size) + var(--slot-size)) / 2 + 25px));
  --slot-edge:calc((var(--attack-size) - var(--slot-size)) / 2);
  --control-ring:#fff9d6b3;--control-face:#06142644;
- position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(51px,calc(env(safe-area-inset-bottom) + 10px));z-index:2;pointer-events:none
+ position:fixed;right:max(22px,var(--kr-safe-right));bottom:max(51px,calc(var(--kr-safe-bottom) + 10px));z-index:2;pointer-events:none
 }
 #combat-controls[hidden]{display:none}
 #combat-controls button{pointer-events:auto;touch-action:manipulation}
@@ -58,9 +59,9 @@ button{color:inherit;font:inherit;cursor:pointer;background:#132746;border:2px s
 #autoAttack strong{font-size:12px}
 #autoAttack[aria-pressed=true]{border-color:var(--jade,#8ff6d2)}
 #autoAttack[aria-pressed=true] .auto-state{color:var(--jade,#8ff6d2)}
-@media(max-height:500px){#combat-controls{--attack-size:68px;--slot-size:44px;right:max(68px,env(safe-area-inset-right))}}
-@media(max-height:460px){#combat-controls{bottom:max(16px,calc(env(safe-area-inset-bottom) + 8px))}}
-@media(max-width:350px) and (max-height:500px){#combat-controls{right:max(22px,env(safe-area-inset-right))}}
+@media(max-height:500px){#combat-controls{--attack-size:68px;--slot-size:44px;right:max(68px,var(--kr-safe-right))}}
+@media(max-height:460px){#combat-controls{bottom:max(16px,calc(var(--kr-safe-bottom) + 8px))}}
+@media(max-width:350px) and (max-height:500px){#combat-controls{right:max(22px,var(--kr-safe-right))}}
 .enemy,.damage{position:fixed;pointer-events:none;top:0;left:0;text-shadow:0 1px 4px #000}
 .enemy{background:#300e0de0;border-radius:8px;overflow:hidden;width:62px;text-align:center;font-size:10px}
 .enemy b{position:absolute;inset:0;background:#b33d39;transform-origin:left}.enemy span{position:relative}
@@ -173,13 +174,13 @@ body.won #restart{top:24px;left:26px}
 .social:has(.roomBox[data-view=settings]:not([hidden])){z-index:90}
 .social .leaveAdventure,#exitRun.leaveAdventure{min-height:44px;touch-action:manipulation;pointer-events:auto}
 .prefs .leaveAdventure{width:100%;margin-top:8px}
-#exitRun.leaveAdventure{z-index:2147483646;top:max(10px,env(safe-area-inset-top))}
+#exitRun.leaveAdventure{z-index:2147483646;top:max(10px,var(--kr-safe-top))}
 /* Thumb targets: preserve the desktop layout and give phones a wider, higher arc. */
 @media(max-width:600px),(pointer:coarse) and (max-height:600px){
  #combat-controls{
   --attack-size:clamp(100px,28vw,126px);--slot-size:clamp(56px,16vw,72px);
   --reach:calc((var(--attack-size) + var(--slot-size)) / 2 + 33px);
-  bottom:max(75px,calc(env(safe-area-inset-bottom) + 32px))
+  bottom:max(75px,calc(var(--kr-safe-bottom) + 32px))
  }
  #basic-controls{gap:8px}
  #attack>svg{width:55%}
@@ -188,21 +189,21 @@ body.won #restart{top:24px;left:26px}
  #open{bottom:max(43%,210px)}
 }
 @media(max-width:600px){
- #combat-controls{right:max(22px,env(safe-area-inset-right))}
+ #combat-controls{right:max(22px,var(--kr-safe-right))}
 }
 @media(max-width:600px) and (max-height:460px),(pointer:coarse) and (max-height:460px){
  #combat-controls{
   --attack-size:94px;--slot-size:56px;
-  bottom:max(36px,calc(env(safe-area-inset-bottom) + 20px))
+  bottom:max(36px,calc(var(--kr-safe-bottom) + 20px))
  }
  #open{bottom:42%}
 }
 @media(max-width:350px){
- #combat-controls{right:max(16px,env(safe-area-inset-right))}
+ #combat-controls{right:max(16px,var(--kr-safe-right))}
  #basic-controls{gap:6px}
 }
 @media(max-width:310px){
- #combat-controls{--attack-size:96px;right:max(12px,env(safe-area-inset-right))}
+ #combat-controls{--attack-size:96px;right:max(12px,var(--kr-safe-right))}
  #basic-controls{gap:5px}
  #autoAttack{min-width:70px}
 }
@@ -212,8 +213,8 @@ body.won #restart{top:24px;left:26px}
  #combat-controls :is(#skill,.instant-slot){scale:.8}
 }
 #contested-pin:not([hidden]){display:block;position:absolute;left:50%;top:50%;width:11px;height:11px;transform:translate(-50%,-50%) rotate(45deg);background:#ffd878;border:1px solid #fff4ce;box-shadow:0 0 7px #f7bd4c;pointer-events:none;z-index:6}
-#contested-notice:not([hidden]){display:block;position:fixed;left:50%;top:max(119px,env(safe-area-inset-top));transform:translateX(-50%);z-index:7;color:#ffe8b6;background:#102842e8;border:1px solid #e8c77d;border-radius:12px;padding:7px 12px;font:700 13px system-ui;max-width:70vw;text-align:center;pointer-events:none}
-</style><link rel="stylesheet" href="expedition-hud.css?v=24"><link rel="stylesheet" href="royal-fanfare-overlay.css?v=3"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
+#contested-notice:not([hidden]){display:block;position:fixed;left:50%;top:max(119px,var(--kr-safe-top));transform:translateX(-50%);z-index:7;color:#ffe8b6;background:#102842e8;border:1px solid #e8c77d;border-radius:12px;padding:7px 12px;font:700 13px system-ui;max-width:70vw;text-align:center;pointer-events:none}
+</style><link rel="stylesheet" href="expedition-hud.css?v=25"><link rel="stylesheet" href="royal-fanfare-overlay.css?v=4"><script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script></head>
 <body class="expedition"><div id="scene-cover"></div>
 <button id="bag" aria-controls="loot" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9 5V4a3 2 0 0 1 6 0v1M4 13H2v6h2m16-6h2v6h-2"/><rect x="4" y="5" width="16" height="17" rx="5"/><path d="M8 10h8M7 20v-6h10v6m-3-6v3"/></svg></button><button id="hp-potion" type="button" aria-label="Small HP potion: 0" disabled hidden><img src="./pozione-hp-piccola.png" alt="" width="31" height="31" draggable="false"><span aria-hidden="true">0</span></button><div id="clock"></div><div id="extract" hidden></div><canvas></canvas><div id="hp"><div id="life"></div><span id="value"></span></div>
 <div id="ribbon" aria-hidden="true"></div>
@@ -252,4 +253,4 @@ window.territoryAudio.start();
 for(const gesture of ['pointerdown','pointerup','keydown'])addEventListener(gesture,()=>window.territoryAudio.start(),{passive:true});
 
 </script>
-<script type="module" src="territory.mjs?v=46"></script></body></html>
+<script type="module" src="territory.mjs?v=47"></script></body></html>
